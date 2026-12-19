@@ -32,6 +32,24 @@
 
 		<h3 class="sub">Static colors</h3>
 		<p class="faint small">Changes go to the tank at once and the tank keeps them after a restart. You do not need to publish.</p>
+		<div class="sets">
+			<label class="field">
+				Color set
+				<select (change)="applyColorSet($any($event.target).value)" [disabled]="!colorSets().length" aria-label="Apply a color set to all strips">
+					<option value="" [selected]="!selectedSet()">{{ colorSets().length ? 'Choose a color set…' : 'No color sets yet' }}</option>
+					@for (cs of colorSets(); track cs.id) {
+						<option [value]="cs.id" [selected]="selectedSet() === cs.id">{{ cs.name }}</option>
+					}
+				</select>
+			</label>
+			<form class="row gap save" (submit)="$event.preventDefault(); saveColorSet()">
+				<input type="text" placeholder="Color set name" aria-label="Color set name" [attr.maxlength]="nameMax" [value]="setName()" (input)="setName.set($any($event.target).value)" />
+				<button class="btn small" type="submit" [disabled]="!setName().trim()">Save color set</button>
+			</form>
+			@if (setNotice(); as n) {
+				<p class="faint small" role="status">{{ n }}</p>
+			}
+		</div>
 		<div class="strips">
 			@for (strip of strips(); track strip.id) {
 				@let v = staticOf(strip);

@@ -1,3 +1,4 @@
+import { ConfirmService } from '../../ui/confirm-dialog';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
@@ -23,6 +24,7 @@ export class SettingsPage {
 	protected readonly store = inject(DeviceStore);
 	private readonly api = inject(ServerApi);
 	private readonly demo = inject(DemoSimulator);
+	private readonly confirm = inject(ConfirmService);
 	private readonly ble = inject(BleTransport);
 	private readonly router = inject(Router);
 
@@ -134,8 +136,9 @@ export class SettingsPage {
 		});
 	}
 
-	resetDemo(): void {
-		if (!confirm('Reset the two demo tanks to their original programs and settings?')) return;
+	async resetDemo(): Promise<void> {
+		const ok = await this.confirm.ask({ title: 'Reset demo tanks?', message: 'Reset the two demo tanks to their original programs and settings?', confirmLabel: 'Reset', danger: true });
+		if (!ok) return;
 		this.demo.reset();
 		void this.conn.restart();
 		this.say('Demo tanks reset.');

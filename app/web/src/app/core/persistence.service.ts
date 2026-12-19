@@ -4,12 +4,13 @@ import type { CollectionName, Stored } from './models';
 import { ServerApi } from './server-api.service';
 import { mergeCollections, normalizeRemote } from './sync';
 
-export const COLLECTIONS: CollectionName[] = ['programs', 'drafts', 'settings'];
+export const COLLECTIONS: CollectionName[] = ['programs', 'drafts', 'settings', 'colorSets'];
 
 interface AqualightDb extends DBSchema {
 	programs: { key: string; value: Stored<unknown> };
 	drafts: { key: string; value: Stored<unknown> };
 	settings: { key: string; value: Stored<unknown> };
+	colorSets: { key: string; value: Stored<unknown> };
 }
 
 export type ExportBundle = { app: 'aqualight'; version: 1; exportedAt: number } & Record<CollectionName, Stored<unknown>[]>;
@@ -30,7 +31,7 @@ export class PersistenceService {
 	readonly lastSync = signal<{ at: number; pulled: number; pushed: number; error?: string } | null>(null);
 
 	private db(): Promise<IDBPDatabase<AqualightDb>> {
-		this.dbp ??= openDB<AqualightDb>('aqualight', 1, {
+		this.dbp ??= openDB<AqualightDb>('aqualight', 2, {
 			upgrade(db) {
 				for (const c of COLLECTIONS) if (!db.objectStoreNames.contains(c)) db.createObjectStore(c, { keyPath: 'key' });
 			},

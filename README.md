@@ -65,7 +65,8 @@ pio device monitor
 
 First start: join the `AquaLight-XXXXXX` Wi-Fi access point (or use Bluetooth from the app) and enter your
 Wi-Fi. The app then finds the hood automatically. Sync the clock from the tank page, pick a program from the
-library, and publish.
+library, and publish. Static looks you like can be saved as **color sets** (Live controls → Save color set) and
+applied to any tank from Live controls or the library.
 
 ## Day-to-day use
 

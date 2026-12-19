@@ -79,3 +79,16 @@ select {
 .tiny {
 	font-size: 11px;
 }
+
+.sets {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	select {
+		width: 100%;
+	}
+	.save input {
+		flex: 1;
+		min-width: 0;
+	}
+}

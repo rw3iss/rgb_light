@@ -7,6 +7,9 @@ import { Throttler, currentStatic, staticChangePatch, staticModePatch } from '..
 import { ColorEditor } from '../../ui/color-editor';
 import { SliderField } from '../../ui/slider-field';
 import { EFFECT_TYPES } from '../../editor/window-inspector';
+import { LibraryStore } from '../../library/library-store.service';
+import { COLOR_SET_NAME_MAX, captureColorSet, colorSetPatch } from '../../library/color-sets';
+import { ConfirmService } from '../../ui/confirm-dialog';
 
 /** Power / mode / master / effects / static colors / static effect for one tank. */
 @Component({
@@ -18,6 +21,8 @@ import { EFFECT_TYPES } from '../../editor/window-inspector';
 })
 export class LiveControls {
 	private readonly store = inject(DeviceStore);
+	private readonly library = inject(LibraryStore);
+	private readonly confirm = inject(ConfirmService);
 	readonly device = input.required<DeviceView>();
 	readonly config = input.required<DeviceConfig>();
 
@@ -68,6 +73,7 @@ export class LiveControls {
 	}
 
 	setStaticColor(s: StripConfig, c: Color): void {
+		this.selectedSet.set('');
 		this.throttle('s' + s.id, () => {
 			const cur = this.staticOf(s);
 			// picking a color on a dark strip should light it
@@ -76,6 +82,7 @@ export class LiveControls {
 		});
 	}
 	setStaticIntensity(s: StripConfig, i: number): void {
+		this.selectedSet.set('');
 		this.throttle('s' + s.id, () => {
 			const c = this.staticOf(s).c;
 			this.patch(staticChangePatch(this.st() ?? null, this.strips(), { strip: s.id, c, i }));
@@ -93,6 +100,49 @@ export class LiveControls {
 	}
 	onEffectType(ev: Event): void {
 		this.setStaticEffect({ type: (ev.target as HTMLSelectElement).value as EffectType });
+	}
+
+	// ------------------------------------------------------------ color sets
+	protected readonly colorSets = this.library.colorSets;
+	protected readonly nameMax = COLOR_SET_NAME_MAX;
+	/** Set last chosen in the menu ('' = none). */
+	protected readonly selectedSet = signal('');
+	protected readonly setName = signal('');
+	protected readonly setNotice = signal('');
+
+	/** Menu choice: show the set on every enabled strip at once. */
+	applyColorSet(id: string): void {
+		this.selectedSet.set(id);
+		const set = this.library.colorSet(id);
+		if (!set) return;
+		this.setName.set(set.name);
+		this.patch(colorSetPatch(set, this.config()));
+		this.flashSet(`Applied "${set.name}".`);
+	}
+
+	/** Store the current colors + intensities (and the static effect in static mode) under setName. */
+	async saveColorSet(): Promise<void> {
+		const name = this.setName().trim();
+		if (!name) return;
+		const existing = this.library.colorSetByName(name);
+		if (existing) {
+			const ok = await this.confirm.ask({
+				title: 'Replace color set?',
+				message: `A color set named "${existing.name}" already exists. Replace it with the current colors?`,
+				confirmLabel: 'Replace',
+				danger: true,
+			});
+			if (!ok) return;
+		}
+		const set = captureColorSet(name, this.st() ?? null, this.config(), existing?.id, existing?.createdAt);
+		await this.library.saveColorSet(set);
+		this.selectedSet.set(set.id);
+		this.flashSet(`Saved "${set.name}".`);
+	}
+
+	private flashSet(msg: string): void {
+		this.setNotice.set(msg);
+		setTimeout(() => this.setNotice() === msg && this.setNotice.set(''), 3000);
 	}
 
 	identify(): void {

@@ -40,7 +40,39 @@
 }
 
 <div class="grid">
-	@if (tab() !== 'mine') {
+	@if (tab() === 'sets') {
+		@for (s of visibleSets(); track s.id) {
+			<article class="panel card">
+				<div class="swatch sets" aria-hidden="true">
+					@for (c of swatches(s); track $index) {
+						<span [style.background]="c"></span>
+					}
+				</div>
+				@if (renamingId() === s.id) {
+					<form class="row" (submit)="$event.preventDefault(); commitRenameSet()">
+						<input type="text" aria-label="Color set name" maxlength="40" [value]="renameText()" (input)="renameText.set($any($event.target).value)" (keydown.escape)="renamingId.set('')" />
+						<button class="btn small primary" type="submit">Save</button>
+					</form>
+				} @else {
+					<h3>{{ s.name }}</h3>
+				}
+				<p class="dim desc">Static colors for all strips{{ s.effect && s.effect.type !== 'none' ? ' with the ' + s.effect.type + ' effect' : '' }}. Strips match by type, front to back.</p>
+				<div class="row wrap">
+					<span class="chip">{{ s.strips.length }} strips</span>
+					<span class="chip mono">{{ setSummary(s) }}</span>
+				</div>
+				<div class="row actions">
+					<button class="btn primary small" [disabled]="!targetId()" (click)="applySet(s)" [attr.aria-label]="'Show ' + s.name + ' on the target tank'">Apply to tank</button>
+					<button class="btn small" [disabled]="!tanks().length" (click)="applySetAll(s)" [attr.aria-label]="'Show ' + s.name + ' on all tanks'">Apply to all</button>
+					<button class="btn small" [disabled]="!targetId()" (click)="scheduleFromSet(s)" title="Open the target tank with a new schedule draft that starts from these colors">Start a schedule</button>
+					<button class="btn small" (click)="startRenameSet(s)" [attr.aria-label]="'Rename ' + s.name">Rename</button>
+					<button class="btn small ghost danger" (click)="removeSet(s)" [attr.aria-label]="'Delete ' + s.name">Delete</button>
+				</div>
+			</article>
+		} @empty {
+			<p class="dim empty">No color sets yet. Open a tank, set the static colors in Live controls, then use “Save color set”.</p>
+		}
+	} @else if (tab() !== 'mine') {
 		@for (p of visiblePresets(); track p.id) {
 			<article class="panel card">
 				<div class="swatch" [class.day]="p.kind === 'program'" [style.background]="gradient(p)" aria-hidden="true"></div>

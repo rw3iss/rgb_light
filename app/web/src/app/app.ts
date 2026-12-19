@@ -3,10 +3,11 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { SwUpdate } from '@angular/service-worker';
 import { ConnectionService } from './core/connection.service';
 import { DeviceStore } from './core/device-store.service';
+import { ConfirmHost } from './ui/confirm-dialog';
 
 @Component({
 	selector: 'app-root',
-	imports: [RouterOutlet, RouterLink, RouterLinkActive],
+	imports: [RouterOutlet, RouterLink, RouterLinkActive, ConfirmHost],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	styleUrl: './app.scss',
 	template: `
@@ -59,6 +60,7 @@ import { DeviceStore } from './core/device-store.service';
 		@if (toast(); as t) {
 			<div class="toast" role="alert" (click)="toast.set(null)">{{ t }}</div>
 		}
+		<al-confirm-host />
 	`,
 })
 export class App {

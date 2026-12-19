@@ -1,4 +1,4 @@
-import type { DeviceConfig, DeviceInfo, DeviceState, KnownDevice, Scene, Schedule } from './shared';
+import type { Color, DeviceConfig, DeviceInfo, DeviceState, EffectParams, KnownDevice, Scene, Schedule, StripType } from './shared';
 
 /** Everything the UI knows about one tank (device), merged from the server list, live state and lazy loads. */
 export interface DeviceView {
@@ -30,7 +30,7 @@ export interface Stored<T> {
 }
 
 /** Persisted collections (IndexedDB object stores, mirrored to /api/store/:collection/:key). */
-export type CollectionName = 'programs' | 'drafts' | 'settings';
+export type CollectionName = 'programs' | 'drafts' | 'settings' | 'colorSets';
 
 /** A user program in "My programs" (library). Strip types snapshot lets it be edited without a tank. */
 export interface UserProgram {
@@ -65,3 +65,29 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = { serverUrl: '', offline: false, theme: 'dark', manualUrls: [], autoRotate: true };
+
+/** One strip of a color set: its static color and intensity, plus where / what it was on the source tank. */
+export interface ColorSetStrip {
+	/** Strip id on the tank it was saved from. */
+	strip: number;
+	/** Front (0) to back order on that tank. */
+	position: number;
+	type: StripType;
+	name: string;
+	c: Color;
+	i: number;
+}
+
+/**
+ * A saved static look for all strips at once (library "Color sets", collection 'colorSets').
+ * Any tank can use it: strips are matched by type and front-to-back order (see library/color-sets.ts).
+ */
+export interface ColorSet {
+	id: string;
+	name: string;
+	strips: ColorSetStrip[];
+	/** Static effect saved with the set (null = applying it keeps the tank's effect). */
+	effect: EffectParams | null;
+	createdAt: number;
+	updatedAt: number;
+}

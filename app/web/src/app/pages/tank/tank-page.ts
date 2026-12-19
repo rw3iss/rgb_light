@@ -12,6 +12,7 @@ import { TimelineEditor } from '../../editor/timeline-editor';
 import { ensureTimelines } from '../../editor/keyframe-ops';
 import { LibraryStore } from '../../library/library-store.service';
 import { adaptPreset, applyEffectToSchedule } from '../../library/adapt';
+import { colorSetSchedule } from '../../library/color-sets';
 import { LiveControls } from './live-controls';
 import { ClockPanel } from './clock-panel';
 import { HardwareConfig } from './hardware-config';
@@ -45,6 +46,8 @@ export class TankPage {
 	readonly programId = input<string>();
 	readonly preset = input<string>();
 	readonly program = input<string>();
+	/** Library color set id: start a new draft schedule from its colors. */
+	readonly colorset = input<string>();
 
 	private readonly settings = inject(SettingsService);
 	/** Per-view override of the global auto-rotate setting (null = follow Settings). */
@@ -237,7 +240,15 @@ export class TankPage {
 		let source: string | null = null;
 		const presetId = this.preset();
 		const programId = this.program();
-		if (presetId) {
+		const colorSetId = this.colorset();
+		if (colorSetId) {
+			if (!this.library.loaded()) await this.library.reload();
+			const cs = this.library.colorSet(colorSetId);
+			if (cs) {
+				draft = colorSetSchedule(cs, cfg);
+				source = `Color set: ${cs.name}`;
+			}
+		} else if (presetId) {
 			const p = this.library.getPreset(presetId);
 			if (p) {
 				const res = adaptPreset(p, cfg);
@@ -260,7 +271,7 @@ export class TankPage {
 		}
 		this.draftSource.set(source);
 		this.draft.set(draft ?? (published ? structuredClone(published) : ensureTimelines({ version: 1, name: 'New schedule', transitionMs: 2000, timelines: [], effects: [] }, cfg)));
-		if (presetId || programId) {
+		if (presetId || programId || colorSetId) {
 			// Drop the query param so a reload keeps the (autosaved) draft instead of re-applying.
 			void this.router.navigate([], { queryParams: {}, replaceUrl: true });
 			this.tab.set('program');

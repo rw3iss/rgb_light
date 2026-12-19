@@ -11,9 +11,9 @@ installable PWA (`@angular/service-worker`).
 | Page | What it does |
 |---|---|
 | **Tanks** (`/`) | One card per tank, each with a live 3D view: glass tank, water tinted by the light, light cones and god rays, sand caustics, plants, rocks and swimming fish, and a light bar per strip in that strip's **current** color, front to back by `position`. Also shows online state, device time, mode, active panel scene, a **"Changed on the panel"** badge when the last change came from the enclosure buttons (`lastChange: 'panel'`), schedule name, watts, a power switch and a master slider. Buttons switch all tanks on or off. |
-| **Tank** (`/tank/:id`) | Large 3D view and live controls (power, mode, master, effects and level, static color and intensity per strip with W/WW sliders for the strip type, static effect, front-panel scenes). **Preview** scrubber with play at 1×/60×/600×/3600× (runs locally with the shared engine, or on the tank with **Preview on device**). **Day timeline editor**, a draft that is saved automatically with a diff indicator, and **Publish to tank**. **Panel** tab: the ≤ 8 **panel scenes** the enclosure's MODE button steps through (add from library scenes or the current colors, rename, reorder, **Publish scenes** = `PUT /api/scenes`, **Show** = `{scene: i}`), plus a virtual 4-button front panel (POWER, MODE, UP, DOWN; hold 1.5 s for a long press) for simulated tanks. **Clock & device** tab: tank time vs PC time and **Sync time** (epoch + POSIX TZ). **Hardware** tab: strip list (front→back order, connector, type, channels, length, LED density, max duty) and load calculation. |
+| **Tank** (`/tank/:id`) | Large 3D view and live controls (power, mode, master, effects and level, static color and intensity per strip with W/WW sliders for the strip type, **Color set** menu that applies a saved set to all strips at once, **Save color set** with a name (a replace confirmation opens when the name exists), static effect, front-panel scenes). **Preview** scrubber with play at 1×/60×/600×/3600× (runs locally with the shared engine, or on the tank with **Preview on device**). **Day timeline editor**, a draft that is saved automatically with a diff indicator, and **Publish to tank**. **Panel** tab: the ≤ 8 **panel scenes** the enclosure's MODE button steps through (add from library scenes or the current colors, rename, reorder, **Publish scenes** = `PUT /api/scenes`, **Show** = `{scene: i}`), plus a virtual 4-button front panel (POWER, MODE, UP, DOWN; hold 1.5 s for a long press) for simulated tanks. **Clock & device** tab: tank time vs PC time and **Sync time** (epoch + POSIX TZ). **Hardware** tab: strip list (front→back order, connector, type, channels, length, LED density, max duty) and load calculation. |
 | **Program** (`/program/:id`) | The same editor for a "My programs" entry, against the strip config saved with it. Changes are saved to the library. |
-| **Library** (`/library`) | Built-in day programs, scenes and effect presets. Each one adapts to the target tank's strip types. **Apply to tank** opens the editor with the preset as a draft. **Duplicate to mine** copies it into "My programs", where you can edit, rename and delete it. |
+| **Library** (`/library`) | Built-in day programs, scenes and effect presets. Each one adapts to the target tank's strip types. **Apply to tank** opens the editor with the preset as a draft. **Duplicate to mine** copies it into "My programs", where you can edit, rename and delete it. **Color sets** tab: your saved static looks for all strips. **Apply to tank** / **Apply to all** show a set at once (static mode), **Start a schedule** opens the tank editor with an all-day draft from the set's colors; rename and delete. |
 | **Settings** (`/settings`) | Server URL override, offline mode, add a device by URL, network scan, Web Bluetooth connect and Wi-Fi provisioning, JSON export/import, dark/light theme. |
 
 Screenshots: [tank editor](../../docs/images/tank-editor.png) · [panel](../../docs/images/panel.png) ·
@@ -43,7 +43,7 @@ src/app/
     live.service.ts          LiveService: WS /ws (LocalServerMsg), reconnects with backoff
     device-store.service.ts  DeviceStore: signal store of every tank; sends each command over that device's transport
     connection.service.ts    online vs demo mode, background probe, store sync on connect
-    persistence.service.ts   IndexedDB collections (programs, drafts, settings) + two-way server sync
+    persistence.service.ts   IndexedDB collections (programs, drafts, settings, colorSets) + two-way server sync
     sync.ts                  pure last-write-wins merge + server response normalization
     demo-simulator.service.ts  DemoSimulator: 2 in-browser tanks running the shared Engine
     transport/               DeviceTransport interface; HttpTransport, BleTransport (DemoSimulator implements it too)
@@ -52,8 +52,8 @@ src/app/
     color.ts, view-utils.ts  strip emission colors (via engine toChannels), formatting helpers
   scene/                     TankRendererService (ONE shared WebGLRenderer) + TankScene + <al-tank-view>
   editor/                    <al-timeline-editor>, key/window inspectors, keyframe-ops.ts (pure edits)
-  library/                   presets.ts (data), adapt.ts (preset -> strip types), LibraryStore, LibraryPage
-  ui/                        <al-color-editor>, <al-slider-field>
+  library/                   presets.ts (data), adapt.ts (preset -> strip types), color-sets.ts (capture / match / apply), LibraryStore, LibraryPage
+  ui/                        <al-color-editor>, <al-slider-field>, ConfirmService + <al-confirm-host> (modal, replaces window.confirm)
   pages/                     dashboard, tank (editor page, live controls, panel tab, clock, hardware, load.ts, diff.ts), settings
 ```
 
@@ -73,6 +73,13 @@ src/app/
 - **Publish** = `PUT /api/devices/:id/api/schedule` only. The mode does not change; a tank in Static or Off mode shows a note to select Schedule. Live controls need no publish.
   After that the draft is removed.
 - The 3D views and card swatches show `strips[].current` × master (0 when power is off), so the master slider and power switch change them at once.
+- **Color sets** (`library/color-sets.ts`). A set stores, per enabled strip: id, front→back
+  position, type, name, color and intensity, plus the static effect when the tank was in static
+  mode (`effect: null` otherwise, so applying it keeps the tank's effect). Applying sends
+  `{mode:'static', static:[all enabled strips], staticEffect?}`. Strips match by type and order:
+  the k-th strip of a type gets the k-th set strip of that type; with no same-type strip it uses
+  the set strip at the same position and converts the color (W mixes into RGB, RGB becomes a W
+  level). Names are unique (trimmed, case-insensitive); saving over a name replaces that set.
 - **Strip order** (`core/strip-order.ts`). `StripConfig.position` is the physical front (0, viewer side) to back mounting order. It does not depend on the connector, and when it is missing the strip id is used. The timeline rows, the static-color list, the hardware list and the 3D light bars (labeled "1. White", "2. RGB", … in the large view) all follow it. You can reorder strips in two places: drag ⠿ or use the ▲▼ buttons (keyboard) on the timeline rows and in the hardware list. A reorder rewrites `position` 0..n-1 and becomes a pending config edit ("Strip order changed · Save config" → `PUT config`). The connector is computed from the first channel, `floor((ch % 16) / 4)`, and shown as "Conn A–D". All 4 connectors are universal 5-pin (+12 V R G B W), so any strip type fits any connector; a white-only strip uses +12 V and W.
 - **Front panel.** The simulated panel calls `POST /api/devices/:id/sim/button {button, long}` on the server (`sim` devices) or `DemoSimulator.pressButton` in demo mode. Both use the button map from docs/PROTOCOL.md. For real brains the tab shows only the stored scenes and the `lastChange` state.
 - **Live controls → device.** Each control sends a `StatePatch` (`POST /api/devices/:id/api/state`, or `engine.patch` in demo mode) through `DeviceStore.patchState`. Sliders send throttled patches: the first one at once, then at most one every 100 ms while dragging (`Throttler`). The store applies the patch to the UI at once and keeps it on top of incoming live states for 1 s (`HOLD_MS`), so a live state that is already out of date cannot move a slider or switch back. Static colors follow `core/static-patch.ts`:
@@ -94,8 +101,8 @@ src/app/
 | Server not reachable, or **Offline mode** on | **Demo mode** with a banner. Two simulated tanks (`Living Room Reef 48"`, `Office Planted 36"`) run the shared `Engine` in the browser. Everything works: dashboard, editor, preview, publish, clock sync (the planted tank's clock starts 3 min off), hardware config, panel scenes and the virtual front panel. Their config and schedule are kept in `localStorage`. |
 | In demo mode | The app keeps checking for the server (15 s, doubling up to 2 min). When the server answers, the app switches to online without a reload. |
 
-- **Storage.** IndexedDB database `aqualight` has three stores: `programs`, `drafts`,
-  `settings`. Every record is `{key, updatedAt, deleted?, value}`. Deletes are tombstones so
+- **Storage.** IndexedDB database `aqualight` (version 2) has four stores: `programs`, `drafts`,
+  `settings`, `colorSets`. Every record is `{key, updatedAt, deleted?, value}`. Deletes are tombstones so
   that they also sync.
 - **Sync** (`sync.ts`, `mergeCollections`) is last-write-wins on `updatedAt`. On a tie the local
   copy is kept. It runs when the app connects and on **Sync now**. While the server is
