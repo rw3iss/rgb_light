@@ -62,59 +62,61 @@
       (place U1 150000 -115000 front 90 (PN PCA9685PW))
     )
     (component TestPoint:TestPoint_Pad_D1.5mm
-      (place TP5 149700.625 -106041.879 front -90 (PN I2C_SCL))
+      (place TP5 142630.626 -117039.371 front 90 (PN I2C_SCL))
     )
     (component TestPoint:TestPoint_Pad_D1.5mm::1
-      (place TP4 144289.379 -108978.126 front 0 (PN I2C_SDA))
-      (place TP3 161001.254 -112000.001 front 0 (PN GND))
-      (place TP2 157501.254 -112000.001 front 0 (PN +3V3))
-      (place TP1 140001.254 -113000.001 front 0 (PN +12V))
+      (place TP4 142518.125 -108379.379 front -90 (PN I2C_SDA))
+    )
+    (component TestPoint:TestPoint_Pad_D1.5mm::2
+      (place TP3 134501.254 -120000.001 front 0 (PN GND))
+      (place TP2 164001.254 -115000.001 front 0 (PN +3V3))
+      (place TP1 139001.254 -117500.001 front 0 (PN +12V))
     )
     (component Resistor_SMD:R_0603_1608Metric
-      (place R6 151865.625 -109040.625 front 180 (PN 4.7k))
-      (place R5 147953.125 -109378.125 front 180 (PN 4.7k))
-      (place R41 182293.75 -126644.375 front 180 (PN 100k))
-      (place R4 144268.75 -125877.083 front 180 (PN 10k))
-      (place R18 144037.5 -128671.249 front 180 (PN 100R))
-      (place R17 133581.249 -124238.124 front 180 (PN 100k))
-      (place R15 126881.25 -127075.624 front 180 (PN 100k))
-      (place R14 139637.5 -127671.249 front 180 (PN 100R))
-      (place R13 131093.75 -126825.624 front 180 (PN 100k))
-      (place R12 137562.5 -125171.249 front 180 (PN 100R))
-      (place R11 128306.25 -129575.624 front 180 (PN 100k))
-      (place R10 135487.5 -127671.249 front 180 (PN 100R))
-    )
-    (component Resistor_SMD:R_0603_1608Metric::1
-      (place R40 172812.5 -120808.75 front 0 (PN 100R))
-      (place R39 180081.25 -129144.375 front 0 (PN 100k))
-      (place R38 171887.5 -125808.75 front 0 (PN 100R))
-      (place R37 176868.749 -125144.375 front 0 (PN 100k))
-      (place R36 168962.499 -120808.75 front 0 (PN 100R))
-      (place R34 169037.5 -123308.75 front 0 (PN 100R))
+      (place R6 142365.625 -114040.625 front 0 (PN 4.7k))
+      (place R5 142453.125 -111378.125 front 0 (PN 4.7k))
+      (place R40 171312.5 -122308.75 front 0 (PN 100R))
+      (place R39 180831.25 -127644.375 front 0 (PN 100k))
+      (place R38 171387.5 -124808.75 front 0 (PN 100R))
+      (place R37 176868.749 -126144.375 front 0 (PN 100k))
+      (place R36 168962.499 -119808.75 front 0 (PN 100R))
+      (place R35 172993.749 -127556.874 front 0 (PN 100k))
       (place R3 152277.083 -121052.083 front 0 (PN 10k))
     )
+    (component Resistor_SMD:R_0603_1608Metric::1
+      (place R41 184043.75 -126894.375 front 90 (PN 100k))
+      (place R23 158068.75 -122988.124 front 90 (PN 100k))
+      (place R21 157531.25 -126988.124 front 90 (PN 100k))
+      (place R17 131581.249 -122738.124 front 90 (PN 100k))
+      (place R15 134381.25 -124075.624 front 90 (PN 100k))
+    )
     (component Resistor_SMD:R_0603_1608Metric::2
-      (place R35 175156.25 -128394.375 front -90 (PN 100k))
-      (place R33 168656.25 -126806.874 front -90 (PN 100k))
-      (place R32 165862.5 -120308.75 front -90 (PN 100R))
-      (place R31 165693.75 -128806.874 front -90 (PN 100k))
-      (place R30 163437.5 -120308.75 front -90 (PN 100R))
-      (place R29 163731.25 -124556.874 front -90 (PN 100k))
-      (place R28 161012.5 -120808.75 front -90 (PN 100R))
-      (place R27 163268.749 -128556.874 front -90 (PN 100k))
-      (place R26 160587.499 -124808.75 front -90 (PN 100R))
-      (place R25 160106.25 -128738.124 front -90 (PN 100k))
-      (place R24 158262.5 -120171.249 front -90 (PN 100R))
-      (place R23 158068.75 -124488.124 front -90 (PN 100k))
-      (place R22 155687.5 -122671.249 front -90 (PN 100R))
-      (place R21 157531.25 -128488.124 front -90 (PN 100k))
-      (place R20 155112.5 -126671.249 front -90 (PN 100R))
-      (place R2 152675 -105495.833 front -90 (PN 10k))
-      (place R16 140712.499 -124171.249 front -90 (PN 100R))
-      (place R1 138787.5 -117500 front -90 (PN 1k))
+      (place R4 144268.75 -125877.083 front 180 (PN 10k))
+      (place R2 152175 -103995.833 front 180 (PN 10k))
+      (place R18 141037.5 -120671.249 front 180 (PN 100R))
+      (place R14 139637.5 -127671.249 front 180 (PN 100R))
+      (place R12 137562.5 -125171.249 front 180 (PN 100R))
+      (place R11 128306.25 -127575.624 front 180 (PN 100k))
+      (place R10 135487.5 -127671.249 front 180 (PN 100R))
     )
     (component Resistor_SMD:R_0603_1608Metric::3
-      (place R19 138331.25 -121575.624 front 90 (PN 100k))
+      (place R34 165537.5 -120808.75 front -90 (PN 100R))
+      (place R33 168156.25 -123056.874 front -90 (PN 100k))
+      (place R32 161862.5 -118808.75 front -90 (PN 100R))
+      (place R31 168193.75 -127056.874 front -90 (PN 100k))
+      (place R30 165437.5 -124808.75 front -90 (PN 100R))
+      (place R29 162981.25 -123056.874 front -90 (PN 100k))
+      (place R28 159512.5 -118808.75 front -90 (PN 100R))
+      (place R27 162768.749 -127056.874 front -90 (PN 100k))
+      (place R26 160587.499 -122808.75 front -90 (PN 100R))
+      (place R25 160356.25 -126988.124 front -90 (PN 100k))
+      (place R24 156762.5 -118671.249 front -90 (PN 100R))
+      (place R22 155687.5 -122671.249 front -90 (PN 100R))
+      (place R20 155112.5 -126671.249 front -90 (PN 100R))
+      (place R19 137831.25 -121575.624 front -90 (PN 100k))
+      (place R16 140712.499 -124171.249 front -90 (PN 100R))
+      (place R13 131593.75 -126825.624 front -90 (PN 100k))
+      (place R1 160787.5 -114500 front -90 (PN 1k))
     )
     (component "Package_TO_SOT_SMD:SOT-23"
       (place Q9 160000 -138417.5 front -90 (PN AO3400A))
@@ -161,10 +163,10 @@
       (place F1 104640 -131800 front 0 (PN "10A ATM"))
     )
     (component Diode_SMD:D_SMA
-      (place D4 159500 -116000 front 0 (PN SS14))
+      (place D4 159500 -110000 front 0 (PN SS14))
     )
     (component LED_SMD:LED_0603_1608Metric
-      (place D3 142500 -119000 front 0 (PN RED))
+      (place D3 157500 -115500 front 0 (PN RED))
     )
     (component Diode_SMD:D_SMA::1
       (place D2 121612.5 -119050 front -90 (PN SS14))
@@ -176,20 +178,18 @@
       (place C8 152112.5 -123525 front 0 (PN 100nF))
     )
     (component Capacitor_SMD:C_0805_2012Metric
-      (place C7 142275 -116137.5 front 0 (PN 10uF))
+      (place C7 142275 -105137.5 front 0 (PN 10uF))
     )
     (component Capacitor_SMD:C_0603_1608Metric::1
-      (place C6 143275 -112637.5 front 90 (PN 100nF))
+      (place C6 139275 -110637.5 front 90 (PN 100nF))
     )
     (component Capacitor_SMD:C_0805_2012Metric::1
       (place C5 123350 -112500 front 90 (PN 22uF))
     )
     (component Capacitor_SMD:C_1206_3216Metric
       (place C4 126850 -118300 front 0 (PN "10uF 50V"))
+      (place C3 123060 -127300 front 0 (PN "10uF 50V"))
       (place C2 109060 -125800 front 0 (PN "10uF 50V"))
-    )
-    (component Capacitor_SMD:C_1206_3216Metric::1
-      (place C3 122060 -127800 front 90 (PN "10uF 50V"))
     )
     (component Capacitor_THT:CP_Radial_D10.0mm_P5.00mm
       (place C1 109498.752 -117500 front 0 (PN "470uF 25V"))
@@ -271,6 +271,26 @@
       (pin RoundRect[T]Pad_1475.000000x400.000000_100.381000_um_0.000000_0 28 2862.5 4225)
     )
     (image TestPoint:TestPoint_Pad_D1.5mm
+      (outline (polygon signal 0  1216.23 -277.598  1147.12 -490.3  1041.13 -687.248  901.692 -862.103
+            733.266 -1009.25  541.272 -1123.96  331.886 -1202.55  111.77 -1242.49
+            0 -1245  -111.769 -1242.49  -331.885 -1202.55  -541.271 -1123.96
+            -733.265 -1009.25  -901.691 -862.103  -1041.13 -687.248  -1147.12 -490.3
+            -1216.23 -277.598  -1246.25 -55.967  -1236.21 167.455  -1186.45 385.502
+            -1098.55 591.157  -975.339 777.808  -820.782 939.461  -639.845 1070.92
+            -438.342 1167.96  -222.75 1227.46  0 1247.51  222.751 1227.46
+            438.343 1167.96  639.846 1070.92  820.783 939.461  975.34 777.808
+            1098.55 591.157  1186.45 385.502  1236.22 167.455  1246.25 -55.967))
+      (outline (path signal 120  0 -950  -185.336 -931.746  -363.549 -877.686  -527.792 -789.896
+            -671.751 -671.751  -789.896 -527.792  -877.686 -363.549  -931.746 -185.336
+            -950 0  -931.746 185.336  -877.686 363.549  -789.896 527.792
+            -671.751 671.751  -527.792 789.896  -363.549 877.686  -185.336 931.746
+            0 950  185.336 931.746  363.549 877.686  527.792 789.896  671.751 671.751
+            789.896 527.792  877.686 363.549  931.746 185.336  950 0  931.746 -185.336
+            877.686 -363.549  789.896 -527.792  671.751 -671.751  527.792 -789.896
+            363.549 -877.686  185.336 -931.746  0 -950))
+      (pin Round[T]Pad_1500.000000_um 1 0 0)
+    )
+    (image TestPoint:TestPoint_Pad_D1.5mm::1
       (outline (polygon signal 0  -1216.23 277.598  -1147.12 490.3  -1041.13 687.248  -901.692 862.103
             -733.266 1009.25  -541.272 1123.96  -331.886 1202.55  -111.77 1242.49
             0 1245  111.769 1242.49  331.885 1202.55  541.271 1123.96  733.265 1009.25
@@ -291,7 +311,7 @@
             0 950))
       (pin Round[T]Pad_1500.000000_um 1 0 0)
     )
-    (image TestPoint:TestPoint_Pad_D1.5mm::1
+    (image TestPoint:TestPoint_Pad_D1.5mm::2
       (outline (polygon signal 0  277.598 1216.23  490.3 1147.12  687.248 1041.13  862.103 901.692
             1009.25 733.266  1123.96 541.272  1202.55 331.886  1242.49 111.77
             1245 0  1242.49 -111.769  1202.55 -331.885  1123.96 -541.271
@@ -312,14 +332,6 @@
       (pin Round[T]Pad_1500.000000_um 1 0 0)
     )
     (image Resistor_SMD:R_0603_1608Metric
-      (outline (polygon signal 0  -1475 725  1475 725  1475 -725  -1475 -725))
-      (outline (path signal 120  -237.258 522.5  237.258 522.5))
-      (outline (path signal 120  -237.258 -522.5  237.258 -522.5))
-      (outline (path signal 100  -800 412.5  800 412.5  800 -412.5  -800 -412.5  -800 412.5))
-      (pin RoundRect[T]Pad_800.000000x950.000000_200.761000_um_0.000000_0 1 -825 0)
-      (pin RoundRect[T]Pad_800.000000x950.000000_200.761000_um_0.000000_0 2 825 0)
-    )
-    (image Resistor_SMD:R_0603_1608Metric::1
       (outline (polygon signal 0  1475 -725  -1475 -725  -1475 725  1475 725))
       (outline (path signal 120  -237.258 522.5  237.258 522.5))
       (outline (path signal 120  -237.258 -522.5  237.258 -522.5))
@@ -327,16 +339,24 @@
       (pin RoundRect[T]Pad_800.000000x950.000000_200.761000_um_0.000000_0 1 -825 0)
       (pin RoundRect[T]Pad_800.000000x950.000000_200.761000_um_0.000000_0 2 825 0)
     )
-    (image Resistor_SMD:R_0603_1608Metric::2
-      (outline (polygon signal 0  1475 725  1475 -725  -1475 -725  -1475 725))
+    (image Resistor_SMD:R_0603_1608Metric::1
+      (outline (polygon signal 0  -1475 -725  -1475 725  1475 725  1475 -725))
       (outline (path signal 120  -237.258 522.5  237.258 522.5))
       (outline (path signal 120  -237.258 -522.5  237.258 -522.5))
       (outline (path signal 100  -800 412.5  -800 -412.5  800 -412.5  800 412.5  -800 412.5))
       (pin RoundRect[T]Pad_800.000000x950.000000_200.761000_um_0.000000_0 1 -825 0)
       (pin RoundRect[T]Pad_800.000000x950.000000_200.761000_um_0.000000_0 2 825 0)
     )
+    (image Resistor_SMD:R_0603_1608Metric::2
+      (outline (polygon signal 0  -1475 725  1475 725  1475 -725  -1475 -725))
+      (outline (path signal 120  -237.258 522.5  237.258 522.5))
+      (outline (path signal 120  -237.258 -522.5  237.258 -522.5))
+      (outline (path signal 100  -800 412.5  800 412.5  800 -412.5  -800 -412.5  -800 412.5))
+      (pin RoundRect[T]Pad_800.000000x950.000000_200.761000_um_0.000000_0 1 -825 0)
+      (pin RoundRect[T]Pad_800.000000x950.000000_200.761000_um_0.000000_0 2 825 0)
+    )
     (image Resistor_SMD:R_0603_1608Metric::3
-      (outline (polygon signal 0  -1475 -725  -1475 725  1475 725  1475 -725))
+      (outline (polygon signal 0  1475 725  1475 -725  -1475 -725  -1475 725))
       (outline (path signal 120  -237.258 522.5  237.258 522.5))
       (outline (path signal 120  -237.258 -522.5  237.258 -522.5))
       (outline (path signal 100  -800 412.5  -800 -412.5  800 -412.5  800 412.5  -800 412.5))
@@ -703,14 +723,6 @@
       (outline (path signal 120  -711.252 910  711.252 910))
       (outline (path signal 120  -711.252 -910  711.252 -910))
       (outline (path signal 100  -1600 800  1600 800  1600 -800  -1600 -800  -1600 800))
-      (pin RoundRect[T]Pad_1150.000000x1800.000000_250.951000_um_0.000000_0 1 -1475 0)
-      (pin RoundRect[T]Pad_1150.000000x1800.000000_250.951000_um_0.000000_0 2 1475 0)
-    )
-    (image Capacitor_SMD:C_1206_3216Metric::1
-      (outline (polygon signal 0  -2295 -1145  -2295 1145  2295 1145  2295 -1145))
-      (outline (path signal 120  -711.252 910  711.252 910))
-      (outline (path signal 120  -711.252 -910  711.252 -910))
-      (outline (path signal 100  -1600 800  -1600 -800  1600 -800  1600 800  -1600 800))
       (pin RoundRect[T]Pad_1150.000000x1800.000000_250.951000_um_0.000000_0 1 -1475 0)
       (pin RoundRect[T]Pad_1150.000000x1800.000000_250.951000_um_0.000000_0 2 1475 0)
     )

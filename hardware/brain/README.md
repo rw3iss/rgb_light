@@ -29,8 +29,11 @@ GPIO map: [`../../docs/PINMAP.md`](../../docs/PINMAP.md).
 3. 21 BOM lines, 48 SMD parts. Fee-bearing extended parts (≈ $3 each per order): ESP32-C3-WROOM-02-N4 (C2934560) and
    USB-C (C165948). PCF8563T (C7440) and BAT54C (C37704) are JLC "preferred" parts (no loading fee); the 32.768 kHz
    crystal (C32346, 12.5 pF) is basic. All other parts are basic.
-4. The CPL rotations include JLC corrections (`JLC_ROTATIONS` in `tools/pcblib.py`). Still check U2–U4, J2, D1–D6, Y1 in
-   the placement preview, and check that the ESP32 antenna faces the board edge.
+4. The CPL rotation and position of every part come from JLC's own footprint for that LCSC part (`tools/jlc_fit.py`;
+   per-part result in `cpl-check.txt`). This corrected the USB-C (rotation 0, origin 1.57 mm in from the KiCad origin),
+   where the common rotation tables are wrong. Still look at the placement preview before you pay.
+   For hand-soldering, `fab/aqualight-brain-assembly-top.pdf` shows every reference (some are hidden on the silkscreen
+   where there is no free space).
 5. Hand-solder (`fab/aqualight-brain-hand-solder.csv`, the `Buy` column gives the LCSC code). These have no basic part at
    JLC and are easy to hand-solder, so they are not in the assembly order:
 

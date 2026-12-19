@@ -68,8 +68,12 @@ Per board folder (`driver/`, `brain/`): upload `fab/<board>-gerbers.zip` (2 laye
 HASL lead-free, any color) → enable **PCB Assembly**, Economic, **top side** → upload
 `fab/<board>-bom-jlcpcb.csv` and `fab/<board>-cpl-jlcpcb.csv` → check every part matched and
 **check rotations in the placement preview** (transistors, regulators, ICs, USB-C, ESP32) → order.
-The CPL files already apply JLC rotation corrections (`JLC_ROTATIONS` in `tools/pcblib.py`, from KiBot's JLCPCB table);
-the preview is the final check.
+The CPL files are fitted part by part to JLC's own footprints (`tools/jlc_fit.py` fetches the EasyEDA footprint for each
+LCSC code and matches pads by pin name or number; result per part in `<board>/cpl-check.txt`). The KiBot rotation table
+in `pcblib.py` is only a fallback when the lookup fails. `python3 tools/jlc_rotcheck.py` (KiCad Python) prints the fit
+next to the table. The preview is the final check.
+Silkscreen: `tidy_silk()` moves references off pads and other silkscreen (DRC silk checks are on and at 0); references
+with no free space are hidden and shown in `fab/<board>-assembly-top.pdf`.
 Then hand-solder the parts in `fab/<board>-hand-solder.csv`. The panel is a bare PCB (gerbers only).
 The bottom silkscreen has `JLCJLCJLCJLC` where JLCPCB may print its order number.
 

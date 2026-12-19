@@ -16,6 +16,8 @@ from collections import OrderedDict
 
 import pcbnew
 
+import jlc_fit
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from sexpr import parse, find, find_all  # noqa: E402
@@ -91,7 +93,7 @@ class Board:
                        "use_height_for_length_calcs": True, "min_microvia_diameter": 0.2, "min_microvia_drill": 0.1,
                        "min_via_annulus": 0.13}
         sev = ds.setdefault("rule_severities", {})
-        sev.update({"silk_overlap": "ignore", "silk_over_copper": "ignore", "silk_edge_clearance": "ignore",
+        sev.update({"silk_overlap": "warning", "silk_over_copper": "warning", "silk_edge_clearance": "ignore",
                     "text_height": "ignore", "lib_footprint_issues": "ignore", "lib_footprint_mismatch": "ignore",
                     "courtyards_overlap": "warning", "footprint_type_mismatch": "ignore",
                     "starved_thermal": "warning", "track_width": "error"})
@@ -298,9 +300,9 @@ def crt_box(fp):
     return c.BBox() if c.OutlineCount() else fp.GetBoundingBox(False)
 
 
-# JLCPCB placement-rotation corrections for KiCad library footprints (KiBot's JLCPCB table,
-# checked against JLC's placement preview by other projects). Footprints not listed use 0.
-# Always check the placement preview on the JLC order page before you pay.
+# Fallback JLCPCB rotation corrections (KiBot's JLCPCB table), used only when the EasyEDA footprint
+# lookup in jlc_fit.py fails or does not fit. The fit is per part and also corrects the origin offset
+# (it found the table wrong for this PCA9685 TSSOP and the HRO USB-C). Still check JLC's placement preview.
 JLC_ROTATIONS = [
     (r"^SOT-223", 180), (r"^SOT-23", 180), (r"^TSOT-23", 180), (r"^SOT-89", 180),
     (r"^TSSOP-", 270), (r"^HTSSOP-", 270), (r"^SSOP-", 270), (r"^SOIC-", 270), (r"^SO-", 270),
@@ -472,6 +474,83 @@ def prune(board, pads):
             return
 
 
+def _box(bb, grow=0.0):
+    g = mm(grow)
+    return (bb.GetLeft() - g, bb.GetTop() - g, bb.GetRight() + g, bb.GetBottom() + g)
+
+
+def _hit(a, others):
+    return any(a[0] < o[2] and a[2] > o[0] and a[1] < o[3] and a[3] > o[1] for o in others)
+
+
+def tidy_silk(board, W, H):
+    """Move reference designators that overlap pads, other silkscreen or the board edge to a free spot
+    next to their part (above, below, left, right); shrink to 0.8 mm, or hide them, when no spot is free.
+    Returns (moved, hidden) reference lists."""
+    obst = []
+    for fp in board.GetFootprints():
+        for p in fp.Pads():
+            if p.IsOnLayer(pcbnew.F_Cu) or p.IsOnLayer(pcbnew.F_Mask):
+                obst.append(_box(p.GetBoundingBox(), 0.15))
+        for g in fp.GraphicalItems():
+            if g.GetLayer() == pcbnew.F_SilkS and not isinstance(g, pcbnew.PCB_TEXT):
+                obst.append(_box(g.GetBoundingBox(), 0.1))
+        if fp.Value().IsVisible() and fp.Value().GetLayer() == pcbnew.F_SilkS:
+            obst.append(_box(fp.Value().GetBoundingBox(), 0.1))
+    edge = (mm(OX + 0.4), mm(OY + 0.4), mm(OX + W - 0.4), mm(OY + H - 0.4))
+    inside = lambda r: r[0] >= edge[0] and r[1] >= edge[1] and r[2] <= edge[2] and r[3] <= edge[3]
+    # board labels first: nudge a label off pads / part outlines (small steps, vertical first)
+    for d in board.GetDrawings():
+        if d.GetLayer() != pcbnew.F_SilkS:
+            continue
+        if isinstance(d, pcbnew.PCB_TEXT):
+            p0 = d.GetPosition()
+            for dx, dy in [(0, 0)] + [(0, k * s) for k in (0.5, 1.0, 1.5, 2.0, 2.5) for s in (1, -1)] + \
+                          [(k * s, 0) for k in (1.0, 2.0, 3.0) for s in (1, -1)]:
+                d.SetPosition(pcbnew.VECTOR2I(p0.x + mm(dx), p0.y + mm(dy)))
+                r = _box(d.GetBoundingBox(), 0.05)
+                if inside(r) and not _hit(r, obst):
+                    break
+            else:
+                d.SetPosition(p0)
+        obst.append(_box(d.GetBoundingBox(), 0.1))
+    moved, hidden = [], []
+    fps = sorted(board.GetFootprints(), key=lambda f: -f.GetBoundingBox().GetArea())
+    for fp in fps:
+        ref = fp.Reference()
+        if ref.GetLayer() != pcbnew.F_SilkS or fp.GetReference().startswith(("H", "#")):
+            continue
+        ref.SetVisible(True)
+        cur = _box(ref.GetBoundingBox(), 0.05)
+        if inside(cur) and not _hit(cur, obst):
+            obst.append(cur)
+            continue
+        cb = crt_box(fp)
+        cx, cy = (cb.GetLeft() + cb.GetRight()) / 2, (cb.GetTop() + cb.GetBottom()) / 2
+        done = False
+        for size in (1.0, 0.8):
+            ref.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size))); ref.SetTextThickness(mm(0.15 if size >= 1 else 0.12))
+            cands = []
+            for k in (0.75, 1.9, 3.1):
+                d = mm(size * k)
+                cands += [(0, (cx, cb.GetTop() - d)), (0, (cx, cb.GetBottom() + d)),
+                          (90, (cb.GetLeft() - d, cy)), (90, (cb.GetRight() + d, cy)),
+                          (0, (cb.GetLeft(), cb.GetTop() - d)), (0, (cb.GetRight(), cb.GetTop() - d)),
+                          (0, (cb.GetLeft(), cb.GetBottom() + d)), (0, (cb.GetRight(), cb.GetBottom() + d))]
+            for angle, (px, py) in cands:
+                ref.SetTextAngleDegrees(angle)
+                ref.SetPosition(pcbnew.VECTOR2I(int(px), int(py)))
+                r = _box(ref.GetBoundingBox(), 0.05)
+                if inside(r) and not _hit(r, obst):
+                    obst.append(r); moved.append(fp.GetReference()); done = True
+                    break
+            if done:
+                break
+        if not done:
+            ref.SetVisible(False); hidden.append(fp.GetReference())
+    return moved, hidden
+
+
 def finish(b, ses, silk=(), extra=None):
     """Import SES, stitch, prune, silkscreen, fields, fab origin, fill. `extra(board)` runs before the fill."""
     # SES import in a child process: after ImportSpecctraSES the SWIG wrappers of a later
@@ -487,6 +566,8 @@ def finish(b, ses, silk=(), extra=None):
     sync_fields(board, b.netfile)
     for args in silk:
         b.text(*args)
+    moved, hidden = tidy_silk(board, b.W, b.H)
+    print(f"silkscreen: moved {len(moved)} references, hid {len(hidden)}: {' '.join(hidden)}")
     print("stitching vias:", stitch(board, b.W, b.H, pads=pads))
     prune(board, pads)
     if extra:
@@ -529,7 +610,8 @@ def fab(b, renders=True, images_dir=None):
 
     board = load(b.pcb)
     org = board.GetDesignSettings().GetAuxOrigin()
-    cpl, bom, hand = [], OrderedDict(), OrderedDict()
+    cpl, bom, hand, cpl_log = [], OrderedDict(), OrderedDict(), []
+    names = jlc_fit.pin_names(b.netfile)
     key = lambda f: (f.GetReference().rstrip("0123456789"), int("0" + "".join(c for c in f.GetReference() if c.isdigit())))
     for fp in sorted(board.GetFootprints(), key=key):
         ref = fp.GetReference()
@@ -542,11 +624,30 @@ def fab(b, renders=True, images_dir=None):
             hand.setdefault((fp.GetValue(), fpname, get("MPN"), get("Buy")), []).append(ref)
             continue
         pos = fp.GetPosition()
-        cpl.append([ref, f"{(pos.x - org.x) / 1e6:.3f}mm", f"{-(pos.y - org.y) / 1e6:.3f}mm", "Top",
-                    f"{(fp.GetOrientationDegrees() + jlc_rotation(fpname)) % 360:.0f}"])
+        x, y = (pos.x - org.x) / 1e6, (pos.y - org.y) / 1e6
+        corr, how = jlc_rotation(fpname), "table"
+        try:
+            _, epads, enames = jlc_fit.easyeda(get("LCSC"))
+            f = jlc_fit.fit(jlc_fit.kicad_pads(fp), epads, names.get(ref), enames)
+        except Exception as e:  # offline: fall back to the table
+            f, how = None, f"table (EasyEDA lookup failed: {e})"
+        if jlc_fit.good(f):
+            corr, how = f[1], f"EasyEDA fit by {f[3]}, pad error {f[0]:.2f} mm"
+            dx, dy = jlc_fit.to_board(f[2], fp.GetOrientationDegrees())
+            x, y = x + dx, y + dy
+        elif f:
+            how = f"table (EasyEDA fit not clear: {f[0]:.2f} / {f[4]:.2f} mm)"
+        rot_out = (fp.GetOrientationDegrees() + corr) % 360
+        cpl.append([ref, f"{x:.3f}mm", f"{-y:.3f}mm", "Top", f"{rot_out:.0f}"])
+        cpl_log.append(f"{ref:<5} {get('LCSC'):<10} rot {rot_out:>3.0f}  {how}")
         bom.setdefault((fp.GetValue(), fpname, get("LCSC")), []).append(ref)
     with open(os.path.join(FAB, b.name + "-cpl-jlcpcb.csv"), "w", newline="") as f:
         w = csv.writer(f); w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]); w.writerows(cpl)
+    # assembly drawing for hand-soldering: every reference (F.Fab) + part outlines, top side
+    run("pcb", "export", "pdf", "--layers", "F.Fab,F.SilkS,Edge.Cuts", "--include-border-title",
+        "-o", os.path.join(FAB, b.name + "-assembly-top.pdf"), b.pcb)
+    with open(os.path.join(b.prj, "cpl-check.txt"), "w") as f:
+        f.write("JLC placement: rotation source per part (tools/jlc_fit.py)\n" + "\n".join(cpl_log) + "\n")
     with open(os.path.join(FAB, b.name + "-bom-jlcpcb.csv"), "w", newline="") as f:
         w = csv.writer(f); w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
         for (val, fpn, lcsc), refs in bom.items():

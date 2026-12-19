@@ -75,7 +75,8 @@ def build():
     fix("U3", 50.0, 27.0, 0)
     fix("U2", 30.0, 12.5, 0)
     fix("D1", 16.0, 26.3, 0)
-    keepouts = [(0, 28.0, 19.0, H), (14.0, ROW_B - 2.2, W, H)]   # power entry + MOSFET/terminal band
+    keepouts = [(0, 28.0, 19.0, H), (14.0, ROW_B - 4.0, W, H),     # power entry + labels/MOSFET/terminal band
+                (45.0, 6.0, 55.0, 8.0)]                              # 'ADDR: A0 A1' label
     b.place_small(placed, keepouts, hints={"C6": ("U1", "28"), "C7": ("U1", "28"), "C8": ("U3", "8"),
                                            "C2": ("F1", "2"), "C3": ("F1", "2"), "C4": ("U2", "3"), "C5": ("U2", "2")})
     b.outline()
@@ -114,7 +115,7 @@ def build():
 def finish():
     silk = [("AQUALIGHT DRIVER  rev A  -  12 V, 4 x RGBW", W / 2, 22.5, 1.0, pcbnew.B_SilkS),
             ("JLCJLCJLCJLC", W / 2, 25.0, 0.8, pcbnew.B_SilkS),
-            ("12V IN", 6.6, 38.2, 0.9), ("+  -", 6.6, H - 0.9, 0.8)]
+            ("+ 12V IN -", 6.6, 38.2, 0.9)]
     for k, x in enumerate(TERM_X):
         silk.append((f"STRIP {'ABCD'[k]}:  +  R  G  B  W", x, ROW_B - 3.3, 0.8))
     silk += [("BUS IN", 22.0, 8.9, 0.8), ("BUS OUT", 78.0, 8.9, 0.8), ("ADDR: A0 A1", 50.0, 7.0, 0.7)]
