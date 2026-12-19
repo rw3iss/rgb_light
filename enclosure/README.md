@@ -30,7 +30,7 @@ the tube).
 | Cut sheets | [images/cutsheet_48.png](images/cutsheet_48.png) · [images/cutsheet_24.png](images/cutsheet_24.png) |
 | Cut files (1:1 SVG with dimensions, DXF outlines in mm) | `cad/out/cutsheet_48.svg/.dxf`, `cad/out/cutsheet_24.svg/.dxf` |
 | Button cap (3D print) | `cad/out/button_cap.stl` |
-| **Minimal variant** (L-angle frame, plate on top, 1.45 in tall, cheaper and faster to build) | [minimal/README.md](minimal/README.md) |
+| **Minimal variant** (1.0 in tall, L-angle frame with a flat aluminum top, slide-in window, fewest parts) | [minimal/README.md](minimal/README.md) |
 
 ---
 
@@ -162,7 +162,7 @@ Window holes: 3/16 in, 1/4 in in from each long edge (8 / 10 / 18 holes). Plate 
 | Round sealed rocker switch, 20 mm hole, 20 A 12 V DC, IP65 | 1 | $7 |
 | ATM fuse (3 / 5 / 10 A) + spare | 2 | $2 |
 | 1/4-20 stainless eye bolt, 1 in shank, nut + washer (18/24: 2, 48: 3), optional | 2–3 | $6–9 |
-| M3 brass inserts for wood + M3 × 6 / × 12 nylon standoffs + M3 screws (kit) | 1 | $10 |
+| M3 brass inserts for wood + M3 × 6 nylon standoffs + 2 × M3 × 12 round 5 mm OD nylon standoffs (panel) + M3 screws (kit) | 1 | $10 |
 | Stainless screws: #6 × 5/8 pan, #6 × 3/4 flat, #6 × 1-1/4 flat, #10 × 1-1/2 pan; nylon washers | 1 assortment | $12 |
 | Closed-cell foam tape 1/16 × 3/8 in (EPDM or neoprene) | 1 roll | $7 |
 | Felt pads 1/16 in (under the bottom L's) | 1 pack | $4 |
@@ -208,7 +208,7 @@ Window holes: 3/16 in, 1/4 in in from each long edge (8 / 10 / 18 holes). Plate 
 | Required | Nice to have |
 |---|---|
 | Table saw **or** circular saw + straightedge (rips, 45° chamfer) | Router with a 45° chamfer bit |
-| Drill/driver; bits 1/8, 9/64, 5/32, 3/16, 17/64, 5/16, 3/8 in; 3/4 in Forstner; step bit to 13/16 in | Drill press |
+| Drill/driver; bits 1/8, 9/64, 5/32, 3/16, 7/32, 17/64, 3/8 in; 3/4 in Forstner; step bit to 13/16 in | Drill press |
 | Jigsaw (slots, bay opening) | Oscillating tool |
 | Hacksaw or miter saw with a non-ferrous blade; file; countersink | Belt sander for the aluminum ends |
 | Acrylic scoring knife, metal straightedge | |
@@ -225,7 +225,7 @@ The end is reachable from the side of the tank. The L-angles cover the bottom 1 
 top 1 in of each end, and leave exactly a **1/2 in band** (1.0–1.5 in above the bottom). The
 band holds one row of buttons and LEDs. A **1/8 × 1/2 in aluminum face bar** fills it flush
 with the L legs, so the whole end looks like one machined metal cap, and the L's need no
-cuts. The panel PCB (88 × 22 mm) sits behind the wood and the L legs. The brain is next to
+cuts. The panel PCB (rev C, 106 × 14 mm) sits behind the wood and the L legs. The brain is next to
 it, so the 8-pin cable is short.
 
 ![panel](images/hood_panel.png)
@@ -235,12 +235,12 @@ it, so the 8-pin cable is short.
 | Face bar | Buttons: 1/4 in holes. LEDs: 6 × 3 mm slots. M3 countersunk screws at both ends |
 | Caps | 6 mm round, 4 mm long (`cad/out/button_cap.stl`, PETG, or 6 mm acrylic rod), 0.8 mm proud |
 | Membrane | 0.5 mm clear silicone strip, 6 × 1/2 in, bonded to the back of the bar with neutral-cure silicone around (not over) the holes. Seals all 8 holes; the caps are glued to it with a dot of silicone |
-| Right end panel | On a line 1.125 in above its bottom edge: 4 × 3/8 in (switch bodies), 2 × 1/4 in (LEDs), 2 × 5/16 in (standoffs) |
-| Standoffs | M3 × 12 mm F-F nylon + ~1 mm washer: membrane to PCB face = 13.0 mm (plunger height) |
+| Right end panel | On a line 1.125 in above its bottom edge: 4 × 3/8 in (switch bodies), 2 × 1/4 in (LEDs), 2 × 7/32 in (standoffs; 1.5 mm of wood stays between a standoff hole and the next switch hole) |
+| Standoffs | M3 × 12 mm F-F nylon, **round, 5 mm OD** (a 5.5 mm hex needs a bigger hole) + ~1 mm washer: membrane to PCB face = 13.0 mm (plunger height) |
 | PCB | Component side out. JST XH 8 on the back, cable to brain J5 |
 
-Hole centers (from the hood front face): buttons 1.740, 2.252, 2.764, 3.276 in; LEDs 3.748,
-4.102 in; M3 1.409, 4.591 in. Legend: black vinyl letters on the top L-angle leg, just above
+Hole centers (from the hood front face, 6 in hood, panel rev C): buttons 1.386, 1.898, 2.409, 2.921 in;
+LEDs 3.394, 3.748 in; M3 1.031, 4.969 in. Legend: black vinyl letters on the top L-angle leg, just above
 each hole (POWER, MODE, +, −, STATUS, NET). For an engraved look, have the face bar laser-
 marked instead and put the letters between the holes in 2 mm type.
 
@@ -477,4 +477,4 @@ openscad -o out/cutsheet_18.dxf -D 'L_in=18' -D 'view="cutdxf"' hood.scad
 
 Needs OpenSCAD 2021.01+, ImageMagick (`magick`) and `rsvg-convert`. Board outlines: driver
 100 × 50 mm (M3 3.5 mm in), brain 64 × 58 mm (M3 3.6 mm in, antenna on a 64 mm edge),
-panel 88 × 22 mm (`hardware/panel/README.md`).
+panel 106 × 14 mm, rev C (`hardware/panel/README.md`).

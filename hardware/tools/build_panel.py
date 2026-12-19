@@ -1,5 +1,5 @@
 """
-Front panel PCB (88 x 22 mm, 2 layers, hand-soldered): buttons + LEDs on the front,
+Front panel PCB rev C (106 x 14 mm, 2 layers, hand-soldered): buttons + LEDs on the front,
 JST XH 8 connector + resistors on the back.
 
 Run with KiCad's Python:  /usr/bin/python3 build_panel.py [--no-route] [--finish-only] [--fab]
@@ -11,7 +11,7 @@ import pcbnew
 import pcblib as L
 from pcblib import place_center
 
-W, H = 88.0, 22.0
+W, H = 106.0, 14.0
 CLASSES = [("Default", 0.3, 0.25, 0.8, 0.4), ("Power", 0.5, 0.25, 0.8, 0.4)]
 PATTERNS = [("Power", p) for p in ("GND", "+3V3")]
 RAILS = {"GND", "+3V3"}
@@ -36,10 +36,10 @@ def build():
     for i, x in enumerate(BTN_X):
         fix(f"SW{i + 1}", x, ROW_Y)
     fix("D1", 63.0, ROW_Y); fix("D2", 72.0, ROW_Y)
-    fix("H1", 3.6, ROW_Y); fix("H2", W - 3.6, ROW_Y)
-    fix("J1", 40.0, 17.0, 0, back=True)
-    for ref, x in (("R1", 63.0), ("R2", 72.0), ("C1", 20.0)):
-        fix(ref, x, 17.0, 0, back=True)
+    fix("H1", 3.0, ROW_Y); fix("H2", W - 3.0, ROW_Y)
+    fix("J1", 88.0, ROW_Y, 0, back=True)
+    for ref, x in (("R1", 63.0), ("R2", 72.0), ("C1", 18.5)):
+        fix(ref, x, 11.5, 0, back=True)
     b.outline()
     b.zone("GND", pcbnew.B_Cu, b.full_rect())
     b.zone("GND", pcbnew.F_Cu, b.full_rect())
@@ -49,7 +49,7 @@ def build():
 def finish():
     silk = [(name, x, ROW_Y - 5.3, 0.9) for name, x in zip(["POWER", "MODE", "UP +", "DOWN -"], BTN_X)]
     silk += [("STATUS", 63.0, ROW_Y - 5.3, 0.8), ("NET", 72.0, ROW_Y - 5.3, 0.8),
-             ("AQUALIGHT PANEL rev B - TO BRAIN J5", W / 2, 12.0, 0.9, pcbnew.B_SilkS)]
+             ("AQUALIGHT PANEL rev C - TO BRAIN J5", 40.0, 12.2, 0.9, pcbnew.B_SilkS)]
     L.finish(b, b.ses, silk)
     L.drc(b)
 

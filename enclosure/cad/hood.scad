@@ -95,12 +95,15 @@ DR_X1 = BR_X0 - 0.35 * IN;  DR_X0 = DR_X1 - 100;  // driver 100 x 50 mm, termina
 DR_Y1 = W - T - 1.0 * IN;   DR_Y0 = DR_Y1 - 50;
 BR_HOLES = [[3.6, 3.6], [64 - 3.6, 3.6], [3.6, 58 - 3.6], [64 - 3.6, 58 - 3.6]];
 DR_HOLES = [[3.5, 3.5], [100 - 3.5, 3.5], [3.5, 50 - 3.5], [100 - 3.5, 50 - 3.5]];
-// panel PCB 88 x 22 mm, behind the right end band; PCB x -> +y, PCB y (down from top edge) -> -z
-PNL_Y0  = W / 2 - 44;
+// panel PCB rev C 106 x 14 mm, behind the right end band; PCB x -> +y, PCB y (down from top edge) -> -z
+PNL_W   = 106;  PNL_H = 14;                  // PCB size (row 7 mm below the top edge)
+PNL_Y0  = W / 2 - PNL_W / 2;
 PCB_FX  = L - TA - 0.5 - 13;                 // component face (plunger tips touch the membrane)
 PNL_BTN = [12, 25, 38, 51];
 PNL_LED = [63, 72];
-PNL_HOLE = [3.6, 84.4];
+PNL_HOLE = [3.0, PNL_W - 3.0];
+SO_HOLE = 7 / 32 * IN;                       // wood hole for the 5 mm OD round panel standoffs (>= 1 mm web to the 3/8 in switch holes)
+PNL_J1  = 88;                                // JST XH 8 (back side) center x on the PCB
 PNL_BTN_NAME = ["POWER", "MODE", "+", "\u2212"];
 PNL_LED_NAME = ["STATUS", "NET"];
 function pz(ly) = ROW_Z + 7 - ly;            // PCB local y -> z
@@ -171,7 +174,7 @@ module end_panel(right) {
     if (right) {
       for (b = PNL_BTN) translate([x0 - 1, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 0.375 * IN, h = T + 2, $fn = 32);
       for (b = PNL_LED) translate([x0 - 1, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 0.25 * IN, h = T + 2, $fn = 32);
-      for (b = PNL_HOLE) translate([x0 - 1, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 0.3125 * IN, h = T + 2, $fn = 32);
+      for (b = PNL_HOLE) translate([x0 - 1, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = SO_HOLE, h = T + 2, $fn = 32);
     }
   }
 }
@@ -350,16 +353,16 @@ module brain() {
 
 module panel_pcb() {
   // board, switches (bodies on the front face), LEDs, JST on the back, standoffs to the face bar
-  color([0.22, 0.30, 0.14]) translate([PCB_FX - 1.6, PNL_Y0, pz(22)]) cube([1.6, 88, 22]);
+  color([0.22, 0.30, 0.14]) translate([PCB_FX - 1.6, PNL_Y0, pz(PNL_H)]) cube([1.6, PNL_W, PNL_H]);
   for (b = PNL_BTN) {
     color([0.80, 0.80, 0.80]) translate([PCB_FX, PNL_Y0 + b - 3, ROW_Z - 3]) cube([3.5, 6, 6]);
     color([0.12, 0.12, 0.12]) translate([PCB_FX + 3.5, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 3.5, h = L - TA - 0.5 - PCB_FX - 3.5, $fn = 16);
     color([0.12, 0.12, 0.12]) translate([L - TA - 0.5, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 6, h = TA + 1.3, $fn = 32); // cap
   }
   for (k = [0 : 1]) color(k == 0 ? [0.2, 1.0, 0.35] : [0.25, 0.55, 1.0]) translate([PCB_FX, PNL_Y0 + PNL_LED[k] - 2.5, ROW_Z - 1]) cube([0.8, 5, 2]);
-  color([0.95, 0.95, 0.92]) translate([PCB_FX - 1.6 - 9, PNL_Y0 + 40 - 11, pz(17) - 3]) cube([9, 22, 6]);
-  color([0.85, 0.85, 0.80]) for (h = PNL_HOLE) translate([PCB_FX, PNL_Y0 + h, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 5.5, h = L - TA - 0.5 - PCB_FX, $fn = 6);
-  color([0.88, 0.92, 0.95, 0.6]) translate([L - TA - 0.5, PNL_Y0 - 4, ROW_Z - 6]) cube([0.5, 96, 12]);   // silicone membrane
+  color([0.95, 0.95, 0.92]) translate([PCB_FX - 1.6 - 9, PNL_Y0 + PNL_J1 - 11.25, ROW_Z - 3]) cube([9, 22.5, 6]);
+  color([0.85, 0.85, 0.80]) for (h = PNL_HOLE) translate([PCB_FX, PNL_Y0 + h, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 5, h = L - TA - 0.5 - PCB_FX, $fn = 24);
+  color([0.88, 0.92, 0.95, 0.6]) translate([L - TA - 0.5, PNL_Y0 - 4, ROW_Z - 6]) cube([0.5, PNL_W + 8, 12]);   // silicone membrane
 }
 
 module power_bay() {
@@ -395,8 +398,8 @@ module cabling() {
   color([0.10, 0.10, 0.10]) wpath([[GX_X, W - T - PLATE_T - 14, BAY_ZC - 3], [DR_X0 + 10, DR_Y1 + 8, BOARD_Z0 - 8]], 2.6);
   // bus cable driver <-> brain, panel cable brain <-> panel
   color([0.95, 0.80, 0.20]) wpath([[DR_X0 + 68, DR_Y0 + 7, BOARD_Z0 - 9], [BR_X0 + 12, BR_Y0 + 6, BOARD_Z0 - 9]], 2.2);
-  color([0.60, 0.40, 0.90]) wpath([[BR_X0 + 36, BR_Y0 + 6, BOARD_Z0 - 9], [BR_X1 + 8, W / 2, pz(17) + 2],
-                                   [PCB_FX - 11, PNL_Y0 + 40, pz(17)]], 2.2);
+  color([0.60, 0.40, 0.90]) wpath([[BR_X0 + 36, BR_Y0 + 6, BOARD_Z0 - 9], [BR_X1 + 8, W / 2, ROW_Z + 2],
+                                   [PCB_FX - 11, PNL_Y0 + PNL_J1, ROW_Z]], 2.2);
 }
 
 module electronics() { driver(); brain(); panel_pcb(); power_bay(); cabling(); }
@@ -630,7 +633,7 @@ module end_2d(right) {   // outside face; front edge at the left
     if (right) {
       for (b = PNL_BTN) translate([PNL_Y0 + b - T, ROW_Z - Z_WOOD]) circle(d = 0.375 * IN, $fn = 32);
       for (b = PNL_LED) translate([PNL_Y0 + b - T, ROW_Z - Z_WOOD]) circle(d = 0.25 * IN, $fn = 32);
-      for (b = PNL_HOLE) translate([PNL_Y0 + b - T, ROW_Z - Z_WOOD]) circle(d = 0.3125 * IN, $fn = 32);
+      for (b = PNL_HOLE) translate([PNL_Y0 + b - T, ROW_Z - Z_WOOD]) circle(d = SO_HOLE, $fn = 32);
     }
   }
 }

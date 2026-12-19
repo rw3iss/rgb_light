@@ -15,7 +15,7 @@ OUT = os.path.join(HERE, "out")
 SCAD = os.path.join(HERE, "hood_min.scad")
 IN = 25.4
 W = 6.0 * IN
-H = 1.5 * IN
+H = 1.0 * IN
 BG = "#f8f8f8"
 
 
@@ -66,23 +66,24 @@ def main(want):
     L = 48
     Lm = L * IN
     if "section" in want:
-        run(p("min_section.png"), "section", L, [Lm / 2, W / 2 + 10, 6, 90, 0, 90, 600], size=(2400, 1350), ortho=True)
+        run(p("min_section.png"), "section", L, [Lm / 2, W / 2 + 10, 0, 90, 0, 90, 600], size=(2400, 1350), ortho=True)
     if "end" in want:
         run(p("min_end.png"), "end", L, [Lm / 2, W / 2, 10, 90, 0, 90, 480], size=(2400, 1200), ortho=True)
     if "corner" in want:
-        run(p("min_corner.png"), "corner", L, [2.0 * IN, 1.6 * IN, 5, 50, 0, 225, 300], size=(1800, 1200),
-            extra=("-D", "show_elec=false"))
-        title(p("min_corner.png"), "Left-front corner, top removed: notched end flange and brackets")
+        run(p("min_corner.png"), "corner", L, [0.5 * IN, 2.0 * IN, 5, 60, 0, 230, 420], size=(1800, 1200),
+            extra=("-D", "show_elec=false", "-D", "show_hooks=false"))
+        title(p("min_corner.png"), "Left end: end L off (2 screws), window slides out of the channels")
     if "panel" in want:
         run(p("min_panel.png"), "panel", L, [Lm, W / 2, 12, 90, 0, 90, 300], size=(2000, 1000), ortho=True, extra=("-D", "show_hooks=false"))
     if "top" in want:
         run(p("min_top.png"), "top", L, [Lm / 2, W / 2, 60, 0, 0, 0, 700], size=(3000, 560), ortho=True)
     if "bottom" in want:
         run(p("min48_bottom.png"), "bottom", L, [Lm / 2, W / 2, -10, 180, 0, 0, 700], size=(3000, 620), ortho=True)
+        run(p("min24_bottom.png"), "bottom", 24, [12 * IN, W / 2 + 10, -10, 180, 0, 0, 560], size=(2400, 900), ortho=True)
     if "rear" in want:
         run(p("min_rear.png"), "rear", L, [Lm / 2, W, 20, 90, 0, 180, 700], size=(3000, 480), ortho=True, extra=("-D", "show_hooks=false"))
     if "elec" in want:
-        run(p("min_electronics.png"), "elec", L, [Lm / 2 + 12, W / 2 + 5, 30, 0, 0, 0, 520], size=(2000, 1100), ortho=True)
+        run(p("min_electronics.png"), "elec", L, [Lm / 2, W / 2 + 5, -10, 180, 0, 0, 560], size=(2000, 1300), ortho=True)
     if "cap" in want:
         run(os.path.join(OUT, "button_cap.stl"), "cap", L, [0, 0, 0, 0, 0, 0, 1])
     if "cutsheet" in want:

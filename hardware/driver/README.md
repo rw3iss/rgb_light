@@ -49,6 +49,10 @@
 | F1 | Keystone 3568 mini blade fuse holder + ATM fuse (10 A for 4 × 48 in; see scaling doc) |
 | C1 | 470 µF 25 V low-ESR electrolytic, 10 mm, 5 mm pitch |
 
+**Very low hoods (the minimal hood):** F1's mini-blade holder is about 16 mm tall with the fuse in it and may not fit.
+Then solder a wire link (or 1.0 mm tinned copper wire) into F1's pads instead, and put an inline ATM fuse holder
+with the same fuse rating in the 12 V input cable, outside the hood.
+
 ## Files
 
 `aqualight-driver.kicad_pro/.kicad_sch/.kicad_pcb` (source of truth), `aqualight-driver.pdf` (schematic),
