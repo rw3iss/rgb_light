@@ -1,0 +1,204 @@
+// AquaLight core data model — mirrors app/shared/src/protocol.ts.
+// Pure C++ (no Arduino). Field names follow the wire protocol.
+#pragma once
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace aq {
+
+constexpr int PROTOCOL_VERSION = 1;
+constexpr uint16_t UDP_DISCOVERY_PORT = 41234;
+constexpr const char *UDP_DISCOVERY_PROBE = "AQUALIGHT?";
+constexpr const char *MDNS_SERVICE = "_aqualight";
+constexpr int MAX_MODULES = 4;
+constexpr int CHANNELS_PER_MODULE = 16;
+constexpr int MAX_CHANNELS = MAX_MODULES * CHANNELS_PER_MODULE;
+constexpr int MAX_STRIPS = 16;
+constexpr int MAX_KEYS_PER_STRIP = 48;
+constexpr int MAX_EFFECT_WINDOWS = 16;
+constexpr int MAX_SCENES = 8;
+constexpr int DAY = 86400;
+
+// ---------------------------------------------------------------- colors
+/** Linear-light color, channels 0..1. `ww` = warm white (RGBWW strips only, 0 otherwise). */
+struct Color {
+	float r = 0, g = 0, b = 0, w = 0, ww = 0;
+};
+
+inline Color makeColor(double r = 0, double g = 0, double b = 0, double w = 0, double ww = 0) {
+	Color c;
+	c.r = (float)r;
+	c.g = (float)g;
+	c.b = (float)b;
+	c.w = (float)w;
+	c.ww = (float)ww;
+	return c;
+}
+
+// ---------------------------------------------------------------- strips
+enum class StripType : uint8_t { White, Rgb, Rgbw, Rgbww };
+
+/** Number of physical channels per strip type (STRIP_CHANNELS[type].length). */
+inline int stripChannelCount(StripType t) {
+	switch (t) {
+	case StripType::White: return 1;
+	case StripType::Rgb: return 3;
+	case StripType::Rgbw: return 4;
+	case StripType::Rgbww: return 5;
+	}
+	return 0;
+}
+
+struct StripConfig {
+	int id = 0;
+	std::string name;
+	StripType type = StripType::Rgbw;
+	bool enabled = true;
+	std::vector<int> channels;      // global PWM channel per strip channel
+	float lengthIn = 48;
+	float ledsPerIn = 1;
+	std::vector<float> fullCurrentA; // amps at 100 % duty, same order as channels
+	float maxDuty = 1;
+	int position = -1; // physical mounting order, 0 = front (UI only); -1 = not set, normalized to id order
+};
+
+struct DeviceConfig {
+	std::string name = "AquaLight";
+	std::vector<StripConfig> strips;
+	uint32_t tickMs = 1000;
+	uint32_t frameHz = 50;
+	float gamma = 2.2f;
+	uint32_t pwmHz = 1500;
+	uint32_t i2cHz = 400000;
+	float supplyV = 12;
+	float powerBudgetW = 0;
+	float thermalDerateC = 70;
+	std::string tz = "UTC0";
+	std::string ntpServer = "pool.ntp.org";
+};
+
+// ---------------------------------------------------------------- schedule
+enum class Ease : uint8_t { Linear, Smooth, Step };
+
+struct Keyframe {
+	int32_t t = 0; // seconds after local midnight
+	Color c;
+	float i = 1;
+	Ease ease = Ease::Smooth;
+};
+
+struct StripTimeline {
+	int strip = 0;
+	std::vector<Keyframe> keys; // sorted by t
+};
+
+enum class EffectType : uint8_t { None, Shimmer, Caustics, Clouds, Storm, Breathe, HueDrift, Twinkle };
+
+/** Effect parameters. Kept in double: the phase math multiplies by large clock values. */
+struct EffectParams {
+	EffectType type = EffectType::None;
+	double level = 0;
+	double hueVar = 0;
+	double speed = 1;
+	double outerPeriodS = 60;
+	double innerPeriodS = 4;
+	double outerDepth = 0.5;
+	double innerDepth = 0.5;
+	uint32_t seed = 1;
+};
+
+struct EffectWindow {
+	int32_t from = 0;
+	int32_t to = 0;
+	double fadeS = 0;
+	std::vector<int> strips; // empty = all strips
+	EffectParams effect;
+};
+
+struct Schedule {
+	int version = 1;
+	std::string name = "Schedule";
+	uint32_t transitionMs = 2000;
+	std::vector<StripTimeline> timelines;
+	std::vector<EffectWindow> effects;
+};
+
+// ---------------------------------------------------------------- runtime state
+enum class Mode : uint8_t { Off, Static, Schedule, Preview };
+
+struct StaticStrip {
+	int strip = 0;
+	Color c;
+	float i = 1;
+};
+
+/** A stored static look the front-panel MODE button steps through. */
+struct Scene {
+	std::string name;
+	std::vector<StaticStrip> strips;
+	EffectParams effect;
+};
+
+/** Who made the last change (DeviceState.lastChange). */
+enum class ChangeSource : uint8_t { Boot, App, Panel };
+
+struct PreviewRequest {
+	double tod = 0;
+	double speed = 1;
+	double timeoutS = 0;
+};
+
+struct PreviewState {
+	PreviewRequest req;
+	double simTod = 0;
+	double startedMs = 0;
+	Mode prevMode = Mode::Schedule;
+};
+
+/** Partial update (POST /api/state, WS / BLE "state" op, buttons). */
+struct StatePatch {
+	bool hasPower = false;
+	bool power = false;
+	bool hasMode = false;
+	Mode mode = Mode::Schedule;
+	bool hasMaster = false;
+	double master = 1;
+	bool hasEffectsEnabled = false;
+	bool effectsEnabled = true;
+	bool hasEffectsLevel = false;
+	double effectsLevel = 1;
+	bool hasStatic = false;
+	std::vector<StaticStrip> statics;
+	bool hasStaticEffect = false;
+	EffectParams staticEffect;
+	bool hasScene = false; // select a stored scene (applied by the controller, not the engine)
+	int scene = 0;
+	bool hasPreview = false;  // key present
+	bool previewNull = false; // ... and set to null
+	PreviewRequest preview;
+};
+
+enum class TimeSource : uint8_t { None, Rtc, Ntp, Api };
+
+struct TimeInfo {
+	int64_t epoch = 0;
+	std::string tz = "UTC0";
+	int32_t tod = 0;
+	bool valid = false;
+	TimeSource source = TimeSource::None;
+};
+
+struct ModuleInfo {
+	int index = 0;
+	bool present = false;
+	bool hasTemp = false;
+	float tempC = 0;
+	int addr() const { return 0x40 + index; }
+};
+
+/** Time-of-day the schedule uses while the clock is not set. */
+constexpr int32_t FALLBACK_TOD = 12 * 3600;
+
+} // namespace aq

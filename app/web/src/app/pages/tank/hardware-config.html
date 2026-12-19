@@ -1,0 +1,124 @@
+@let c = cfg();
+@let l = load();
+<section class="panel">
+	<div class="panel-title">
+		Hardware
+		<span class="spacer"></span>
+		@if (dirty()) {
+			<span class="chip warn">Unsaved</span>
+			<button class="btn small ghost" type="button" (click)="revert()">Revert</button>
+		}
+		<button class="btn small primary" type="button" [disabled]="!dirty() || busy()" (click)="submit()">{{ busy() ? 'Saving…' : 'Save config' }}</button>
+	</div>
+
+	<div class="board">
+		<label class="field">Panel name<input type="text" [value]="c.name" (change)="setBoard('name', $any($event.target).value)" /></label>
+		<label class="field">Supply (V)<input type="number" min="5" max="24" step="0.5" [value]="c.supplyV" (change)="setBoard('supplyV', num($event))" /></label>
+		<label class="field">Power budget (W, 0 = none)<input type="number" min="0" step="5" [value]="c.powerBudgetW" (change)="setBoard('powerBudgetW', num($event))" /></label>
+		<label class="field">Gamma<input type="number" min="1" max="3" step="0.1" [value]="c.gamma" (change)="setBoard('gamma', num($event))" /></label>
+		<label class="field">PWM (Hz)<input type="number" min="24" max="1526" step="1" [value]="c.pwmHz" (change)="setBoard('pwmHz', num($event))" /></label>
+		<label class="field"
+			>I²C clock
+			<select (change)="setBoard('i2cHz', num($event))">
+				<option [value]="100000" [selected]="c.i2cHz === 100000">100 kHz (long cable)</option>
+				<option [value]="400000" [selected]="c.i2cHz === 400000">400 kHz</option>
+			</select>
+		</label>
+	</div>
+
+	<div class="load" [class.over]="l.overFuse">
+		<div class="row">
+			<strong>Worst-case load</strong>
+			<span class="spacer"></span>
+			<span class="mono">{{ fmtA(l.totalA) }} A · {{ l.totalW.toFixed(0) }} W</span>
+			<span class="faint">/ {{ fuse }} A fuse</span>
+		</div>
+		<div class="meter" role="meter" aria-label="Board current vs fuse" [attr.aria-valuenow]="l.totalA" aria-valuemin="0" [attr.aria-valuemax]="fuse">
+			<span [style.width.%]="loadPct()"></span>
+		</div>
+		@if (l.overFuse) {
+			<p class="danger-text">Total current exceeds the {{ fuse }} A board fuse. Lower maxDuty, shorten strips or set a power budget.</p>
+		}
+		@if (l.overBudget) {
+			<p class="warn-text">Above the {{ c.powerBudgetW }} W budget — the brain will scale all outputs down together.</p>
+		}
+		@if (l.conflicts.length) {
+			<p class="danger-text">Channels used by more than one strip: {{ l.conflicts.join(', ') }}</p>
+		}
+	</div>
+
+	<div class="table" role="table" aria-label="Strips">
+		<div class="tr th" role="row">
+			<span role="columnheader" title="Front (viewer side) to back">Order</span><span role="columnheader">On</span><span role="columnheader">Name</span><span role="columnheader">Type</span><span role="columnheader">Channels</span>
+			<span role="columnheader">Length</span><span role="columnheader">LED/in</span><span role="columnheader">Max duty</span><span role="columnheader">Load</span><span></span>
+		</div>
+		@for (row of rows(); track row.s.id; let first = $first, last = $last) {
+			@let s = row.s;
+			@let i = row.i;
+			@let sl = row.load;
+			<div
+				class="tr"
+				role="row"
+				[class.off]="!s.enabled"
+				[class.drop]="dropId() === s.id && dragId() !== s.id"
+				(dragover)="onDragOver($event, s.id)"
+				(drop)="onDrop($event, s.id)"
+			>
+				<div class="order">
+					<span class="grip" draggable="true" title="Drag to change the front-to-back order" aria-hidden="true" (dragstart)="onDragStart($event, s.id)" (dragend)="onDragEnd()">⠿</span>
+					<span class="arrows">
+						<button type="button" class="btn ghost small icon" [disabled]="first" (click)="move(s.id, -1)" [attr.aria-label]="'Move ' + s.name + ' toward the front'">▲</button>
+						<button type="button" class="btn ghost small icon" [disabled]="last" (click)="move(s.id, 1)" [attr.aria-label]="'Move ' + s.name + ' toward the back'">▼</button>
+					</span>
+				</div>
+				<label class="switch"><input type="checkbox" [checked]="s.enabled" (change)="setStrip(i, { enabled: $any($event.target).checked })" [attr.aria-label]="'Enable ' + s.name" /><span></span></label>
+				<input type="text" [value]="s.name" (change)="setStrip(i, { name: $any($event.target).value })" aria-label="Strip name" />
+				<select (change)="setType(i, $any($event.target).value)" aria-label="Strip type">
+					@for (t of types; track t) {
+						<option [value]="t" [selected]="s.type === t">{{ t }}</option>
+					}
+				</select>
+				<div class="chs">
+					<input type="text" class="mono" [value]="s.channels.join(', ')" (change)="setChannels(i, $any($event.target).value)" aria-label="PWM channels" />
+					<span class="faint tiny"><strong class="conn">{{ conn(s) }}</strong> · {{ s.channels.map(label).join(' ') }}</span>
+				</div>
+				<div class="len">
+					<input type="number" min="1" max="120" [value]="s.lengthIn" (change)="setStrip(i, { lengthIn: num($event) })" aria-label="Length in inches" list="al-lengths" /><span class="faint">in</span>
+				</div>
+				<select (change)="setStrip(i, { ledsPerIn: num($event) })" aria-label="LEDs per inch">
+					<option [value]="0.5" [selected]="s.ledsPerIn === 0.5">0.5 (20/m)</option>
+					<option [value]="1" [selected]="s.ledsPerIn === 1">1 (39/m)</option>
+					<option [value]="1.5" [selected]="s.ledsPerIn === 1.5">1.5 (60/m)</option>
+					<option [value]="2" [selected]="s.ledsPerIn === 2">2 (79/m)</option>
+					<option [value]="3" [selected]="s.ledsPerIn === 3">3 (120/m)</option>
+				</select>
+				<div class="duty">
+					<input type="range" min="0.1" max="1" step="0.05" [value]="s.maxDuty" (input)="setStrip(i, { maxDuty: num($event) })" aria-label="Max duty" />
+					<span class="mono tiny">{{ (s.maxDuty * 100).toFixed(0) }}%</span>
+				</div>
+				<div class="ld mono">
+					<span [class.danger-text]="sl.overChannels.length">{{ fmtA(sl.totalA) }} A</span>
+					<span class="faint tiny">{{ sl.watts.toFixed(0) }} W max · now {{ fmtA(liveA().get(s.id) ?? 0) }} A</span>
+					<span class="tiny per">
+						@for (a of sl.channelA; track $index) {
+							<span [class.danger-text]="a > chLimit" [title]="label(s.channels[$index]) + ': ' + fmtA(a) + ' A'">{{ fmtA(a) }}</span>
+						}
+					</span>
+				</div>
+				<button class="btn small ghost icon" type="button" (click)="removeStrip(i)" [attr.aria-label]="'Remove ' + s.name">✕</button>
+			</div>
+			@if (sl.overChannels.length) {
+				<p class="danger-text tiny row-warn">{{ s.name }}: channel{{ sl.overChannels.length > 1 ? 's' : '' }} {{ sl.overChannels.map(label).join(', ') }} above {{ chLimit }} A — lower max duty or split the strip.</p>
+			}
+		}
+	</div>
+	<datalist id="al-lengths">
+		@for (n of lengths; track n) {
+			<option [value]="n"></option>
+		}
+	</datalist>
+	<div class="row">
+		<button class="btn small" type="button" (click)="addStrip()" [disabled]="c.strips.length >= maxStrips">+ Add strip</button>
+		<span class="faint tiny">Rows run front (viewer side) to back; drag ⠿ or use ▲▼ to match how the strips are mounted. All 4 connectors are universal 5-pin (+12 V, R, G, B, W): any strip type fits any connector; white-only strips use +12 V and W. Current per channel is estimated for 12 V strips (3 LEDs per group, 20 mA per group). Change length or LED density to update it.</span>
+	</div>
+</section>

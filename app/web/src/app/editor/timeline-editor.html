@@ -1,0 +1,151 @@
+<div class="tl-layout">
+<div class="tl-main panel">
+	<div class="tl-head">
+		<div class="panel-title">Day timeline</div>
+		<span class="chip mono" aria-live="polite">Playhead {{ fmt(tod()) }}</span>
+		<span class="spacer"></span>
+		<label class="row tl-fx">
+			<span class="switch"><input type="checkbox" [checked]="showFx()" (change)="showFx.set(!showFx())" aria-label="Show effects in gradients" /><span></span></span>
+			Effects in preview
+		</label>
+		<button type="button" class="btn small" (click)="addKeyAtPlayhead()">+ Key at playhead</button>
+		<button type="button" class="btn small" (click)="addEffectWindow()">+ Effect window</button>
+	</div>
+
+	<div class="tl-grid">
+		<div class="tl-label tl-corner faint">Strip</div>
+		<div
+			class="tl-ruler"
+			role="slider"
+			tabindex="0"
+			aria-label="Playhead time of day"
+			[attr.aria-valuemin]="0"
+			[attr.aria-valuemax]="day - 1"
+			[attr.aria-valuenow]="tod()"
+			[attr.aria-valuetext]="fmt(tod())"
+			(pointerdown)="onRulerDown($event)"
+			(keydown.arrowleft)="tod.set((tod() - 900 + day) % day)"
+			(keydown.arrowright)="tod.set((tod() + 900) % day)"
+		>
+			@for (h of hours; track h) {
+				<span class="tl-hour" [class.major]="h % 3 === 0" [style.left.%]="(h / 24) * 100">
+					@if (h % 2 === 0 && h < 24) {
+						<em>{{ h < 10 ? '0' + h : h }}</em>
+					}
+				</span>
+			}
+		</div>
+
+		@for (row of rows(); track row.strip.id) {
+			<div
+				class="tl-label"
+				[class.tl-drop]="dropStrip() === row.strip.id && dragStrip() !== row.strip.id"
+				(dragover)="onRowDragOver($event, row.strip.id)"
+				(drop)="onRowDrop($event, row.strip.id)"
+			>
+				<div class="tl-name-row">
+					<span
+						class="tl-grip"
+						draggable="true"
+						title="Drag to change the front-to-back order"
+						aria-hidden="true"
+						(dragstart)="onRowDragStart($event, row.strip.id)"
+						(dragend)="onRowDragEnd()"
+						>⠿</span
+					>
+					<span class="tl-name" [title]="row.strip.name">{{ row.strip.name }}</span>
+				</div>
+				<div class="tl-meta">
+					<span class="chip">{{ row.strip.type }}</span>
+					<span class="faint tl-conn">{{ conn(row.strip) }}</span>
+					<span class="tl-move">
+						<button type="button" class="btn ghost small icon" [disabled]="$first" (click)="moveStrip(row.strip.id, -1)" [attr.aria-label]="'Move ' + row.strip.name + ' toward the front'">▲</button>
+						<button type="button" class="btn ghost small icon" [disabled]="$last" (click)="moveStrip(row.strip.id, 1)" [attr.aria-label]="'Move ' + row.strip.name + ' toward the back'">▼</button>
+					</span>
+				</div>
+			</div>
+			<div class="tl-track" (dragover)="onRowDragOver($event, row.strip.id)" (drop)="onRowDrop($event, row.strip.id)" (dblclick)="onTrackDblClick($event, row.strip.id)" [attr.aria-label]="row.strip.name + ' timeline'">
+				<canvas #grad class="tl-grad" [attr.data-strip]="row.strip.id" [width]="canvasW" [height]="canvasH" aria-hidden="true"></canvas>
+				@for (k of row.keys; track $index) {
+					<button
+						type="button"
+						class="tl-key"
+						[class.sel]="isSelKey(row.strip.id, $index)"
+						[attr.data-key]="row.strip.id + '-' + $index"
+						[style.left.%]="keyLeft(k)"
+						[style.top.%]="keyTop(k)"
+						[style.--kc]="keyColor(row.strip, k)"
+						[attr.aria-label]="keyAria(row.strip, k)"
+						[title]="fmt(k.t) + ' · ' + (k.i * 100).toFixed(0) + ' %'"
+						(pointerdown)="onKeyDown($event, row.strip.id, $index)"
+						(keydown)="onKeyKeydown($event, row.strip.id, $index)"
+						(focus)="selection.set({ kind: 'key', strip: row.strip.id, index: $index })"
+					></button>
+				}
+			</div>
+		}
+
+		<div class="tl-label">
+			<span class="tl-name">Effects</span>
+			<span class="chip">{{ windows().length }}</span>
+		</div>
+		<div class="tl-track tl-fxlane" [style.--n]="windows().length || 1">
+			@for (win of windows(); track win.index) {
+				@for (seg of win.segs; track $index) {
+					<div
+						class="tl-band"
+						role="button"
+						tabindex="0"
+						[class.sel]="isSelWin(win.index)"
+						[style.left.%]="seg.left"
+						[style.width.%]="seg.width"
+						[style.top.px]="win.index * 24 + 4"
+						[style.--bc]="fxColors[win.w.effect.type]"
+						[attr.aria-label]="'Effect window ' + windowTitle(win.w)"
+						[title]="windowTitle(win.w)"
+						(pointerdown)="onBandDown($event, win.index, 'move')"
+						(keydown)="onBandKeydown($event, win.index)"
+					>
+						@if (win.w.from !== win.w.to) {
+							<span class="tl-edge l" (pointerdown)="onBandDown($event, win.index, 'from')" aria-hidden="true"></span>
+						}
+						<span class="tl-band-label">{{ win.w.effect.type }}</span>
+						@if (win.w.from !== win.w.to) {
+							<span class="tl-edge r" (pointerdown)="onBandDown($event, win.index, 'to')" aria-hidden="true"></span>
+						}
+					</div>
+				}
+			} @empty {
+				<span class="tl-empty faint">No effect windows — add one for clouds, storms, caustics…</span>
+			}
+		</div>
+
+		<div class="tl-overlay" aria-hidden="true">
+			<div class="tl-playhead" [style.left.%]="(tod() / day) * 100"></div>
+		</div>
+	</div>
+	<p class="tl-hint faint">
+		Drag keys left/right for time, up/down for intensity (Ctrl = free, Shift = 1 min). Double-click a strip to add a key. Arrow keys move the
+		selected key, Delete removes it.
+	</p>
+</div>
+
+<aside class="tl-inspector panel" aria-label="Inspector">
+	@if (selectedKey(); as k) {
+		<al-key-inspector
+			[key]="k.key"
+			[stripType]="k.strip.type"
+			[stripName]="k.strip.name"
+			[canRemove]="k.count > 1"
+			(patch)="patchKey($event)"
+			(remove)="removeSelectedKey()"
+			(copyAll)="copyKeyToAll()"
+		/>
+	} @else if (selectedWin(); as w) {
+		<al-window-inspector [win]="w.w" [strips]="strips()" (patch)="patchWin($event)" (remove)="removeSelectedWin()" />
+	} @else {
+		<div class="panel-title">Inspector</div>
+		<p class="dim">Select a keyframe or an effect window to edit it.</p>
+	}
+</aside>
+</div>

@@ -1,0 +1,98 @@
+<header class="head">
+	<div>
+		<h1>Library</h1>
+		<p class="dim">Curated looks and day programs that make a tank pop. Each one adapts to the target tank's strip types.</p>
+	</div>
+	<label class="field target">
+		Target tank
+		<select (change)="targetId.set($any($event.target).value)" [disabled]="!tanks().length">
+			@for (t of tanks(); track t.id) {
+				<option [value]="t.id" [selected]="targetId() === t.id">{{ t.name }}{{ t.online ? '' : ' (offline)' }}</option>
+			} @empty {
+				<option value="">No tanks found</option>
+			}
+		</select>
+	</label>
+</header>
+
+<div class="toolbar">
+	<div class="seg" role="tablist" aria-label="Library sections">
+		@for (t of tabs; track t.id) {
+			<button role="tab" [class.active]="tab() === t.id" [attr.aria-selected]="tab() === t.id" (click)="setTab(t.id)">
+				{{ t.label }} <span class="count">{{ counts()[t.id] }}</span>
+			</button>
+		}
+	</div>
+	<input type="text" class="search" placeholder="Search…" aria-label="Search the library" [value]="query()" (input)="query.set($any($event.target).value)" />
+</div>
+
+@if (tags().length) {
+	<div class="tags" role="group" aria-label="Filter by tag">
+		<button class="chip" [class.on]="!tag()" (click)="tag.set('')">all</button>
+		@for (t of tags(); track t) {
+			<button class="chip" [class.on]="tag() === t" [attr.aria-pressed]="tag() === t" (click)="tag.set(tag() === t ? '' : t)">{{ t }}</button>
+		}
+	</div>
+}
+
+@if (notice()) {
+	<div class="notice" role="status">{{ notice() }}</div>
+}
+
+<div class="grid">
+	@if (tab() !== 'mine') {
+		@for (p of visiblePresets(); track p.id) {
+			<article class="panel card">
+				<div class="swatch" [class.day]="p.kind === 'program'" [style.background]="gradient(p)" aria-hidden="true"></div>
+				@if (p.kind === 'program') {
+					<div class="hours faint mono" aria-hidden="true"><span>0h</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+				}
+				<h3>{{ p.name }}</h3>
+				<p class="dim desc">{{ p.description }}</p>
+				<div class="row wrap">
+					@if (p.kind === 'effect') {
+						<span class="chip fx">{{ effectLabel(p) }}</span>
+					}
+					@for (t of p.tags; track t) {
+						<span class="chip">{{ t }}</span>
+					}
+				</div>
+				<div class="row actions">
+					<button class="btn primary small" [disabled]="!targetId()" (click)="apply(p)" [attr.aria-label]="'Apply ' + p.name + ' to the target tank'">Apply to tank</button>
+					<button class="btn small" [disabled]="busyId() === p.id" (click)="duplicate(p)" [attr.aria-label]="'Duplicate ' + p.name + ' to My programs'">Duplicate to mine</button>
+				</div>
+			</article>
+		} @empty {
+			<p class="dim empty">Nothing matches your search.</p>
+		}
+	} @else {
+		@for (p of visiblePrograms(); track p.id) {
+			<article class="panel card">
+				<div class="swatch day" [style.background]="programGradients().get(p.id)" aria-hidden="true"></div>
+				<div class="hours faint mono" aria-hidden="true"><span>0h</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+				@if (renamingId() === p.id) {
+					<form class="row" (submit)="$event.preventDefault(); commitRename()">
+						<input type="text" aria-label="Program name" [value]="renameText()" (input)="renameText.set($any($event.target).value)" (keydown.escape)="renamingId.set('')" />
+						<button class="btn small primary" type="submit">Save</button>
+					</form>
+				} @else {
+					<h3>{{ p.name }}</h3>
+				}
+				<p class="dim desc">{{ p.description || 'Custom program' }}</p>
+				<div class="row wrap">
+					<span class="chip">{{ p.schedule.timelines.length }} strips</span>
+					<span class="chip">{{ p.schedule.effects.length }} effects</span>
+					<span class="chip mono">{{ stripSummary(p) }}</span>
+				</div>
+				<div class="row actions">
+					<button class="btn primary small" [disabled]="!targetId()" (click)="applyProgram(p)" [attr.aria-label]="'Apply ' + p.name + ' to the target tank'">Apply to tank</button>
+					<button class="btn small" (click)="edit(p)">Edit</button>
+					<button class="btn small" (click)="startRename(p)" [attr.aria-label]="'Rename ' + p.name">Rename</button>
+					<button class="btn small ghost danger" (click)="remove(p)" [attr.aria-label]="'Delete ' + p.name">Delete</button>
+				</div>
+			</article>
+		} @empty {
+			<p class="dim empty">No programs yet. Use “Duplicate to mine” on any preset to start your own.</p>
+		}
+	}
+</div>

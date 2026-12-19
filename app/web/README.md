@@ -1,0 +1,164 @@
+# AquaLight web (`aqualight-web`)
+
+Control app for AquaLight aquarium LED panels. Angular 22 (standalone components, signals,
+zoneless, SCSS), three.js for the live 3D tanks, IndexedDB (`idb`) for offline storage and an
+installable PWA (`@angular/service-worker`).
+
+![Tanks dashboard](../../docs/images/dashboard.png)
+
+## Features
+
+| Page | What it does |
+|---|---|
+| **Tanks** (`/`) | One card per tank, each with a live 3D view: glass tank, water tinted by the light, light cones and god rays, sand caustics, plants, rocks and swimming fish, and a light bar per strip in that strip's **current** color, front to back by `position`. Also shows online state, device time, mode, active panel scene, a **"Changed on the panel"** badge when the last change came from the enclosure buttons (`lastChange: 'panel'`), schedule name, watts, a power switch and a master slider. Buttons switch all tanks on or off. |
+| **Tank** (`/tank/:id`) | Large 3D view and live controls (power, mode, master, effects and level, static color and intensity per strip with W/WW sliders for the strip type, static effect, front-panel scenes). **Preview** scrubber with play at 1×/60×/600×/3600× (runs locally with the shared engine, or on the tank with **Preview on device**). **Day timeline editor**, a draft that is saved automatically with a diff indicator, and **Publish to tank**. **Panel** tab: the ≤ 8 **panel scenes** the enclosure's MODE button steps through (add from library scenes or the current colors, rename, reorder, **Publish scenes** = `PUT /api/scenes`, **Show** = `{scene: i}`), plus a virtual 4-button front panel (POWER, MODE, UP, DOWN; hold 1.5 s for a long press) for simulated tanks. **Clock & device** tab: tank time vs PC time and **Sync time** (epoch + POSIX TZ). **Hardware** tab: strip list (front→back order, connector, type, channels, length, LED density, max duty) and load calculation. |
+| **Program** (`/program/:id`) | The same editor for a "My programs" entry, against the strip config saved with it. Changes are saved to the library. |
+| **Library** (`/library`) | Built-in day programs, scenes and effect presets. Each one adapts to the target tank's strip types. **Apply to tank** opens the editor with the preset as a draft. **Duplicate to mine** copies it into "My programs", where you can edit, rename and delete it. |
+| **Settings** (`/settings`) | Server URL override, offline mode, add a device by URL, network scan, Web Bluetooth connect and Wi-Fi provisioning, JSON export/import, dark/light theme. |
+
+Screenshots: [tank editor](../../docs/images/tank-editor.png) · [panel](../../docs/images/panel.png) ·
+[timeline](../../docs/images/timeline.png) · [library](../../docs/images/library.png) ·
+[hardware](../../docs/images/hardware-config.png) · [settings](../../docs/images/settings.png)
+
+## Commands
+
+```bash
+npm install
+npm start            # ng serve on http://localhost:4200, proxies /api and /ws to http://localhost:8787 (proxy.conf.json)
+npm run build        # production build -> dist/aqualight-web/browser (app/server serves this folder)
+npm test             # Vitest unit tests (ng test --watch=false)
+npm run serve:dist   # serve the production build on :4300 with SPA fallback (no API: demo mode)
+```
+
+When no local server is running, the app runs in **demo mode** (see below), so `npm start`
+works without the server.
+
+## Architecture
+
+```
+src/app/
+  core/                      services + pure logic (no UI)
+    shared.ts                re-export of app/shared/src/{protocol,engine}.ts (tsconfig path @aqualight/shared/*)
+    server-api.service.ts    ServerApi: typed REST client for the local server and the device proxy
+    live.service.ts          LiveService: WS /ws (LocalServerMsg), reconnects with backoff
+    device-store.service.ts  DeviceStore: signal store of every tank; sends each command over that device's transport
+    connection.service.ts    online vs demo mode, background probe, store sync on connect
+    persistence.service.ts   IndexedDB collections (programs, drafts, settings) + two-way server sync
+    sync.ts                  pure last-write-wins merge + server response normalization
+    demo-simulator.service.ts  DemoSimulator: 2 in-browser tanks running the shared Engine
+    transport/               DeviceTransport interface; HttpTransport, BleTransport (DemoSimulator implements it too)
+    tz.ts                    IANA -> POSIX TZ mapping + validation
+    strip-order.ts           front→back order (StripConfig.position), reorder helpers, connector labels
+    color.ts, view-utils.ts  strip emission colors (via engine toChannels), formatting helpers
+  scene/                     TankRendererService (ONE shared WebGLRenderer) + TankScene + <al-tank-view>
+  editor/                    <al-timeline-editor>, key/window inspectors, keyframe-ops.ts (pure edits)
+  library/                   presets.ts (data), adapt.ts (preset -> strip types), LibraryStore, LibraryPage
+  ui/                        <al-color-editor>, <al-slider-field>
+  pages/                     dashboard, tank (editor page, live controls, panel tab, clock, hardware, load.ts, diff.ts), settings
+```
+
+- **One WebGL context.** `TankRendererService` owns a single offscreen `WebGLRenderer`. Each
+  `<al-tank-view>` registers a target. One `requestAnimationFrame` loop renders each visible
+  view and copies the image into the view's own 2D canvas. An IntersectionObserver skips views
+  that are off screen, nothing renders while the tab is hidden, and cards drop to ~30 fps when
+  more than 3 are visible. This stays below the browser's WebGL context limit, and scrolling
+  and the view transition from card to detail need no special handling.
+- **Colors on screen = colors on the strips.** The 3D view and the timeline gradients show what
+  a strip physically emits (`emittedRgb` → the engine's `toChannels`). A white-only strip
+  therefore never shows blue.
+- **Preview.** The local preview samples `previewAt(draft, strip, tod, t)` every frame (draft
+  plus effects, scaled by master). **Preview on device** sends
+  `{preview:{tod, speed, timeoutS:600}}` and stops with `{preview:null}`. The device previews
+  its **published** schedule.
+- **Publish** = `PUT /api/devices/:id/api/schedule`, then `POST state {mode:'schedule'}`.
+  After that the draft is removed.
+- **Strip order** (`core/strip-order.ts`). `StripConfig.position` is the physical front (0, viewer side) to back mounting order. It does not depend on the connector, and when it is missing the strip id is used. The timeline rows, the static-color list, the hardware list and the 3D light bars (labeled "1. White", "2. RGB", … in the large view) all follow it. You can reorder strips in two places: drag ⠿ or use the ▲▼ buttons (keyboard) on the timeline rows and in the hardware list. A reorder rewrites `position` 0..n-1 and becomes a pending config edit ("Strip order changed · Save config" → `PUT config`). The connector is computed from the first channel, `floor((ch % 16) / 4)`, and shown as "Conn A–D". All 4 connectors are universal 5-pin (+12 V R G B W), so any strip type fits any connector; a white-only strip uses +12 V and W.
+- **Front panel.** The simulated panel calls `POST /api/devices/:id/sim/button {button, long}` on the server (`sim` devices) or `DemoSimulator.pressButton` in demo mode. Both use the button map from docs/PROTOCOL.md. For real brains the tab shows only the stored scenes and the `lastChange` state.
+- **Live controls → device.** Each control sends a `StatePatch` (`POST /api/devices/:id/api/state`, or `engine.patch` in demo mode) through `DeviceStore.patchState`. Sliders send throttled patches: the first one at once, then at most one every 100 ms while dragging (`Throttler`). The store applies the patch to the UI at once and keeps it on top of incoming live states for 1 s (`HOLD_MS`), so a live state that is already out of date cannot move a slider or switch back. Static colors follow `core/static-patch.ts`:
+  - The **Static** button fills in a missing static color for each strip from what that strip shows now.
+  - A color change on a tank that is not fully static yet sends every strip. Without this, the engine would switch to static and turn the other strips black.
+  - Any live change ends the local preview, so the 3D view shows the real tank.
+- **Auto-rotate.** Settings → "Auto-rotate 3D tanks" (stored in the browser) sets the slow camera orbit for the dashboard cards and the tank view. The ⟳ button on the large tank view overrides it for that view. When rotation is off the camera holds still; dragging still rotates the large view.
+- **Load calculation** (`pages/tank/load.ts`). The worst case per channel is
+  `fullCurrentA × maxDuty`. `fullCurrentA` comes from `estimateChannelCurrentA(length, LEDs/in)`:
+  12 V strips with 3 LEDs per group and 20 mA per group. The page warns when a channel is over
+  2 A, when the board is over its 10 A fuse, when the total is over the power budget, and when
+  two strips use the same channel.
+
+## Offline and sync
+
+| Situation | Behavior |
+|---|---|
+| Server reachable (`GET /api/devices` OK) | **Online**: device list and state come from `WS /ws`. Commands go through the server proxy. IndexedDB syncs with `/api/store/:collection/:key`. |
+| Server not reachable, or **Offline mode** on | **Demo mode** with a banner. Two simulated tanks (`Living Room Reef 48"`, `Office Planted 36"`) run the shared `Engine` in the browser. Everything works: dashboard, editor, preview, publish, clock sync (the planted tank's clock starts 3 min off), hardware config, panel scenes and the virtual front panel. Their config and schedule are kept in `localStorage`. |
+| In demo mode | The app keeps checking for the server (15 s, doubling up to 2 min). When the server answers, the app switches to online without a reload. |
+
+- **Storage.** IndexedDB database `aqualight` has three stores: `programs`, `drafts`,
+  `settings`. Every record is `{key, updatedAt, deleted?, value}`. Deletes are tombstones so
+  that they also sync.
+- **Sync** (`sync.ts`, `mergeCollections`) is last-write-wins on `updatedAt`. On a tie the local
+  copy is kept. It runs when the app connects and on **Sync now**. While the server is
+  reachable, each local write is also sent to the server at once.
+- Settings are kept in `localStorage` and copied to `settings/web`. Only `theme` and the
+  manually added device URLs come back from the server; the server URL and offline mode stay
+  per browser.
+- **Export/import** (Settings) writes or reads all collections as JSON. On import, newer
+  records win.
+- **PWA.** `ngsw-config.json` prefetches the app shell and all JS chunks (including the
+  three.js chunk), so the app loads offline after the first visit. When a new build is
+  deployed, a "new version ready · Reload" notice appears.
+
+## How presets adapt to strip types
+
+Presets (`library/presets.ts`) describe a **look**, not channel values:
+`{rgb:[r,g,b], white, warm, i}` (linear 0..1) per keyframe. `adaptPreset(preset, config)`
+(`library/adapt.ts`) maps the look onto each enabled strip:
+
+| Strip type | Mapping |
+|---|---|
+| `white` | `W = white + warm + luminance(rgb)`. The strip follows the day curve and mostly goes off for deep-blue night looks. |
+| `rgb` | White and warm are added into RGB with the W / WW display tints. This gives the closest RGB mix. |
+| `rgbw` | The white part of the emitted color goes to **W**. The remaining chroma stays in RGB (warm is added into RGB first). |
+| `rgbww` | Cool white goes to **W**, warm goes to **WW**, and chroma stays in RGB. |
+
+Strip roles: a strip named "back" or "rear" (or in the back half by `position`) gets more
+actinic blue/violet. A strip named "front" gets a little more white (`backActinic`, default
+0.3). Effect windows can target one role. Results are clamped, rounded to 4 decimals, sorted,
+and kept within `MAX_KEYS_PER_STRIP` and `MAX_EFFECT_WINDOWS`. Effect presets are added as an
+all-day window (`applyEffectToSchedule`). Scene presets can also be stored on the tank as
+front-panel scenes (`presetToScene`).
+
+## Adding a preset or an effect
+
+1. **Preset.** Add an entry to `PROGRAMS`, `SCENES` or `EFFECTS` in `library/presets.ts`. Use
+   the helpers `h(hh, mm)`, `look(r, g, b, white, warm, i)` and `fx(type, {...})`. The id must
+   be unique and must not change later, because drafts and user programs refer to it. The
+   `adapt.spec.ts` tests check every preset against 5 strip configs, so run `npm test`.
+2. **Effect type.** An effect is engine math, so it starts in `app/shared/src/engine.ts`
+   (`effectMod`) and the firmware port (see the header of that file). Then add the type to
+   `EFFECT_TYPES` in `editor/window-inspector.ts` and `EFFECT_COLORS` in
+   `editor/timeline-editor.ts`. The preview, the 3D view and the timeline pick it up from the
+   engine.
+
+## Web Bluetooth
+
+`BleTransport` (`core/transport/ble-transport.service.ts`) implements the same
+`DeviceTransport` as HTTP and the demo simulator. Settings → **Connect via Bluetooth** (Chrome
+or Edge, HTTPS or localhost):
+
+- Filters on service `6e0a0001-…` or the name prefix `AquaLight-`. It reads `info`, subscribes
+  to `state` notifications (compact `{p,m,b,e,tod,c}`, which `expandCompactState` expands) and
+  writes `ClientMsg` JSON to `cmd`.
+- Schedule, config and scene uploads use chunked `{"type":"put","path",seq,last,chunk≤400}`
+  messages (`chunkPut`). Wi-Fi provisioning sends `{"type":"wifi","data":{ssid,pass}}`.
+- BLE has no way to read config or the schedule. The editor uses a default config sized from
+  the state, and remembers the last schedule published in the session.
+- The connected tank appears on the dashboard with source `ble`.
+
+## Tests
+
+`npm test` runs Vitest through `ng test`. The tests cover: preset adaptation to each strip
+type (`library/adapt.spec.ts`), timeline keyframe and effect-window edit operations
+(`editor/keyframe-ops.spec.ts`, `editor/timeline-editor.spec.ts`), POSIX TZ mapping
+(`core/tz.spec.ts`), sync merge (`core/sync.spec.ts`), load calculation
+(`pages/tank/load.spec.ts`), the schedule diff (`pages/tank/diff.spec.ts`) and strip order / connector helpers (`core/strip-order.spec.ts`).

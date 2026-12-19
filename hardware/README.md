@@ -1,0 +1,101 @@
+# AquaLight hardware (rev A)
+
+Three boards, all KiCad 10, generated from Python scripts in [`tools/`](tools/).
+
+| Board | Folder | Size | What | Build |
+|---|---|---|---|---|
+| **Driver module** | [`driver/`](driver/README.md) | 100 × 50 mm | 16 PWM channels = 4 strips × R, G, B, W. PCA9685 + 16 × AO3400A + LM75B, 10 A fused 12 V input | JLCPCB SMT + hand-solder terminals |
+| **Brain** | [`brain/`](brain/README.md) | 64 × 58 mm | ESP32-C3 (Wi-Fi + BLE), RTC with coin cell, bus master for up to 4 driver modules, panel connector | JLCPCB SMT + hand-solder connectors |
+| **Front panel** | [`panel/`](panel/README.md) | 84 × 30 mm | 4 buttons (POWER, MODE, UP, DOWN) + 2 LEDs for the top of the hood | Bare PCB, all hand-soldered |
+
+![driver](images/driver-3d-iso.png)
+
+| Brain | Panel |
+|---|---|
+| ![brain](images/brain-3d-iso.png) | ![panel](images/panel-3d-iso.png) |
+
+## System wiring
+
+```
+ 12 V PSU (outside the hood) ──► rear DC jack ─► switch ─► DRIVER J1 (12V IN, fused F1)
+                                                              │
+     strips (front → back)                                    │  J4  STRIP A  +12V R G B W  ── White   (uses + and W)
+     White, RGB, RGBW front, RGBW back                        │  J5  STRIP B  +12V R G B W  ── RGB     (uses + R G B)
+                                                              │  J6  STRIP C  +12V R G B W  ── RGBW front
+                                                              │  J7  STRIP D  +12V R G B W  ── RGBW back
+                                                              │
+   DRIVER J2 (BUS IN) ◄── JST XH 6, 1:1 ──► BRAIN J3/J4 (BUS) │  +12V_BUS powers the brain (no second supply)
+   DRIVER J3 (BUS OUT) ──► next driver module (0x41..0x43)    │
+   BRAIN J5 (PANEL) ◄── JST XH 8, 1:1 ──► PANEL J1
+   BRAIN USB-C: flashing / serial console (also powers the logic, not the LEDs)
+```
+
+All four strip terminals are identical and universal (5-pin: +12 V, R, G, B, W). Any strip type goes on any
+terminal; the firmware's strip config says which channels a strip uses. A white-only strip uses **+12 V and W**
+(2 wires in the same 5-pin terminal, no adapter). The mounting order in the hood (front → back) is a separate
+`position` setting in the app, so a strip can be moved without rewiring.
+
+Pin maps, I2C addresses and the bus pinout: [`../docs/PINMAP.md`](../docs/PINMAP.md).
+Loads, limits and how to scale up or down: [`../docs/LOADS_AND_SCALING.md`](../docs/LOADS_AND_SCALING.md).
+
+## Design results
+
+| Board | ERC | DRC | Routing |
+|---|---|---|---|
+| Driver | 0 errors, 0 warnings | 0 errors, 0 warnings, 0 unconnected, schematic parity OK | Freerouting 2.6 (logic) + hand-routed 1.5 mm drain tracks + power pours |
+| Brain | 0 / 0 | 0 / 0 / 0 | Freerouting 2.6, GND pours both sides, antenna keep-out |
+| Panel | 0 / 0 | 0 / 0 / 0 | Freerouting 2.6 |
+
+Reports: `*/erc-report.txt`, `*/drc-report.txt`. Rules: JLCPCB 2-layer standard (0.15 mm min track/space,
+0.3 mm min drill; the ESP32 module's 0.2 mm thermal vias are opened to 0.3 mm).
+
+## Cost estimate (2026-12, JLCPCB, 2 assembled boards each, before shipping)
+
+| Item | Approx. |
+|---|---|
+| Driver: 5 PCBs + economic SMT for 2 (3 extended parts: PCA9685, LM75B, SMBJ15A) | $35–45 |
+| Brain: 5 PCBs + economic SMT for 2 (≈ 9 extended parts incl. ESP32-C3 module) | $50–65 |
+| Panel: 5 bare PCBs | $5–8 |
+| Hand-solder parts per set (terminals, fuse holder + fuse, XH headers, cap, buttons, LEDs, CR1220) | $8–12 |
+| 12 V supply (Mean Well LRS-100-12 or LRS-150-12 for a 48 in hood; 12 V 5 A brick for 18–24 in) | $15–30 |
+
+Parts cost per assembled board is low (driver ≈ $7, brain ≈ $7); setup and extended-part fees dominate at
+quantity 2. Ordering more boards spreads those fees.
+
+## Ordering (JLCPCB) — summary
+
+Per board folder (`driver/`, `brain/`): upload `fab/<board>-gerbers.zip` (2 layers, 1.6 mm, 1 oz,
+HASL lead-free, any color) → enable **PCB Assembly**, Economic, **top side** → upload
+`fab/<board>-bom-jlcpcb.csv` and `fab/<board>-cpl-jlcpcb.csv` → check every part matched and
+**check rotations in the placement preview** (transistors, regulators, ICs, USB-C, ESP32) → order.
+Then hand-solder the parts in `fab/<board>-hand-solder.csv`. The panel is a bare PCB (gerbers only).
+The bottom silkscreen has `JLCJLCJLCJLC` where JLCPCB may print its order number.
+
+**Do not order until you have reviewed the boards in KiCad.** Ordering costs money.
+
+## Regenerating
+
+```
+cd hardware/tools
+python3 driver_design.py && ./export_sch.sh driver aqualight-driver     # schematic, ERC, PDF, netlist, BOM
+/usr/bin/python3 build_driver.py --fab                                    # place, pour, autoroute, finish, DRC, fab, renders
+python3 brain_design.py  && ./export_sch.sh brain aqualight-brain
+/usr/bin/python3 build_brain.py --fab
+python3 panel_design.py  && ./export_sch.sh panel aqualight-panel
+/usr/bin/python3 build_panel.py --fab
+```
+
+- `build_*.py` flags: `--no-route` (placement + DSN only), `--finish-only` (re-import `tools/routing/*.ses`
+  into a freshly built board), `--fab` (gerbers, drill, JLCPCB BOM/CPL, hand-solder list, renders into `images/`).
+- Freerouting 2.6 runs from `~/.local/bin/freerouting-2.6.0.jar` with Java 25 (`pcblib.py`: `FREEROUTING`, `JAVA`).
+- Autoroute results differ between runs; the `.dsn`/`.ses` used for the committed boards are in `tools/routing/`.
+- **The KiCad files are the source of truth after generation.** Re-running the scripts overwrites manual edits.
+- Part lookups: `python3 tools/jlc.py "keyword"` queries the JLCPCB parts library (LCSC code, basic/extended, stock).
+
+### Script notes (KiCad 10 pcbnew API)
+
+- `pcblib.load()` calls `GetDrawings()` right after `LoadBoard`.
+- The SES import runs in a child Python process; after `ImportSpecctraSES`, a second `LoadBoard` in the same
+  process returned untyped footprint proxies.
+- Collect pad lists **before** any `board.Remove()`; afterwards SWIG also hands back untyped proxies.
+- Local net names come back as `/Sheet/NET`; `Board.net("NET")` resolves short names.

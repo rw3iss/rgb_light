@@ -1,0 +1,81 @@
+:host {
+	display: block;
+}
+section {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+.gap {
+	gap: 10px;
+}
+.grow {
+	flex: 1;
+}
+.sub {
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	color: var(--text-dim);
+	margin-top: 6px;
+	font-weight: 600;
+}
+.small {
+	font-size: 12px;
+	margin: 0;
+}
+.warn {
+	color: var(--warn);
+	border-color: rgba(255, 181, 71, 0.4);
+}
+.strips {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.strip {
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	background: rgba(0, 0, 0, 0.15);
+	&.open {
+		border-color: var(--border-strong);
+	}
+}
+.strip-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	padding: 8px 10px;
+	background: none;
+	border: 0;
+	color: var(--text);
+	font: inherit;
+	cursor: pointer;
+	text-align: left;
+	.name {
+		font-weight: 500;
+	}
+}
+.strip-body {
+	padding: 4px 10px 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.fx {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+	align-items: end;
+}
+input[type='text'] {
+	flex: 1;
+	width: 0;
+}
+select {
+	max-width: 150px;
+}
+.tiny {
+	font-size: 11px;
+}

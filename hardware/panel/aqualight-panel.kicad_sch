@@ -1,0 +1,76 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e")
+	(paper "A3")
+	(title_block
+		(title "AquaLight Front Panel")
+		(date "2026-12-18")
+		(rev "A")
+		(company "AquaLight aquarium lighting")
+		(comment 1 "Top level / overview")
+	)
+	(lib_symbols
+	)
+	(sheet
+		(at 20.32 30.48)
+		(size 119.38 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "43c7c551-03d1-5ff7-b953-a30c89049fa0")
+		(property "Sheetname" "Panel"
+			(at 20.32 29.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "panel.kicad_sch"
+			(at 20.32 48.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "aqualight-panel"
+				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e"
+					(page "2")
+				)
+			)
+		)
+	)
+	(text "4 buttons, 2 LEDs, cable to the brain (J5)"
+		(exclude_from_sim no)
+		(at 21.82 32.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "7aaa8b4d-5d7e-5b07-80d3-aa650f304bde")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

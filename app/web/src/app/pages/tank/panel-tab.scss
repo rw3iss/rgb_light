@@ -1,0 +1,111 @@
+.cols {
+	display: grid;
+	grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+	gap: 16px;
+	align-items: start;
+}
+section {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	p {
+		margin: 0;
+	}
+}
+.small {
+	font-size: 12px;
+}
+.warn {
+	color: var(--warn);
+	border-color: rgba(255, 181, 71, 0.4);
+}
+.list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	li {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 6px 8px;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		background: rgba(0, 0, 0, 0.15);
+		&.active {
+			border-color: var(--accent);
+		}
+		&.empty {
+			justify-content: center;
+			padding: 14px;
+		}
+	}
+	input {
+		width: 200px;
+		height: 28px;
+	}
+}
+.num {
+	width: 18px;
+	text-align: right;
+	color: var(--text-dim);
+}
+.sw {
+	display: flex;
+	gap: 2px;
+	span {
+		width: 10px;
+		height: 22px;
+		border-radius: 3px;
+		border: 1px solid rgba(255, 255, 255, 0.12);
+	}
+}
+.state {
+	font-size: 13px;
+	padding: 8px 10px;
+	border-radius: var(--radius-sm);
+	background: #021014;
+	color: #5ff2d8;
+	letter-spacing: 0.06em;
+}
+.pad {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 12px;
+	padding: 14px;
+	border-radius: var(--radius);
+	background: linear-gradient(180deg, #1b2733, #0d151d);
+	border: 1px solid var(--border-strong);
+}
+.hwbtn {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	background: none;
+	border: 0;
+	color: var(--text-dim);
+	font: 600 10px var(--font);
+	letter-spacing: 0.1em;
+	cursor: pointer;
+	touch-action: none;
+	.cap {
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+		background: radial-gradient(circle at 35% 30%, #4b5b69, #1b252e 70%);
+		box-shadow: 0 3px 0 #05090c, 0 4px 8px rgba(0, 0, 0, 0.5);
+		transition: transform 0.06s, box-shadow 0.06s;
+	}
+	&.down .cap {
+		transform: translateY(3px);
+		box-shadow: 0 0 0 #05090c, 0 0 12px var(--accent);
+	}
+}
+@media (max-width: 1100px) {
+	.cols {
+		grid-template-columns: 1fr;
+	}
+}

@@ -1,0 +1,90 @@
+@let s = device().state;
+<div class="cols">
+	<section class="panel scenes">
+		<div class="panel-title">
+			Panel scenes <span class="faint">({{ list().length }}/{{ max }})</span>
+			<span class="spacer"></span>
+			@if (dirty()) {
+				<span class="chip warn">Unpublished</span>
+				<button class="btn small ghost" type="button" (click)="revert()">Revert</button>
+			}
+			<button class="btn small primary" type="button" [disabled]="!dirty() || busy()" (click)="publish()">{{ busy() ? 'Publishing…' : 'Publish scenes' }}</button>
+		</div>
+		<p class="dim small">The MODE button on the enclosure steps Schedule → Scene 1 … Scene {{ list().length || 'N' }} → Schedule.</p>
+		<ol class="list">
+			@for (sc of list(); track $index; let i = $index, first = $first, last = $last) {
+				<li [class.active]="!dirty() && s?.mode === 'static' && s?.sceneIndex === i">
+					<span class="num mono">{{ i + 1 }}</span>
+					<span class="sw" aria-hidden="true">
+						@for (c of swatches(sc); track $index) {
+							<span [style.background]="c"></span>
+						}
+					</span>
+					<input type="text" [value]="sc.name" [attr.maxlength]="nameMax" (change)="rename(i, $any($event.target).value)" [attr.aria-label]="'Name of scene ' + (i + 1)" />
+					@if (sc.effect.type !== 'none') {
+						<span class="chip">{{ sc.effect.type }}</span>
+					}
+					<span class="spacer"></span>
+					<button class="btn small" type="button" (click)="show(i)" [disabled]="dirty() || !s" title="Show this scene on the tank now">Show</button>
+					<button class="btn small ghost icon" type="button" [disabled]="first" (click)="move(i, -1)" [attr.aria-label]="'Move scene ' + sc.name + ' up'">▲</button>
+					<button class="btn small ghost icon" type="button" [disabled]="last" (click)="move(i, 1)" [attr.aria-label]="'Move scene ' + sc.name + ' down'">▼</button>
+					<button class="btn small ghost icon" type="button" (click)="remove(i)" [attr.aria-label]="'Delete scene ' + sc.name">✕</button>
+				</li>
+			} @empty {
+				<li class="faint empty">No scenes on the panel yet. Add library scenes or the current colors.</li>
+			}
+		</ol>
+		@if (list().length < max) {
+			<div class="row">
+				<select (change)="addFromLibrary($event)" aria-label="Add a library scene">
+					<option value="">+ Add library scene…</option>
+					@for (p of library; track p.id) {
+						<option [value]="p.id">{{ p.name }}</option>
+					}
+				</select>
+				<button class="btn small" type="button" (click)="addCurrent()" [disabled]="!s">+ Current colors</button>
+			</div>
+		}
+	</section>
+
+	<section class="panel hw">
+		<div class="panel-title">
+			Front panel
+			<span class="spacer"></span>
+			@if (s?.lastChange === 'panel') {
+				<span class="chip warn">Changed on the panel</span>
+			} @else if (s?.lastChange === 'app') {
+				<span class="chip">Last change: app</span>
+			}
+		</div>
+		@if (s) {
+			<p class="state mono">
+				{{ s.power ? 'ON' : 'OFF' }} · {{ s.mode === 'static' && s.sceneIndex >= 0 ? 'SCENE ' + (s.sceneIndex + 1) : s.mode.toUpperCase() }} · {{ (s.master * 100).toFixed(0) }}% · FX
+				{{ s.effectsEnabled ? (s.effectsLevel * 100).toFixed(0) + '%' : 'OFF' }}
+			</p>
+		}
+		@if (virtual()) {
+			<div class="pad" role="group" aria-label="Simulated front-panel buttons">
+				@for (b of buttons; track b.id) {
+					<button
+						type="button"
+						class="hwbtn"
+						[class.down]="pressed() === b.id"
+						[title]="b.hint"
+						[attr.aria-label]="b.label + ' button. ' + b.hint + '. Shift+Enter for a long press.'"
+						(pointerdown)="down(b.id, $event)"
+						(pointerup)="up(b.id)"
+						(pointercancel)="cancel()"
+						(keydown)="key(b.id, $event)"
+					>
+						<span class="cap"></span>
+						<span class="lbl">{{ b.label }}</span>
+					</button>
+				}
+			</div>
+			<p class="faint small">Simulated tank: click for a short press, hold 1.5 s for a long press. {{ lastPress() ? 'Last: ' + lastPress() : '' }}</p>
+		} @else {
+			<p class="faint small">Physical panel: POWER, MODE, UP, DOWN on the enclosure. Changes made there show here as "Changed on the panel".</p>
+		}
+	</section>
+</div>

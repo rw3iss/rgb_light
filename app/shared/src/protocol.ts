@@ -1,0 +1,323 @@
+/**
+ * AquaLight wire protocol — shared types.
+ *
+ * This file is the contract between the firmware (ESP32-C3 "brain"), the local
+ * server (discovery + proxy + simulator) and the web UI. docs/PROTOCOL.md
+ * describes the transports; engine.ts is the reference implementation of the
+ * lighting math that the firmware ports to C++.
+ *
+ * Conventions
+ * - All color / intensity / level values are floats 0..1 (4 decimals on the wire).
+ * - Times of day ("tod") are seconds after local midnight, 0..86399.
+ * - Epoch values are UTC seconds.
+ */
+
+export const PROTOCOL_VERSION = 1;
+export const MDNS_SERVICE = '_aqualight._tcp';
+export const UDP_DISCOVERY_PORT = 41234;
+export const UDP_DISCOVERY_PROBE = 'AQUALIGHT?';
+export const MAX_MODULES = 4;
+export const CHANNELS_PER_MODULE = 16;
+export const MAX_STRIPS = 16;
+export const MAX_KEYS_PER_STRIP = 48;
+export const MAX_EFFECT_WINDOWS = 16;
+
+// ---------------------------------------------------------------- colors
+export type ChannelKey = 'r' | 'g' | 'b' | 'w' | 'ww';
+
+/** Linear-light color. `w` = (cool/neutral) white channel, `ww` = warm white (RGBWW strips only). */
+export interface Color {
+	r: number;
+	g: number;
+	b: number;
+	w: number;
+	ww?: number;
+}
+
+// ---------------------------------------------------------------- strips
+/**
+ * white  = single-color strip, 1 channel  [W]
+ * rgb    = 3 channels                      [R, G, B]
+ * rgbw   = 4 channels                      [R, G, B, W]
+ * rgbww  = 5 channels                      [R, G, B, W, WW]  (uses one channel of a neighbor connector)
+ */
+export type StripType = 'white' | 'rgb' | 'rgbw' | 'rgbww';
+
+export const STRIP_CHANNELS: Record<StripType, ChannelKey[]> = {
+	white: ['w'],
+	rgb: ['r', 'g', 'b'],
+	rgbw: ['r', 'g', 'b', 'w'],
+	rgbww: ['r', 'g', 'b', 'w', 'ww'],
+};
+
+export interface StripConfig {
+	id: number; // 0..15
+	name: string;
+	type: StripType;
+	enabled: boolean;
+	/** Global PWM channel per STRIP_CHANNELS[type] entry. module = floor(ch / 16), PCA9685 output = ch % 16. */
+	channels: number[];
+	/** Physical length in inches (for the UI and load estimate). */
+	lengthIn: number;
+	/** LED packages per inch (1 = 39/m, 2 = 79/m). */
+	ledsPerIn: number;
+	/** Measured / estimated current per channel at 100 % duty, amps (same order as channels). */
+	fullCurrentA: number[];
+	/** Hard cap on duty per channel, 0..1 (current / heat limit). */
+	maxDuty: number;
+	/**
+	 * Physical mounting order in the hood, 0 = front (viewer side) .. n-1 = back. Display / 3D order only;
+	 * independent of which connector (channels) the strip uses. Default = id.
+	 */
+	position?: number;
+}
+
+export interface DeviceConfig {
+	name: string;
+	strips: StripConfig[];
+	/** Schedule evaluation interval (ms). Default 1000. */
+	tickMs: number;
+	/** Render / effect / PWM update rate (Hz). Default 50. */
+	frameHz: number;
+	/** Perceptual -> PWM gamma. Default 2.2. */
+	gamma: number;
+	/** PCA9685 PWM frequency (Hz). Default 1500 (max ~1526). */
+	pwmHz: number;
+	/** I2C bus clock (Hz). 100000 for long bus cables, 400000 for short. */
+	i2cHz: number;
+	/** Supply voltage, used for the watts estimate. */
+	supplyV: number;
+	/** Global power budget (W). Outputs scale down together above this. 0 = no limit. */
+	powerBudgetW: number;
+	/** Driver board temperature (deg C) where outputs begin to derate; full off at +15 C. */
+	thermalDerateC: number;
+	/** POSIX TZ string, e.g. "EST5EDT,M3.2.0,M11.1.0". */
+	tz: string;
+	ntpServer: string;
+}
+
+// ---------------------------------------------------------------- schedule
+export type Ease = 'linear' | 'smooth' | 'step';
+
+export interface Keyframe {
+	/** Time of day, seconds 0..86399. */
+	t: number;
+	/** Color (linear 0..1). */
+	c: Color;
+	/** Intensity multiplier 0..1. */
+	i: number;
+	/** Interpolation from this key to the next. Default 'smooth'. */
+	ease?: Ease;
+}
+
+export interface StripTimeline {
+	strip: number;
+	keys: Keyframe[]; // sorted by t; at least 1
+}
+
+export type EffectType = 'none' | 'shimmer' | 'caustics' | 'clouds' | 'storm' | 'breathe' | 'hueDrift' | 'twinkle';
+
+export interface EffectParams {
+	type: EffectType;
+	/** Overall effect amount 0..1. */
+	level: number;
+	/** Hue variation / randomness 0..1. */
+	hueVar: number;
+	/** Time multiplier (1 = periods as written). 0.1..10. */
+	speed: number;
+	/** Slow, large ("outer") function period, seconds. */
+	outerPeriodS: number;
+	/** Fast, small ("inner") function period, seconds. */
+	innerPeriodS: number;
+	/** Depth of the outer function 0..1. */
+	outerDepth: number;
+	/** Depth of the inner function 0..1. */
+	innerDepth: number;
+	/** Seed for per-strip phase and random events. */
+	seed: number;
+}
+
+export interface EffectWindow {
+	/** Start / end time of day (s). If from > to the window wraps midnight. from == to = all day. */
+	from: number;
+	to: number;
+	/** Fade in / fade out duration (s) at the window edges. */
+	fadeS: number;
+	/** Affected strip ids; empty = all strips. */
+	strips: number[];
+	effect: EffectParams;
+}
+
+export interface Schedule {
+	version: 1;
+	name: string;
+	/** Slew time to each new tick target (ms). Default 2000. */
+	transitionMs: number;
+	timelines: StripTimeline[];
+	effects: EffectWindow[];
+}
+
+// ---------------------------------------------------------------- runtime state
+export type Mode = 'off' | 'static' | 'schedule' | 'preview';
+
+export interface StaticStrip {
+	strip: number;
+	c: Color;
+	i: number;
+}
+
+/** A stored static look the front-panel MODE button can step through (device keeps up to 8). */
+export interface Scene {
+	name: string;
+	strips: StaticStrip[];
+	effect: EffectParams;
+}
+
+export const MAX_SCENES = 8;
+
+export interface PreviewRequest {
+	/** Time of day to start the preview at. */
+	tod: number;
+	/** Simulated seconds per real second (1 = real time, 3600 = 1 h per second). */
+	speed: number;
+	/** Preview auto-exits to the previous mode after this many real seconds. 0 = 600. */
+	timeoutS: number;
+}
+
+export interface TimeInfo {
+	epoch: number; // UTC seconds
+	tz: string;
+	tod: number; // local seconds after midnight
+	valid: boolean; // false until set by RTC / NTP / API
+	source: 'none' | 'rtc' | 'ntp' | 'api';
+}
+
+export interface StripState {
+	id: number;
+	/** Current rendered color (after slew + effects, before gamma / limits). */
+	current: Color;
+	/** Current schedule / static target (before effects). */
+	target: Color;
+	/** Duty per channel actually written (0..1, after gamma + limits). */
+	duty: number[];
+}
+
+export interface ModuleInfo {
+	index: number; // 0..3
+	addr: number; // PCA9685 I2C address, 0x40 + index
+	present: boolean;
+	tempC: number | null; // LM75 on the driver board
+}
+
+export interface DeviceState {
+	power: boolean;
+	mode: Mode;
+	/** Master brightness 0..1. */
+	master: number;
+	effectsEnabled: boolean;
+	/** Global effect level multiplier 0..1 (front-panel adjustable). */
+	effectsLevel: number;
+	static: StaticStrip[];
+	/** Effect applied in static mode (type 'none' = off). */
+	staticEffect: EffectParams;
+	preview: (PreviewRequest & { simTod: number }) | null;
+	time: TimeInfo;
+	strips: StripState[];
+	modules: ModuleInfo[];
+	/** Estimated output power (W) and the scale applied by the budget / thermal limiter. */
+	powerW: number;
+	limitScale: number;
+	scheduleName: string;
+	/** Index of the stored scene shown in static mode (-1 = custom static colors set by the app). */
+	sceneIndex: number;
+	/** Who made the last change: 'app' (HTTP/WS/BLE) or 'panel' (front-panel buttons). */
+	lastChange: 'app' | 'panel' | 'boot';
+	rssi: number | null;
+	uptimeS: number;
+}
+
+export interface DeviceInfo {
+	id: string; // stable, from MAC, e.g. "al-3c71bf123456"
+	name: string;
+	model: 'aqualight-brain' | 'aqualight-sim';
+	fw: string;
+	hw: string;
+	protocol: number;
+	mac: string;
+	ip: string;
+	host: string; // mDNS host name without .local
+	channels: number; // 16 x modules present
+	modules: ModuleInfo[];
+	ble: boolean;
+	uptimeS: number;
+}
+
+/** Partial update accepted by POST /api/state and the WS / BLE "state" op. */
+export interface StatePatch {
+	power?: boolean;
+	mode?: Mode;
+	master?: number;
+	effectsEnabled?: boolean;
+	effectsLevel?: number;
+	static?: StaticStrip[];
+	staticEffect?: EffectParams;
+	preview?: PreviewRequest | null;
+	/** Select a stored scene (static mode with that scene's colors + effect). */
+	scene?: number;
+}
+
+export interface TimeSet {
+	epoch: number;
+	tz?: string;
+}
+
+export interface WifiSet {
+	ssid: string;
+	pass: string;
+}
+
+// ---------------------------------------------------------------- WebSocket / BLE messages
+export type ClientMsg =
+	| { type: 'hello'; client: string }
+	| { type: 'state'; data: StatePatch }
+	| { type: 'time'; data: TimeSet }
+	| { type: 'identify' }
+	| { type: 'subscribe'; hz: number };
+
+export type ServerMsg =
+	| { type: 'info'; data: DeviceInfo }
+	| { type: 'state'; data: DeviceState }
+	| { type: 'ack'; op: string; ok: boolean; error?: string }
+	| { type: 'event'; event: 'button' | 'schedule' | 'config' | 'thermal' | 'module'; detail: string };
+
+// ---------------------------------------------------------------- local server (app/server) API
+export interface KnownDevice {
+	id: string;
+	name: string;
+	/** Base URL the server uses to reach the device, e.g. http://192.168.1.40 */
+	url: string;
+	source: 'mdns' | 'udp' | 'manual' | 'sim';
+	online: boolean;
+	lastSeen: number; // epoch ms
+	info: DeviceInfo | null;
+}
+
+export type LocalServerMsg =
+	| { type: 'devices'; data: KnownDevice[] }
+	| { type: 'deviceState'; id: string; data: DeviceState }
+	| { type: 'deviceOnline'; id: string; online: boolean };
+
+// ---------------------------------------------------------------- defaults
+export const EFFECT_NONE: EffectParams = {
+	type: 'none',
+	level: 0,
+	hueVar: 0,
+	speed: 1,
+	outerPeriodS: 60,
+	innerPeriodS: 4,
+	outerDepth: 0.5,
+	innerDepth: 0.5,
+	seed: 1,
+};
+
+export const BLACK: Color = { r: 0, g: 0, b: 0, w: 0, ww: 0 };

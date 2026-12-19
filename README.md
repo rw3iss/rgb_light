@@ -1,0 +1,83 @@
+# AquaLight — custom aquarium RGB(W) lighting
+
+Open hardware + firmware + app for aquarium light hoods built from cheap 12 V LED strips. Each strip
+(white, RGB, RGBW or RGBWW) gets its own color and intensity, driven by a programmed **day cycle**
+(sunrise → day → sunset → moonlight) with subtle ambient **effects** on top (shimmer, caustics, clouds,
+storm, twinkle …). Control it from a web app on your PC or phone (Wi-Fi or Bluetooth), or from 4 buttons on the hood.
+
+![dashboard](docs/images/dashboard.png)
+
+| Tank editor | Hood |
+|---|---|
+| ![editor](docs/images/tank-editor.png) | ![hood](enclosure/images/hood48_assembled.png) |
+| ![driver](hardware/images/driver-3d-iso.png) | ![brain](hardware/images/brain-3d-iso.png) |
+
+## What is in this repository
+
+| Folder | What | Start here |
+|---|---|---|
+| [`hardware/`](hardware/README.md) | KiCad 10 boards: **driver module** (16 PWM channels, 4 strips), **brain** (ESP32-C3, Wi-Fi + BLE, RTC), **front panel** (4 buttons). Schematics, PCBs, JLCPCB fab files, BOMs, renders, generator scripts | `hardware/README.md` |
+| [`firmware/`](firmware/README.md) | PlatformIO firmware for the brain: lighting engine, schedules, effects, REST + WebSocket + BLE + mDNS, RTC/NTP, buttons | `firmware/README.md` |
+| [`app/`](app/README.md) | Local app: `server/` (Node: discovery, proxy, storage, simulated tanks), `web/` (Angular 22 PWA with 3D tanks, timeline editor, library), `shared/` (protocol types + reference lighting engine) | `app/README.md` |
+| [`enclosure/`](enclosure/README.md) | DIY light hood (poplar + aluminum + acrylic lens): parametric OpenSCAD model, cut sheets, materials, costs, build steps | `enclosure/README.md` |
+| [`docs/`](docs/) | [Architecture](docs/ARCHITECTURE.md), [protocol](docs/PROTOCOL.md), [pin map](docs/PINMAP.md), [loads, limits and scaling](docs/LOADS_AND_SCALING.md) | |
+
+## How it fits together
+
+```
+ PC / phone ── Wi-Fi (HTTP, WebSocket, mDNS) or BLE ──► BRAIN (ESP32-C3) ── I2C bus ──► DRIVER (PCA9685 + 16 MOSFETs) ──► 4 strips
+ app/server finds every hood on the LAN; app/web edits                     (up to 4 driver modules per brain)
+ schedules and previews them in 3D, then publishes them.        PANEL (POWER, MODE, UP, DOWN) ──► BRAIN
+```
+
+Default hood (48 in), front → back: **White**, **RGB**, **RGBW front**, **RGBW back** — 6.4 A / 77 W at 100 %.
+The order is a setting (drag to reorder in the app); all strip terminals are the same 5-pin type.
+
+## Getting started
+
+### 1. Try the app (no hardware needed)
+
+```
+cd app
+npm install
+npm start            # builds the web UI if needed, starts the server on http://localhost:8787 with 2 simulated tanks
+```
+
+Open http://localhost:8787. Without the server (opening the built PWA alone) the app runs in **demo mode**
+with two tanks simulated in the browser. Development: `npm run dev` (server + `ng serve` on :4200).
+
+### 2. Build the hardware
+
+1. Review the boards in KiCad (`hardware/*/aqualight-*.kicad_pro`).
+2. Order the driver and brain from JLCPCB with SMT assembly (gerbers, BOM and CPL in `hardware/*/fab/`),
+   and the panel as a bare PCB. Steps and costs: [`hardware/README.md`](hardware/README.md).
+3. Hand-solder the terminals, connectors, fuse holder and the panel parts (lists in `fab/*-hand-solder.csv`).
+4. Build the hood: [`enclosure/README.md`](enclosure/README.md).
+
+### 3. Flash the firmware
+
+```
+cd firmware
+pio test -e native            # host tests (engine replayed against app/shared/test/vectors.json)
+pio run -e esp32c3 -t upload  # over the brain's USB-C
+pio device monitor
+```
+
+First start: join the `AquaLight-XXXXXX` Wi-Fi access point (or use Bluetooth from the app) and enter your
+Wi-Fi. The app then finds the hood automatically. Sync the clock from the tank page, pick a program from the
+library, and publish.
+
+## Day-to-day use
+
+- **App**: dashboard of all tanks (live 3D view of the current light), click a tank to edit its day timeline per
+  strip, effect windows, static scenes and hardware config; preview at up to 3600× and publish.
+- **Hood buttons**: POWER (on/off), MODE (schedule → stored scenes; hold = effects on/off), UP/DOWN (brightness;
+  with MODE held = effect level). The latest action wins: publishing from the app overrides the panel.
+- Everything you create is stored in the browser (IndexedDB) and in `~/.aqualight/` through the local server.
+
+## Status
+
+Rev A. The boards pass ERC/DRC and the firmware and app tests pass, but no board has been built yet.
+Verify on the first build: strip currents (clamp meter), MOSFET temperature at full load, RTC accuracy,
+Wi-Fi range inside the hood.
+

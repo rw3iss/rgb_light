@@ -1,0 +1,187 @@
+@let v = device();
+@let cfg = config();
+<header class="head">
+	<a class="btn ghost" [routerLink]="isProgram() ? '/library' : '/'" aria-label="Back">←</a>
+	<div class="titles">
+		<h1>
+			@if (!isProgram()) {
+				<span class="dot" [class.on]="!!v?.online"></span>
+			}
+			{{ title() }}
+		</h1>
+		<p class="dim">
+			@if (isProgram()) {
+				My program · edited against {{ cfg?.strips?.length ?? 0 }} strips ({{ cfg?.name }})
+			} @else if (v?.state; as s) {
+				{{ s.power ? modeLabel[s.mode] : 'Power off' }} · {{ (s.master * 100).toFixed(0) }}% · {{ s.powerW.toFixed(1) }} W · tank time
+				<span class="mono">{{ deviceTod() }}</span>
+				@if (s.lastChange === 'panel') {
+					· <span class="warn-text">changed on the panel</span>
+				}
+				@if (s.limitScale < 0.999) {
+					· <span class="warn-text">limited to {{ (s.limitScale * 100).toFixed(0) }}%</span>
+				}
+			} @else {
+				Connecting…
+			}
+		</p>
+	</div>
+	<span class="spacer"></span>
+	@if (!isProgram()) {
+		<div class="seg" role="tablist" aria-label="Sections">
+			<button type="button" role="tab" [class.active]="tab() === 'program'" [attr.aria-selected]="tab() === 'program'" (click)="tab.set('program')">Program</button>
+			<button type="button" role="tab" [class.active]="tab() === 'panel'" [attr.aria-selected]="tab() === 'panel'" (click)="tab.set('panel')">Panel</button>
+			<button type="button" role="tab" [class.active]="tab() === 'device'" [attr.aria-selected]="tab() === 'device'" (click)="tab.set('device')">Clock &amp; device</button>
+			<button type="button" role="tab" [class.active]="tab() === 'hardware'" [attr.aria-selected]="tab() === 'hardware'" (click)="tab.set('hardware')">Hardware</button>
+		</div>
+	} @else {
+		<div class="seg" role="tablist" aria-label="Sections">
+			<button type="button" role="tab" [class.active]="tab() === 'program'" (click)="tab.set('program')">Program</button>
+			<button type="button" role="tab" [class.active]="tab() === 'hardware'" (click)="tab.set('hardware')">Strips</button>
+		</div>
+	}
+</header>
+
+@if (loadError(); as err) {
+	<div class="panel error">{{ err }}</div>
+}
+
+<div class="top" [class.solo]="isProgram()">
+	<div class="hero" [style.view-transition-name]="'tank-' + safeId()">
+		<al-tank-view [strips]="heroStrips()" [sampler]="sampler()" [seed]="heroSeed(v)" quality="hero" [interactive]="true" [autoRotate]="heroRotate()" />
+		<button
+			type="button"
+			class="btn small icon rotate"
+			[class.active]="heroRotate()"
+			[attr.aria-pressed]="heroRotate()"
+			[title]="heroRotate() ? 'Stop auto-rotation' : 'Start auto-rotation'"
+			[attr.aria-label]="heroRotate() ? 'Stop automatic camera rotation' : 'Start automatic camera rotation'"
+			(click)="heroRotateOverride.set(!heroRotate())"
+		>
+			<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />@if (!heroRotate()) {<path d="M4 4l16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />}</svg>
+		</button>
+		<div class="hero-badge">
+			@if (previewOn() || isProgram()) {
+				<span class="chip preview">Preview {{ fmt(previewTod()) }}{{ playing() ? ' · ' + speed() + '×' : '' }}</span>
+			} @else {
+				<span class="chip">Live</span>
+			}
+		</div>
+	</div>
+	@if (!isProgram() && v && cfg) {
+		<al-live-controls class="side" [device]="v" [config]="workConfig() ?? cfg" (changed)="onLiveChange()" />
+	}
+</div>
+
+<!-- preview scrubber -->
+<section class="panel scrub" aria-label="Preview">
+	<button class="btn icon" type="button" (click)="togglePlay()" [attr.aria-label]="playing() ? 'Pause preview' : 'Play preview'">{{ playing() ? '❚❚' : '▶' }}</button>
+	<div class="seg" role="group" aria-label="Preview speed">
+		@for (s of speeds; track s) {
+			<button type="button" [class.active]="speed() === s" (click)="setSpeed(s)">{{ s }}×</button>
+		}
+	</div>
+	<input class="tod" type="range" min="0" max="86399" step="60" [value]="previewTod()" (input)="onScrub($event)" aria-label="Preview time of day" />
+	<span class="mono clock">{{ fmt(previewTod()) }}</span>
+	<button class="btn small ghost" type="button" (click)="jumpToNow()">Now</button>
+	@if (!isProgram()) {
+		<label class="row dev" title="Runs the published schedule on the tank at this time and speed (auto-exits after 10 min)">
+			<label class="switch"><input type="checkbox" [checked]="onDevice()" (change)="toggleDevicePreview($any($event.target).checked)" [disabled]="!v?.state" /><span></span></label>
+			Preview on device
+		</label>
+		@if (previewOn()) {
+			<button class="btn small" type="button" (click)="stopPreview()">Back to live</button>
+		}
+	}
+</section>
+@if (onDevice() && dirty()) {
+	<p class="faint note">The tank previews its <em>published</em> schedule. Publish to preview your edits on the tank.</p>
+}
+
+@switch (tab()) {
+	@case ('program') {
+		@if (draft(); as d) {
+			<section class="panel publish">
+				<label class="field name">
+					Schedule name
+					<input type="text" [value]="d.name" (change)="setScheduleName($any($event.target).value)" maxlength="40" />
+				</label>
+				<div class="state">
+					@if (draftSource(); as src) {
+						<span class="chip">{{ src }}</span>
+					}
+					@if (dirty()) {
+						<span class="chip warn" title="Saved locally as a draft">● Draft · {{ diffText() }}</span>
+					} @else {
+						<span class="chip ok">{{ isProgram() ? 'Saved' : 'Matches the tank' }}</span>
+					}
+					@if (published()) {
+						<span class="chip ok">{{ isProgram() ? 'Program saved ✓' : 'Published ✓' }}</span>
+					}
+				</div>
+				<span class="spacer"></span>
+				<button class="btn" type="button" (click)="discard()" [disabled]="!dirty()">Discard</button>
+				@if (isProgram()) {
+					<button class="btn primary" type="button" (click)="saveProgram()" [disabled]="!dirty()">Save program</button>
+				} @else {
+					<button class="btn primary" type="button" (click)="publish()" [disabled]="publishing() || !v?.online">{{ publishing() ? 'Publishing…' : 'Publish to tank' }}</button>
+				}
+			</section>
+			@if (configDirty()) {
+				<section class="panel cfgbar" role="status">
+					<span class="chip warn">● Strip order changed</span>
+					<span class="dim">Save to write the new front-to-back order to the tank's config.</span>
+					<span class="spacer"></span>
+					<button class="btn small" type="button" (click)="configDraft.set(null)">Revert</button>
+					<button class="btn small primary" type="button" (click)="saveWorkConfig()" [disabled]="savingConfig()">{{ isProgram() ? 'Save strips' : 'Save config' }}</button>
+				</section>
+			}
+			@if (workConfig(); as wc) {
+				<al-timeline-editor class="timeline" [schedule]="d" (scheduleChange)="draft.set($event)" [config]="wc" (reorder)="onReorder($event)" [tod]="previewTod()" (todChange)="onTimelineTod($event)" [tSec]="effectClock()" />
+			}
+		} @else if (!loadError()) {
+			<div class="panel dim">Loading schedule…</div>
+		}
+	}
+	@case ('panel') {
+		@if (v && workConfig(); as wc) {
+			<al-panel-tab [device]="v" [config]="wc" />
+		}
+	}
+	@case ('device') {
+		@if (v) {
+			<div class="cols">
+				<al-clock-panel [device]="v" />
+				<section class="panel info">
+					<div class="panel-title">Device</div>
+					@if (v.info; as i) {
+						<dl>
+							<dt>ID</dt><dd class="mono">{{ i.id }}</dd>
+							<dt>Model</dt><dd>{{ i.model }} · fw {{ i.fw }} · hw {{ i.hw }}</dd>
+							<dt>Address</dt><dd class="mono">{{ i.ip }} · {{ i.host }}.local</dd>
+							<dt>Channels</dt><dd>{{ i.channels }} ({{ i.modules.length }} driver module{{ i.modules.length === 1 ? '' : 's' }})</dd>
+							<dt>Source</dt><dd>{{ v.source }}</dd>
+						</dl>
+					}
+					@if (v.state; as s) {
+						<dl>
+							<dt>Uptime</dt><dd>{{ (s.uptimeS / 3600).toFixed(1) }} h</dd>
+							<dt>Wi-Fi</dt><dd>{{ s.rssi === null ? '—' : s.rssi + ' dBm' }}</dd>
+							<dt>Modules</dt>
+							<dd>
+								@for (m of s.modules; track m.index) {
+									<span class="chip">#{{ m.index + 1 }} 0x{{ m.addr.toString(16) }} {{ m.present ? '✓' : '✕' }} {{ m.tempC === null ? '' : m.tempC.toFixed(0) + ' °C' }}</span>
+								}
+							</dd>
+						</dl>
+					}
+				</section>
+			</div>
+		}
+	}
+	@case ('hardware') {
+		@if (cfg) {
+			<al-hardware-config [config]="cfg" [(draft)]="configDraft" [device]="v ?? null" [busy]="savingConfig()" (save)="saveConfig($event)" />
+		}
+	}
+}

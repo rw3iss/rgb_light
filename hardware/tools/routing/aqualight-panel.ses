@@ -1,0 +1,181 @@
+(session "aqualight-panel"
+  (base_design "aqualight-panel")
+  (placement
+    (resolution um 10)
+    (component "Button_Switch_THT:SW_PUSH_6mm_H9.5mm"
+      (place SW1 1097500 -1082500 front 0)
+      (place SW2 1237500 -1082500 front 0)
+      (place SW3 1377500 -1082500 front 0)
+      (place SW4 1517500 -1082500 front 0)
+    )
+    (component "Resistor_SMD:R_1206_3216Metric"
+      (place R1 1640000 -1245000 back 180)
+      (place R2 1710000 -1245000 back 180)
+    )
+    (component "Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical"
+      (place J1 1332500 -1250250 back 180)
+    )
+    (component "MountingHole:MountingHole_3.2mm_M3"
+      (place H1 1039987.360000000100000000000000000000 -1105000 front 0)
+      (place H2 1799987.360000000000000000000000 -1105000 front 0)
+    )
+    (component "LED_THT:LED_D3.0mm"
+      (place D1 1637300 -1105000 front 0)
+      (place D2 1707300 -1105000 front 0)
+    )
+    (component "Capacitor_SMD:C_1206_3216Metric"
+      (place C1 1240000 -1245000 back 180)
+    )
+  )
+  (was_is
+  )
+  (routes 
+    (resolution um 10)
+    (parser
+      (host_cad "KiCad's Pcbnew")
+      (host_version "10.0.8-1.fc44")
+    )
+    (library_out 
+      (padstack "Via[0-1]_800:400_um"
+        (shape
+          (circle F.Cu 8000 0 0)
+        )
+        (shape
+          (circle B.Cu 8000 0 0)
+        )
+        (attach off)
+      )
+    )
+    (network_out 
+      (net +3V3
+        (wire
+          (path B.Cu 5000
+            1332500 -1250250
+            1323540 -1259210
+            1239460 -1259210
+            1225250 -1245000
+          )
+        )
+      )
+      (net "/Panel/BTN1"
+        (wire
+          (path B.Cu 3000
+            1162500 -1082500
+            1214750 -1082500
+            1382500 -1250250
+          )
+        )
+        (wire
+          (path F.Cu 3000
+            1162500 -1082500
+            1097500 -1082500
+          )
+        )
+      )
+      (net "/Panel/BTN2"
+        (wire
+          (path B.Cu 3000
+            1302500 -1082500
+            1407500 -1187500
+            1407500 -1250250
+          )
+        )
+        (wire
+          (path F.Cu 3000
+            1302500 -1082500
+            1237500 -1082500
+          )
+        )
+      )
+      (net "/Panel/BTN3"
+        (wire
+          (path B.Cu 3000
+            1432500 -1250250
+            1432500 -1236483
+          )
+        )
+        (wire
+          (path B.Cu 3000
+            1442500 -1082500
+            1428404 -1096596
+            1428404 -1232387
+            1432500 -1236483
+          )
+        )
+        (wire
+          (path F.Cu 3000
+            1442500 -1082500
+            1377500 -1082500
+          )
+        )
+      )
+      (net "/Panel/BTN4"
+        (wire
+          (path B.Cu 3000
+            1517500 -1082500
+            1457500 -1142500
+            1457500 -1250250
+          )
+        )
+        (wire
+          (path F.Cu 3000
+            1582500 -1082500
+            1517500 -1082500
+          )
+        )
+      )
+      (net "/Panel/LED1_A"
+        (wire
+          (path B.Cu 3000
+            1654625 -1245000
+            1654625 -1113075
+            1662700 -1105000
+          )
+        )
+      )
+      (net "/Panel/LED2_A"
+        (wire
+          (path B.Cu 3000
+            1724625 -1245000
+            1732700 -1236925
+            1732700 -1105000
+          )
+        )
+      )
+      (net "/Panel/LED_NET"
+        (wire
+          (path F.Cu 3000
+            1507500 -1250250
+            1520017 -1250250
+          )
+        )
+        (wire
+          (path F.Cu 3000
+            1707051 -1280950
+            1550717 -1280950
+            1520017 -1250250
+          )
+        )
+        (via "Via[0-1]_800:400_um" 1707051 -1280950
+        )
+        (wire
+          (path B.Cu 3000
+            1695375 -1245000
+            1707051 -1256676
+            1707051 -1280950
+          )
+        )
+      )
+      (net "/Panel/LED_STATUS"
+        (wire
+          (path B.Cu 3000
+            1625375 -1245000
+            1605945 -1264430
+            1496680 -1264430
+            1482500 -1250250
+          )
+        )
+      )
+    )
+  )
+)

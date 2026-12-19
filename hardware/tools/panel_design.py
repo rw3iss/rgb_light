@@ -1,0 +1,37 @@
+"""
+AquaLight front PANEL (rev A): 4 buttons + 2 LEDs for the top of the light hood.
+Bare 2-layer board, hand-soldered: buttons and LEDs on the front, JST XH 8 + resistors on the back.
+Cable 1:1 to brain J5. Pull-ups / debounce caps are on the brain.
+
+Run:  python3 panel_design.py   (writes ../panel/*.kicad_sch)
+"""
+import os
+from schgen import Design, Part
+from parts import R1206, XH, conn, FLAG, HOLE
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "..", "panel")
+SW6 = "Button_Switch_THT:SW_PUSH_6mm_H9.5mm"
+LED3 = "LED_THT:LED_D3.0mm"
+
+d = Design("AquaLight Front Panel", "A", "2026-12-18", "AquaLight aquarium lighting", project="aqualight-panel")
+s = d.sheet("Panel", "panel.kicad_sch", "4 buttons, 2 LEDs, cable to the brain (J5)", paper="A4")
+s.block("Connector to the brain J5 (JST XH 8, pin 1 to pin 1)", [
+    conn("J1", "TO BRAIN J5", ["+3V3", "GND", "BTN1", "BTN2", "BTN3", "BTN4", "LED_STATUS", "LED_NET"], XH.format(n=8),
+         desc="Back side. 1 3V3, 2 GND, 3 POWER, 4 MODE, 5 UP, 6 DOWN, 7 LED status, 8 LED net."),
+    FLAG("#FLG01", "+3V3"), FLAG("#FLG02", "GND"),
+])
+s.block("Buttons (6 mm tactile, 9.5 mm tall, switch to GND)", [
+    Part(f"SW{i + 1}", "Switch:SW_Push", name, SW6, {"1": f"BTN{i + 1}", "2": "GND"}, mpn="6x6 mm THT tact, H 9.5 mm",
+         desc=f"{name}. Front side.") for i, name in enumerate(["POWER", "MODE", "UP", "DOWN"])
+])
+s.block("LEDs (3 mm), driven high by the brain GPIOs", [
+    Part("R1", "Device:R", "1k", R1206, {"1": "LED_STATUS", "2": "LED1_A"}, desc="Back side."),
+    Part("D1", "Device:LED", "STATUS (green)", LED3, {"A": "LED1_A", "K": "GND"}, desc="Front side."),
+    Part("R2", "Device:R", "1k", R1206, {"1": "LED_NET", "2": "LED2_A"}, desc="Back side."),
+    Part("D2", "Device:LED", "NET (blue)", LED3, {"A": "LED2_A", "K": "GND"}, desc="Front side."),
+    Part("C1", "Device:C", "100nF", "Capacitor_SMD:C_1206_3216Metric", {"1": "+3V3", "2": "GND"}, desc="Back side."),
+    HOLE("H1"), HOLE("H2"),
+])
+d.write(OUT)
+print("schematic ->", os.path.abspath(OUT))

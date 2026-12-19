@@ -1,0 +1,158 @@
+:host {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+.head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	h1 {
+		font-size: 24px;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+	p {
+		margin: 2px 0 0;
+		font-size: 13px;
+	}
+}
+.error {
+	border-color: var(--danger);
+	color: var(--danger);
+}
+.top {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 380px;
+	gap: 16px;
+	align-items: start;
+	&.solo {
+		grid-template-columns: 1fr;
+		.hero {
+			height: 420px;
+		}
+	}
+}
+.hero {
+	position: relative;
+	height: 520px;
+	border-radius: var(--radius);
+	overflow: hidden;
+	border: 1px solid var(--border);
+	background: #02060c;
+	box-shadow: var(--shadow);
+}
+.rotate {
+	position: absolute;
+	right: 12px;
+	bottom: 12px;
+	background: rgba(3, 20, 30, 0.6);
+}
+.hero-badge {
+	position: absolute;
+	left: 12px;
+	top: 12px;
+	.preview {
+		color: var(--accent);
+		border-color: var(--accent);
+		background: rgba(3, 35, 38, 0.7);
+	}
+}
+.side {
+	max-height: 520px;
+	overflow-y: auto;
+	border-radius: var(--radius);
+}
+.scrub {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 14px;
+	.tod {
+		flex: 1;
+		--track: linear-gradient(90deg, #0a1630, #ff8a3d 28%, #bfe6ff 50%, #ff8a3d 78%, #0a1630);
+	}
+	.clock {
+		width: 48px;
+		font-size: 15px;
+	}
+	.dev {
+		font-size: 13px;
+		color: var(--text-dim);
+		cursor: pointer;
+	}
+}
+.note {
+	margin: -8px 0 0;
+	font-size: 12px;
+}
+.publish {
+	display: flex;
+	align-items: flex-end;
+	gap: 12px;
+	flex-wrap: wrap;
+	.name {
+		width: 260px;
+	}
+	.state {
+		display: flex;
+		gap: 6px;
+		flex-wrap: wrap;
+		padding-bottom: 6px;
+	}
+	.warn {
+		color: var(--warn);
+		border-color: rgba(255, 181, 71, 0.4);
+	}
+	.ok {
+		color: var(--ok);
+		border-color: rgba(78, 224, 138, 0.35);
+	}
+}
+.timeline {
+	display: block;
+}
+.cols {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px;
+	align-items: start;
+}
+.info dl {
+	display: grid;
+	grid-template-columns: 90px 1fr;
+	gap: 6px 12px;
+	margin: 0 0 12px;
+	dt {
+		color: var(--text-dim);
+	}
+	dd {
+		margin: 0;
+		display: flex;
+		gap: 6px;
+		flex-wrap: wrap;
+	}
+}
+@media (max-width: 1100px) {
+	.top,
+	.cols {
+		grid-template-columns: 1fr;
+	}
+	.hero {
+		height: 380px;
+	}
+	.side {
+		max-height: none;
+	}
+}
+.cfgbar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 14px;
+	.warn {
+		color: var(--warn);
+		border-color: rgba(255, 181, 71, 0.4);
+	}
+}

@@ -1,0 +1,79 @@
+@let s = st();
+<section class="panel">
+	<div class="panel-title">
+		Live controls
+		<span class="spacer"></span>
+		<button class="btn small ghost" type="button" (click)="identify()" title="Blink every strip 3 times">Identify</button>
+	</div>
+	@if (!s) {
+		<p class="dim">Waiting for the tank's state…</p>
+	} @else {
+		<div class="row gap">
+			<label class="switch"><input type="checkbox" [checked]="s.power" (change)="setPower($any($event.target).checked)" aria-label="Power" /><span></span></label>
+			<span>{{ s.power ? 'On' : 'Off' }}</span>
+			<span class="spacer"></span>
+			<div class="seg" role="group" aria-label="Mode">
+				@for (m of modes; track m.id) {
+					<button type="button" [class.active]="s.mode === m.id" [attr.aria-pressed]="s.mode === m.id" (click)="setMode(m.id)">{{ m.label }}</button>
+				}
+			</div>
+		</div>
+		@if (s.mode === 'preview') {
+			<p class="chip warn">Previewing on the tank — returns to {{ s.preview ? 'the previous mode' : 'schedule' }} automatically.</p>
+		}
+		<al-slider-field label="Master brightness" [value]="s.master" (valueChange)="setMaster($event)" />
+		<div class="row gap">
+			<label class="switch"><input type="checkbox" [checked]="s.effectsEnabled" (change)="setEffects($any($event.target).checked)" aria-label="Effects enabled" /><span></span></label>
+			<al-slider-field class="grow" label="Effects level" [value]="s.effectsLevel" [disabled]="!s.effectsEnabled" (valueChange)="setEffectsLevel($event)" />
+		</div>
+		@if (s.lastChange === 'panel') {
+			<p class="faint small">Last change came from the front panel.</p>
+		}
+
+		<h3 class="sub">Static colors</h3>
+		<div class="strips">
+			@for (strip of strips(); track strip.id) {
+				@let v = staticOf(strip);
+				<div class="strip" [class.open]="openStrip() === strip.id">
+					<button type="button" class="strip-head" (click)="openStrip.set(openStrip() === strip.id ? null : strip.id)" [attr.aria-expanded]="openStrip() === strip.id">
+						<span class="name">{{ strip.name }}</span>
+						<span class="chip">{{ strip.type }}</span>
+						<span class="faint tiny">{{ conn(strip) }}</span>
+						<span class="spacer"></span>
+						<span class="mono faint">{{ (v.i * 100).toFixed(0) }}%</span>
+					</button>
+					@if (openStrip() === strip.id) {
+						<div class="strip-body">
+							<al-color-editor [color]="v.c" (colorChange)="setStaticColor(strip, $event)" [stripType]="strip.type" />
+							<al-slider-field label="Intensity" [value]="v.i" (valueChange)="setStaticIntensity(strip, $event)" />
+						</div>
+					}
+				</div>
+			}
+		</div>
+
+		<h3 class="sub">Static effect</h3>
+		@let fx = staticEffect();
+		<div class="fx">
+			<label class="field">Effect
+				<select (change)="onEffectType($event)">
+					<option value="none" [selected]="fx.type === 'none'">None</option>
+					@for (t of effectTypes; track t.type) {
+						@if (t.type !== 'none') {
+							<option [value]="t.type" [selected]="fx.type === t.type">{{ t.label }}</option>
+						}
+					}
+				</select>
+			</label>
+			@if (fx.type !== 'none') {
+				<al-slider-field label="Level" [value]="fx.level" (valueChange)="setStaticEffect({ level: $event })" />
+				<al-slider-field label="Hue variation" [value]="fx.hueVar" (valueChange)="setStaticEffect({ hueVar: $event })" />
+				<al-slider-field label="Speed" unit="×" [min]="0.1" [max]="5" [step]="0.1" [value]="fx.speed" (valueChange)="setStaticEffect({ speed: $event })" />
+			}
+		</div>
+
+		@if (s.mode === 'static' && s.sceneIndex >= 0) {
+			<p class="faint small">Showing panel scene {{ s.sceneIndex + 1 }}{{ scenes()[s.sceneIndex] ? ' · ' + scenes()[s.sceneIndex].name : '' }}.</p>
+		}
+	}
+</section>

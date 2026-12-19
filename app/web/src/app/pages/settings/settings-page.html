@@ -1,0 +1,100 @@
+@let s = settings.settings();
+<h1>Settings</h1>
+@if (msg(); as m) {
+	<p class="msg" [class.bad]="m.bad" role="status">{{ m.text }}</p>
+}
+<div class="grid">
+	<section class="panel">
+		<div class="panel-title">Server</div>
+		<p class="dim">
+			Status:
+			<strong>{{ conn.mode() === 'online' ? 'connected' : conn.mode() === 'demo' ? 'demo mode' : 'connecting' }}</strong>
+			@if (db.lastSync(); as ls) {
+				· last sync {{ ls.at | date: 'shortTime' }}{{ ls.error ? ' (failed)' : '' }}
+			}
+		</p>
+		<label class="field"
+			>Server URL (empty = this site)
+			<input type="url" placeholder="http://localhost:8787" [value]="serverUrl()" (input)="serverUrl.set($any($event.target).value)" />
+		</label>
+		<div class="row">
+			<button class="btn primary" type="button" (click)="saveServer()" [disabled]="busy() === 'server'">Save &amp; reconnect</button>
+			<button class="btn" type="button" (click)="syncNow()" [disabled]="conn.mode() !== 'online' || busy() === 'sync'">Sync now</button>
+		</div>
+		<label class="row toggle">
+			<label class="switch"><input type="checkbox" [checked]="s.offline" (change)="setOffline($any($event.target).checked)" /><span></span></label>
+			<span>Offline mode <span class="faint">— never contact the server; use the in-browser demo tanks</span></span>
+		</label>
+	</section>
+
+	<section class="panel">
+		<div class="panel-title">Devices</div>
+		<label class="field"
+			>Add a tank by URL
+			<div class="row">
+				<input type="url" placeholder="http://192.168.1.40" [value]="addUrl()" (input)="addUrl.set($any($event.target).value)" (keydown.enter)="addDevice()" />
+				<button class="btn" type="button" (click)="addDevice()" [disabled]="busy() === 'add'">Add</button>
+			</div>
+		</label>
+		@if (s.manualUrls.length) {
+			<ul class="urls">
+				@for (u of s.manualUrls; track u) {
+					<li><span class="mono">{{ u }}</span><button class="btn small ghost" type="button" (click)="removeManual(u)" [attr.aria-label]="'Remove ' + u">✕</button></li>
+				}
+			</ul>
+		}
+		<div class="row">
+			<button class="btn" type="button" (click)="discover()" [disabled]="conn.mode() !== 'online' || busy() === 'discover'">Scan network (mDNS + UDP)</button>
+			@if (conn.mode() === 'demo') {
+				<button class="btn ghost" type="button" (click)="resetDemo()">Reset demo tanks</button>
+			}
+		</div>
+		<p class="faint small">{{ store.devices().length }} tank(s) known.</p>
+	</section>
+
+	<section class="panel">
+		<div class="panel-title">Bluetooth</div>
+		@if (bleSupported) {
+			<p class="dim small">Connect to a nearby tank directly (Chrome / Edge). Use it to set up Wi-Fi on a new panel, or to control a tank without the network.</p>
+			<div class="row">
+				<button class="btn" type="button" (click)="connectBle()" [disabled]="busy() === 'ble'">Connect via Bluetooth</button>
+				@if (bleDevice()) {
+					<button class="btn ghost" type="button" (click)="openBleTank()">Open tank</button>
+				}
+			</div>
+			@if (bleDevice()) {
+				<div class="wifi">
+					<label class="field">Wi-Fi network<input type="text" [value]="wifiSsid()" (input)="wifiSsid.set($any($event.target).value)" autocomplete="off" /></label>
+					<label class="field">Password<input type="password" [value]="wifiPass()" (input)="wifiPass.set($any($event.target).value)" autocomplete="new-password" /></label>
+					<button class="btn primary" type="button" (click)="sendWifi()" [disabled]="!wifiSsid() || busy() === 'wifi'">Send Wi-Fi</button>
+				</div>
+			}
+		} @else {
+			<p class="dim small">Web Bluetooth is not available in this browser. Use Chrome or Edge on desktop or Android (HTTPS or localhost).</p>
+		}
+	</section>
+
+	<section class="panel">
+		<div class="panel-title">Data</div>
+		<p class="dim small">Programs, drafts and settings are stored in this browser (IndexedDB) and mirrored to the server when it is reachable.</p>
+		<div class="row">
+			<button class="btn" type="button" (click)="exportData()">Export all (JSON)</button>
+			<label class="btn">
+				Import…
+				<input class="sr-only" type="file" accept="application/json,.json" (change)="importData($event)" />
+			</label>
+		</div>
+	</section>
+
+	<section class="panel">
+		<div class="panel-title">Appearance</div>
+		<label class="row toggle">
+			<label class="switch"><input type="checkbox" [checked]="s.autoRotate" (change)="settings.update({ autoRotate: $any($event.target).checked })" /><span></span></label>
+			<span>Auto-rotate 3D tanks <span class="faint">— slow camera orbit on the dashboard and tank view (drag still rotates)</span></span>
+		</label>
+		<div class="seg" role="group" aria-label="Theme">
+			<button type="button" [class.active]="s.theme === 'dark'" (click)="setTheme('dark')">Dark</button>
+			<button type="button" [class.active]="s.theme === 'light'" (click)="setTheme('light')">Light</button>
+		</div>
+	</section>
+</div>
