@@ -1,6 +1,6 @@
 """Common part constructors + JLCPCB/LCSC numbers for the AquaLight boards.
 
-LCSC numbers were checked against the JLCPCB parts API (tools/jlc.py) on 2026-12-18.
+LCSC numbers were checked against the JLCPCB parts API (tools/jlc.py) on 2026-12-19.
 "basic" parts have no loading fee; "extended" parts cost ~$3 per unique part per order.
 """
 from schgen import Part
@@ -23,7 +23,7 @@ TS1187 = "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
 LCSC_R = {"0R": "C21189", "100R": "C22775", "330R": "C23138", "1k": "C21190", "2.2k": "C4190",
           "4.7k": "C23162", "5.1k": "C23186", "10k": "C25804", "100k": "C25803"}
 LCSC_C = {("100nF", C0603): "C14663", ("1uF", C0603): "C15849", ("4.7uF", C0603): "C19666",
-          ("10uF", C0805): "C15850", ("22uF", C0805): "C45783", ("10uF 50V", C1206): "C13585"}
+          ("10uF", C0805): "C15850", ("22uF", C0805): "C45783", ("10uF 50V", C1206): "C13585", ("22pF", C0603): "C1653"}
 
 
 def R(ref, val, a, b, fp=R0603, **k):

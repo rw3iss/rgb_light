@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/home/rw3iss/Projects/RGB_Lighting/hardware/driver/aqualight-driver.kicad_sch")
-		(date "2026-12-18T19:40:05")
+		(date "2026-12-19T01:52:34")
 		(tool "Eeschema 10.0.8-1.fc44")
 		(sheet
 			(number "1")
@@ -499,7 +499,7 @@
 			(description "Clamps spikes; on reverse polarity it conducts and blows F1.")
 			(fields
 				(field
-					(name "LCSC") "C113988")
+					(name "LCSC") "C19077569")
 				(field
 					(name "MPN") "SMBJ15A")
 				(field
@@ -517,7 +517,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C113988")
+				(value "C19077569")
 			)
 			(property
 				(name "MPN")
@@ -6656,7 +6656,7 @@
 		(net
 			(code "1")
 			(name "+3V3")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C5")
 				(pin "1")
@@ -6737,7 +6737,7 @@
 		(net
 			(code "2")
 			(name "+12V")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "C1")
 				(pin "1")
@@ -6810,7 +6810,7 @@
 		(net
 			(code "3")
 			(name "+12V_BUS")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "D4")
 				(pin "1")
@@ -7253,7 +7253,7 @@
 		(net
 			(code "23")
 			(name "/Outputs/OUT0")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "J4")
 				(pin "2")
@@ -7270,7 +7270,7 @@
 		(net
 			(code "24")
 			(name "/Outputs/OUT1")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "J4")
 				(pin "3")
@@ -7287,7 +7287,7 @@
 		(net
 			(code "25")
 			(name "/Outputs/OUT2")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "J4")
 				(pin "4")
@@ -7304,7 +7304,7 @@
 		(net
 			(code "26")
 			(name "/Outputs/OUT3")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "J4")
 				(pin "5")
@@ -7321,7 +7321,7 @@
 		(net
 			(code "27")
 			(name "/Outputs/OUT4")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "J5")
 				(pin "2")
@@ -7338,7 +7338,7 @@
 		(net
 			(code "28")
 			(name "/Outputs/OUT5")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "J5")
 				(pin "3")
@@ -7355,7 +7355,7 @@
 		(net
 			(code "29")
 			(name "/Outputs/OUT6")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "J5")
 				(pin "4")
@@ -7372,7 +7372,7 @@
 		(net
 			(code "30")
 			(name "/Outputs/OUT7")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "J5")
 				(pin "5")
@@ -7389,7 +7389,7 @@
 		(net
 			(code "31")
 			(name "/Outputs/OUT8")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "J6")
 				(pin "2")
@@ -7406,7 +7406,7 @@
 		(net
 			(code "32")
 			(name "/Outputs/OUT9")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "J6")
 				(pin "3")
@@ -7423,7 +7423,7 @@
 		(net
 			(code "33")
 			(name "/Outputs/OUT10")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "J6")
 				(pin "4")
@@ -7440,7 +7440,7 @@
 		(net
 			(code "34")
 			(name "/Outputs/OUT11")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "J6")
 				(pin "5")
@@ -7457,7 +7457,7 @@
 		(net
 			(code "35")
 			(name "/Outputs/OUT12")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "J7")
 				(pin "2")
@@ -7474,7 +7474,7 @@
 		(net
 			(code "36")
 			(name "/Outputs/OUT13")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "J7")
 				(pin "3")
@@ -7491,7 +7491,7 @@
 		(net
 			(code "37")
 			(name "/Outputs/OUT14")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "J7")
 				(pin "4")
@@ -7508,7 +7508,7 @@
 		(net
 			(code "38")
 			(name "/Outputs/OUT15")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "J7")
 				(pin "5")
@@ -7541,7 +7541,7 @@
 		(net
 			(code "40")
 			(name "/Power/+12V_LOGIC")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C4")
 				(pin "1")
@@ -7579,7 +7579,7 @@
 		(net
 			(code "42")
 			(name "GND")
-			(class "Default")
+			(class "HighCurrent")
 			(node
 				(ref "C1")
 				(pin "2")

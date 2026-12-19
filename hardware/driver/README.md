@@ -33,8 +33,11 @@
 
 1. `fab/aqualight-driver-gerbers.zip`: 2 layers, 1.6 mm, **1 oz** (2 oz optional for > 8 A total), HASL lead-free.
 2. PCB Assembly: Economic, top side, qty 2. BOM `fab/aqualight-driver-bom-jlcpcb.csv`, CPL `fab/aqualight-driver-cpl-jlcpcb.csv`.
-3. 15 BOM lines, 66 SMD parts. Extended parts (≈ $3 loading fee each): PCA9685PW (C2678753), LM75BDP (C2837470), SMBJ15A (C113988).
-4. Check rotations of Q1–Q16, U1, U2, U3, D1 in the placement preview.
+3. 15 BOM lines, 66 SMD parts. Fee-bearing extended parts (≈ $3 each per order): PCA9685PW (C2678753) and LM75BDP
+   (C2837470); both are 0.65 mm pitch, so JLC places them. The SMBJ15A TVS (C19077569) is a JLC "preferred" part (no fee).
+   All other parts are basic.
+4. The CPL rotations include JLC corrections (`JLC_ROTATIONS` in `tools/pcblib.py`). Still check Q1–Q16, U1, U2, U3, D1
+   in the placement preview.
 5. Hand-solder (`fab/aqualight-driver-hand-solder.csv`):
 
 | Ref | Part |

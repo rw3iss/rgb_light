@@ -11,7 +11,7 @@ native USB (no USB-UART chip), 4 MB flash, and costs ~$3.
 | Block | Parts | Notes |
 |---|---|---|
 | 12 V input | J1 3.5 mm 2-pin terminal **or** the bus +12V_BUS (from any driver module), D1/D2 SS34 OR, F1 1.1 A polyfuse | Normally powered from the bus: one supply for the whole hood. |
-| 5 V | U1 AP63205WU buck (2 A) + L1 4.7 µH | |
+| 5 V | U1 AP63205WU buck (2 A) + L1 4.7 µH, 10 µF in, 2 × 22 µF out, 100 nF BST (datasheet Table 3) | Compact loop in the lower-right corner, away from the antenna. |
 | USB | J2 USB-C (5.1 k CC pull-downs), VBUS OR'd by D4 | USB runs the logic for flashing; it does not power the LEDs. |
 | 3.3 V | U2 AMS1117-3.3 | ESP32 peaks ~350 mA. |
 | MCU | U3 ESP32-C3-WROOM-02-N4, RESET (SW1) + BOOT (SW2) | PCB antenna on the top edge, copper keep-out under it. |
@@ -26,10 +26,27 @@ GPIO map: [`../../docs/PINMAP.md`](../../docs/PINMAP.md).
 
 1. `fab/aqualight-brain-gerbers.zip`: 2 layers, 1.6 mm, 1 oz, HASL lead-free.
 2. PCB Assembly: Economic, top side, qty 2. BOM `fab/aqualight-brain-bom-jlcpcb.csv`, CPL `fab/aqualight-brain-cpl-jlcpcb.csv`.
-3. 24 BOM lines, 51 SMD parts. Extended parts: ESP32-C3-WROOM-02-N4 (C2934560), PCF8563T (C7440), AP63205WU (C2071056),
-   inductor (C57269), USB-C (C165948), polyfuse (C69691), BAT54C (C37704), crystal (C97604), CR1220 holder (C238097).
-4. Check rotations of U1–U4, J2, D1–D6, BT1 in the placement preview. Make sure the ESP32 antenna faces the board edge.
-5. Hand-solder: J1 (3.5 mm 2-pin terminal, optional), J3/J4 (JST XH 6), J5 (JST XH 8), J6 (1×4 pin header, optional).
+3. 21 BOM lines, 48 SMD parts. Fee-bearing extended parts (≈ $3 each per order): ESP32-C3-WROOM-02-N4 (C2934560) and
+   USB-C (C165948). PCF8563T (C7440) and BAT54C (C37704) are JLC "preferred" parts (no loading fee); the 32.768 kHz
+   crystal (C32346, 12.5 pF) is basic. All other parts are basic.
+4. The CPL rotations include JLC corrections (`JLC_ROTATIONS` in `tools/pcblib.py`). Still check U2–U4, J2, D1–D6, Y1 in
+   the placement preview, and check that the ESP32 antenna faces the board edge.
+5. Hand-solder (`fab/aqualight-brain-hand-solder.csv`, the `Buy` column gives the LCSC code). These have no basic part at
+   JLC and are easy to hand-solder, so they are not in the assembly order:
+
+| Ref | Part | Note |
+|---|---|---|
+| U1 | AP63205WU-7 buck, TSOT-23-6 (LCSC C2071056) | 0.95 mm pitch. Solder it first, with flux. |
+| L1 | 4.7 µH 4×4 mm power inductor, ≥ 2 A (SWPA4030S4R7MT, LCSC C57269) | 2 large pads |
+| F1 | 1812 PPTC, 1.1 A hold, ≥ 16 V (mSMD110-16V, LCSC C69691) | 2 large pads |
+| BT1 | Keystone 3000 CR1220 holder (LCSC C238097) | |
+| J1 | 3.5 mm 2-pin terminal | optional |
+| J3, J4 | JST XH 6-pin vertical | |
+| J5 | JST XH 8-pin vertical | |
+| J6 | 1×4 pin header | optional |
+
+   Without U1/L1/F1 the board runs from USB only (the 5 V OR diode D4), which is enough to flash and test it.
+   Bring-up: solder U1, L1, F1 → apply 12 V with a current limit (≈ 100 mA) → check TP2 = 5.0 V and TP3 = 3.3 V.
 6. Fit a CR1220 cell.
 
 ## Files

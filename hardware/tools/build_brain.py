@@ -43,11 +43,21 @@ def build():
     fix("J6", 4.6, 15.0)
     fix("U2", 11.8, 10.0, 0)
     fix("SW1", 30.0, 31.5); fix("SW2", 38.0, 31.5)
+    # 5 V buck: tight loops (input cap at VIN/GND, inductor at SW, output caps at the inductor), far from the antenna
+    fix("U1", 47.1, 45.8, -90)
+    fix("C2", 43.6, 46.1, -90)
+    fix("F1", 47.1, 39.7, -90)
+    fix("L1", 51.3, 46.0, -90)                    # SW pad up toward U1 SW, 5 V pad down to the caps
+    fix("C3", 47.6, 49.0, 180)                     # BST cap under the BST / SW pins
+    fix("C5", 54.7, 48.0, 90); fix("C4", 54.7, 51.6, 90)   # output caps at the inductor 5 V pad
+    # RTC: crystal right next to OSCI / OSCO
+    fix("U4", 50.9, 24.3, 0)
     for ref, (x, y) in {"H1": (3.6, 3.6), "H2": (W - 3.6, 3.6), "H3": (W - 3.6, H - 3.6), "H4": (3.6, 25.0)}.items():
         fix(ref, x, y)
     keepouts = [(16.5, 0.0, 47.5, 7.5)]              # antenna
     b.place_small(placed, keepouts, hints={"C9": ("U3", "1"), "C10": ("U3", "1"), "C13": ("U4", "8"),
-                                           "C12": ("J2", "A4"), "C6": ("U2", "3"), "C7": ("U2", "2"), "C8": ("U2", "2")})
+                                           "C12": ("J2", "A4"), "C6": ("U2", "3"), "C7": ("U2", "2"), "C8": ("U2", "2")},
+                  first=("C1", "Y1", "C18", "C13"))
     b.outline()
     # tie the module's exposed pad to its GND pin on F.Cu
     b.zone("GND", pcbnew.F_Cu, b.full_rect())

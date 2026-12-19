@@ -138,8 +138,9 @@ class Board:
         return board.FindNet(hits[0])
 
     # ------------------------------------------------------------- placement
-    def place_small(self, placed, keepouts, hints=None, gap=0.4):
-        """Greedy connectivity-driven placement of the remaining parts."""
+    def place_small(self, placed, keepouts, hints=None, gap=0.4, first=()):
+        """Greedy connectivity-driven placement of the remaining parts. Refs in `first` go first, in order
+        (use it for parts that must sit next to an IC: crystal, buck capacitors)."""
         fps, hints = self.fps, hints or {}
         obst = [rect(fps[r]) for r in placed] + keepouts
         todo = [r for r in fps if r not in placed]
@@ -159,8 +160,9 @@ class Board:
                 res = {p.GetNumber(): [q] for p in fps[ref].Pads()}
             return res
 
+        queue = [r for r in first if r in todo]
         while todo:
-            ref = max(todo, key=lambda r: sum(len(v) for v in targets(r).values()))
+            ref = queue.pop(0) if queue else max(todo, key=lambda r: sum(len(v) for v in targets(r).values()))
             fp, tg = fps[ref], targets(ref)
             if tg:
                 allp = [q for v in tg.values() for q in v]
@@ -296,6 +298,25 @@ def crt_box(fp):
     return c.BBox() if c.OutlineCount() else fp.GetBoundingBox(False)
 
 
+# JLCPCB placement-rotation corrections for KiCad library footprints (KiBot's JLCPCB table,
+# checked against JLC's placement preview by other projects). Footprints not listed use 0.
+# Always check the placement preview on the JLC order page before you pay.
+JLC_ROTATIONS = [
+    (r"^SOT-223", 180), (r"^SOT-23", 180), (r"^TSOT-23", 180), (r"^SOT-89", 180),
+    (r"^TSSOP-", 270), (r"^HTSSOP-", 270), (r"^SSOP-", 270), (r"^SOIC-", 270), (r"^SO-", 270),
+    (r"^MSOP-", 270), (r"^VSSOP-8_3.0x3.0mm_P0.65mm", 270), (r"^VSSOP-8_", 180), (r"^QFN-", 270),
+    (r"^DFN-", 270), (r"^CP_Elec_", 180), (r"^USB_C_Receptacle_HRO_TYPE-C-31-M-12", 180), (r"^ESP32-W", 270),
+]
+
+
+def jlc_rotation(fpname):
+    import re
+    for pat, rot in JLC_ROTATIONS:
+        if re.match(pat, fpname):
+            return rot
+    return 0
+
+
 def place_center(fp, x, y, rot):
     fp.SetOrientationDegrees(rot)
     fp.SetPosition(P(0, 0))
@@ -329,7 +350,7 @@ def load(path):
     return board
 
 
-def sync_fields(board, netfile, fields=("MPN", "Manufacturer", "Description", "LCSC")):
+def sync_fields(board, netfile, fields=("MPN", "Manufacturer", "Description", "LCSC", "Buy")):
     tree = parse(open(netfile).read())
     for c in find_all(find(tree, "components"), "comp"):
         fp = board.FindFootprintByReference(find(c, "ref")[1])
@@ -518,11 +539,11 @@ def fab(b, renders=True, images_dir=None):
         fpname = fp.GetFPID().GetLibItemName().wx_str()
         tht = not any(p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD for p in fp.Pads())
         if tht or get("LCSC") == "":
-            hand.setdefault((fp.GetValue(), fpname, get("MPN")), []).append(ref)
+            hand.setdefault((fp.GetValue(), fpname, get("MPN"), get("Buy")), []).append(ref)
             continue
         pos = fp.GetPosition()
         cpl.append([ref, f"{(pos.x - org.x) / 1e6:.3f}mm", f"{-(pos.y - org.y) / 1e6:.3f}mm", "Top",
-                    f"{fp.GetOrientationDegrees() % 360:.0f}"])
+                    f"{(fp.GetOrientationDegrees() + jlc_rotation(fpname)) % 360:.0f}"])
         bom.setdefault((fp.GetValue(), fpname, get("LCSC")), []).append(ref)
     with open(os.path.join(FAB, b.name + "-cpl-jlcpcb.csv"), "w", newline="") as f:
         w = csv.writer(f); w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]); w.writerows(cpl)
@@ -531,9 +552,9 @@ def fab(b, renders=True, images_dir=None):
         for (val, fpn, lcsc), refs in bom.items():
             w.writerow([val, ",".join(refs), fpn, lcsc])
     with open(os.path.join(FAB, b.name + "-hand-solder.csv"), "w", newline="") as f:
-        w = csv.writer(f); w.writerow(["Designator", "Qty", "Value", "Footprint", "Part"])
-        for (val, fpn, mpn), refs in hand.items():
-            w.writerow([",".join(refs), len(refs), val, fpn, mpn])
+        w = csv.writer(f); w.writerow(["Designator", "Qty", "Value", "Footprint", "Part", "Buy"])
+        for (val, fpn, mpn, buy), refs in hand.items():
+            w.writerow([",".join(refs), len(refs), val, fpn, mpn, buy])
     print("fab ->", os.path.abspath(FAB), "| SMD parts:", len(cpl), "| BOM lines:", len(bom),
           "| hand-solder:", sum(len(v) for v in hand.values()))
     if renders:

@@ -53,10 +53,10 @@ Reports: `*/erc-report.txt`, `*/drc-report.txt`. Rules: JLCPCB 2-layer standard 
 
 | Item | Approx. |
 |---|---|
-| Driver: 5 PCBs + economic SMT for 2 (3 extended parts: PCA9685, LM75B, SMBJ15A) | $35–45 |
-| Brain: 5 PCBs + economic SMT for 2 (≈ 9 extended parts incl. ESP32-C3 module) | $50–65 |
+| Driver: 5 PCBs + economic SMT for 2 (2 fee parts: PCA9685, LM75B) | $30–40 |
+| Brain: 5 PCBs + economic SMT for 2 (2 fee parts: ESP32-C3 module, USB-C; buck, inductor, polyfuse, CR1220 holder hand-soldered) | $30–40 |
 | Panel: 5 bare PCBs | $5–8 |
-| Hand-solder parts per set (terminals, fuse holder + fuse, XH headers, cap, buttons, LEDs, CR1220) | $8–12 |
+| Hand-solder parts per set (terminals, fuse holder + fuse, XH headers, cap, buttons, LEDs, CR1220 + holder, brain buck + inductor + polyfuse) | $10–14 |
 | 12 V supply, one per hood (all 4 strips): 48 in hood = 6.4 A / 77 W → Mean Well LRS-150-12 (recommended) or LRS-100-12; 18–24 in hood = 2.4–3.2 A → 12 V 5 A brick | $15–30 |
 
 Parts cost per assembled board is low (driver ≈ $7, brain ≈ $7); setup and extended-part fees dominate at
@@ -68,6 +68,8 @@ Per board folder (`driver/`, `brain/`): upload `fab/<board>-gerbers.zip` (2 laye
 HASL lead-free, any color) → enable **PCB Assembly**, Economic, **top side** → upload
 `fab/<board>-bom-jlcpcb.csv` and `fab/<board>-cpl-jlcpcb.csv` → check every part matched and
 **check rotations in the placement preview** (transistors, regulators, ICs, USB-C, ESP32) → order.
+The CPL files already apply JLC rotation corrections (`JLC_ROTATIONS` in `tools/pcblib.py`, from KiBot's JLCPCB table);
+the preview is the final check.
 Then hand-solder the parts in `fab/<board>-hand-solder.csv`. The panel is a bare PCB (gerbers only).
 The bottom silkscreen has `JLCJLCJLCJLC` where JLCPCB may print its order number.
 
@@ -90,7 +92,10 @@ python3 panel_design.py  && ./export_sch.sh panel aqualight-panel
 - Freerouting 2.6 runs from `~/.local/bin/freerouting-2.6.0.jar` with Java 25 (`pcblib.py`: `FREEROUTING`, `JAVA`).
 - Autoroute results differ between runs; the `.dsn`/`.ses` used for the committed boards are in `tools/routing/`.
 - **The KiCad files are the source of truth after generation.** Re-running the scripts overwrites manual edits.
-- Part lookups: `python3 tools/jlc.py "keyword"` queries the JLCPCB parts library (LCSC code, basic/extended, stock).
+- Part lookups: `python3 tools/jlc.py "keyword"` queries the JLCPCB parts library (LCSC code, basic/extended/preferred, stock).
+- Part policy: basic or JLC "preferred" parts first (no loading fee). Fee parts only when no basic part is suitable and
+  the pitch is too fine to hand-solder (≤ 0.65 mm, modules, USB-C). Other fee parts go in the hand-solder list:
+  leave the `LCSC` field empty and set `Buy` (e.g. `Buy="LCSC C57269"`).
 
 ### Script notes (KiCad 10 pcbnew API)
 

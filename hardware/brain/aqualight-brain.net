@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/home/rw3iss/Projects/RGB_Lighting/hardware/brain/aqualight-brain.kicad_sch")
-		(date "2026-12-18T19:51:23")
+		(date "2026-12-19T01:52:37")
 		(tool "Eeschema 10.0.8-1.fc44")
 		(sheet
 			(number "1")
@@ -1012,19 +1012,19 @@
 			(ref "F1")
 			(value "1.1A")
 			(footprint "Fuse:Fuse_1812_4532Metric")
+			(description "Hand-solder (no basic PPTC at JLC)")
 			(fields
 				(field
-					(name "LCSC") "C69691")
+					(name "Buy") "LCSC C69691")
 				(field
-					(name "MPN") "mSMD110-16V")
+					(name "MPN") "mSMD110-16V (any 1812 PPTC, 1.1 A hold, >= 16 V)")
 				(field
 					(name "Footprint") "Fuse:Fuse_1812_4532Metric")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description")
-				)
+					(name "Description") "Hand-solder (no basic PPTC at JLC)")
 			)
 			(libsource
 				(lib "Device")
@@ -1032,12 +1032,12 @@
 				(description "Resettable fuse, polymeric positive temperature coefficient")
 			)
 			(property
-				(name "LCSC")
-				(value "C69691")
+				(name "Buy")
+				(value "LCSC C69691")
 			)
 			(property
 				(name "MPN")
-				(value "mSMD110-16V")
+				(value "mSMD110-16V (any 1812 PPTC, 1.1 A hold, >= 16 V)")
 			)
 			(property
 				(name "Sheetname")
@@ -1344,11 +1344,12 @@
 			(ref "L1")
 			(value "4.7uH")
 			(footprint "Inductor_SMD:L_Sunlord_SWPA4030S")
+			(description "Hand-solder (no basic power inductor at JLC)")
 			(fields
 				(field
-					(name "LCSC") "C57269")
+					(name "Buy") "LCSC C57269")
 				(field
-					(name "MPN") "SWPA4030S4R7MT")
+					(name "MPN") "SWPA4030S4R7MT (4x4 mm, 4.7 uH, >= 2 A)")
 				(field
 					(name "Manufacturer") "Sunlord")
 				(field
@@ -1357,8 +1358,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description")
-				)
+					(name "Description") "Hand-solder (no basic power inductor at JLC)")
 			)
 			(libsource
 				(lib "Device")
@@ -1366,12 +1366,12 @@
 				(description "Inductor")
 			)
 			(property
-				(name "LCSC")
-				(value "C57269")
+				(name "Buy")
+				(value "LCSC C57269")
 			)
 			(property
 				(name "MPN")
-				(value "SWPA4030S4R7MT")
+				(value "SWPA4030S4R7MT (4x4 mm, 4.7 uH, >= 2 A)")
 			)
 			(property
 				(name "Manufacturer")
@@ -1704,9 +1704,10 @@
 			(ref "U1")
 			(value "AP63205WU")
 			(footprint "Package_TO_SOT_SMD:TSOT-23-6")
+			(description "Hand-solder (TSOT-23-6, 0.95 mm pitch; no basic buck at JLC)")
 			(fields
 				(field
-					(name "LCSC") "C2071056")
+					(name "Buy") "LCSC C2071056")
 				(field
 					(name "MPN") "AP63205WU-7")
 				(field
@@ -1717,8 +1718,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description")
-				)
+					(name "Description") "Hand-solder (TSOT-23-6, 0.95 mm pitch; no basic buck at JLC)")
 			)
 			(libsource
 				(lib "Regulator_Switching")
@@ -1726,8 +1726,8 @@
 				(description "2A, 1.1MHz Buck DC/DC Converter, fixed 5.0V output voltage, TSOT-23-6")
 			)
 			(property
-				(name "LCSC")
-				(value "C2071056")
+				(name "Buy")
+				(value "LCSC C2071056")
 			)
 			(property
 				(name "MPN")
@@ -2761,10 +2761,10 @@
 			(ref "BT1")
 			(value "CR1220")
 			(footprint "Battery:BatteryHolder_Keystone_3000_1x12mm")
-			(description "CR1220 holder (fit a CR1220 cell)")
+			(description "CR1220 holder (fit a CR1220 cell). Hand-solder.")
 			(fields
 				(field
-					(name "LCSC") "C238097")
+					(name "Buy") "LCSC C238097")
 				(field
 					(name "MPN") "Keystone 3000")
 				(field
@@ -2773,7 +2773,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "CR1220 holder (fit a CR1220 cell)")
+					(name "Description") "CR1220 holder (fit a CR1220 cell). Hand-solder.")
 			)
 			(libsource
 				(lib "Device")
@@ -2781,8 +2781,8 @@
 				(description "Single-cell battery")
 			)
 			(property
-				(name "LCSC")
-				(value "C238097")
+				(name "Buy")
+				(value "LCSC C238097")
 			)
 			(property
 				(name "MPN")
@@ -2804,7 +2804,7 @@
 				(names "/IO/")
 				(tstamps "/05df3618-8015-57fc-93df-76713d819d13/")
 			)
-			(tstamps "ba0425ac-4d2d-555f-8c88-d8efabd4b89b")
+			(tstamps "b624f5e3-e4a5-59e1-8513-aa58d83a620e")
 			(units
 				(unit
 					(name "A")
@@ -2864,7 +2864,7 @@
 				(names "/IO/")
 				(tstamps "/05df3618-8015-57fc-93df-76713d819d13/")
 			)
-			(tstamps "ef0197fd-0bc7-5a8d-9f43-d59e864439f2")
+			(tstamps "ba8c9d1e-e01a-565b-bab3-afa2870ae4ae")
 			(units
 				(unit
 					(name "A")
@@ -3120,6 +3120,66 @@
 			)
 		)
 		(comp
+			(ref "C18")
+			(value "22pF")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(description "OSCI load: with the internal 25 pF on OSCO, gives the crystal's 12.5 pF")
+			(fields
+				(field
+					(name "LCSC") "C1653")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "OSCI load: with the internal 25 pF on OSCO, gives the crystal's 12.5 pF")
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C1653")
+			)
+			(property
+				(name "Sheetname")
+				(value "IO")
+			)
+			(property
+				(name "Sheetfile")
+				(value "io.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/IO/")
+				(tstamps "/05df3618-8015-57fc-93df-76713d819d13/")
+			)
+			(tstamps "dca2717b-69af-59a7-93ea-a83f5a03cf15")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "D6")
 			(value "BAT54C")
 			(footprint "Package_TO_SOT_SMD:SOT-23")
@@ -3170,7 +3230,7 @@
 				(names "/IO/")
 				(tstamps "/05df3618-8015-57fc-93df-76713d819d13/")
 			)
-			(tstamps "1e90ca25-da8c-5d20-add7-47d8b740ac8d")
+			(tstamps "79263e7e-47c3-5a86-9af1-33bc5e1f53b8")
 			(units
 				(unit
 					(name "A")
@@ -3749,7 +3809,7 @@
 				(names "/IO/")
 				(tstamps "/05df3618-8015-57fc-93df-76713d819d13/")
 			)
-			(tstamps "9ca5aa04-fa08-5407-8920-ef5dd2a93a70")
+			(tstamps "ec15b46c-06e8-513b-bd14-a93566df4aa9")
 			(units
 				(unit
 					(name "A")
@@ -4220,9 +4280,9 @@
 			(footprint "Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm")
 			(fields
 				(field
-					(name "LCSC") "C97604")
+					(name "LCSC") "C32346")
 				(field
-					(name "MPN") "SC-32S 7pF")
+					(name "MPN") "Q13FC13500004 (12.5 pF)")
 				(field
 					(name "Footprint") "Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm")
 				(field
@@ -4239,11 +4299,11 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C97604")
+				(value "C32346")
 			)
 			(property
 				(name "MPN")
-				(value "SC-32S 7pF")
+				(value "Q13FC13500004 (12.5 pF)")
 			)
 			(property
 				(name "Sheetname")
@@ -5311,7 +5371,7 @@
 		(net
 			(code "1")
 			(name "+3V3")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C10")
 				(pin "1")
@@ -5426,7 +5486,7 @@
 		(net
 			(code "2")
 			(name "+5V")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C6")
 				(pin "1")
@@ -5460,7 +5520,7 @@
 		(net
 			(code "3")
 			(name "+12V_BUS")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "D2")
 				(pin "2")
@@ -5537,6 +5597,11 @@
 			(code "7")
 			(name "/IO/RTC_XI")
 			(class "Default")
+			(node
+				(ref "C18")
+				(pin "1")
+				(pintype "passive")
+			)
 			(node
 				(ref "U4")
 				(pin "1")
@@ -5747,7 +5812,7 @@
 		(net
 			(code "18")
 			(name "/Power/+5V_BUCK")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C4")
 				(pin "1")
@@ -5780,7 +5845,7 @@
 		(net
 			(code "19")
 			(name "/Power/+12V_IN")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "D1")
 				(pin "2")
@@ -5813,7 +5878,7 @@
 		(net
 			(code "21")
 			(name "/Power/BUCK_SW")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C3")
 				(pin "2")
@@ -5851,7 +5916,7 @@
 		(net
 			(code "23")
 			(name "/Power/VIN")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "D1")
 				(pin "1")
@@ -5873,7 +5938,7 @@
 		(net
 			(code "24")
 			(name "/Power/VIN_F")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C1")
 				(pin "1")
@@ -6047,7 +6112,7 @@
 		(net
 			(code "30")
 			(name "GND")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "BT1")
 				(pin "2")
@@ -6096,6 +6161,11 @@
 			)
 			(node
 				(ref "C17")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C18")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -6420,7 +6490,7 @@
 		(net
 			(code "36")
 			(name "VBUS")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C12")
 				(pin "1")

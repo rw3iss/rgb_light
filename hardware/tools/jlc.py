@@ -1,5 +1,6 @@
 """Look up parts in the JLCPCB SMT parts library (no login).
-Usage: python3 jlc.py "keyword" ["keyword" ...]   -> LCSC code, basic/extended, stock, price, package."""
+Usage: python3 jlc.py "keyword" ["keyword" ...]   -> LCSC code, base / preferred / expand, stock, price, package.
+"base" and "preferred" parts have no JLC loading fee on economic assembly; "expand" (extended) parts cost ~$3 each per order."""
 import json
 import sys
 import urllib.request
@@ -16,7 +17,7 @@ def search(kw, n=6):
     for r in rows[:n]:
         price = r.get("componentPrices") or []
         out.append(dict(lcsc=r.get("componentCode"), mpn=r.get("componentModelEn"), pkg=r.get("componentSpecificationEn"),
-                        kind=r.get("componentLibraryType"), stock=r.get("stockCount"),
+                        kind="preferred" if r.get("preferredComponentFlag") else r.get("componentLibraryType"), stock=r.get("stockCount"),
                         price=price[0].get("productPrice") if price else None, desc=(r.get("describe") or "")[:70]))
     return out
 

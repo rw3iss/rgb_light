@@ -23,7 +23,7 @@ pw.block("12 V input (external 12 V supply, up to 10 A)", [
          desc="12 V supply: 1 = +12 V, 2 = GND. 5.08 mm screw terminal, 16 AWG. Hand-solder."),
     Part("F1", "Device:Fuse", "10A ATM", "Fuse:Fuseholder_Blade_Mini_Keystone_3568", {"1": "+12V_IN", "2": "+12V"},
          mpn="Keystone 3568 + ATM mini blade fuse", desc="Mini blade fuse holder. Fuse = 1.25 x max load (10 A for 4 x 48 in). Hand-solder."),
-    Part("D1", "Device:D_TVS", "SMBJ15A", SMB, {"1": "+12V", "2": "GND"}, mpn="SMBJ15A", LCSC="C113988",
+    Part("D1", "Device:D_TVS", "SMBJ15A", SMB, {"1": "+12V", "2": "GND"}, mpn="SMBJ15A", LCSC="C19077569",
          desc="Clamps spikes; on reverse polarity it conducts and blows F1."),
     Part("C1", "Device:C_Polarized", "470uF 25V", "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm", {"1": "+12V", "2": "GND"},
          desc="Bulk cap for the PWM edges, low-ESR 105 C. Hand-solder."),

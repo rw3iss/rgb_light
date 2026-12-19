@@ -18,7 +18,7 @@ Read `README.md` and `docs/ARCHITECTURE.md` first.
 - Hardware: KiCad files are the source of truth after generation; re-running `build_*.py` overwrites manual edits and re-autoroutes.
   Use `/usr/bin/python3` for pcbnew scripts. Freerouting 2.6 jar: `~/.local/bin/freerouting-2.6.0.jar` (Java 25). Run ERC/DRC to 0 before calling a board done.
 - pcbnew API traps (KiCad 10): call `GetDrawings()` after `LoadBoard`; SES import runs in a child process; collect pads before any `board.Remove()`; local nets are `/Sheet/NET` (use `Board.net()`).
-- JLCPCB part lookup: `python3 hardware/tools/jlc.py "keyword"`. Prefer basic parts. Ordering boards costs money: ask the user first.
+- JLCPCB part lookup: `python3 hardware/tools/jlc.py "keyword"`. Prefer basic / preferred parts (no fee). Fee parts that are easy to hand-solder go in the hand-solder list (empty `LCSC`, set `Buy`). CPL rotations: `JLC_ROTATIONS` in `pcblib.py`. Parts that must sit next to an IC: fix them in `build_*.py` (auto placement put the brain inductor 30 mm from the buck once). Ordering boards costs money: ask the user first.
 - Docs change with the code (README tables, PROTOCOL.md, LOADS_AND_SCALING.md).
 
 ## Commands

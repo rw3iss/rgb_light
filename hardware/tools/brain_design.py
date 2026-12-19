@@ -26,17 +26,20 @@ pw.block("12 V input: own terminal or the bus (diode-OR), polyfuse", [
          desc="Optional 12 V input (1 = +12 V, 2 = GND). Not needed when a driver module feeds the bus. Hand-solder."),
     SS34("D1", "+12V_IN", "VIN"), SS34("D2", "+12V_BUS", "VIN"),
     Part("F1", "Device:Polyfuse", "1.1A", "Fuse:Fuse_1812_4532Metric", {"1": "VIN", "2": "VIN_F"},
-         mpn="mSMD110-16V", LCSC="C69691"),
+         mpn="mSMD110-16V (any 1812 PPTC, 1.1 A hold, >= 16 V)", Buy="LCSC C69691",
+         desc="Hand-solder (no basic PPTC at JLC)"),
     C("C1", "10uF 50V", "VIN_F", "GND", C1206),
     FLAG("#FLG01", "+12V_IN"), FLAG("#FLG02", "+12V_BUS"), FLAG("#FLG03", "VIN_F"), FLAG("#FLG04", "GND"),
 ])
 pw.block("5 V buck (2 A)", [
     Part("U1", "Regulator_Switching:AP63205WU", "AP63205WU", "",
          {"IN": "VIN_F", "EN": "VIN_F", "GND": "GND", "SW": "BUCK_SW", "BST": "BUCK_BST", "FB": "+5V_BUCK"},
-         mpn="AP63205WU-7", mfr="Diodes Inc", LCSC="C2071056"),
+         mpn="AP63205WU-7", mfr="Diodes Inc", Buy="LCSC C2071056",
+         desc="Hand-solder (TSOT-23-6, 0.95 mm pitch; no basic buck at JLC)"),
     C("C2", "10uF 50V", "VIN_F", "GND", C1206), C("C3", "100nF", "BUCK_BST", "BUCK_SW"),
     Part("L1", "Device:L", "4.7uH", "Inductor_SMD:L_Sunlord_SWPA4030S", {"1": "BUCK_SW", "2": "+5V_BUCK"},
-         mpn="SWPA4030S4R7MT", mfr="Sunlord", LCSC="C57269"),
+         mpn="SWPA4030S4R7MT (4x4 mm, 4.7 uH, >= 2 A)", mfr="Sunlord", Buy="LCSC C57269",
+         desc="Hand-solder (no basic power inductor at JLC)"),
     C("C4", "22uF", "+5V_BUCK", "GND", C0805), C("C5", "22uF", "+5V_BUCK", "GND", C0805),
 ])
 pw.block("5 V OR (buck or USB) + 3.3 V LDO", [
@@ -95,12 +98,13 @@ io.block("RTC PCF8563 (0x51) + CR1220 backup", [
         "OSCI": "RTC_XI", "OSCO": "RTC_XO", "~{INT}": "RTC_INT_N", "VSS": "GND", "SDA": "I2C_SDA",
         "SCL": "I2C_SCL", "CLKO": "NC", "VDD": "RTC_VDD"}, mpn="PCF8563T/5,518", mfr="NXP", LCSC="C7440"),
     Part("Y1", "Device:Crystal", "32.768kHz", "Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm", {"1": "RTC_XI", "2": "RTC_XO"},
-         mpn="SC-32S 7pF", LCSC="C97604"),
+         mpn="Q13FC13500004 (12.5 pF)", LCSC="C32346"),
+    C("C18", "22pF", "RTC_XI", "GND", desc="OSCI load: with the internal 25 pF on OSCO, gives the crystal's 12.5 pF"),
     Part("D6", "Diode:BAT54C", "BAT54C", "Package_TO_SOT_SMD:SOT-23", {"1": "+3V3", "2": "VBAT", "3": "RTC_VDD"},
          mpn="BAT54C,215", LCSC="C37704"),
     C("C13", "100nF", "RTC_VDD", "GND"), FLAG("#FLG07", "RTC_VDD"), R("R9", "10k", "+3V3", "RTC_INT_N"),
     Part("BT1", "Device:Battery_Cell", "CR1220", "Battery:BatteryHolder_Keystone_3000_1x12mm", {"+": "VBAT", "-": "GND"},
-         mpn="Keystone 3000", LCSC="C238097", desc="CR1220 holder (fit a CR1220 cell)"),
+         mpn="Keystone 3000", Buy="LCSC C238097", desc="CR1220 holder (fit a CR1220 cell). Hand-solder."),
 ])
 io.block("Front panel (JST XH 8): 4 buttons to GND, 2 LEDs", [
     conn("J5", "PANEL", ["+3V3", "GND", "BTN1", "BTN2", "BTN3", "BTN4", "LED_STATUS", "LED_NET"], XH.format(n=8),
