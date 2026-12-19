@@ -30,6 +30,7 @@ the tube).
 | Cut sheets | [images/cutsheet_48.png](images/cutsheet_48.png) · [images/cutsheet_24.png](images/cutsheet_24.png) |
 | Cut files (1:1 SVG with dimensions, DXF outlines in mm) | `cad/out/cutsheet_48.svg/.dxf`, `cad/out/cutsheet_24.svg/.dxf` |
 | Button cap (3D print) | `cad/out/button_cap.stl` |
+| **Minimal variant** (L-angle frame, plate on top, 1.45 in tall, cheaper and faster to build) | [minimal/README.md](minimal/README.md) |
 
 ---
 
