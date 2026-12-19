@@ -7,7 +7,7 @@
 	(title_block
 		(title "AquaLight Front Panel")
 		(date "2026-12-18")
-		(rev "A")
+		(rev "B")
 		(company "AquaLight aquarium lighting")
 		(comment 1 "4 buttons, 2 LEDs, cable to the brain (J5)")
 	)
@@ -2203,7 +2203,7 @@
 		)
 		(uuid "64219c0b-a0f9-5eb9-9d54-cb7ee4a40c22")
 	)
-	(text "Buttons (6 mm tactile, 9.5 mm tall, switch to GND)"
+	(text "Buttons (6 mm tactile, 13 mm tall plunger, switch to GND)"
 		(exclude_from_sim no)
 		(at 92.71 16.51 0)
 		(effects
@@ -2213,7 +2213,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "12052e41-1577-575d-9342-9a70dd37722e")
+		(uuid "eefb9319-a875-5980-9613-614cfcb53993")
 	)
 	(symbol
 		(lib_id "Switch:SW_Push")
@@ -2242,7 +2242,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H9.5mm"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H13mm"
 			(at 109.22 31.75 0)
 			(hide yes)
 			(effects
@@ -2269,7 +2269,7 @@
 				)
 			)
 		)
-		(property "MPN" "6x6 mm THT tact, H 9.5 mm"
+		(property "MPN" "6x6 mm THT tact, H 13 mm"
 			(at 109.22 31.75 0)
 			(hide yes)
 			(effects
@@ -2427,7 +2427,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H9.5mm"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H13mm"
 			(at 138.43 31.75 0)
 			(hide yes)
 			(effects
@@ -2454,7 +2454,7 @@
 				)
 			)
 		)
-		(property "MPN" "6x6 mm THT tact, H 9.5 mm"
+		(property "MPN" "6x6 mm THT tact, H 13 mm"
 			(at 138.43 31.75 0)
 			(hide yes)
 			(effects
@@ -2612,7 +2612,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H9.5mm"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H13mm"
 			(at 166.37 31.75 0)
 			(hide yes)
 			(effects
@@ -2639,7 +2639,7 @@
 				)
 			)
 		)
-		(property "MPN" "6x6 mm THT tact, H 9.5 mm"
+		(property "MPN" "6x6 mm THT tact, H 13 mm"
 			(at 166.37 31.75 0)
 			(hide yes)
 			(effects
@@ -2797,7 +2797,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H9.5mm"
+		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm_H13mm"
 			(at 195.58 31.75 0)
 			(hide yes)
 			(effects
@@ -2824,7 +2824,7 @@
 				)
 			)
 		)
-		(property "MPN" "6x6 mm THT tact, H 9.5 mm"
+		(property "MPN" "6x6 mm THT tact, H 13 mm"
 			(at 195.58 31.75 0)
 			(hide yes)
 			(effects
@@ -2967,7 +2967,7 @@
 		)
 		(uuid "c518ff8a-b3e3-5879-b6ec-e4dde29d4c24")
 	)
-	(text "LEDs (3 mm), driven high by the brain GPIOs"
+	(text "LEDs (2 x 5 mm rectangular, flat top), driven high by the brain GPIOs"
 		(exclude_from_sim no)
 		(at 13.97 66.04 0)
 		(effects
@@ -2977,7 +2977,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "b798c6d9-bece-5938-92e3-5b82b2a8aa12")
+		(uuid "838da92e-4527-57ad-92fc-6464757da82e")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -3115,7 +3115,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_THT:LED_D3.0mm"
+		(property "Footprint" "LED_THT:LED_Rectangular_W5.0mm_H2.0mm"
 			(at 62.23 78.74 0)
 			(hide yes)
 			(effects
@@ -3134,6 +3134,15 @@
 			)
 		)
 		(property "Description" "Front side."
+			(at 62.23 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "2x5x7 mm rectangular LED, green"
 			(at 62.23 78.74 0)
 			(hide yes)
 			(effects
@@ -3400,7 +3409,7 @@
 				)
 			)
 		)
-		(property "Footprint" "LED_THT:LED_D3.0mm"
+		(property "Footprint" "LED_THT:LED_Rectangular_W5.0mm_H2.0mm"
 			(at 123.19 78.74 0)
 			(hide yes)
 			(effects
@@ -3419,6 +3428,15 @@
 			)
 		)
 		(property "Description" "Front side."
+			(at 123.19 78.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "2x5x7 mm rectangular LED, blue"
 			(at 123.19 78.74 0)
 			(hide yes)
 			(effects

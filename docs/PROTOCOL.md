@@ -84,7 +84,7 @@ carries a compact state: `{"p":1,"m":"schedule","b":0.8,"e":1,"tod":43210,"c":[[
 Front-panel buttons change the device locally (`lastChange: "panel"`). Any command from the app
 (HTTP / WS / BLE state patch, schedule publish, scene upload) applies immediately and sets
 `lastChange: "app"` — the **latest action wins**, and publishing a schedule switches the device
-to schedule mode. Panel map (4 buttons on the enclosure top):
+to schedule mode. Panel map (4 buttons on the right end of the hood):
 
 | Button | Short press | Long press (1.5 s) |
 |---|---|---|

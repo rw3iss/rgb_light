@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/home/rw3iss/Projects/RGB_Lighting/hardware/panel/aqualight-panel.kicad_sch")
-		(date "2026-12-18T19:58:58")
+		(date "2026-12-18T20:37:56")
 		(tool "Eeschema 10.0.8-1.fc44")
 		(sheet
 			(number "1")
@@ -11,7 +11,7 @@
 			(title_block
 				(title "AquaLight Front Panel")
 				(company "AquaLight aquarium lighting")
-				(rev "A")
+				(rev "B")
 				(date "2026-12-18")
 				(source "aqualight-panel.kicad_sch")
 				(comment
@@ -59,7 +59,7 @@
 			(title_block
 				(title "AquaLight Front Panel")
 				(company "AquaLight aquarium lighting")
-				(rev "A")
+				(rev "B")
 				(date "2026-12-18")
 				(source "panel.kicad_sch")
 				(comment
@@ -159,11 +159,13 @@
 		(comp
 			(ref "D1")
 			(value "STATUS (green)")
-			(footprint "LED_THT:LED_D3.0mm")
+			(footprint "LED_THT:LED_Rectangular_W5.0mm_H2.0mm")
 			(description "Front side.")
 			(fields
 				(field
-					(name "Footprint") "LED_THT:LED_D3.0mm")
+					(name "MPN") "2x5x7 mm rectangular LED, green")
+				(field
+					(name "Footprint") "LED_THT:LED_Rectangular_W5.0mm_H2.0mm")
 				(field
 					(name "Datasheet")
 				)
@@ -174,6 +176,10 @@
 				(lib "Device")
 				(part "LED")
 				(description "Light emitting diode")
+			)
+			(property
+				(name "MPN")
+				(value "2x5x7 mm rectangular LED, green")
 			)
 			(property
 				(name "Sheetname")
@@ -213,11 +219,13 @@
 		(comp
 			(ref "D2")
 			(value "NET (blue)")
-			(footprint "LED_THT:LED_D3.0mm")
+			(footprint "LED_THT:LED_Rectangular_W5.0mm_H2.0mm")
 			(description "Front side.")
 			(fields
 				(field
-					(name "Footprint") "LED_THT:LED_D3.0mm")
+					(name "MPN") "2x5x7 mm rectangular LED, blue")
+				(field
+					(name "Footprint") "LED_THT:LED_Rectangular_W5.0mm_H2.0mm")
 				(field
 					(name "Datasheet")
 				)
@@ -228,6 +236,10 @@
 				(lib "Device")
 				(part "LED")
 				(description "Light emitting diode")
+			)
+			(property
+				(name "MPN")
+				(value "2x5x7 mm rectangular LED, blue")
 			)
 			(property
 				(name "Sheetname")
@@ -553,13 +565,13 @@
 		(comp
 			(ref "SW1")
 			(value "POWER")
-			(footprint "Button_Switch_THT:SW_PUSH_6mm_H9.5mm")
+			(footprint "Button_Switch_THT:SW_PUSH_6mm_H13mm")
 			(description "POWER. Front side.")
 			(fields
 				(field
-					(name "MPN") "6x6 mm THT tact, H 9.5 mm")
+					(name "MPN") "6x6 mm THT tact, H 13 mm")
 				(field
-					(name "Footprint") "Button_Switch_THT:SW_PUSH_6mm_H9.5mm")
+					(name "Footprint") "Button_Switch_THT:SW_PUSH_6mm_H13mm")
 				(field
 					(name "Datasheet")
 				)
@@ -573,7 +585,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "6x6 mm THT tact, H 9.5 mm")
+				(value "6x6 mm THT tact, H 13 mm")
 			)
 			(property
 				(name "Sheetname")
@@ -609,13 +621,13 @@
 		(comp
 			(ref "SW2")
 			(value "MODE")
-			(footprint "Button_Switch_THT:SW_PUSH_6mm_H9.5mm")
+			(footprint "Button_Switch_THT:SW_PUSH_6mm_H13mm")
 			(description "MODE. Front side.")
 			(fields
 				(field
-					(name "MPN") "6x6 mm THT tact, H 9.5 mm")
+					(name "MPN") "6x6 mm THT tact, H 13 mm")
 				(field
-					(name "Footprint") "Button_Switch_THT:SW_PUSH_6mm_H9.5mm")
+					(name "Footprint") "Button_Switch_THT:SW_PUSH_6mm_H13mm")
 				(field
 					(name "Datasheet")
 				)
@@ -629,7 +641,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "6x6 mm THT tact, H 9.5 mm")
+				(value "6x6 mm THT tact, H 13 mm")
 			)
 			(property
 				(name "Sheetname")
@@ -665,13 +677,13 @@
 		(comp
 			(ref "SW3")
 			(value "UP")
-			(footprint "Button_Switch_THT:SW_PUSH_6mm_H9.5mm")
+			(footprint "Button_Switch_THT:SW_PUSH_6mm_H13mm")
 			(description "UP. Front side.")
 			(fields
 				(field
-					(name "MPN") "6x6 mm THT tact, H 9.5 mm")
+					(name "MPN") "6x6 mm THT tact, H 13 mm")
 				(field
-					(name "Footprint") "Button_Switch_THT:SW_PUSH_6mm_H9.5mm")
+					(name "Footprint") "Button_Switch_THT:SW_PUSH_6mm_H13mm")
 				(field
 					(name "Datasheet")
 				)
@@ -685,7 +697,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "6x6 mm THT tact, H 9.5 mm")
+				(value "6x6 mm THT tact, H 13 mm")
 			)
 			(property
 				(name "Sheetname")
@@ -721,13 +733,13 @@
 		(comp
 			(ref "SW4")
 			(value "DOWN")
-			(footprint "Button_Switch_THT:SW_PUSH_6mm_H9.5mm")
+			(footprint "Button_Switch_THT:SW_PUSH_6mm_H13mm")
 			(description "DOWN. Front side.")
 			(fields
 				(field
-					(name "MPN") "6x6 mm THT tact, H 9.5 mm")
+					(name "MPN") "6x6 mm THT tact, H 13 mm")
 				(field
-					(name "Footprint") "Button_Switch_THT:SW_PUSH_6mm_H9.5mm")
+					(name "Footprint") "Button_Switch_THT:SW_PUSH_6mm_H13mm")
 				(field
 					(name "Datasheet")
 				)
@@ -741,7 +753,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "6x6 mm THT tact, H 9.5 mm")
+				(value "6x6 mm THT tact, H 13 mm")
 			)
 			(property
 				(name "Sheetname")
@@ -1024,7 +1036,7 @@
 		(net
 			(code "1")
 			(name "+3V3")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C1")
 				(pin "1")
@@ -1172,7 +1184,7 @@
 		(net
 			(code "10")
 			(name "GND")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C1")
 				(pin "2")

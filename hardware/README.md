@@ -6,7 +6,7 @@ Three boards, all KiCad 10, generated from Python scripts in [`tools/`](tools/).
 |---|---|---|---|---|
 | **Driver module** | [`driver/`](driver/README.md) | 100 × 50 mm | 16 PWM channels = 4 strips × R, G, B, W. PCA9685 + 16 × AO3400A + LM75B, 10 A fused 12 V input | JLCPCB SMT + hand-solder terminals |
 | **Brain** | [`brain/`](brain/README.md) | 64 × 58 mm | ESP32-C3 (Wi-Fi + BLE), RTC with coin cell, bus master for up to 4 driver modules, panel connector | JLCPCB SMT + hand-solder connectors |
-| **Front panel** | [`panel/`](panel/README.md) | 84 × 30 mm | 4 buttons (POWER, MODE, UP, DOWN) + 2 LEDs for the top of the hood | Bare PCB, all hand-soldered |
+| **Front panel** | [`panel/`](panel/README.md) | 88 × 22 mm | 4 buttons (POWER, MODE, UP, DOWN) + 2 rectangular LEDs, mounted behind a hood wall | Bare PCB, all hand-soldered |
 
 ![driver](images/driver-3d-iso.png)
 
@@ -57,7 +57,7 @@ Reports: `*/erc-report.txt`, `*/drc-report.txt`. Rules: JLCPCB 2-layer standard 
 | Brain: 5 PCBs + economic SMT for 2 (≈ 9 extended parts incl. ESP32-C3 module) | $50–65 |
 | Panel: 5 bare PCBs | $5–8 |
 | Hand-solder parts per set (terminals, fuse holder + fuse, XH headers, cap, buttons, LEDs, CR1220) | $8–12 |
-| 12 V supply (Mean Well LRS-100-12 or LRS-150-12 for a 48 in hood; 12 V 5 A brick for 18–24 in) | $15–30 |
+| 12 V supply, one per hood (all 4 strips): 48 in hood = 6.4 A / 77 W → Mean Well LRS-150-12 (recommended) or LRS-100-12; 18–24 in hood = 2.4–3.2 A → 12 V 5 A brick | $15–30 |
 
 Parts cost per assembled board is low (driver ≈ $7, brain ≈ $7); setup and extended-part fees dominate at
 quantity 2. Ordering more boards spreads those fees.

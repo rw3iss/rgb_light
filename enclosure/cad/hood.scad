@@ -1,457 +1,598 @@
 // =====================================================================
-//  AquaLight LED hood — parametric OpenSCAD model
-//  Units: millimeters internally; all inputs are given in inches.
+//  AquaLight LED hood (rev 2): parametric OpenSCAD model
+//  Units: millimeters internally; user inputs are in inches.
 //
-//  Views (set with -D 'view="..."'):
-//    assembled  3/4 view of the finished hood
-//    exploded   parts pulled apart
-//    section    cross-section through the electronics zone (labeled)
-//    top        top view of the control end (buttons, LED windows)
-//    rear       rear view of the control end (power input, switch, vents)
-//    bottom     bottom view, lens shown clear (center gap visible)
-//    bay        bottom view of the electronics end, lens removed
-//    cutsheet   dimensioned 2D cut sheet (export SVG or PNG)
-//    cutdxf     2D cut outlines only, no text (export DXF for CNC/laser)
+//  Construction: 1/2 in plywood box (front, back, 2 ends, top), 1 x 1 in
+//  aluminum L-angles on the 4 end corners, 1/2 in square aluminum tube along
+//  the top center, a flat aluminum LED plate just above a removable acrylic
+//  window, and the control boards hung under the top panel above the plate.
 //
-//  Example:
-//    openscad -o hood48.png -D 'L_in=48' -D 'view="assembled"' hood.scad
+//  Views (-D 'view="..."'):
+//    assembled  exploded  section  end  panel  top  rear  bottom  elec
+//    cap        (button cap, export STL)
+//    cutsheet   (2D, dimensioned, export SVG)   cutparts / cuttext (SVG layers)
+//    cutdxf     (2D outlines only, export DXF)
+//
+//  Example:  openscad -o hood48.png -D 'L_in=48' -D 'view="assembled"' hood.scad
 // =====================================================================
 
 /* ---------------- user parameters ---------------- */
-L_in          = 48;     // hood length: 18, 24 or 48 (any 12..60 works)
-center_gap_in = 2.5;    // LED-free gap over a center brace (only used when L_in > 36); 0 = none
-tank_depth_in = 13;     // outside front-to-back depth of the tank (for rim legs)
+L_in          = 48;     // overall length: 18, 24 or 48 (any 14..60 works)
+gap_in        = 2.5;    // LED-free center gap over the tank brace (2..3 in), split hoods only
+split_over_in = 36;     // hoods longer than this get two strip runs + a center gap
+W_in          = 6.0;    // overall front-to-back width (max 6.0)
+top_u_in      = 1.875;  // underside of the top panel above the bottom (sets the height)
 view          = "assembled";
-show_legs     = true;   // rim-mount legs
-show_hooks    = true;   // stainless screw eyes for a hanging kit
-show_elec     = true;   // boards, connectors
+show_hooks    = true;
+show_elec     = true;
 
 /* ---------------- stock / design constants ---------------- */
-IN      = 25.4;
-T       = 0.5   * IN;   // poplar thickness (1/2 x 3 nominal hobby board)
-H       = 2.5   * IN;   // poplar actual width = rail height
-PLY     = 0.25  * IN;   // Baltic birch plywood
-AL      = 0.063 * IN;   // 5052 aluminum sheet (heat-spreader top)
-LENS_T  = 0.118 * IN;   // 1/8 in extruded acrylic
-GW      = 0.125 * IN;   // lens groove width (one full-kerf saw pass)
-GD      = 0.25  * IN;   // lens groove depth
-GZ      = 0.25  * IN;   // groove bottom above rail bottom edge (drip lip)
-LED_CH  = 3.75  * IN;   // LED chamber inside depth
-EL_CH   = 2.75  * IN;   // electronics chamber inside depth
-LEG_T   = 0.125 * IN;   // rim-leg flat bar thickness
-LEG_W   = 0.75  * IN;   // rim-leg flat bar width
-CLR     = IN / 32;      // sliding clearance
+IN     = 25.4;
+L      = L_in * IN;
+W      = W_in * IN;
+T      = 0.5 * IN;          // plywood (1/2 in Baltic birch; real 12 mm)
+TA     = 0.125 * IN;        // L-angle wall (1 x 1 x 1/8 in)
+LA     = 1.0 * IN;          // L-angle leg
+TUBE   = 0.5 * IN;          // square tube
+TUBE_T = IN / 16;           // tube wall
+CH     = 0.375 * IN;        // 45 deg chamfer on the top panel long edges
+WIN_T  = 0.093 * IN;        // extruded acrylic window
+GASK   = IN / 32;           // 1/16 in foam tape, compressed
+Z_WOOD = TA;                // wood bottom plane = top of the bottom L flange
+WIN_Z1 = Z_WOOD - GASK;     // window top
+WIN_Z0 = WIN_Z1 - WIN_T;    // window bottom (flush with the L-angle bottom)
+STRIP_T = 2.0;              // strip PCB + LED height
+LED_GAP = 0.25 * IN;        // LED top to window
+PLATE_T = 0.063 * IN;       // 5052 aluminum LED plate
+LED_Z   = WIN_Z1 + LED_GAP;           // LED emitting face
+PLATE_Z0 = LED_Z + STRIP_T;           // plate underside
+PLATE_Z1 = PLATE_Z0 + PLATE_T;        // plate top
+TOP_U  = top_u_in * IN;     // top panel underside
+TOP_Z  = TOP_U + T;         // top panel top
+HOOD_H = TOP_Z + TA;        // top of the top L flange
+ALL_H  = HOOD_H + TUBE;     // over the tube
+WALL_H = TOP_U - Z_WOOD;    // front / back / end panel height
+LEDG   = 0.5 * IN;          // ledger strip 1/2 x 1/2 in
+CLEAT_W = 0.625 * IN;       // end cleat (under the window ends)
+CLEAT_H = 0.5 * IN;
+X_IN    = TA + T;           // inner face of the left end panel
+CLEAT_X1 = X_IN + CLEAT_W;
+WIRE_GAP = 3 / 16 * IN;     // slot between cleat and plate end for strip leads
+SPLIT  = L_in > split_over_in;
+GAP    = SPLIT ? gap_in * IN : 0;
+BAND_Z0 = LA;                         // visible band between the L legs on the ends
+BAND_Z1 = HOOD_H - LA;
+ROW_Z   = (BAND_Z0 + BAND_Z1) / 2;    // control panel row height
 
-L       = L_in * IN;
-W       = 3 * T + LED_CH + EL_CH;   // overall width (8.0 in)
-DIV_Y   = T + LED_CH;               // divider front face
-DIV_Z   = 0.5 * IN;                 // divider bottom (clears the lens)
-AL_W    = DIV_Y + T;                // aluminum covers front rail + LED chamber + divider
-EY0     = DIV_Y + T;                // electronics chamber front
-EY1     = W - T;                    // electronics chamber back
-SPLIT   = L_in > 36;                // 48 in: two aluminum halves + center rib
-GAP     = SPLIT ? center_gap_in * IN : 0;
-LEDC_Y  = T + LED_CH / 2;           // LED chamber centerline
-STRIP_Z = H;                        // strips stick to the underside of the aluminum
-LENS_L  = L - 2 * T - 2 * CLR;
-LENS_W  = W - 2 * T + 2 * GD - 2 * CLR;
-LEG_L   = tank_depth_in * IN + 1 * IN;
+/* ---------------- LED plate, strips, beam clearance ---------------- */
+PX0 = CLEAT_X1 + WIRE_GAP;
+PLATES = SPLIT ? [[PX0, L / 2 - T / 2 - IN / 16], [L / 2 + T / 2 + IN / 16, L - PX0]] : [[PX0, L - PX0]];
+PY0 = T + IN / 32;
+PY1 = W - T - IN / 32;
+CUT = 3 * IN;                          // common cut length (3 LEDs at 1/in, 6 at 2/in)
+function runlen(a) = floor(a / CUT + 1e-6) * CUT;
+RUN = SPLIT ? runlen(L / 2 - GAP / 2 - PX0 - IN / 32) : runlen(L - 2 * PX0 - IN / 16);
+RUNS = SPLIT ? [[L / 2 - GAP / 2 - RUN, L / 2 - GAP / 2], [L / 2 + GAP / 2, L / 2 + GAP / 2 + RUN]]
+             : [[L / 2 - RUN / 2, L / 2 + RUN / 2]];
+EMIT    = 2.5;                                   // half-width of a 5050 emitter
+REQ_IN  = (LED_Z - Z_WOOD) * tan(60) + EMIT;     // strip center to wall for an unclipped 120 deg beam
+INSET   = ceil(REQ_IN / (IN / 16)) * (IN / 16);
+PITCH   = (W - 2 * T - 2 * INSET) / 3;
+// name, color, strip width (mm), LEDs per inch
+STRIPS = [["WHITE",      [1.00, 0.95, 0.80], 8,  1],
+          ["RGB",        [1.00, 0.35, 0.35], 10, 1],
+          ["RGBW front", [0.55, 0.75, 1.00], 10, 2],
+          ["RGBW back",  [0.65, 1.00, 0.65], 10, 2]];
+function sy(i) = T + INSET + i * PITCH;
 
-/* ---------------- electronics layout (from the right end) ---------------- */
-M        = 0.3 * IN;
-// measured boards (mm): driver 100 x 50, brain 64 x 58 (antenna on a 64 mm edge), 4 x M3 each
-DRV_LEN = 100;  DRV_WID = 50;  BRN_LEN = 64;  BRN_WID = 58;  HOLE_IN = 3.5;  // hole inset from edges (nominal)
-BRAIN_X1 = L - T - M;            BRAIN_X0 = BRAIN_X1 - BRN_LEN;
-DRV_X1   = BRAIN_X0 - M;         DRV_X0   = DRV_X1 - DRV_LEN;
-DRV_Y0   = EY0 + 0.1 * IN;       DRV_Y1   = DRV_Y0 + DRV_WID;
-BRN_Y1   = EY1 - 0.1 * IN;       BRN_Y0   = BRN_Y1 - BRN_WID;   // antenna edge = BRN_Y1 (faces the wooden rear rail)
-PWR_X1   = DRV_X0 - M;           PWR_X0   = PWR_X1 - 2.5 * IN;
-PNL_X1   = PWR_X0 - M;           PNL_X0   = PNL_X1 - 2.8 * IN;
-PNL_CX   = (PNL_X0 + PNL_X1) / 2;
-PNL_CY   = (EY0 + EY1) / 2 + 0.15 * IN;
-JACK_X   = PWR_X0 + 0.75 * IN;
-SW_X     = PWR_X0 + 1.85 * IN;
-JACK_Z   = 1.25 * IN;
-CAR_X0   = DRV_X0 - 0.2 * IN;    CAR_X1 = BRAIN_X1 + 0.2 * IN;
-CAR_Y0   = EY0 + 0.05 * IN;      CAR_Y1 = EY1 - 0.05 * IN;
-CAR_SP   = 0.55 * IN;            // carrier hangs on 1/2 in spacers, below the ledger
-CAR_Z    = H - CAR_SP - PLY;
-STANDOFF = 10;                   // M3 x 10 mm standoffs under the carrier
-BTN_DX   = [-0.825, -0.275, 0.275, 0.825] * IN;
-BTN_NAME = ["POWER", "MODE", "DOWN", "UP"];
-LED_DX   = [-1.2, 1.2] * IN;
-LED_NAME = ["STATUS", "NET"];
-
-/* ---------------- LED strips ---------------- */
-// default order front (viewer side) -> back; the app has a position setting if you reorder
-// [name, LEDs per inch, width mm, color, y offset from chamber centerline]
-STRIPS = [
-  ["WHITE",   1,  8, [1.00, 1.00, 0.92], -0.825 * IN],
-  ["RGB",     1, 10, [0.95, 0.35, 0.85], -0.275 * IN],
-  ["RGBW F",  2, 10, [0.30, 0.85, 1.00],  0.275 * IN],
-  ["RGBW B",  2, 10, [0.20, 0.65, 0.95],  0.825 * IN]
-];
-RUN_AVAIL = L - 2 * T - 2 * 0.5 * IN;            // keep 1/2 in clear at each end for leads
-SEG       = 3 * IN;                              // common cut multiple (3 LEDs @ 1/in, 6 @ 2/in)
-function seglen(a) = floor(a / SEG + 1e-6) * SEG;
-HALF_LEN  = seglen((RUN_AVAIL - GAP) / 2);
-FULL_LEN  = seglen(RUN_AVAIL);
-// list of [x0, x1] strip runs
-RUNS = (SPLIT && GAP > 0)
-  ? [[L / 2 - GAP / 2 - HALF_LEN, L / 2 - GAP / 2], [L / 2 + GAP / 2, L / 2 + GAP / 2 + HALF_LEN]]
-  : [[L / 2 - FULL_LEN / 2, L / 2 + FULL_LEN / 2]];
+/* ---------------- electronics (control end = right end, x = L) ---------------- */
+SO_H   = 6;                                  // M3 x 6 mm standoffs under the top panel
+BOARD_Z1 = TOP_U - SO_H;                     // board back face (up)
+BOARD_Z0 = BOARD_Z1 - 1.6;
+BR_X1 = L - 1.75 * IN;  BR_X0 = BR_X1 - 64;  // brain 64 x 58 mm, antenna on the rear 64 mm edge
+BR_Y1 = W - T - 0.15 * IN;  BR_Y0 = BR_Y1 - 58;
+DR_X1 = BR_X0 - 0.35 * IN;  DR_X0 = DR_X1 - 100;  // driver 100 x 50 mm, terminals on the rear edge
+DR_Y1 = W - T - 1.0 * IN;   DR_Y0 = DR_Y1 - 50;
+BR_HOLES = [[3.6, 3.6], [64 - 3.6, 3.6], [3.6, 58 - 3.6], [64 - 3.6, 58 - 3.6]];
+DR_HOLES = [[3.5, 3.5], [100 - 3.5, 3.5], [3.5, 50 - 3.5], [100 - 3.5, 50 - 3.5]];
+// panel PCB 88 x 22 mm, behind the right end band; PCB x -> +y, PCB y (down from top edge) -> -z
+PNL_Y0  = W / 2 - 44;
+PCB_FX  = L - TA - 0.5 - 13;                 // component face (plunger tips touch the membrane)
+PNL_BTN = [12, 25, 38, 51];
+PNL_LED = [63, 72];
+PNL_HOLE = [3.6, 84.4];
+PNL_BTN_NAME = ["POWER", "MODE", "+", "\u2212"];
+PNL_LED_NAME = ["STATUS", "NET"];
+function pz(ly) = ROW_Z + 7 - ly;            // PCB local y -> z
+// rear power bay (recessed 12 V input + switch)
+BAY_X0 = L - 12 * IN;   BAY_X1 = L - 9.25 * IN;
+BAY_Z0 = 0.7 * IN;      BAY_Z1 = 1.7 * IN;
+SUB_X0 = BAY_X0 - 0.4 * IN;  SUB_X1 = BAY_X1 + 0.4 * IN;
+SUB_Z0 = PLATE_Z1 + 1;       SUB_Z1 = TOP_U - 1;
+BAY_ZC = (BAY_Z0 + BAY_Z1) / 2;
+GX_X = BAY_X0 + 0.8 * IN;    SW_X = BAY_X1 - 0.8 * IN;
+// vents: rear slots above the ledger, top slot under the tube
+VENT_L = 3 * IN;  VENT_Z0 = PLATE_Z1 + LEDG + 0.06 * IN;  VENT_Z1 = VENT_Z0 + 0.375 * IN;
+VENTS = [for (c = [4 * IN : 4 * IN : L - 3.9 * IN])
+           if (!(c + VENT_L / 2 > BAY_X0 - 0.5 * IN && c - VENT_L / 2 < BAY_X1 + 0.5 * IN)
+               && !(SPLIT && abs(c - L / 2) < VENT_L / 2 + 0.5 * IN)) c];
+SLOT_W = 0.375 * IN;
+SLOTS = SPLIT ? [[3.5 * IN, L / 2 - 1 * IN], [L / 2 + 1 * IN, L - 9.5 * IN]] : [[3.5 * IN, L - 9.5 * IN]];
+EYES  = SPLIT ? [2.5 * IN, L / 2, L - 2.5 * IN] : [2.5 * IN, L - 2.5 * IN];
+TUBE_SCREWS = [0.375 * IN, 0.875 * IN, L - 0.875 * IN, L - 0.375 * IN];
+// window
+WX0 = LA + IN / 32;  WX1 = L - LA - IN / 32;
+WIN_SCREWS = let(n = ceil((WX1 - WX0 - 1.5 * IN) / (6 * IN)))
+             [for (i = [0 : n]) WX0 + 0.75 * IN + i * (WX1 - WX0 - 1.5 * IN) / n];
+// ledgers (front: 1 piece or 2 at the brace; back: also broken at the power bay)
+LG_X0 = CLEAT_X1;  LG_X1 = L - CLEAT_X1;
+BRK = SPLIT ? [[L / 2 - T / 2, L / 2 + T / 2]] : [];
+function segs(a, b, cuts) = len(cuts) == 0 ? [[a, b]]
+  : concat([[a, cuts[0][0]]], segs(cuts[0][1], b, [for (i = [1 : 1 : len(cuts) - 1]) cuts[i]]));
+LEDGER_F = segs(LG_X0, LG_X1, BRK);
+LEDGER_B = segs(LG_X0, LG_X1, concat(BRK, [[SUB_X0 - 0.15 * IN, SUB_X1 + 0.15 * IN]]));
+PLATE_SCREW_DX = 5 * IN;
+function plate_screws(p) = let(n = max(1, round((p[1] - p[0] - 1 * IN) / PLATE_SCREW_DX)))
+  [for (i = [0 : n]) p[0] + 0.5 * IN + i * (p[1] - p[0] - 1 * IN) / n];
 
 /* ---------------- colors ---------------- */
-C_POPLAR = [0.86, 0.74, 0.52];
-C_PLY    = [0.93, 0.84, 0.66];
-C_ALTOP  = [0.22, 0.23, 0.25];
-C_ALBAR  = [0.78, 0.80, 0.83];
-C_LENS   = view == "bottom" ? [0.75, 0.9, 1.0, 0.12] : [0.65, 0.85, 1.00, 0.30];
-C_PCB_D  = [0.10, 0.45, 0.20];
-C_PCB_B  = [0.10, 0.25, 0.60];
-C_PCB_P  = [0.12, 0.12, 0.12];
-C_TERM   = [0.10, 0.60, 0.30];
-C_STEEL  = [0.75, 0.75, 0.78];
-C_RUBBER = [0.10, 0.10, 0.10];
-C_TEXT   = [0.05, 0.05, 0.05];
-C_RED    = [0.85, 0.10, 0.10];
-
-/* ---------------- hole lists ---------------- */
-function spaced(a, b, maxgap) =
-  let(n = max(1, ceil((b - a) / maxgap))) [for (i = [0 : n]) a + (b - a) * i / n];
-
-// aluminum top screws (#6 stainless): front rail row, divider row, right end cap, center rib
-AL_SCREWS = concat(
-  [for (x = spaced(1.5 * IN, L - 1.5 * IN, 6 * IN)) if (!SPLIT || abs(x - L / 2) > 0.75 * IN) [x, T / 2]],
-  [for (x = spaced(1.5 * IN, L - 1.5 * IN, 6 * IN)) if (!SPLIT || abs(x - L / 2) > 0.75 * IN) [x, DIV_Y + T / 2]],
-  [[L - T / 2, LEDC_Y]],
-  SPLIT ? [[L / 2 - 0.25 * IN, LEDC_Y - 1 * IN], [L / 2 - 0.25 * IN, LEDC_Y + 1 * IN],
-           [L / 2 + 0.25 * IN, LEDC_Y - 1 * IN], [L / 2 + 0.25 * IN, LEDC_Y + 1 * IN]] : []
-);
-// control plate screws: ledger row, rear rail row, right end cap
-PL_SCREWS = concat(
-  [for (x = spaced(1.5 * IN, L - 1.5 * IN, 6 * IN)) [x, EY0 + 0.25 * IN]],
-  [for (x = spaced(1.5 * IN, L - 1.5 * IN, 6 * IN)) [x, W - T / 2]],
-  [[L - T / 2, (EY0 + EY1) / 2 - 0.6 * IN]]
-);
-EYES = [[2 * IN, T / 2], [L - 2 * IN, T / 2], [2 * IN, W - T / 2], [L - 2 * IN, W - T / 2]];
-// carrier-to-plate screws: front row clear of the ledger
-CAR_SCREWS = [[CAR_X0 + 0.25 * IN, EY0 + 0.7 * IN], [CAR_X1 - 0.25 * IN, EY0 + 0.7 * IN],
-              [CAR_X0 + 0.25 * IN, CAR_Y1 - 0.2 * IN], [CAR_X1 - 0.25 * IN, CAR_Y1 - 0.2 * IN],
-              [(DRV_X1 + BRAIN_X0) / 2, EY0 + 0.7 * IN], [(DRV_X1 + BRAIN_X0) / 2, CAR_Y1 - 0.2 * IN]];
-BOARDS = [[DRV_X0, DRV_X1, DRV_Y0, DRV_Y1], [BRAIN_X0, BRAIN_X1, BRN_Y0, BRN_Y1]];
-
-/* =====================================================================
-   2D part profiles (used for both the 3D model and the cut sheet)
-   ===================================================================== */
-module slot2d(len, w) { hull() { translate([-len/2 + w/2, 0]) circle(d = w, $fn = 24); translate([len/2 - w/2, 0]) circle(d = w, $fn = 24); } }
-
-// front rail: x = hood X, y = Z (height)
-module rail_front_2d() { square([L, H]); }
-
-// rear rail seen from the FRONT (inside face): x = hood X, y = Z
-module rail_rear_2d() {
-  difference() {
-    square([L, H]);
-    translate([JACK_X, JACK_Z]) circle(d = 16, $fn = 48);        // GX16 panel socket
-    translate([SW_X,   JACK_Z]) circle(d = 0.5 * IN, $fn = 48);  // 1/2 in toggle bushing
-    for (x = [DRV_X0 + 0.6 * IN : 1.1 * IN : BRAIN_X1 - 0.4 * IN])
-      for (z = [0.68 * IN, 2.12 * IN]) translate([x, z]) slot2d(0.8 * IN, 0.25 * IN);
-  }
-}
-
-// end cap: x = Y - T (front to back), y = Z
-module end_cap_2d(right = false) {
-  difference() {
-    square([W - 2 * T, H]);
-    for (z = [0.85 * IN, 2.0 * IN]) translate([LEDC_Y - T, z]) slot2d(1.75 * IN, 0.25 * IN);
-  }
-}
-
-// divider: x = X - T, y = Z - DIV_Z
-module divider_2d() {
-  difference() {
-    square([L - 2 * T, H - DIV_Z]);
-    for (x = [DRV_X0 + 0.5 * IN, DRV_X0 + 1.5 * IN, DRV_X0 + 2.5 * IN])
-      translate([x - T, 0.9 * IN]) circle(d = 0.375 * IN, $fn = 32);
-  }
-}
-
-// ledger: x = X - T, y = Z (1/2 x 1/2 strip glued behind the divider top)
-module ledger_2d() { square([L - 2 * T, T]); }
-
-// center rib (48 in only): laid flat, x = X, y = Y - T
-module rib_2d() { square([1 * IN, LED_CH]); }
-
-// aluminum top piece from x0 to x1: x = X - x0, y = Y
-module al_top_2d(x0, x1) {
-  difference() {
-    square([x1 - x0, AL_W]);
-    for (p = AL_SCREWS) if (p[0] > x0 && p[0] < x1) translate([p[0] - x0, p[1]]) circle(d = 3.8, $fn = 20);
-    if (show_hooks) for (p = EYES) if (p[1] < AL_W && p[0] > x0 && p[0] < x1) translate([p[0] - x0, p[1]]) circle(d = 4.8, $fn = 20);
-  }
-}
-
-// control plate: x = X, y = Y - AL_W
-module plate_2d() {
-  difference() {
-    square([L, W - AL_W]);
-    for (dx = BTN_DX) translate([PNL_CX + dx, PNL_CY - AL_W]) circle(d = 0.25 * IN, $fn = 32);
-    for (dx = LED_DX) translate([PNL_CX + dx, PNL_CY - AL_W]) circle(d = 0.125 * IN, $fn = 24);
-    for (p = PL_SCREWS) translate([p[0], p[1] - AL_W]) circle(d = 3.8, $fn = 20);
-    if (show_hooks) for (p = EYES) if (p[1] > AL_W) translate([p[0], p[1] - AL_W]) circle(d = 4.8, $fn = 20);
-  }
-}
-
-// electronics carrier: x = X - CAR_X0, y = Y - CAR_Y0. Slotted M3 holes = +/-5 mm adjust.
-module carrier_2d() {
-  difference() {
-    square([CAR_X1 - CAR_X0, CAR_Y1 - CAR_Y0]);
-    for (p = CAR_SCREWS) translate([p[0] - CAR_X0, p[1] - CAR_Y0]) circle(d = 3.8, $fn = 20);
-    // driver 100 x 50 mm and brain 64 x 58 mm: 4-corner M3 holes, slotted +/-5 mm along X
-    for (b = BOARDS) for (x = [b[0] + HOLE_IN, b[1] - HOLE_IN]) for (y = [b[2] + HOLE_IN, b[3] - HOLE_IN])
-      translate([x - CAR_X0, y - CAR_Y0]) slot2d(13.4, 3.4);
-  }
-}
-
-module lens_2d() { square([LENS_L, LENS_W]); }
-
-// rim leg: x = across width (LEG_W), y = along tank depth
-module leg_2d() {
-  difference() {
-    square([LEG_W, LEG_L]);
-    for (y = [LEG_L / 2 - W / 2 + T / 2, LEG_L / 2 + W / 2 - T / 2]) translate([LEG_W / 2, y]) rotate(90) slot2d(1 * IN, 4.2);
-  }
-}
+C_WOOD   = [0.34, 0.21, 0.13];        // dark walnut / ebony stain
+C_WOOD2  = [0.42, 0.28, 0.18];        // hidden inner parts (same stain, lighter for contrast)
+C_AL     = [0.80, 0.81, 0.83];        // bare brushed aluminum
+C_BAR    = [0.68, 0.69, 0.72];        // face bar (same metal, shaded to show the band)
+C_PLATE  = [0.14, 0.14, 0.15];        // LED plate top, painted black
+C_PLATEW = [0.93, 0.93, 0.92];        // LED plate underside, white
+C_WIN    = view == "bottom" ? [0.75, 0.90, 1.0, 0.10] : [0.70, 0.88, 1.00, 0.30];
+C_GASK   = [0.08, 0.08, 0.08];
+C_MESH   = [0.30, 0.30, 0.32];
+C_STEEL  = [0.70, 0.71, 0.74];
+C_TEXT   = [0.10, 0.10, 0.12];
+C_RED    = [0.85, 0.15, 0.10];
+C_BEAM   = [1.00, 0.85, 0.20, 0.22];
 
 /* =====================================================================
    3D parts
    ===================================================================== */
-module groove(y0) { translate([-1, y0, GZ]) cube([L + 2, GD + 1, GW]); }
+module front_panel() { translate([TA, 0, Z_WOOD]) cube([L - 2 * TA, T, WALL_H]); }
 
-module rail_front() {
+module back_panel() {
   difference() {
-    translate([0, T, 0]) rotate([90, 0, 0]) linear_extrude(T) rail_front_2d();
-    groove(T - GD);
+    translate([TA, W - T, Z_WOOD]) cube([L - 2 * TA, T, WALL_H]);
+    for (c = VENTS) translate([c, W - T - 1, (VENT_Z0 + VENT_Z1) / 2]) rotate([-90, 0, 0])
+      linear_extrude(T + 2) slot2d(VENT_L, VENT_Z1 - VENT_Z0);
+    translate([BAY_X0, W - T - 1, BAY_Z0]) cube([BAY_X1 - BAY_X0, T + 2, BAY_Z1 - BAY_Z0]);
   }
 }
-module rail_rear() {
+
+module end_panel(right) {
+  x0 = right ? L - TA - T : TA;
   difference() {
-    translate([0, W, 0]) rotate([90, 0, 0]) linear_extrude(T) rail_rear_2d();
-    groove(W - T - 1);
-    // inside counterbores leave a 1/4 in wall for the connector and toggle nuts
-    translate([JACK_X, W - T - 1, JACK_Z]) rotate([-90, 0, 0]) cylinder(d = 1 * IN, h = T / 2 + 1, $fn = 48);
-    translate([SW_X,   W - T - 1, JACK_Z]) rotate([-90, 0, 0]) cylinder(d = 0.75 * IN, h = T / 2 + 1, $fn = 48);
+    translate([x0, T, Z_WOOD]) cube([T, W - 2 * T, WALL_H]);
+    if (right) {
+      for (b = PNL_BTN) translate([x0 - 1, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 0.375 * IN, h = T + 2, $fn = 32);
+      for (b = PNL_LED) translate([x0 - 1, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 0.25 * IN, h = T + 2, $fn = 32);
+      for (b = PNL_HOLE) translate([x0 - 1, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 0.3125 * IN, h = T + 2, $fn = 32);
+    }
   }
 }
-// map 2D (u = Y - T, v = Z) into an end cap at X = x0
-module end_cap(x0, right) {
-  multmatrix([[0, 0, 1, x0], [1, 0, 0, T], [0, 1, 0, 0], [0, 0, 0, 1]]) linear_extrude(T) end_cap_2d(right);
+
+module top_profile() {
+  polygon([[0, TOP_U], [W, TOP_U], [W, TOP_Z - CH], [W - CH, TOP_Z], [CH, TOP_Z], [0, TOP_Z - CH]]);
 }
-module divider() { translate([T, DIV_Y + T, DIV_Z]) rotate([90, 0, 0]) linear_extrude(T) divider_2d(); }
-module ledger()  { translate([T, EY0 + T, H - T]) rotate([90, 0, 0]) linear_extrude(T) ledger_2d(); }
-module rib()     { translate([L / 2 - 0.5 * IN, T, H - T]) linear_extrude(T) rib_2d(); }
-module al_top()  {
-  if (SPLIT) { translate([0, 0, H]) linear_extrude(AL) al_top_2d(0, L / 2);
-               translate([L / 2, 0, H]) linear_extrude(AL) al_top_2d(L / 2, L); }
-  else         translate([0, 0, H]) linear_extrude(AL) al_top_2d(0, L);
-}
-module plate()   { translate([0, AL_W, H]) linear_extrude(PLY) plate_2d(); }
-module overlay() { translate([PNL_CX - 1.75 * IN, PNL_CY - 0.6 * IN, H + PLY]) cube([3.5 * IN, 1.2 * IN, 0.25]); }
-module overlay_marks() {   // printed button rings and LED windows on the overlay
-  for (dx = BTN_DX) translate([PNL_CX + dx, PNL_CY, H + PLY + 0.25]) difference() { cylinder(d = 0.42 * IN, h = 0.2, $fn = 40); cylinder(d = 0.34 * IN, h = 1, center = true, $fn = 40); }
-  for (dx = BTN_DX) color([0.55, 0.55, 0.58]) translate([PNL_CX + dx, PNL_CY, H + PLY + 0.25]) cylinder(d = 0.25 * IN, h = 0.2, $fn = 32);
-  color([0.2, 0.9, 0.3]) translate([PNL_CX + LED_DX[0], PNL_CY, H + PLY + 0.25]) cylinder(d = 0.125 * IN, h = 0.3, $fn = 24);
-  color([0.2, 0.5, 1.0]) translate([PNL_CX + LED_DX[1], PNL_CY, H + PLY + 0.25]) cylinder(d = 0.125 * IN, h = 0.3, $fn = 24);
-}
-// stainless / fiberglass mesh glued behind every vent slot
-module meshes() {
-  translate([DRV_X0 + 0.1 * IN, W - T - 0.6, 0.45 * IN]) cube([BRAIN_X1 - DRV_X0 - 0.2 * IN, 0.6, 1.95 * IN]);
-  for (x = [T, L - T - 0.6]) translate([x, LEDC_Y - 1.05 * IN, 0.65 * IN]) cube([0.6, 2.1 * IN, 1.6 * IN]);
-}
-module carrier() { translate([CAR_X0, CAR_Y0, CAR_Z]) linear_extrude(PLY) carrier_2d(); }
-module lens()    { translate([T + CLR, T - GD + CLR, GZ]) linear_extrude(LENS_T) lens_2d(); }
-module leg(x0)   { translate([x0, W / 2 - LEG_L / 2, -LEG_T]) linear_extrude(LEG_T) leg_2d(); }
-module bumpers(x0) {
-  for (y = [W / 2 - LEG_L / 2 + 0.6 * IN, W / 2 + LEG_L / 2 - 0.6 * IN])
-    translate([x0 + LEG_W / 2, y, -LEG_T - 3]) cylinder(d = 0.5 * IN, h = 3, $fn = 24);
-}
-module eye(p) {
-  translate([p[0], p[1], H + (p[1] < AL_W ? AL : PLY)]) {
-    translate([0, 0, 2]) cylinder(d = 6, h = 4, $fn = 16);
-    translate([0, 0, 15]) rotate([90, 0, 0]) rotate_extrude($fn = 32) translate([7, 0]) circle(d = 3.5, $fn = 12);
+module top_panel() {
+  difference() {
+    translate([TA, 0, 0]) rotate([90, 0, 90]) linear_extrude(L - 2 * TA) top_profile();
+    for (s = SLOTS) translate([s[0], W / 2 - SLOT_W / 2, TOP_U - 1]) cube([s[1] - s[0], SLOT_W, T + 2]);
+    if (show_hooks) for (e = EYES) translate([e, W / 2, TOP_Z - 0.375 * IN]) cylinder(d = 0.75 * IN, h = T, $fn = 40);
   }
+}
+
+EPS = 0.08;
+module bottom_L(right) {
+  translate([right ? L : 0, 0, 0]) mirror([right ? 1 : 0, 0, 0]) translate([-EPS, 0, -EPS])
+  difference() {
+    rotate([90, 0, 0]) translate([0, 0, -W]) linear_extrude(W) polygon([[0, 0], [LA, 0], [LA, TA], [TA, TA], [TA, LA], [0, LA]]);
+    for (y = [0.25 * IN, 2 * IN, W - 2 * IN, W - 0.25 * IN]) translate([X_IN / 2 + TA / 2, y, -1]) cylinder(d = 3.8, h = TA + 2, $fn = 16);
+    for (y = [1 * IN, W - 1 * IN]) translate([-1, y, 0.55 * IN]) rotate([0, 90, 0]) cylinder(d = 3.8, h = TA + 2, $fn = 16);
+  }
+}
+
+module top_L(right) {
+  translate([right ? L : 0, 0, 0]) mirror([right ? 1 : 0, 0, 0]) translate([-EPS, 0, EPS])
+  difference() {
+    translate([0, CH, 0]) rotate([90, 0, 0]) translate([0, 0, -(W - 2 * CH)]) linear_extrude(W - 2 * CH)
+      polygon([[0, HOOD_H], [LA, HOOD_H], [LA, TOP_Z], [TA, TOP_Z], [TA, HOOD_H - LA], [0, HOOD_H - LA]]);
+    for (x = [TUBE_SCREWS[0], TUBE_SCREWS[1]]) translate([x, W / 2, TOP_Z - 1]) cylinder(d = 4.8, h = TA + 2, $fn = 16);
+    for (y = [1 * IN, W - 1 * IN]) translate([0.6 * IN, y, TOP_Z - 1]) cylinder(d = 3.8, h = TA + 2, $fn = 16);
+    for (y = [1 * IN, W - 1 * IN]) translate([-1, y, HOOD_H - LA + 0.3 * IN]) rotate([0, 90, 0]) cylinder(d = 3.8, h = TA + 2, $fn = 16);
+  }
+}
+
+module tube() {
+  difference() {
+    translate([0, W / 2 - TUBE / 2, HOOD_H + EPS]) cube([L, TUBE, TUBE]);
+    translate([-1, W / 2 - TUBE / 2 + TUBE_T, HOOD_H + TUBE_T]) cube([L + 2, TUBE - 2 * TUBE_T, TUBE - 2 * TUBE_T]);
+    for (x = TUBE_SCREWS) translate([x, W / 2, HOOD_H - 1]) {
+      cylinder(d = 4.8, h = TUBE, $fn = 16);
+      translate([0, 0, TUBE - TUBE_T - 0.5]) cylinder(d = 0.375 * IN, h = TUBE_T + 2, $fn = 24);
+    }
+    if (show_hooks) for (e = EYES) translate([e, W / 2, HOOD_H - 1]) cylinder(d = 6.6, h = TUBE + 2, $fn = 16);
+  }
+}
+
+module face_bar(right) {
+  x0 = right ? L - TA + EPS : -EPS;
+  difference() {
+    translate([x0, 0, BAND_Z0]) cube([TA, W, BAND_Z1 - BAND_Z0]);
+    if (right) {
+      for (b = PNL_BTN) translate([x0 - 1, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 0.25 * IN, h = TA + 2, $fn = 32);
+      for (b = PNL_LED) translate([x0 - 1, PNL_Y0 + b - 3, ROW_Z - 1.5]) cube([TA + 2, 6, 3]);
+      for (b = PNL_HOLE) translate([x0 - 1, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 3.4, h = TA + 2, $fn = 16);
+    }
+  }
+}
+
+module cleats() {
+  for (r = [false, true]) translate([r ? L - CLEAT_X1 : X_IN, T, Z_WOOD]) cube([CLEAT_W, W - 2 * T, CLEAT_H]);
+}
+module ledgers() {
+  for (s = LEDGER_F) translate([s[0], T, PLATE_Z1]) cube([s[1] - s[0], LEDG, LEDG]);
+  for (s = LEDGER_B) translate([s[0], W - T - LEDG, PLATE_Z1]) cube([s[1] - s[0], LEDG, LEDG]);
+}
+module brace() {
+  if (SPLIT) difference() {
+    translate([L / 2 - T / 2, T, PLATE_Z1]) cube([T, W - 2 * T, TOP_U - PLATE_Z1]);
+    for (y = [W / 2 - 1.2 * IN, W / 2 + 1.2 * IN]) translate([L / 2 - T, y, (PLATE_Z1 + TOP_U) / 2]) rotate([0, 90, 0]) cylinder(d = 0.75 * IN, h = 2 * T, $fn = 32);
+  }
+}
+
+module plate(p) {
+  difference() {
+    union() {
+      color(C_PLATEW) translate([p[0], PY0, PLATE_Z0]) cube([p[1] - p[0], PY1 - PY0, 0.3]);
+      color(C_PLATE) translate([p[0], PY0, PLATE_Z0 + 0.3]) cube([p[1] - p[0], PY1 - PY0, PLATE_T - 0.3]);
+    }
+    for (x = plate_screws(p), y = [T + LEDG / 2, W - T - LEDG / 2]) translate([x, y, PLATE_Z0 - 1]) cylinder(d = 3.8, h = PLATE_T + 2, $fn = 16);
+  }
+}
+module plates() { for (p = PLATES) plate(p); }
+
+module window() {
+  color(C_WIN) difference() {
+    translate([WX0, 0, WIN_Z0]) cube([WX1 - WX0, W, WIN_T]);
+    for (x = WIN_SCREWS, y = [T / 2, W - T / 2]) translate([x, y, WIN_Z0 - 1]) cylinder(d = 4.8, h = WIN_T + 2, $fn = 16);
+  }
+  color(C_GASK) {   // foam gasket on the window top, under the wood edges and cleats
+    for (y = [0.06 * IN, W - 0.06 * IN - 0.375 * IN]) translate([WX0, y, WIN_Z1]) cube([WX1 - WX0, 0.375 * IN, GASK]);
+    for (x = [WX0, WX1 - 0.2 * IN]) translate([x, T, WIN_Z1]) cube([0.2 * IN, W - 2 * T, GASK]);
+  }
+  color(C_STEEL) for (x = WIN_SCREWS, y = [T / 2, W - T / 2]) translate([x, y, WIN_Z0 - 1.5]) cylinder(d = 7, h = 1.5, $fn = 20);
 }
 
 module strips() {
-  for (r = RUNS) for (s = STRIPS) {
-    len = r[1] - r[0];
-    y = LEDC_Y + s[4];
-    S(s[3] * 0.55) translate([r[0], y - s[2] / 2, STRIP_Z - 2]) cube([len, s[2], 2]);
-    n = round(len / IN * s[1]);
-    S(s[3]) for (i = [0 : n - 1])
-      translate([r[0] + (i + 0.5) * len / n - 2.5, y - 2.5, STRIP_Z - 3.2]) cube([5, 5, 1.2]);
+  for (r = RUNS, i = [0 : 3]) {
+    st = STRIPS[i];
+    color([0.96, 0.96, 0.94]) translate([r[0], sy(i) - st[2] / 2, LED_Z + 1.2]) cube([r[1] - r[0], st[2], STRIP_T - 1.2]);
+    n = round((r[1] - r[0]) / IN * st[3]);
+    color(st[1]) for (k = [0 : n - 1]) translate([r[0] + (k + 0.5) * (r[1] - r[0]) / n - 2.5, sy(i) - 2.5, LED_Z]) cube([5, 5, 1.2]);
   }
-  // center-gap jumpers (one per strip) under the rib
-  if (len(RUNS) > 1) for (s = STRIPS) S([0.9, 0.1, 0.1])
-    translate([RUNS[0][1] - 2, LEDC_Y + s[4] - 0.7, H - T - 2]) cube([GAP + 4, 1.4, 1.4]);
+  if (SPLIT) for (i = [0 : 3])   // gap jumpers, under the plate
+    color([0.85, 0.2, 0.2]) wire([RUNS[0][1] - 2, sy(i) + 2, LED_Z + 1], [RUNS[1][0] + 2, sy(i) + 2, LED_Z + 1], 1.6);
 }
 
-module box(p0, p1) { translate(p0) cube(p1 - p0); }
-module electronics() {
-  // driver: hangs under the carrier; terminals along the front (divider) edge
-  dz = CAR_Z - STANDOFF;
-  S(C_PCB_D) box([DRV_X0, DRV_Y0, dz - 1.6], [DRV_X1, DRV_Y1, dz]);
-  S(C_TERM) for (i = [0 : 3]) translate([DRV_X0 + 8 + i * 20, DRV_Y0 + 1, dz - 1.6 - 10]) cube([17.5, 8, 10]); // 4 x 5-pin strip terminals
-  S(C_TERM) translate([DRV_X1 - 14, DRV_Y1 - 12, dz - 1.6 - 10]) cube([10.2, 8, 10]); // power in
-  S([0.9, 0.3, 0.1]) translate([DRV_X1 - 15, DRV_Y0 + 20, dz - 1.6 - 9]) cube([11, 4, 9]); // fuse
-  S(C_PCB_B) box([BRAIN_X0, BRN_Y0, dz - 1.6], [BRAIN_X1, BRN_Y1, dz]);
-  S([0.85, 0.7, 0.2]) box([BRAIN_X0 + 6, BRN_Y1 - 7, dz - 1.7], [BRAIN_X1 - 6, BRN_Y1 - 1, dz - 1.6]); // antenna
-  S(C_STEEL) translate([BRAIN_X0 - 1, BRN_Y0 + 20, dz - 1.6 - 3.2]) cube([7.5, 9, 3.2]); // USB-C
-  S(C_STEEL) for (b = BOARDS) for (x = [b[0] + HOLE_IN, b[1] - HOLE_IN]) for (y = [b[2] + HOLE_IN, b[3] - HOLE_IN])
-    translate([x, y, dz]) cylinder(d = 5, h = STANDOFF, $fn = 6);
-  S(C_STEEL) for (p = CAR_SCREWS) translate([p[0], p[1], CAR_Z + PLY]) cylinder(d = 8, h = CAR_SP, $fn = 20); // spacers
-  // front panel board directly under the plate, tact switches poking into the holes
-  pz = H + PLY - 9.2;
-  S(C_PCB_P) box([PNL_X0, PNL_CY - 0.4 * IN, pz - 1.6], [PNL_X1, PNL_CY + 0.4 * IN, pz]);
-  S([0.3, 0.3, 0.3]) for (dx = BTN_DX) translate([PNL_CX + dx - 3, PNL_CY - 3, pz]) cube([6, 6, 3.5]);
-  S([0.6, 0.6, 0.6]) for (dx = BTN_DX) translate([PNL_CX + dx, PNL_CY, pz]) cylinder(d = 3.4, h = 9.2, $fn = 16);
-  S([0.2, 0.9, 0.3]) translate([PNL_CX + LED_DX[0], PNL_CY, pz]) cylinder(d = 3, h = 8.5, $fn = 16);
-  S([0.2, 0.5, 1.0]) translate([PNL_CX + LED_DX[1], PNL_CY, pz]) cylinder(d = 3, h = 8.5, $fn = 16);
-  // GX16 socket and toggle switch (inside bodies + outside parts)
-  S(C_STEEL) {
-    translate([JACK_X, W - T / 4, JACK_Z]) rotate([-90, 0, 0]) cylinder(d = 19, h = 8, $fn = 32);
-    translate([JACK_X, W - T - 22, JACK_Z]) rotate([-90, 0, 0]) cylinder(d = 15, h = 22, $fn = 32);
-    translate([SW_X, W - T - 25, JACK_Z]) translate([-8, 0, -12]) cube([16, 25, 24]);
-    translate([SW_X, W, JACK_Z]) rotate([-90, 0, 0]) cylinder(d = 12, h = 10, $fn = 32);
+module wire(a, b, d = 2.5) { hull() { translate(a) sphere(d = d, $fn = 8); translate(b) sphere(d = d, $fn = 8); } }
+module wpath(pts, d = 2.5) { for (i = [0 : len(pts) - 2]) wire(pts[i], pts[i + 1], d); }
+
+module mesh() {
+  color(C_MESH) {
+    for (c = VENTS) translate([c - VENT_L / 2 - 4, W - T - 0.6, VENT_Z0 - 4]) cube([VENT_L + 8, 0.5, VENT_Z1 - VENT_Z0 + 8]);
+    for (s = SLOTS) translate([s[0] - 4, W / 2 - SLOT_W / 2 - 4, TOP_U - 0.6]) cube([s[1] - s[0] + 8, SLOT_W + 8, 0.5]);
   }
-  S(C_RUBBER) translate([SW_X, W + 10, JACK_Z]) rotate([-90, 0, 0]) cylinder(d1 = 14, d2 = 6, h = 14, $fn = 32); // boot
 }
+
+module eye(x) {
+  color(C_STEEL) translate([x, W / 2, 0]) {
+    translate([0, 0, TOP_Z - 0.3 * IN]) cylinder(d = 6.35, h = HOOD_H + TUBE - TOP_Z + 0.3 * IN + 2, $fn = 16);
+    translate([0, 0, TOP_Z - 0.3 * IN]) cylinder(d = 11, h = 5.5, $fn = 6);
+    translate([0, 0, ALL_H + 2]) cylinder(d = 14, h = 1.5, $fn = 24);
+    translate([0, 0, ALL_H + 13]) rotate([90, 0, 0]) rotate_extrude($fn = 32) translate([8, 0]) circle(d = 4, $fn = 12);
+  }
+}
+
+// stainless screw heads (flush flat-heads on the aluminum, pan-heads on the tube)
+module screwheads() {
+  color(C_STEEL) for (r = [false, true]) translate([r ? L : 0, 0, 0]) mirror([r ? 1 : 0, 0, 0]) {
+    for (y = [1 * IN, W - 1 * IN]) {
+      translate([-EPS - 0.2, y, 0.55 * IN]) rotate([0, 90, 0]) cylinder(d = 6.5, h = 0.4, $fn = 24);
+      translate([-EPS - 0.2, y, HOOD_H - LA + 0.3 * IN]) rotate([0, 90, 0]) cylinder(d = 6.5, h = 0.4, $fn = 24);
+      translate([0.6 * IN, y, HOOD_H + EPS - 0.2]) cylinder(d = 6.5, h = 0.4, $fn = 24);
+    }
+    for (y = [0.25 * IN, 2 * IN, W - 2 * IN, W - 0.25 * IN]) translate([X_IN / 2 + TA / 2, y, -EPS - 0.2]) cylinder(d = 6.5, h = 0.4, $fn = 24);
+    for (x = [TUBE_SCREWS[0], TUBE_SCREWS[1]]) translate([x, W / 2, HOOD_H + EPS + TUBE_T]) cylinder(d = 8, h = 2.5, $fn = 24);
+  }
+  color(C_STEEL) for (h = PNL_HOLE) translate([L + EPS - 0.2, PNL_Y0 + h, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 6, h = 0.4, $fn = 24);
+}
+
+module felt() { color([0.35, 0.33, 0.30]) for (x = [0, L - LA]) translate([x + 0.1 * IN, 0.25 * IN, -1.6]) cube([LA - 0.2 * IN, W - 0.5 * IN, 1.6]); }
+
+/* ---------------- electronics ---------------- */
+module standoff_down(x, y) { color([0.85, 0.85, 0.80]) translate([x, y, BOARD_Z1]) cylinder(d = 5.5, h = SO_H, $fn = 6); }
+
+module driver() {
+  translate([DR_X0, DR_Y0, 0]) {
+    color([0.08, 0.38, 0.16]) translate([0, 0, BOARD_Z0]) cube([100, 50, 1.6]);
+    // parts hang below (board is upside down)
+    color([0.10, 0.55, 0.25]) {
+      translate([3, 50 - 11, BOARD_Z0 - 15]) cube([10.2, 9, 15]);                        // J1 5.08 mm
+      for (k = [0 : 3]) translate([18 + k * 20, 50 - 9, BOARD_Z0 - 10]) cube([17.5, 8, 10]); // J4-J7 3.5 mm 5-pin
+    }
+    color([0.85, 0.75, 0.25]) translate([3, 26, BOARD_Z0 - 17]) cube([8, 11, 17]);    // fuse holder + ATM fuse
+    color([0.15, 0.15, 0.18]) translate([22, 18, BOARD_Z0 - 16]) cylinder(d = 10, h = 16, $fn = 24);   // C1
+    color([0.95, 0.95, 0.92]) for (k = [0 : 1]) translate([60 + k * 18, 4, BOARD_Z0 - 9.5]) cube([16, 6, 9.5]); // XH 6 bus
+    color([0.10, 0.10, 0.10]) translate([42, 14, BOARD_Z0 - 1.2]) cube([10, 6, 1.2]);   // PCA9685
+  }
+  for (h = DR_HOLES) standoff_down(DR_X0 + h[0], DR_Y0 + h[1]);
+}
+
+module brain() {
+  translate([BR_X0, BR_Y0, 0]) {
+    color([0.10, 0.20, 0.50]) translate([0, 0, BOARD_Z0]) cube([64, 58, 1.6]);
+    color([0.75, 0.75, 0.78]) translate([12, 58 - 16.5, BOARD_Z0 - 3.2]) cube([18, 12, 3.2]); // ESP32-C3 module can
+    color([0.10, 0.10, 0.12]) translate([12, 58 - 4.5, BOARD_Z0 - 0.8]) cube([18, 4.5, 0.8]); // antenna (keep-out)
+    color([0.70, 0.70, 0.72]) translate([64 - 8, 20, BOARD_Z0 - 3.3]) cube([8, 9, 3.3]);   // USB-C
+    color([0.95, 0.95, 0.92]) {
+      translate([4, 3, BOARD_Z0 - 9.5]) cube([16, 6, 9.5]);    // XH 6 bus
+      translate([26, 3, BOARD_Z0 - 9.5]) cube([21, 6, 9.5]);   // XH 8 panel
+    }
+  }
+  for (h = BR_HOLES) standoff_down(BR_X0 + h[0], BR_Y0 + h[1]);
+}
+
+module panel_pcb() {
+  // board, switches (bodies on the front face), LEDs, JST on the back, standoffs to the face bar
+  color([0.22, 0.30, 0.14]) translate([PCB_FX - 1.6, PNL_Y0, pz(22)]) cube([1.6, 88, 22]);
+  for (b = PNL_BTN) {
+    color([0.80, 0.80, 0.80]) translate([PCB_FX, PNL_Y0 + b - 3, ROW_Z - 3]) cube([3.5, 6, 6]);
+    color([0.12, 0.12, 0.12]) translate([PCB_FX + 3.5, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 3.5, h = L - TA - 0.5 - PCB_FX - 3.5, $fn = 16);
+    color([0.12, 0.12, 0.12]) translate([L - TA - 0.5, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 6, h = TA + 1.3, $fn = 32); // cap
+  }
+  for (k = [0 : 1]) color(k == 0 ? [0.2, 1.0, 0.35] : [0.25, 0.55, 1.0]) translate([PCB_FX, PNL_Y0 + PNL_LED[k] - 2.5, ROW_Z - 1]) cube([0.8, 5, 2]);
+  color([0.95, 0.95, 0.92]) translate([PCB_FX - 1.6 - 9, PNL_Y0 + 40 - 11, pz(17) - 3]) cube([9, 22, 6]);
+  color([0.85, 0.85, 0.80]) for (h = PNL_HOLE) translate([PCB_FX, PNL_Y0 + h, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 5.5, h = L - TA - 0.5 - PCB_FX, $fn = 6);
+  color([0.88, 0.92, 0.95, 0.6]) translate([L - TA - 0.5, PNL_Y0 - 4, ROW_Z - 6]) cube([0.5, 96, 12]);   // silicone membrane
+}
+
+module power_bay() {
+  color(C_AL) difference() {
+    translate([SUB_X0, W - T - PLATE_T, SUB_Z0]) cube([SUB_X1 - SUB_X0, PLATE_T, SUB_Z1 - SUB_Z0]);
+    translate([GX_X, W - T - 5, BAY_ZC]) rotate([-90, 0, 0]) cylinder(d = 16, h = 10, $fn = 32);
+    translate([SW_X, W - T - 5, BAY_ZC]) rotate([-90, 0, 0]) cylinder(d = 20, h = 10, $fn = 32);
+  }
+  // GX16 socket (front in the recess, body inside)
+  color([0.72, 0.72, 0.75]) translate([GX_X, W - T, BAY_ZC]) rotate([-90, 0, 0]) {
+    cylinder(d = 19, h = 2.5, $fn = 32);
+    cylinder(d = 16, h = 10, $fn = 32);
+    translate([0, 0, -PLATE_T - 14]) cylinder(d = 14, h = 14, $fn = 32);
+  }
+  // round sealed rocker switch
+  color([0.12, 0.12, 0.12]) translate([SW_X, W - T, BAY_ZC]) rotate([-90, 0, 0]) {
+    cylinder(d = 23.5, h = 3, $fn = 40);
+    translate([0, 0, -PLATE_T - 22]) cylinder(d = 19.5, h = 22, $fn = 32);
+  }
+  color([0.85, 0.15, 0.12]) translate([SW_X - 6, W - T + 3, BAY_ZC - 4]) cube([12, 1.2, 8]);
+}
+
+module cabling() {
+  // strip leads: up past the right plate end to the driver terminals
+  r = RUNS[len(RUNS) - 1];
+  for (i = [0 : 3]) color([0.30, 0.30, 0.32])
+    wpath([[r[1] - 2, sy(i), LED_Z + 1], [L - CLEAT_X1 - WIRE_GAP / 2, sy(i), LED_Z + 1],
+           [L - CLEAT_X1 - WIRE_GAP / 2, sy(i), PLATE_Z1 + 4], [DR_X0 + 26 + i * 20, sy(i), PLATE_Z1 + 4],
+           [DR_X0 + 26 + i * 20, DR_Y1 + 6, BOARD_Z0 - 5]], 3.5);
+  // 12 V: GX16 -> rocker -> driver J1
+  color([0.85, 0.10, 0.10]) wpath([[GX_X, W - T - PLATE_T - 14, BAY_ZC + 3], [SW_X, W - T - PLATE_T - 22, BAY_ZC + 3],
+                                   [DR_X0 + 6, DR_Y1 + 6, BOARD_Z0 - 8]], 2.6);
+  color([0.10, 0.10, 0.10]) wpath([[GX_X, W - T - PLATE_T - 14, BAY_ZC - 3], [DR_X0 + 10, DR_Y1 + 8, BOARD_Z0 - 8]], 2.6);
+  // bus cable driver <-> brain, panel cable brain <-> panel
+  color([0.95, 0.80, 0.20]) wpath([[DR_X0 + 68, DR_Y0 + 7, BOARD_Z0 - 9], [BR_X0 + 12, BR_Y0 + 6, BOARD_Z0 - 9]], 2.2);
+  color([0.60, 0.40, 0.90]) wpath([[BR_X0 + 36, BR_Y0 + 6, BOARD_Z0 - 9], [BR_X1 + 8, W / 2, pz(17) + 2],
+                                   [PCB_FX - 11, PNL_Y0 + 40, pz(17)]], 2.2);
+}
+
+module electronics() { driver(); brain(); panel_pcb(); power_bay(); cabling(); }
 
 /* =====================================================================
    Assembly with explode / section support
    ===================================================================== */
 EXP = view == "exploded";
 SEC = view == "section";
-SEC_X = DRV_X0 + 1.2 * IN;
-module slab() { translate([SEC_X - 1, -200, -200]) cube([2, W + 400, H + 400]); }
-module P(c, ex = [0, 0, 0], cut = true) {
+SEC_X = (DR_X0 + DR_X1) / 2 - 12;
+// keep only a 2 mm slice at SEC_X (difference keeps the child colors in preview)
+module clipx() { difference() { children(); translate([-10, -400, -400]) cube([SEC_X - 1 + 10, W + 800, ALL_H + 800]);
+                                 translate([SEC_X + 1, -400, -400]) cube([L + 10, W + 800, ALL_H + 800]); } }
+module slab() { translate([SEC_X - 1, -400, -400]) cube([2, W + 800, ALL_H + 800]); }
+// sc = single color used for multi-color parts in the section view
+module P(c, ex = [0, 0, 0], cut = true, sc = [0.5, 0.5, 0.5]) {
   translate(EXP ? ex : [0, 0, 0])
-    if (SEC && cut) color(c) render() intersection() { children(); slab(); }
+    if (SEC && cut) color(c == undef ? sc : c) render() intersection() { children(); slab(); }
     else if (c == undef) children();
     else color(c) children();
 }
-// colored sub-part that is also clipped in section view (multi-color modules)
-module S(c) { if (SEC) color(c) render() intersection() { children(); slab(); } else color(c) children(); }
 
-module assembly(lens_on = true, elec = true, alu = true) {
-  P(C_POPLAR, [0, -70, 0]) rail_front();
-  P(C_POPLAR, [0, 70, 0]) rail_rear();
-  P(C_POPLAR, [-90, 0, 0]) end_cap(0, false);
-  P(C_POPLAR, [90, 0, 0]) end_cap(L - T, true);
-  P(C_POPLAR, [0, 0, 40]) divider();
-  P(C_POPLAR, [0, 25, 110]) ledger();
-  if (SPLIT) P(C_POPLAR, [0, 0, 60]) rib();
-  if (alu) P(C_ALTOP, [0, -40, 200]) al_top();
-  P(C_PLY, [0, 60, 260]) plate();
-  P([0.97, 0.97, 0.97, 0.55], [0, 60, 262]) overlay();
-  P([0.15, 0.15, 0.15], [0, 60, 262], false) overlay_marks();
-  P([0.25, 0.25, 0.27], [0, 0, 0]) meshes();
-  if (lens_on) P(C_LENS, [-120, 0, -90]) lens();
-  if (elec) {
-    P(C_PLY, [0, 110, 150]) carrier();
-    if (show_elec) P(undef, [0, 110, 150], false) electronics();
+HIDE_TOP = view == "elec";
+module assembly(win = true, top = true) {
+  P(C_WOOD, [0, -90, 0]) front_panel();
+  P(C_WOOD, [0, 90, 0]) back_panel();
+  P(C_WOOD, [-50, 0, 0]) end_panel(false);
+  P(C_WOOD, [50, 0, 0]) end_panel(true);
+  if (top && !HIDE_TOP) P(C_WOOD, [0, 0, 150]) top_panel();
+  P(C_WOOD2, [0, 0, -25]) cleats();
+  P(C_WOOD2, [0, 0, 40]) ledgers();
+  P(C_WOOD2, [0, 0, 80]) brace();
+  P(undef, [0, 0, -55], sc = C_PLATE) plates();
+  if (SEC) for (i = [0 : 3]) {
+    color([0.96, 0.96, 0.94]) translate([SEC_X - 1, sy(i) - STRIPS[i][2] / 2, LED_Z + 1.2]) cube([2, STRIPS[i][2], STRIP_T - 1.2]);
+    color(STRIPS[i][1]) translate([SEC_X - 1, sy(i) - 2.5, LED_Z]) cube([2, 5, 1.2]);
+  } else P(undef, [0, 0, -85]) strips();
+  if (win) P(undef, [0, 0, -140], sc = [0.55, 0.75, 0.95]) window();
+  P(C_AL, [-110, 0, -50]) bottom_L(false);
+  P(C_AL, [110, 0, -50]) bottom_L(true);
+  if (!HIDE_TOP) {
+    P(C_AL, [-110, 0, 200]) top_L(false);
+    P(C_AL, [110, 0, 200]) top_L(true);
+    P(C_AL, [0, 0, 260]) tube();
   }
-  P(undef, [0, -40, 120], false) strips();
-  if (show_legs) {
-    P(C_ALBAR, [0, 0, -160]) leg(0);
-    P(C_ALBAR, [0, 0, -160]) leg(L - LEG_W);
-    P(C_RUBBER, [0, 0, -160]) { bumpers(0); bumpers(L - LEG_W); }
-  }
-  if (show_hooks) P(C_STEEL, [0, 0, 340]) for (p = EYES) eye(p);
+  P(C_BAR, [-150, 0, 0]) face_bar(false);
+  P(C_BAR, [150, 0, 0]) face_bar(true);
+  if (!EXP && !SEC) screwheads();
+  if (!HIDE_TOP) P(undef, [0, 0, 0], sc = C_MESH) mesh();
+  if (!SEC) P(undef, [0, 0, -170], false) felt();
+  if (show_elec) { if (SEC) P(undef, sc = [0.08, 0.38, 0.16]) driver(); else P(undef, [0, 0, 110], false) electronics(); }
+  if (show_hooks && !HIDE_TOP) P(undef, [0, 0, 330], sc = C_STEEL) for (e = EYES) eye(e);
 }
 
 /* =====================================================================
    Labels
    ===================================================================== */
 FONT = "Liberation Sans:style=Bold";
-// text facing +X (for the section view seen from the right end)
-module ltx(p, s, t, h = "left") { color(C_TEXT) translate(p) rotate([90, 0, 90]) linear_extrude(0.5) text(t, size = s, font = FONT, halign = h, valign = "center"); }
-module lnx(a, b) { color(C_RED) hull() { translate(a) cube(0.8, center = true); translate(b) cube(0.8, center = true); } }
+module ltx(p, s, t, h = "left") { color(C_TEXT) translate(p) rotate([90, 0, 90]) linear_extrude(0.4) text(t, size = s, font = FONT, halign = h, valign = "center"); }
+module lty(p, s, t, h = "center") { color(C_TEXT) translate(p) rotate([90, 0, 180]) linear_extrude(0.4) text(t, size = s, font = FONT, halign = h, valign = "center"); }
+module ltz(p, s, t, h = "center", c = C_TEXT) { color(c) translate(p) linear_extrude(0.4) text(t, size = s, font = FONT, halign = h, valign = "center"); }
+module ltb(p, s, t, h = "center") { color(C_TEXT) translate(p) mirror([0, 1, 0]) linear_extrude(0.4) text(t, size = s, font = FONT, halign = h, valign = "center"); }
+module ln(a, b, d = 0.6) { color(C_RED) hull() { translate(a) cube(d, center = true); translate(b) cube(d, center = true); } }
+function f3(v) = round(v * 1000) / 1000;
+function fin(mm) = str(f3(mm / IN), " in (", round(mm * 10) / 10, " mm)");
+
+// beam cones (120 deg) in the section plane, drawn down to the water side
+module beams() {
+  d = LED_Z - WIN_Z0 + 0.9 * IN;
+  for (i = [0 : 3]) color(C_BEAM) translate([SEC_X + 2, 0, 0]) rotate([90, 0, 90]) linear_extrude(0.3)
+    polygon([[sy(i) - EMIT, LED_Z], [sy(i) + EMIT, LED_Z], [sy(i) + EMIT + d * tan(60), LED_Z - d], [sy(i) - EMIT - d * tan(60), LED_Z - d]]);
+  // clearance rays from the outer strips past the wood corner
+  for (s = [[sy(0) - EMIT, -1], [sy(3) + EMIT, 1]]) {
+    p = [SEC_X + 3, s[0], LED_Z];
+    ln(p, [SEC_X + 3, s[0] + s[1] * d * tan(60), LED_Z - d], 0.5);
+  }
+}
 
 module section_labels() {
-  X = SEC_X + 3;
+  X = SEC_X + 4;
   s = 3.0;
-  ltx([X, W / 2, H + 30], 5, str("CROSS-SECTION  (", L_in, " in hood, cut through driver)"), "center");
-  // left-side callouts (LED chamber)
-  lnx([X, T / 2, H + AL / 2],      [X, -10, H + 18]);   ltx([X, -12, H + 18], s, "1/16 in aluminum top = heat spreader (painted)", "right");
-  lnx([X, LEDC_Y - 0.6 * IN, H - 2], [X, -10, H + 6]);  ltx([X, -12, H + 6], s, "strips, front->back (see labels)", "right");
-  lnx([X, T / 2, H / 2],           [X, -10, H / 2 + 6]); ltx([X, -12, H / 2 + 6], s, "front rail 1/2 x 2-1/2 in poplar", "right");
-  lnx([X, LEDC_Y, (GZ + H) / 2],    [X, -10, 28]);        ltx([X, -12, 28], s, "air gap ~2 in (min 1/2 in)", "right");
-  lnx([X, T - GD / 2, GZ + GW / 2], [X, -10, 12]);        ltx([X, -12, 12], s, "1/8 x 1/4 in groove + dielectric grease", "right");
-  lnx([X, 1.2 * IN, GZ + LENS_T / 2], [X, -10, 0]);       ltx([X, -12, 0], s, "1/8 in acrylic lens (slides out)", "right");
-  lnx([X, T / 2, GZ / 2],          [X, -10, -12]);        ltx([X, -12, -12], s, "1/4 in drip lip", "right");
-  // right-side callouts (electronics chamber)
-  lnx([X, DIV_Y + T / 2, 1.0 * IN], [X, W + 10, 4]);      ltx([X, W + 12, 4], s, "divider (wire holes)", "left");
-  lnx([X, EY0 + T / 2, H - T / 2], [X, W + 10, H + 18]);  ltx([X, W + 12, H + 18], s, "ledger 1/2 x 1/2 in", "left");
-  lnx([X, W - 1 * IN, H + PLY / 2], [X, W + 10, H + 6]);  ltx([X, W + 12, H + 6], s, "1/4 in Baltic birch control plate", "left");
-  lnx([X, W - 1.5 * IN, CAR_Z + PLY / 2], [X, W + 10, H - 12]); ltx([X, W + 12, H - 12], s, "carrier on 1/2 in spacers, M3 slots", "left");
-  lnx([X, W - 1.5 * IN, CAR_Z - STANDOFF - 1], [X, W + 10, H - 26]); ltx([X, W + 12, H - 26], s, "driver 100 x 50 mm on 10 mm standoffs", "left");
-  for (st = STRIPS) ltx([X, LEDC_Y + st[4], H - (st[4] < 0 ? 0 : 0) - (abs(st[4]) > 0.5 * IN ? 8 : 14)], 2.3, st[0], "center");
-  lnx([X, W - T / 2, H / 2 - 10], [X, W + 10, 18]);       ltx([X, W + 12, 18], s, "rear rail (vents + mesh)", "left");
-  // dimensions
-  ltx([X, W / 2, -22], 4, str("overall ", W / IN, " in (", round(W), " mm) wide  x  ", (H + PLY) / IN, " in (", round(H + PLY), " mm) tall"), "center");
+  ltx([X, W / 2 + 30, ALL_H + 30], 5.5, str("CROSS-SECTION  ", L_in, " in hood (through the driver, seen from the right end)"), "center");
+  // left callouts (text right-aligned at y = L0)
+  L0 = -16;
+  co = [[[W / 2 - TUBE / 2, HOOD_H + TUBE / 2], ALL_H + 12, "1/2 in square aluminum tube over the exhaust slot"],
+        [[CH / 2, TOP_Z - 2], ALL_H, "1/2 in plywood top, 3/8 in 45 deg chamfers"],
+        [[T / 2, TOP_U - 10], TOP_U - 2, "1/2 in plywood front"],
+        [[T + LEDG / 2, PLATE_Z1 + LEDG / 2], TOP_U - 14, "1/2 x 1/2 in ledger (plate screws into it)"],
+        [[sy(0) - 9, PLATE_Z1 - 0.8], PLATE_Z1 + 6, "0.063 in aluminum LED plate (top black, bottom white)"],
+        [[sy(0) - 3, LED_Z + 1], LED_Z - 2, "strip LED face"],
+        [[T / 2, WIN_Z1 + GASK / 2], WIN_Z1 - 10, "1/16 in foam gasket + #6 screws every ~6 in"],
+        [[0.9 * IN, (WIN_Z0 + WIN_Z1) / 2], WIN_Z0 - 22, "0.093 in clear acrylic window (removable)"]];
+  for (c = co) { ln([X, c[0][0], c[0][1]], [X, L0, c[1]], 0.45); ltx([X, L0 - 2, c[1]], s, c[2], "right"); }
+  // right callouts (text at y = R0)
+  R0 = W + 16;
+  cr = [[[W / 2 + TUBE / 2 + 2, TOP_Z + 1], ALL_H + 12, "exhaust slot under the tube (LED zones only)"],
+        [[DR_Y0 + 15, BOARD_Z0 + 1], ALL_H, str("driver on M3 x ", SO_H, " mm standoffs")],
+        [[DR_Y1 - 6, BOARD_Z0 - 8], TOP_U - 2, "terminals face the back"],
+        [[W - T / 2, (VENT_Z0 + VENT_Z1) / 2], TOP_U - 14, "1/2 in plywood back (inlet vents, see rear view)"],
+        [[W - 1.3 * IN, (PLATE_Z1 + TOP_U) / 2], PLATE_Z1 + 6, str("upper chamber ", f3((TOP_U - PLATE_Z1) / IN), " in")],
+        [[W - INSET + 4, LED_Z - 4], LED_Z - 8, str("air gap ", f3((LED_Z - WIN_Z1) / IN), " in LED to window")],
+        [[W - LA / 2, 0.5], WIN_Z0 - 22, "bottom plane: L-angle = window bottom"]];
+  for (c = cr) { ln([X, c[0][0], c[0][1]], [X, R0, c[1]], 0.45); ltx([X, R0 + 2, c[1]], s, c[2], "left"); }
+  // strip names and spacing
+  for (i = [0 : 3]) ltx([X, sy(i), LED_Z - 0.5 * IN], 2.3, STRIPS[i][0], "center");
+  for (i = [0 : 2]) {
+    ln([X, sy(i), -26], [X, sy(i + 1), -26], 0.4);
+    for (yy = [sy(i), sy(i + 1)]) ln([X, yy, -23], [X, yy, -29], 0.4);
+    ltx([X, (sy(i) + sy(i + 1)) / 2, -31.5], 2.4, str(f3(PITCH / IN), " in"), "center");
+  }
+  ln([X, T, -38], [X, sy(0), -38], 0.4);
+  ltx([X, T - 2, -42], 2.4, str(f3(INSET / IN), " in strip to wall (min ", f3(REQ_IN / IN), ")"), "left");
+  ltx([X, W / 2, -50], 3.0, "yellow = 120 deg beam of each strip; red = outer edge rays: they clear the wood corner", "center");
+  ltx([X, W / 2, -57], 3.0, str("heights: window top ", f3(WIN_Z1 / IN), " / LED ", f3(LED_Z / IN), " / plate top ", f3(PLATE_Z1 / IN),
+      " / top underside ", f3(TOP_U / IN), " / L-angle top ", f3(HOOD_H / IN), " / tube top ", f3(ALL_H / IN), " in"), "center");
+  ltx([X, W / 2, -65], 3.6, str("overall ", f3(W / IN), " in (", round(W), " mm) wide  x  ", f3(HOOD_H / IN), " in (", round(HOOD_H),
+      " mm) tall, ", f3(ALL_H / IN), " in (", round(ALL_H), " mm) over the tube"), "center");
 }
 
-// text facing +Z (top view)
-module ltz(p, s, t, h = "center") { color(C_TEXT) translate(p) linear_extrude(0.5) text(t, size = s, font = FONT, halign = h, valign = "center"); }
+module end_labels() {
+  X = L + 3;
+  s = 3.2;
+  ltx([X, W / 2, ALL_H + 30], 5.5, str("RIGHT END (control end), ", L_in, " in hood"), "center");
+  co = [[[W / 2, HOOD_H + TUBE / 2], ALL_H + 16, "1/2 in square tube, full length", true],
+        [[W - CH - 10, HOOD_H - 8], HOOD_H + 2, "top L-angle 1 x 1 x 1/8 in (wraps top corners)", false],
+        [[W - 12, ROW_Z], ROW_Z, "1/8 x 1/2 in aluminum face bar", false],
+        [[W - 10, LA / 2], LA / 2, "bottom L-angle (rests on the rim lip)", false],
+        [[W / 2, -1], -12, "felt pad 1/16 in", true],
+        [[PNL_Y0 + 25, ROW_Z + 3], HOOD_H - 4, "buttons + LED windows (panel PCB behind)", true]];
+  for (c = co) {
+    e = c[3] ? -14 : W + 14;
+    ln([X, c[0][0], c[0][1]], [X, e, c[1]]);
+    ltx([X, e + (c[3] ? -2 : 2), c[1]], s, c[2], c[3] ? "right" : "left");
+  }
+  ltx([X, W / 2, -26], 4, str(f3(W / IN), " in wide  x  ", f3(HOOD_H / IN), " in (", f3(ALL_H / IN), " in over the tube)"), "center");
+}
+
+module panel_labels() {
+  X = L + 1;
+  // vinyl legend on the top L-angle leg, just above the band
+  for (i = [0 : 3]) ltx([X, PNL_Y0 + PNL_BTN[i], BAND_Z1 + 3.6], i < 2 ? 2.0 : 3.4, PNL_BTN_NAME[i], "center");
+  for (i = [0 : 1]) ltx([X, PNL_Y0 + PNL_LED[i], BAND_Z1 + 3.6], 1.7, PNL_LED_NAME[i], "center");
+  ltx([X + 2, W / 2, ALL_H + 30], 3.6, "CONTROL PANEL (right end) - legend: black vinyl on the top L-angle", "center");
+  ltx([X + 2, W / 2, -8], 2.4, "caps: 6 mm round, 0.8 mm proud; LED windows 3 x 6 mm; M3 flat-head screws at the ends", "center");
+  ltx([X + 2, W / 2, -13], 2.4, "0.5 mm clear silicone membrane behind the bar seals all 8 holes", "center");
+}
+
 module top_labels() {
-  z = H + PLY + 1;
-  for (i = [0 : 3]) ltz([PNL_CX + BTN_DX[i], PNL_CY + 0.33 * IN, z], 2.3, BTN_NAME[i]);
-  for (i = [0 : 1]) ltz([PNL_CX + LED_DX[i], PNL_CY - 0.33 * IN, z], 2.6, LED_NAME[i]);
-  ltz([PNL_CX, PNL_CY - 0.45 * IN - 2, z], 2.2, "printed vinyl / polyester overlay seals the holes");
-  ltz([L - 3.5 * IN, LEDC_Y, AL + H + 1], 4, "aluminum top (LED heat spreader)");
-  if (show_hooks) ltz([L - 2 * IN, W - T / 2 - 7, z], 2.6, "screw eye");
-  ltz([BRAIN_X0 + 1.1 * IN, (EY0 + EY1) / 2, z], 2.6, "brain below (antenna to rear rail)");
-  ltz([DRV_X0 + 1.75 * IN, (EY0 + EY1) / 2, z], 2.6, "driver below");
+  z = ALL_H + 22;
+  ltz([L / 2, W + 34, z], 22, str("TOP VIEW - ", L_in, " in hood (front edge at the bottom, control end at the right)"));
+  for (e = EYES) ltz([e, W + 12, z], 13, "eye bolt");
+  for (s = SLOTS) ltz([(s[0] + s[1]) / 2, -16, z], 13, "3/8 in exhaust slot under the tube");
+  ltz([L - 0.5 * IN, -16, z], 13, "top L", "center");
+  ltz([0.5 * IN, -16, z], 13, "top L", "center");
+  ltz([L - 5.5 * IN, -16, z], 13, "electronics below");
+  ltz([L / 2, -40, z], 15, str("tube 1/2 in square x ", f3(L / IN), " in, screwed to both top L-angles; chamfered top edges 3/8 in"));
 }
 
-// text facing +Y (rear view)
-module lty(p, s, t, h = "center") { color(C_TEXT) translate(p) rotate([90, 0, 180]) linear_extrude(0.5) text(t, size = s, font = FONT, halign = h, valign = "center"); }
 module rear_labels() {
-  y = W + 26;
-  lty([JACK_X, y, JACK_Z - 19], 3.2, "12 V IN (GX16-2)");
-  lty([SW_X, y, JACK_Z + 19], 3.2, "POWER (20 A toggle, boot)");
-  lty([(DRV_X0 + BRAIN_X1) / 2, y, H + 14], 3.2, "vent slots (mesh behind)");
+  y = W + 30;
+  lty([(GX_X + SW_X) / 2, y, -14], 3.4, "recessed power bay: 12 V IN (GX16, locking) + sealed rocker");
+  lty([GX_X, y, BAY_Z1 + 10], 3, "12 V IN");
+  lty([SW_X, y, BAY_Z1 + 10], 3, "ON / OFF");
+  lty([BAY_X0 - 5.5 * IN, y, VENT_Z1 + 10], 3, "inlet vent slots 3/8 x 3 in (fiberglass mesh inside)");
+  lty([L - 0.5 * IN, y, -14], 3, "right / control end");
 }
 
-// text facing -Z (bottom view, mirrored so it reads correctly from below)
-module ltb(p, s, t, h = "center") { color(C_TEXT) translate(p) mirror([0, 1, 0]) linear_extrude(0.5) text(t, size = s, font = FONT, halign = h, valign = "center"); }
 module bottom_labels() {
-  z = -LEG_T - 8;
-  ltb([L / 2, W + 36, z], 19, str("BOTTOM VIEW - ", L_in, " in hood, lens hidden", GAP > 0 ? str(", ", center_gap_in, " in center gap over brace") : ""));
-  for (i = [0 : len(RUNS) - 1]) ltb([(RUNS[i][0] + RUNS[i][1]) / 2, -24, z], 20,
-    str("LED run ", (RUNS[i][1] - RUNS[i][0]) / IN, " in"));
-  if (len(RUNS) > 1) ltb([L / 2, -60, z], 16, "gap: jumpers wire both halves in parallel");
-  ltb([L / 2, (EY0 + EY1) / 2, z], 16, "electronics chamber (lens masked black)");
+  z = WIN_Z0 - 10;
+  ltb([L / 2, W + 40, z], 16, str("BOTTOM VIEW - ", L_in, " in hood, window clear", SPLIT ? str(", ", gap_in, " in center gap") : ""));
+  for (r = RUNS) ltb([(r[0] + r[1]) / 2, -26, z], 14, str("LED run ", f3((r[1] - r[0]) / IN), " in"));
+  if (SPLIT) ltb([L / 2, -60, z], 12, "gap: jumpers wire both halves in parallel");
+  ltb([LA / 2, W / 2, z], 9, "L");
+  ltb([L - LA / 2, W / 2, z], 9, "L");
 }
 
-module bay_labels() {
-  z = -10;
-  ltb([PNL_CX, (EY0 + EY1) / 2 + 0.85 * IN, z], 3, "panel board (under plate)");
-  ltb([(DRV_X0 + DRV_X1) / 2, (EY0 + EY1) / 2 + 0.2 * IN, z], 3, "DRIVER 100 x 50 mm");
-  ltb([(BRAIN_X0 + BRAIN_X1) / 2, (EY0 + EY1) / 2, z], 3, "BRAIN 64 x 58 mm");
-  ltb([(BRAIN_X0 + BRAIN_X1) / 2, EY1 + 0.25 * IN, z], 2.6, "antenna edge (faces wooden rear rail)");
-  ltb([PWR_X0 + 1.25 * IN, EY0 + 0.6 * IN, z], 3, "GX16 + toggle (rear rail)");
-  ltb([DRV_X0 + 1.5 * IN, DIV_Y - 0.35 * IN, z], 3, "strip leads via divider holes");
+module elec_labels() {
+  z = TOP_U + 4;
+  WH = [0.95, 0.95, 0.95];
+  ltz([(DR_X0 + DR_X1) / 2, DR_Y0 + 25, z], 5, "DRIVER 100 x 50", c = WH);
+  ltz([(BR_X0 + BR_X1) / 2, BR_Y0 + 29, z], 5, "BRAIN 64 x 58", c = WH);
+  ltz([(BR_X0 + BR_X1) / 2, W + 6, z], 3.4, "antenna edge at the wood back; plate 27 mm below");
+  ltz([(GX_X + SW_X) / 2, W + 6, z], 3.4, "power bay: GX16 + rocker");
+  ltz([L - 1.6 * IN, 5, z], 3.4, "panel PCB at the end", "center");
+  ltz([DR_X0 - 2.6 * IN, sy(1) + 4, z], 3.6, "LED plate (black top)", c = WH);
+  ltz([DR_X0 - 2.6 * IN, sy(1) - 4, z], 3.0, "strip leads come up past the right plate end", c = WH);
+  ltz([(DR_X0 - 3.6 * IN + L) / 2, -10, z], 5, "ELECTRONICS ON TOP OF THE LED PLATE (top panel, tube and top L-angles removed)");
+  ltz([(DR_X0 - 3.6 * IN + L) / 2, -19, z], 3.8, "boards hang upside down from the top panel on M3 x 6 mm standoffs; parts face the plate");
 }
 
 /* =====================================================================
-   Cut sheet
+   Cut sheet (2D)
    ===================================================================== */
-TXT = 0.4 * IN;
+TXT = 0.32 * IN;
 module t2(p, t, s = TXT, h = "left", v = "baseline") { translate(p) text(t, size = s, font = FONT, halign = h, valign = v); }
-function fin(mm) = str(round(mm / IN * 1000) / 1000, " in (", round(mm), " mm)");
+module slot2d(len, w) { hull() { translate([-len / 2 + w / 2, 0]) circle(d = w, $fn = 24); translate([len / 2 - w / 2, 0]) circle(d = w, $fn = 24); } }
 module dimh(x0, x1, y, lab) {
   translate([x0, y - 0.4]) square([x1 - x0, 0.8]);
   for (x = [x0, x1]) translate([x - 0.4, y - 4]) square([0.8, 8]);
@@ -462,55 +603,150 @@ module dimv(y0, y1, x, lab) {
   for (y = [y0, y1]) translate([x - 4, y - 0.4]) square([8, 0.8]);
   translate([x - 3, (y0 + y1) / 2]) rotate(90) text(lab, size = TXT * 0.8, font = FONT, halign = "center", valign = "bottom");
 }
-// a part on the sheet: outline at p, title, width/height dims
 ANNOT = view == "cutsheet" || view == "cuttext";
 module sheet_part(p, w, h, title, note = "", dims = true) {
   translate(p) {
     if (view != "cuttext") children();
-    if (dims && ANNOT) {
-      dimh(0, w, h + 8, fin(w));
-      dimv(0, h, -8, fin(h));
-      t2([0, h + 8 + TXT * 1.6], title, TXT * 1.05);
+    if (ANNOT) {
+      if (dims) { dimh(0, w, h + 7, fin(w)); dimv(0, h, -7, fin(h)); }
+      t2([0, h + 7 + TXT * 1.5], title, TXT * 1.05);
       if (note != "") t2([w + 8, h / 2], note, TXT * 0.8, "left", "center");
     }
   }
 }
 
+// 2D part outlines. Origins: lower-left of the part as drawn.
+module front_2d() { square([L - 2 * TA, WALL_H]); }
+module back_2d() {   // inside face, control end at the right
+  difference() {
+    square([L - 2 * TA, WALL_H]);
+    for (c = VENTS) translate([c - TA, (VENT_Z0 + VENT_Z1) / 2 - Z_WOOD]) slot2d(VENT_L, VENT_Z1 - VENT_Z0);
+    translate([BAY_X0 - TA, BAY_Z0 - Z_WOOD]) square([BAY_X1 - BAY_X0, BAY_Z1 - BAY_Z0]);
+  }
+}
+module end_2d(right) {   // outside face; front edge at the left
+  difference() {
+    square([W - 2 * T, WALL_H]);
+    if (right) {
+      for (b = PNL_BTN) translate([PNL_Y0 + b - T, ROW_Z - Z_WOOD]) circle(d = 0.375 * IN, $fn = 32);
+      for (b = PNL_LED) translate([PNL_Y0 + b - T, ROW_Z - Z_WOOD]) circle(d = 0.25 * IN, $fn = 32);
+      for (b = PNL_HOLE) translate([PNL_Y0 + b - T, ROW_Z - Z_WOOD]) circle(d = 0.3125 * IN, $fn = 32);
+    }
+  }
+}
+module top_2d() {   // seen from above, front edge at the bottom
+  difference() {
+    square([L - 2 * TA, W]);
+    for (s = SLOTS) translate([s[0] - TA, W / 2 - SLOT_W / 2]) square([s[1] - s[0], SLOT_W]);
+    for (e = EYES) translate([e - TA, W / 2]) circle(d = 0.75 * IN, $fn = 40);
+    for (h = DR_HOLES) translate([DR_X0 + h[0] - TA, DR_Y0 + h[1]]) circle(d = 4.0, $fn = 16);
+    for (h = BR_HOLES) translate([BR_X0 + h[0] - TA, BR_Y0 + h[1]]) circle(d = 4.0, $fn = 16);
+    for (x = [0.6 * IN, L - 0.6 * IN], y = [1 * IN, W - 1 * IN]) translate([x - TA, y]) circle(d = 2.4, $fn = 12);
+    for (x = TUBE_SCREWS) translate([x - TA, W / 2]) circle(d = 2.8, $fn = 12);
+  }
+}
+module cleat_2d() { square([W - 2 * T, CLEAT_W]); }
+module brace_2d() {
+  difference() {
+    square([W - 2 * T, TOP_U - PLATE_Z1]);
+    for (y = [W / 2 - 1.2 * IN, W / 2 + 1.2 * IN]) translate([y - T, (TOP_U - PLATE_Z1) / 2]) circle(d = 0.75 * IN, $fn = 32);
+  }
+}
+module window_2d() {
+  difference() {
+    square([WX1 - WX0, W]);
+    for (x = WIN_SCREWS, y = [T / 2, W - T / 2]) translate([x - WX0, y]) circle(d = 4.8, $fn = 16);
+  }
+}
+module plate_2d(p) {
+  difference() {
+    square([p[1] - p[0], PY1 - PY0]);
+    for (x = plate_screws(p), y = [T + LEDG / 2, W - T - LEDG / 2]) translate([x - p[0], y - PY0]) circle(d = 3.8, $fn = 16);
+  }
+}
+module bar_2d(right) {   // seen from outside, front edge at the left
+  difference() {
+    square([W, BAND_Z1 - BAND_Z0]);
+    if (right) {
+      for (b = PNL_BTN) translate([PNL_Y0 + b, ROW_Z - BAND_Z0]) circle(d = 0.25 * IN, $fn = 32);
+      for (b = PNL_LED) translate([PNL_Y0 + b - 3, ROW_Z - BAND_Z0 - 1.5]) square([6, 3]);
+      for (b = PNL_HOLE) translate([PNL_Y0 + b, ROW_Z - BAND_Z0]) circle(d = 3.4, $fn = 16);
+    }
+  }
+}
+module sub_2d() {   // seen from outside (rear)
+  difference() {
+    square([SUB_X1 - SUB_X0, SUB_Z1 - SUB_Z0]);
+    translate([SUB_X1 - GX_X, BAY_ZC - SUB_Z0]) circle(d = 16, $fn = 40);
+    translate([SUB_X1 - SW_X, BAY_ZC - SUB_Z0]) circle(d = 20, $fn = 40);
+    for (x = [0.2 * IN, SUB_X1 - SUB_X0 - 0.2 * IN], z = [0.25 * IN, SUB_Z1 - SUB_Z0 - 0.25 * IN]) translate([x, z]) circle(d = 3.0, $fn = 12);
+  }
+}
+// L-angles unfolded: lower strip = horizontal flange (seen from below), upper strip = vertical leg (seen from outside)
+module bL_2d() {
+  difference() {
+    square([W, 2 * LA]);
+    for (y = [0.25 * IN, 2 * IN, W - 2 * IN, W - 0.25 * IN]) translate([y, LA - (X_IN / 2 + TA / 2)]) circle(d = 3.8, $fn = 16);
+    for (y = [1 * IN, W - 1 * IN]) translate([y, LA + 0.55 * IN]) circle(d = 3.8, $fn = 16);
+  }
+  if (ANNOT) translate([0, LA - 0.2]) square([W, 0.4]);
+}
+module tL_2d() {
+  difference() {
+    square([W - 2 * CH, 2 * LA]);
+    for (x = [TUBE_SCREWS[0], TUBE_SCREWS[1]]) translate([W / 2 - CH, LA - x]) circle(d = 4.8, $fn = 16);
+    for (y = [1 * IN, W - 1 * IN]) translate([y - CH, LA - 0.6 * IN]) circle(d = 3.8, $fn = 16);
+    for (y = [1 * IN, W - 1 * IN]) translate([y - CH, LA + (LA - 0.3 * IN)]) circle(d = 3.8, $fn = 16);
+  }
+  if (ANNOT) translate([0, LA - 0.2]) square([W - 2 * CH, 0.4]);
+}
+module tube_2d() {
+  difference() {
+    square([L, TUBE]);
+    for (x = TUBE_SCREWS) translate([x, TUBE / 2]) circle(d = 0.375 * IN, $fn = 24);
+    for (e = EYES) translate([e, TUBE / 2]) circle(d = 6.6, $fn = 16);
+  }
+}
+
+function cum(v, i) = i <= 0 ? 0 : cum(v, i - 1) + v[i - 1];
 module cutsheet() {
-  gap = 2.1 * IN;
-  wide = L;                         // long pieces
-  // column 1: long parts stacked
-  y0 = 0;
-  y1 = y0 + H + gap;
-  y2 = y1 + H + gap;
-  y3 = y2 + (H - DIV_Z) + gap;
-  y4 = y3 + T + gap;
-  y5 = y4 + (W - AL_W) + gap;
-  y6 = y5 + AL_W + gap;
-  y7 = y6 + LENS_W + gap;
-  sheet_part([0, y0], L, H, "A  Front rail - 1/2 in poplar, 1 pc", "groove 1/8 x 1/4 in deep, 1/4 in up from bottom edge, full length") rail_front_2d();
-  sheet_part([0, y1], L, H, "B  Rear rail - 1/2 in poplar, 1 pc (inside face shown)", "same groove; counterbore GX16 1 in, toggle 3/4 in from inside to 1/4 in wall") rail_rear_2d();
-  sheet_part([T, y2], L - 2 * T, H - DIV_Z, "C  Divider - 1/2 in poplar, 1 pc", "3 x 3/8 in wire holes") divider_2d();
-  sheet_part([T, y3], L - 2 * T, T, "D  Ledger - 1/2 x 1/2 in poplar strip, 1 pc", "glue to back face of divider, flush with top") ledger_2d();
-  sheet_part([0, y4], L, W - AL_W, "E  Control plate - 1/4 in Baltic birch, 1 pc", "drill buttons 1/4 in, LEDs 1/8 in from the real panel board") plate_2d();
-  if (SPLIT) {
-    sheet_part([0, y5], L / 2, AL_W, "F1  Aluminum top, left half - 0.063 in 5052", "") al_top_2d(0, L / 2);
-    sheet_part([L / 2 + 2 * IN, y5], L / 2, AL_W, "F2  Aluminum top, right half", "seam lands on center rib") al_top_2d(L / 2, L);
-  } else
-    sheet_part([0, y5], L, AL_W, "F  Aluminum top - 0.063 in 5052, 1 pc", "paint outside satin black") al_top_2d(0, L);
-  sheet_part([0, y6], LENS_L, LENS_W, "G  Lens - 1/8 in extruded acrylic, 1 pc", "keep film on until installed; mask the electronics end black") lens_2d();
-  if (view == "cutparts" || view == "cuttext") for (p = [[-3 * IN, -1 * IN], [max(L, 30 * IN) + 22 * IN, y7 + LEG_L + 5 * IN]]) translate(p) square(0.05);
+  G = 1.7 * IN;
+  hs = [WALL_H, WALL_H, W, W, PY1 - PY0, TUBE];
+  Y = [for (i = [0 : len(hs)]) cum(hs, i) + i * G];
+  sheet_part([0, Y[0]], L - 2 * TA, WALL_H, "A  Front - 1/2 in plywood, 1 pc", "plain; ease the outside edges") front_2d();
+  sheet_part([0, Y[1]], L - 2 * TA, WALL_H, "B  Back - 1/2 in plywood, 1 pc (inside face, control end right)",
+             str("vents 3/8 x 3 in; power bay ", f3((BAY_X1 - BAY_X0) / IN), " x ", f3((BAY_Z1 - BAY_Z0) / IN), " in")) back_2d();
+  sheet_part([0, Y[2]], L - 2 * TA, W, "D  Top - 1/2 in plywood, 1 pc (from above, front edge down)",
+             "chamfer 3/8 in x 45 deg on both long top edges; blind: eye counterbores 3/4 x 3/8 in deep, M3 insert pilots 4 mm") top_2d();
+  sheet_part([0, Y[3]], WX1 - WX0, W, "H  Window - 0.093 in clear extruded acrylic, 1 pc", "3/16 in holes; keep the film on until installed") window_2d();
+  for (k = [0 : len(PLATES) - 1]) {
+    p = PLATES[k];
+    sheet_part([k * (PLATES[0][1] - PLATES[0][0] + 2.2 * IN), Y[4]], p[1] - p[0], PY1 - PY0,
+               str(len(PLATES) > 1 ? str("J", k + 1) : "J", "  LED plate - 0.063 in 5052 aluminum"), k == len(PLATES) - 1 ? "#6 holes into the ledgers" : "") plate_2d(p);
+  }
+  sheet_part([0, Y[5]], L, TUBE, "P  Tube - 1/2 in square aluminum, 1 pc (top view)",
+             "3/8 in access holes top wall / 3/16 in bottom wall at the ends; 17/64 in through at the eye bolts") tube_2d();
   // row of small parts
-  sx = 0;
-  sheet_part([sx, y7], W - 2 * T, H, "H  End caps - 1/2 in poplar, 2 pcs", "") end_cap_2d();
-  sheet_part([sx + 10.5 * IN, y7], CAR_X1 - CAR_X0, CAR_Y1 - CAR_Y0, "J  Carrier - 1/4 in ply", "") carrier_2d();
-  if (SPLIT) sheet_part([sx + 21 * IN, y7], 1 * IN, LED_CH, "K  Center rib", "") rib_2d();
-  if (show_legs) sheet_part([sx + 26 * IN, y7], LEG_W, LEG_L, "L  Rim legs (2)", "") leg_2d();
+  y7 = Y[6];
+  sw = W + 1.5 * IN;
+  sheet_part([0, y7], W - 2 * T, WALL_H, "C1  Left end - ply") end_2d(false);
+  sheet_part([sw, y7], W - 2 * T, WALL_H, "C2  Right end - ply (outside face)") end_2d(true);
+  sheet_part([2 * sw, y7], W - 2 * T, CLEAT_W, "E  End cleats x2 - ply") cleat_2d();
+  if (SPLIT) sheet_part([3 * sw, y7], W - 2 * T, TOP_U - PLATE_Z1, "G  Center brace - ply") brace_2d();
+  y8 = y7 + 2 * LA + G;
+  sheet_part([0, y8], W, BAND_Z1 - BAND_Z0, "K1  Face bar L (blank)") bar_2d(false);
+  sheet_part([sw, y8], W, BAND_Z1 - BAND_Z0, "K2  Face bar right (outside)") bar_2d(true);
+  sheet_part([2 * sw, y8], SUB_X1 - SUB_X0, SUB_Z1 - SUB_Z0, "N  Bay plate - 0.063 Al") sub_2d();
+  y9 = y8 + 2 * LA + G * 0.6;
+  sheet_part([0, y9], W, 2 * LA, "L1  Bottom L x2 (unfolded)") bL_2d();
+  sheet_part([sw + 0.5 * IN, y9], W - 2 * CH, 2 * LA, "L2  Top L x2 (unfolded)", "lower half = flange, upper half = leg") tL_2d();
+  if (view == "cutparts" || view == "cuttext")   // identical page bounds for both layers
+    for (p = [[-3 * IN, -1.5 * IN], [max(L, 4 * sw) + 30 * IN, y9 + 2 * LA + 4 * IN]]) translate(p) square(0.05);
   if (ANNOT) {
-    t2([0, y7 + LEG_L + 4.0 * IN], str("AquaLight hood ", L_in, " in - cut sheet (1:1 in SVG, mm units). Overall ",
-       L / IN, " x ", W / IN, " x ", (H + PLY) / IN, " in. Lens groove and counterbores are blind cuts (see notes)."), TXT * 1.3);
-    t2([0, y7 + LEG_L + 2.6 * IN], str("Strip runs: ", len(RUNS), " x ", (RUNS[0][1] - RUNS[0][0]) / IN,
-       " in", GAP > 0 ? str(" with ", center_gap_in, " in center gap") : "", ".  Screw holes 3.8 mm (#6), eye holes 4.8 mm, slots M3 +/-5 mm."), TXT);
+    t2([0, y9 + 2 * LA + 2.6 * IN], str("AquaLight hood ", L_in, " in - cut sheet (1:1, mm units). Overall ", f3(L / IN), " x ", f3(W / IN),
+       " x ", f3(HOOD_H / IN), " in (", f3(ALL_H / IN), " in over the tube)."), TXT * 1.3);
+    t2([0, y9 + 2 * LA + 1.5 * IN], str("Ledgers 1/2 x 1/2 in: front ", len(LEDGER_F), " pc, back ", len(LEDGER_B), " pc (see README). Strip runs ",
+       len(RUNS), " x ", f3(RUN / IN), " in. Holes: #6 = 3.8 mm, #10 = 4.8 mm, M3 = 3.4 mm."), TXT);
   }
 }
 
@@ -518,11 +754,22 @@ module cutsheet() {
    View dispatcher
    ===================================================================== */
 if (view == "assembled" || view == "exploded") assembly();
-else if (view == "section") { assembly(); section_labels(); }
+else if (view == "section") { assembly(); beams(); section_labels(); }
+else if (view == "end")     { assembly(); end_labels(); }
+else if (view == "panel")   { assembly(); panel_labels(); }
 else if (view == "top")     { assembly(); top_labels(); }
 else if (view == "rear")    { assembly(); rear_labels(); }
-else if (view == "bottom")  { assembly(lens_on = false); bottom_labels();
-  // black mask on the lens under the electronics chamber
-  color([0.05, 0.05, 0.05]) translate([T, EY0 - 2, GZ - 0.3]) cube([L - 2 * T, EY1 - EY0 + 2, 0.3]); }
-else if (view == "bay")     { assembly(lens_on = false); bay_labels(); }
-else if (view == "cutsheet" || view == "cutdxf" || view == "cutparts" || view == "cuttext") cutsheet();
+else if (view == "bottom")  { assembly(); bottom_labels(); }
+else if (view == "elec")    { assembly(); elec_labels(); }
+else if (view == "cap")     { cylinder(d = 6, h = 3.2, $fn = 48); translate([0, 0, 3.2]) scale([1, 1, 0.27]) sphere(d = 6, $fn = 48); }
+else if (view == "cutsheet" || view == "cutparts" || view == "cuttext") cutsheet();
+else if (view == "cutdxf") cutsheet();
+
+// numbers for render.py / README (printed on every run)
+echo(str("DIMS L=", L_in, " W=", f3(W / IN), " HOOD_H=", f3(HOOD_H / IN), " ALL_H=", f3(ALL_H / IN), " LED_Z=", f3(LED_Z / IN),
+         " WIN_Z1=", f3(WIN_Z1 / IN), " PLATE_Z1=", f3(PLATE_Z1 / IN), " INSET=", f3(INSET / IN), " REQ=", f3(REQ_IN / IN),
+         " PITCH=", f3(PITCH / IN), " RUN=", f3(RUN / IN), " RUNS=", len(RUNS), " WIN=", f3((WX1 - WX0) / IN), "x", f3(W / IN),
+         " PLATE=", f3((PLATES[0][1] - PLATES[0][0]) / IN), "x", f3((PY1 - PY0) / IN), " VENTS=", len(VENTS),
+         " SLOTLEN=", f3((SLOTS[0][1] - SLOTS[0][0] + (SPLIT ? SLOTS[1][1] - SLOTS[1][0] : 0)) / IN),
+         " LEDGER_F=", [for (s = LEDGER_F) f3((s[1] - s[0]) / IN)], " LEDGER_B=", [for (s = LEDGER_B) f3((s[1] - s[0]) / IN)],
+         " WIN_SCREWS=", len(WIN_SCREWS) * 2, " BAND=", f3((BAND_Z1 - BAND_Z0) / IN), " ROW_Z=", f3(ROW_Z / IN)));

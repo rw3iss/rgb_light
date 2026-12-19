@@ -34,6 +34,19 @@ channel has half as many LEDs: 0.32 A per channel, 1.28 A per strip.
 
 A real day program rarely runs every channel at 100 %; set `powerBudgetW` to cap the worst case anyway.
 
+### Plug-in supply options (48 in hood, ≤ 80 W, barrel plug)
+
+| Supply | Rating | Plug | Notes |
+|---|---|---|---|
+| Mean Well GST90A12-P1M | 12 V 6.67 A, 80 W | 5.5 × 2.5 mm | Best quality pick, ~$28–31 (Jameco, CDI). Level VI. AC cord sold separately. Set `powerBudgetW` = 72 W. |
+| LEDwholesalers 3224-12VR2 | 12 V 8 A, 96 W | 5.5 × 2.5 mm (+ 2.1 mm adapter) | UL listed, 1-year warranty, thermal/overload/short protection. |
+| ALITOVE ALT-1208 | 12 V 8 A, 96 W | 5.5 × 2.5 mm or 2.1 mm (check listing) | Cheapest; ~4.4★ (424 ratings). Maker says ≤ 80 % load (76 W). Some reports of voltage sag. |
+| UltraPoE PS-DC8000DU | 12 V 8 A, 96 W | 5.5 × 2.5 mm | UL listed, Level VI. |
+
+A 5.5 mm barrel carries 6–7 A only with a jack rated for it: use a panel jack rated ≥ 8 A (or cut the plug
+and fit the hood's locking connector). Building our own 120 V → 12 V supply is not worth it: about
+$20–30 per unit in parts + assembly at small quantity, no UL listing, and mains-voltage safety risk.
+
 ## Operating limits (rev A driver module)
 
 | Item | Limit | Set by |
@@ -90,6 +103,9 @@ All terminals are the same 5-pin (+12 V, R, G, B, W). Set the strip `type` and `
 
 ### Center brace gap
 
-A tank with a center brace: cut each strip into two halves (at the cut marks) and wire the halves in **parallel**
-to the same terminal with short jumpers across the gap. The LED count (and the load) is the total of both halves;
-enter the total length in the app. See `enclosure/README.md`.
+A tank with a center brace: cut each strip into two halves (at the cut marks). The driver cable goes to the start
+of the left half only; at the gap, short jumpers bridge the left half's end pads to the right half's start pads,
+line to line (+12V→+12V, R→R, G→G, B→B, W→W). This is the normal way to extend a strip: no wires run from the
+driver to the center, and the halves share the same bus lines. Do not wire + of one half to a color line of the
+other (true series needs 24 V). Jumpers 20–22 AWG, ≤ 4 in. The LED count (and the load) is the lit total of
+both halves; enter it in the app. See `enclosure/README.md`.

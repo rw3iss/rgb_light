@@ -1,138 +1,128 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900" font-family="Liberation Sans, Arial, sans-serif" font-size="15">
-  <defs>
-    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
-    <style>
-      .box{fill:#fff;stroke:#333;stroke-width:2}
-      .pos{stroke:#d11;stroke-width:4;fill:none}
-      .neg{stroke:#111;stroke-width:4;fill:none}
-      .sig{stroke:#2a6;stroke-width:3;fill:none}
-      .bus{stroke:#36c;stroke-width:3;fill:none}
-      .cab{stroke:#777;stroke-width:8;fill:none;stroke-linejoin:round}
-      .h{font-weight:bold;font-size:17px}
-      .s{font-size:13px;fill:#444}
-    </style>
-  </defs>
-  <rect width="1500" height="900" fill="#fafafa"/>
-  <text x="750" y="34" text-anchor="middle" font-size="24" font-weight="bold">AquaLight hood - wiring (12 V DC only inside the hood)</text>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="Liberation Sans, Arial, sans-serif">
+  <rect width="1600" height="1000" fill="#ffffff"/>
+  <text x="800" y="40" font-size="26" font-weight="bold" text-anchor="middle" fill="#222">AquaLight hood rev 2 - wiring (only 12 V DC inside the hood)</text>
 
   <!-- outside the hood -->
-  <rect x="20" y="70" width="300" height="800" rx="10" fill="#eef3f8" stroke="#89a" stroke-dasharray="8 5"/>
-  <text x="170" y="96" text-anchor="middle" class="h">OUTSIDE (dry, below/behind tank)</text>
-  <rect class="box" x="50" y="120" width="240" height="70" rx="6"/>
-  <text x="170" y="150" text-anchor="middle" class="h">Wall outlet - GFCI</text>
-  <text x="170" y="172" text-anchor="middle" class="s">120 V AC (GFCI outlet or plug-in GFCI)</text>
-  <rect class="box" x="50" y="240" width="240" height="110" rx="6"/>
-  <text x="170" y="270" text-anchor="middle" class="h">12 V power supply</text>
-  <text x="170" y="292" text-anchor="middle" class="s">48 in: Mean Well LRS-100-12 (8.5 A)</text>
-  <text x="170" y="310" text-anchor="middle" class="s">or LRS-150-12 (12.5 A)</text>
-  <text x="170" y="328" text-anchor="middle" class="s">18/24 in: LRS-50-12 or 12 V 5 A brick</text>
-  <path class="neg" d="M170,190 V240"/>
-  <text x="180" y="222" class="s">AC cord</text>
-  <!-- drip loop -->
-  <path class="pos" d="M150,350 V560 C150,640 250,640 250,560 V470 H340"/>
-  <path class="neg" d="M190,350 V540 C190,590 230,590 230,540 V490 H340"/>
-  <text x="60" y="740" class="s">Supply cable: 16 AWG 2-conductor,</text>
-  <text x="60" y="758" class="s">max ~6 ft (1.8 m)</text>
-  <text x="100" y="660" class="h">DRIP LOOP</text>
-  <text x="60" y="680" class="s">lowest point below the PSU and</text>
-  <text x="60" y="698" class="s">below the outlet, so water drips off</text>
+  <rect x="20" y="70" width="430" height="560" rx="10" fill="#f4f7fb" stroke="#9ab" stroke-dasharray="8 5"/>
+  <text x="235" y="96" font-size="17" font-weight="bold" text-anchor="middle" fill="#456">OUTSIDE (dry, above the spill line)</text>
 
-  <!-- the hood -->
-  <rect x="340" y="70" width="1140" height="800" rx="10" fill="#fff8ee" stroke="#a86" stroke-width="2"/>
-  <text x="910" y="96" text-anchor="middle" class="h">INSIDE THE HOOD</text>
+  <rect x="50" y="125" width="150" height="90" rx="8" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="125" y="160" font-size="18" font-weight="bold" text-anchor="middle">GFCI outlet</text>
+  <text x="125" y="185" font-size="14" text-anchor="middle">(or plug-in GFCI)</text>
 
-  <rect class="box" x="360" y="440" width="130" height="80" rx="6"/>
-  <text x="425" y="470" text-anchor="middle" class="h">GX16-2</text>
-  <text x="425" y="490" text-anchor="middle" class="s">pin 1 = +12 V</text>
-  <text x="425" y="507" text-anchor="middle" class="s">pin 2 = GND</text>
+  <path d="M200 170 C 250 170, 240 290, 200 300 C 170 310, 190 360, 125 360 L 125 395" fill="none" stroke="#333" stroke-width="4"/>
+  <text x="250" y="270" font-size="14" fill="#c33">AC cord drip loop</text>
 
-  <rect class="box" x="540" y="400" width="130" height="70" rx="6"/>
-  <text x="605" y="428" text-anchor="middle" class="h">Toggle switch</text>
-  <text x="605" y="448" text-anchor="middle" class="s">SPST, 20 A 12 V DC</text>
-  <text x="605" y="463" text-anchor="middle" class="s">switches +12 V only</text>
+  <rect x="50" y="395" width="200" height="110" rx="8" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="150" y="428" font-size="18" font-weight="bold" text-anchor="middle">12 V PSU</text>
+  <text x="150" y="452" font-size="13" text-anchor="middle">48 in: LRS-100-12 (8.5 A)</text>
+  <text x="150" y="472" font-size="13" text-anchor="middle">18 / 24 in: 12 V 5 A brick</text>
+  <text x="150" y="492" font-size="13" text-anchor="middle">closed case or vented box</text>
 
-  <path class="pos" d="M490,465 H515 V435 H540"/>
-  <path class="pos" d="M670,435 H730 V470 H760"/>
-  <path class="neg" d="M490,500 H760"/>
-  <text x="520" y="540" class="s">18 AWG inside the hood</text>
+  <path d="M250 450 C 330 450, 330 600, 380 600 C 430 600, 420 470, 470 470" fill="none" stroke="#c22" stroke-width="5"/>
+  <path d="M250 462 C 318 462, 318 612, 380 612 C 442 612, 432 482, 470 482" fill="none" stroke="#222" stroke-width="5"/>
+  <text x="40" y="560" font-size="14" fill="#c33">12 V cable drip loop</text><text x="40" y="578" font-size="13" fill="#c33">(16 AWG pair)</text>
 
+  <!-- hood boundary -->
+  <rect x="460" y="70" width="1120" height="910" rx="10" fill="#fbf8f4" stroke="#7a5230" stroke-width="2"/>
+  <text x="1020" y="96" font-size="17" font-weight="bold" text-anchor="middle" fill="#7a5230">INSIDE THE HOOD</text>
+
+  <!-- power bay -->
+  <rect x="470" y="430" width="120" height="80" rx="6" fill="#ddd" stroke="#333" stroke-width="2"/>
+  <text x="530" y="460" font-size="16" font-weight="bold" text-anchor="middle">GX16-2</text>
+  <text x="530" y="480" font-size="12" text-anchor="middle">1 = +12 V</text>
+  <text x="530" y="497" font-size="12" text-anchor="middle">2 = GND</text>
+  <rect x="470" y="530" width="120" height="70" rx="6" fill="#222" stroke="#333" stroke-width="2"/>
+  <text x="530" y="560" font-size="15" font-weight="bold" text-anchor="middle" fill="#fff">ON/OFF</text>
+  <text x="530" y="580" font-size="12" text-anchor="middle" fill="#fff">rocker, 20 A DC</text>
+  <text x="530" y="625" font-size="13" text-anchor="middle" fill="#555">rear power bay, 18 AWG</text>
+
+  <!-- 12V path -->
+  <path d="M590 465 L 620 465 L 620 545 L 590 545" fill="none" stroke="#c22" stroke-width="5"/>
+  <path d="M590 585 L 650 585 L 650 300 L 700 300" fill="none" stroke="#c22" stroke-width="5"/>
+  <path d="M590 495 L 635 495 L 635 330 L 700 330" fill="none" stroke="#222" stroke-width="5"/>
+  
   <!-- driver -->
-  <rect class="box" x="760" y="300" width="250" height="380" rx="8" fill="#eaf6ec"/>
-  <text x="885" y="330" text-anchor="middle" class="h">DRIVER board</text>
-  <rect x="770" y="455" width="70" height="60" fill="#cfe9d4" stroke="#333"/>
-  <text x="805" y="480" text-anchor="middle" class="s">PWR in</text>
-  <text x="805" y="497" text-anchor="middle" class="s">5.08 mm</text>
-  <rect x="860" y="455" width="70" height="40" fill="#f3c9a8" stroke="#333"/>
-  <text x="895" y="480" text-anchor="middle" class="s">FUSE</text>
-  <text x="885" y="560" text-anchor="middle" class="s">48 in: 7.5 A mini blade</text>
-  <text x="885" y="577" text-anchor="middle" class="s">24 in: 5 A   18 in: 3 A</text>
-  <rect x="770" y="610" width="230" height="50" fill="#dde7ff" stroke="#333"/>
-  <text x="885" y="632" text-anchor="middle" class="s">2 x JST-XH 6-pin bus</text>
-  <text x="885" y="650" text-anchor="middle" class="s">(see hardware/driver/README.md)</text>
-  <!-- 4 terminals -->
-  <g class="s">
-    <rect x="960" y="350" width="50" height="40" fill="#cfe9d4" stroke="#333"/><text x="985" y="375" text-anchor="middle">CH1</text>
-    <rect x="960" y="395" width="50" height="40" fill="#cfe9d4" stroke="#333"/><text x="985" y="420" text-anchor="middle">CH2</text>
-    <rect x="960" y="440" width="50" height="40" fill="#cfe9d4" stroke="#333"/><text x="985" y="465" text-anchor="middle">CH3</text>
-    <rect x="960" y="485" width="50" height="40" fill="#cfe9d4" stroke="#333"/><text x="985" y="510" text-anchor="middle">CH4</text>
+  <rect x="700" y="150" width="380" height="470" rx="10" fill="#e3f1e6" stroke="#185a2b" stroke-width="3"/>
+  <text x="890" y="182" font-size="20" font-weight="bold" text-anchor="middle" fill="#185a2b">DRIVER 100 x 50 mm</text>
+  <rect x="700" y="280" width="110" height="70" fill="#fff" stroke="#185a2b" stroke-width="2"/>
+  <text x="755" y="305" font-size="15" font-weight="bold" text-anchor="middle">J1</text>
+  <text x="755" y="325" font-size="12" text-anchor="middle">+ / -  5.08 mm</text>
+  <rect x="830" y="280" width="110" height="70" fill="#ffe9a8" stroke="#a80" stroke-width="2"/>
+  <text x="885" y="303" font-size="15" font-weight="bold" text-anchor="middle">F1 fuse</text>
+  <text x="885" y="322" font-size="12" text-anchor="middle">48 in: 10 A ATM</text>
+  <text x="885" y="338" font-size="12" text-anchor="middle">24 in: 5 A / 18 in: 3 A</text>
+  <rect x="960" y="280" width="105" height="70" fill="#fff" stroke="#185a2b" stroke-width="2"/>
+  <text x="1012" y="305" font-size="14" font-weight="bold" text-anchor="middle">J2 BUS IN</text>
+  <text x="1012" y="325" font-size="12" text-anchor="middle">JST XH 6</text>
+
+  <text x="890" y="400" font-size="14" text-anchor="middle">J4-J7: identical 5-pin strip terminals</text>
+  <text x="890" y="420" font-size="14" text-anchor="middle">1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W</text>
+  <g font-size="13" text-anchor="middle">
+    <rect x="715" y="450" width="80" height="140" fill="#fff" stroke="#185a2b"/><text x="755" y="472" font-weight="bold">J4 CH1</text>
+    <rect x="805" y="450" width="80" height="140" fill="#fff" stroke="#185a2b"/><text x="845" y="472" font-weight="bold">J5 CH2</text>
+    <rect x="895" y="450" width="80" height="140" fill="#fff" stroke="#185a2b"/><text x="935" y="472" font-weight="bold">J6 CH3</text>
+    <rect x="985" y="450" width="80" height="140" fill="#fff" stroke="#185a2b"/><text x="1025" y="472" font-weight="bold">J7 CH4</text>
   </g>
-  <text x="950" y="350" text-anchor="end" class="s">4 x universal 5-pin</text>
-
-  <!-- strips: left half, gap, right half -->
-  <g>
-    <text x="1250" y="140" text-anchor="middle" class="h">LED strips, front (viewer side) to back</text>
-    <text x="1135" y="178" text-anchor="middle" class="s">right half (fed directly)</text>
-    <text x="1355" y="178" text-anchor="middle" class="s">left half (48 in gap only)</text>
-    <rect x="1230" y="190" width="30" height="320" fill="#eee" stroke="#999" stroke-dasharray="4 3"/>
-    <text x="1245" y="530" text-anchor="middle" class="s">gap 2-3 in</text>
-
-    <rect x="1070" y="205" width="150" height="40" fill="#fffbe6" stroke="#333"/><text x="1145" y="223" text-anchor="middle">1 WHITE</text><text x="1145" y="239" text-anchor="middle" class="s">uses +12V, W</text>
-    <rect x="1270" y="205" width="170" height="40" fill="#fffbe6" stroke="#333"/><text x="1355" y="230" text-anchor="middle">WHITE</text>
-    <rect x="1070" y="290" width="150" height="40" fill="#fbe3f7" stroke="#333"/><text x="1145" y="308" text-anchor="middle">2 RGB</text><text x="1145" y="324" text-anchor="middle" class="s">uses +12V, R, G, B</text>
-    <rect x="1270" y="290" width="170" height="40" fill="#fbe3f7" stroke="#333"/><text x="1355" y="315" text-anchor="middle">RGB</text>
-    <rect x="1070" y="375" width="150" height="40" fill="#def4fb" stroke="#333"/><text x="1145" y="393" text-anchor="middle">3 RGBW front</text><text x="1145" y="409" text-anchor="middle" class="s">all 5</text>
-    <rect x="1270" y="375" width="170" height="40" fill="#def4fb" stroke="#333"/><text x="1355" y="400" text-anchor="middle">RGBW front</text>
-    <rect x="1070" y="460" width="150" height="40" fill="#cfe6fb" stroke="#333"/><text x="1145" y="478" text-anchor="middle">4 RGBW back</text><text x="1145" y="494" text-anchor="middle" class="s">all 5</text>
-    <rect x="1270" y="460" width="170" height="40" fill="#cfe6fb" stroke="#333"/><text x="1355" y="485" text-anchor="middle">RGBW back</text>
-    <!-- universal 5-core leads with JST-SM plug at the strip end -->
-    <path class="cab" d="M1010,370 H1030 V225 H1058"/>
-    <path class="cab" d="M1010,415 H1038 V310 H1058"/>
-    <path class="cab" d="M1010,460 H1046 V395 H1058"/>
-    <path class="cab" d="M1010,505 H1030 V480 H1058"/>
-    <g fill="#555"><rect x="1056" y="217" width="12" height="16"/><rect x="1056" y="302" width="12" height="16"/><rect x="1056" y="387" width="12" height="16"/><rect x="1056" y="472" width="12" height="16"/></g>
-    <!-- jumpers -->
-    <path class="sig" d="M1220,225 H1270 M1220,310 H1270 M1220,395 H1270 M1220,480 H1270"/>
-    <text x="1030" y="570" class="s">CH1-CH4 are identical universal 5-pin terminals: +12V, R, G, B, W.</text>
-    <text x="1030" y="588" class="s">Any strip on any channel; set type and position in the app.</text>
-    <text x="1030" y="606" class="s">One 22 AWG 5-core lead per strip, JST-SM 5-pin plug at the strip,</text>
-    <text x="1030" y="624" class="s">so strips swap without rewiring. White: only +12V and W connected.</text>
+  <g font-size="11" text-anchor="middle" fill="#333">
+    <text x="755" y="495">+12V  W</text><text x="755" y="511">(R G B unused)</text>
+    <text x="845" y="495">+12V R G B</text><text x="845" y="511">(W unused)</text>
+    <text x="935" y="495">+12V R G B W</text>
+    <text x="1025" y="495">+12V R G B W</text>
   </g>
 
   <!-- brain + panel -->
-  <rect class="box" x="560" y="700" width="280" height="110" rx="8" fill="#e6ecfb"/>
-  <text x="700" y="730" text-anchor="middle" class="h">BRAIN (ESP32-C3)</text>
-  <text x="700" y="752" text-anchor="middle" class="s">antenna edge toward the wooden rear rail,</text>
-  <text x="700" y="769" text-anchor="middle" class="s">not under the aluminum</text>
-  <text x="700" y="790" text-anchor="middle" class="s">USB-C reachable with lens removed</text>
-  <path class="bus" d="M885,660 V755 H840" marker-end="url(#a)"/>
-  <text x="895" y="702" class="s">JST-XH 6-pin bus cable</text>
-  <text x="895" y="719" class="s">(pinout per driver README)</text>
+  <rect x="1150" y="150" width="210" height="200" rx="10" fill="#e4e9f6" stroke="#1d3b8a" stroke-width="3"/>
+  <text x="1255" y="182" font-size="20" font-weight="bold" text-anchor="middle" fill="#1d3b8a">BRAIN</text>
+  <text x="1255" y="205" font-size="13" text-anchor="middle">64 x 58 mm, ESP32-C3</text>
+  <text x="1255" y="245" font-size="13" text-anchor="middle">J3 BUS (XH 6)</text>
+  <text x="1255" y="300" font-size="13" text-anchor="middle">J5 PANEL (XH 8)</text>
+  <text x="1255" y="335" font-size="12" text-anchor="middle" fill="#555">powered from the bus</text>
+  <path d="M1065 300 L 1110 300 L 1110 240 L 1150 240" fill="none" stroke="#d9a400" stroke-width="5"/>
+  <text x="1108" y="140" font-size="13" text-anchor="middle" fill="#8a6a00">6-pin bus cable 1:1</text>
+  <text x="1108" y="125" font-size="12" text-anchor="middle" fill="#8a6a00">+12V_BUS GND SDA SCL OE_N GND</text>
 
-  <rect class="box" x="355" y="700" width="170" height="110" rx="8" fill="#eee"/>
-  <text x="440" y="730" text-anchor="middle" class="h">FRONT PANEL</text>
-  <text x="440" y="752" text-anchor="middle" class="s">POWER MODE DN UP</text>
-  <text x="440" y="769" text-anchor="middle" class="s">STATUS + NET LEDs</text>
-  <text x="440" y="790" text-anchor="middle" class="s">under the top plate</text>
-  <path class="bus" d="M525,755 H560" marker-end="url(#a)"/>
-  <text x="540" y="840" text-anchor="middle" class="s">JST-XH 8-pin cable (panel to brain)</text>
+  <rect x="1400" y="250" width="160" height="110" rx="8" fill="#eef3e6" stroke="#4a6a20" stroke-width="3"/>
+  <text x="1480" y="280" font-size="17" font-weight="bold" text-anchor="middle" fill="#4a6a20">PANEL</text>
+  <text x="1480" y="300" font-size="12" text-anchor="middle">88 x 22 mm, right end</text>
+  <text x="1480" y="318" font-size="12" text-anchor="middle">J1 XH 8 (back)</text>
+  <text x="1480" y="336" font-size="11" text-anchor="middle">4 buttons, 2 LEDs</text>
+  <path d="M1360 300 L 1400 300" fill="none" stroke="#8a4fd0" stroke-width="5"/>
+  <text x="1380" y="385" font-size="12" text-anchor="middle" fill="#6a3fb0">8-pin cable 1:1</text>
+  <text x="1380" y="400" font-size="11" text-anchor="middle" fill="#6a3fb0">3V3 GND BTN1-4 LED_S LED_N</text>
 
-  <!-- legend -->
-  <g class="s">
-    <line x1="1060" y1="745" x2="1100" y2="745" class="pos"/><text x="1110" y="750">+12 V</text>
-    <line x1="1060" y1="767" x2="1100" y2="767" class="neg"/><text x="1110" y="772">GND / return</text>
-    <line x1="1060" y1="789" x2="1100" y2="789" class="sig"/><text x="1110" y="794">gap jumpers: every pad, 20-22 AWG</text>
-    <line x1="1060" y1="811" x2="1100" y2="811" class="bus"/><text x="1110" y="816">low-voltage signal cables</text>
-    <line x1="1060" y1="833" x2="1100" y2="833" class="cab"/><text x="1110" y="838">5-core strip lead (+12V R G B W)</text>
-    <text x="1060" y="862">Strips are common-anode: no strip GND wire.</text>
+  <!-- strips -->
+  <text x="760" y="672" font-size="15" font-weight="bold" text-anchor="middle">LED strips: one 5-core lead per strip (22 AWG), JST-SM 5-pin at the strip</text>
+  <g font-size="14">
+    <!-- right halves -->
+    <rect x="1100" y="690" width="430" height="26" fill="#fff6dc" stroke="#999"/><text x="1315" y="708" text-anchor="middle">WHITE (front), right half</text>
+    <rect x="1100" y="760" width="430" height="26" fill="#ffe0e0" stroke="#999"/><text x="1315" y="778" text-anchor="middle">RGB, right half</text>
+    <rect x="1100" y="830" width="430" height="26" fill="#e0ecff" stroke="#999"/><text x="1315" y="848" text-anchor="middle">RGBW front, right half</text>
+    <rect x="1100" y="900" width="430" height="26" fill="#e3fbe3" stroke="#999"/><text x="1315" y="918" text-anchor="middle">RGBW back, right half</text>
+    <!-- left halves -->
+    <rect x="520" y="690" width="430" height="26" fill="#fff6dc" stroke="#999"/><text x="735" y="708" text-anchor="middle">WHITE, left half</text>
+    <rect x="520" y="760" width="430" height="26" fill="#ffe0e0" stroke="#999"/><text x="735" y="778" text-anchor="middle">RGB, left half</text>
+    <rect x="520" y="830" width="430" height="26" fill="#e0ecff" stroke="#999"/><text x="735" y="848" text-anchor="middle">RGBW front, left half</text>
+    <rect x="520" y="900" width="430" height="26" fill="#e3fbe3" stroke="#999"/><text x="735" y="918" text-anchor="middle">RGBW back, left half</text>
   </g>
+  <!-- gap jumpers -->
+  <g stroke="#c22" stroke-width="3" fill="none">
+    <path d="M950 698 L 1100 698"/><path d="M950 708 L 1100 708"/>
+    <path d="M950 768 L 1100 768"/><path d="M950 778 L 1100 778"/>
+    <path d="M950 838 L 1100 838"/><path d="M950 848 L 1100 848"/>
+    <path d="M950 908 L 1100 908"/><path d="M950 918 L 1100 918"/>
+  </g>
+  <rect x="975" y="676" width="100" height="262" fill="none" stroke="#7a5230" stroke-dasharray="6 4"/>
+  <text x="1025" y="955" font-size="13" text-anchor="middle" fill="#7a5230">center gap 2.5 in</text>
+  <text x="1025" y="972" font-size="12" text-anchor="middle" fill="#c22">jumper every pad (parallel)</text>
+  <!-- leads from driver terminals to the right ends -->
+  <g stroke="#555" stroke-width="4" fill="none">
+    <path d="M755 590 L 755 620 L 1555 620 L 1555 703 L 1530 703"/>
+    <path d="M845 590 L 845 628 L 1563 628 L 1563 773 L 1530 773"/>
+    <path d="M935 590 L 935 636 L 1571 636 L 1571 843 L 1530 843"/>
+    <path d="M1025 590 L 1025 644 L 1579 644 L 1579 913 L 1530 913"/>
+  </g>
+  <text x="520" y="960" font-size="12" fill="#555">18 / 24 in hoods: one run per strip, no gap and no jumpers.</text>
+  <text x="520" y="976" font-size="12" fill="#555">App: enter the total LED count per strip (both halves together).</text>
 </svg>

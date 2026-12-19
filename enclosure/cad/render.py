@@ -1,33 +1,25 @@
 #!/usr/bin/env python3
-"""Render all AquaLight hood images and cut sheets with the OpenSCAD CLI.
+"""Render every AquaLight hood image, cut sheet and the button cap with the OpenSCAD CLI.
 
-Usage:  python3 render.py            # everything
-        python3 render.py top rear   # only some views
+Usage:  python3 render.py              # everything
+        python3 render.py section end  # only some views
 
-Writes PNGs to ../images/ and SVG/DXF cut sheets to ./out/.
-Needs: openscad (2021.01+), ImageMagick `magick` (titles/borders, optional).
+Writes PNGs to ../images/, SVG/DXF cut sheets and button_cap.stl to ./out/.
+Needs: openscad (2021.01+), ImageMagick `magick` (trim, captions), rsvg-convert (SVG -> PNG).
 """
-import os, shutil, subprocess, sys
+import os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(HERE, "..", "images")
 OUT = os.path.join(HERE, "out")
 SCAD = os.path.join(HERE, "hood.scad")
 IN = 25.4
-W = 8.0 * IN
-H = 2.5 * IN
+W = 6.0 * IN
+H = 3.0 * IN
+BG = "#f8f8f8"
 
 
-def layout(L):
-    """Mirror of the electronics layout math in hood.scad (inches -> mm)."""
-    brain_x1 = (L - 0.5 - 0.3) * IN
-    drv_x0 = brain_x1 - 64 - 0.3 * IN - 100     # brain 64 mm, driver 100 mm long
-    pwr_x0 = drv_x0 - (0.3 + 2.5) * IN
-    pnl_x0 = pwr_x0 - (0.3 + 2.8) * IN
-    return dict(brain_x1=brain_x1, drv_x0=drv_x0, pwr_x0=pwr_x0, pnl_x0=pnl_x0)
-
-
-def run(out, view, L, camera, size=(1600, 1000), ortho=False, extra=(), fit=False):
+def run(out, view, L, camera, size=(1600, 1000), ortho=False, fit=False, extra=()):
     cmd = ["openscad", "-o", out, f"--imgsize={size[0]},{size[1]}", "--colorscheme=Tomorrow",
            f"--camera={','.join(str(round(c, 2)) for c in camera)}",
            *(["--viewall", "--autocenter"] if fit else []),
@@ -42,17 +34,17 @@ def run(out, view, L, camera, size=(1600, 1000), ortho=False, extra=(), fit=Fals
     for line in (r.stdout + r.stderr).splitlines():
         if "WARNING" in line or "ERROR" in line:
             print("  ", line)
-    if fit and shutil.which("magick"):  # crop the empty margin and pad back to the frame size
-        subprocess.run(["magick", out, "-trim", "+repage", "-resize", f"{size[0]-60}x{size[1]-60}",
-                        "-gravity", "center", "-background", "#f8f8f8", "-extent", f"{size[0]}x{size[1]}", out], check=True)
+    if out.endswith(".png") and shutil.which("magick"):   # crop the empty margin, pad back to the frame size
+        subprocess.run(["magick", out, "-fuzz", "3%", "-trim", "+repage", "-resize", f"{size[0] - 60}x{size[1] - 60}",
+                        "-gravity", "center", "-background", BG, "-extent", f"{size[0]}x{size[1]}", out], check=True)
     print("wrote", os.path.relpath(out, HERE))
 
 
 def title(png, text):
-    """Add a caption bar with ImageMagick (skipped if magick is missing)."""
+    """Add a caption bar (skipped if ImageMagick is missing)."""
     if not shutil.which("magick"):
         return
-    subprocess.run(["magick", png, "-gravity", "north", "-background", "#f8f8f8", "-splice", "0x56",
+    subprocess.run(["magick", png, "-gravity", "north", "-background", BG, "-splice", "0x56",
                     "-font", "Liberation-Sans-Bold", "-pointsize", "30", "-fill", "#222",
                     "-annotate", "+0+12", text, png], check=True)
 
@@ -63,40 +55,39 @@ def main(want):
     p = lambda n: os.path.join(IMG, n)
 
     for L in (48, 24):
-        Lm = L * IN
-        c = [Lm / 2, W / 2, H / 2]
+        c = [L * IN / 2, W / 2, H / 2]
         if "assembled" in want:
-            run(p(f"hood{L}_assembled.png"), "assembled", L, [*c, 62, 0, 28, 1], size=(2400, 1500), fit=True)
-            title(p(f"hood{L}_assembled.png"), f"AquaLight hood {L} in - assembled (3/4 view, front-right)")
+            run(p(f"hood{L}_assembled.png"), "assembled", L, [*c, 58, 0, 32, 1], size=(2400, 1300), fit=True)
+            title(p(f"hood{L}_assembled.png"), f"AquaLight hood {L} in - assembled (front-right, control end at right)")
         if "exploded" in want:
-            run(p(f"hood{L}_exploded.png"), "exploded", L, [*c, 62, 0, 28, 1], size=(2400, 1500), fit=True)
+            run(p(f"hood{L}_exploded.png"), "exploded", L, [*c, 62, 0, 32, 1], size=(2400, 1500), fit=True)
             title(p(f"hood{L}_exploded.png"), f"AquaLight hood {L} in - exploded view")
 
-    lay = layout(48)
-    Lm = 48 * IN
+    L = 48
+    Lm = L * IN
     if "section" in want:
-        sx = lay["drv_x0"] + 1.2 * IN
-        run(p("hood_section.png"), "section", 48, [sx, W / 2, H / 2 - 5, 90, 0, 90, 640], ortho=True)
+        run(p("hood_section.png"), "section", L, [Lm - 6.6 * IN, W / 2 + 25, 8, 90, 0, 90, 720], size=(2400, 1250), ortho=True)
+    if "end" in want:
+        run(p("hood_end.png"), "end", L, [Lm, W / 2, 25, 90, 0, 90, 560], size=(2000, 1100), ortho=True)
+    if "panel" in want:
+        run(p("hood_panel.png"), "panel", L, [Lm, W / 2, 47, 90, 0, 90, 345], size=(2000, 1000), ortho=True)
     if "top" in want:
-        cx = (lay["pnl_x0"] + lay["brain_x1"]) / 2
-        run(p("hood_top.png"), "top", 48, [cx, W / 2, H, 0, 0, 0, 600], ortho=True)
-        title(p("hood_top.png"), "Top view - control end (rear edge at top; overlay shown translucent)")
+        run(p("hood_top.png"), "top", L, [Lm / 2, W / 2 - 3, H, 0, 0, 0, 680], size=(3000, 580), ortho=True)
     if "rear" in want:
-        cx = (lay["pwr_x0"] + lay["brain_x1"]) / 2
-        run(p("hood_rear.png"), "rear", 48, [cx, W, H / 2, 90, 0, 180, 520], ortho=True)
-        title(p("hood_rear.png"), "Rear view - control end (12 V input, switch, vents)")
+        run(p("hood_rear.png"), "rear", L, [Lm - 9 * IN, W, H / 2, 90, 0, 180, 540], size=(2000, 760), ortho=True)
+        title(p("hood_rear.png"), "Rear view - control end (power bay + inlet vents)")
     if "bottom" in want:
-        run(p("hood48_bottom.png"), "bottom", 48, [Lm / 2, W / 2 + 10, 0, 180, 0, 0, 1.15 * Lm], size=(2400, 760), ortho=True)
-    if "bay" in want:
-        cx = (lay["pnl_x0"] + lay["brain_x1"]) / 2
-        run(p("hood_electronics_bay.png"), "bay", 48, [cx, W / 2, 0, 180, 0, 0, 600], ortho=True)
-        title(p("hood_electronics_bay.png"), "Electronics chamber seen from below, lens removed (front edge at top)")
+        run(p("hood48_bottom.png"), "bottom", L, [Lm / 2, W / 2 - 10, 0, 180, 0, 0, 770], size=(3000, 640), ortho=True)
+    if "elec" in want:
+        run(p("hood_electronics.png"), "elec", L, [Lm - 8.0 * IN, W / 2 - 4, H, 0, 0, 0, 570], size=(2000, 1000), ortho=True)
+    if "cap" in want:
+        out = os.path.join(OUT, "button_cap.stl")
+        run(out, "cap", L, [0, 0, 0, 0, 0, 0, 1])
     if "wiring" in want and shutil.which("rsvg-convert"):
-        subprocess.run(["rsvg-convert", "-w", "1800", os.path.join(HERE, "wiring.svg"), "-o", p("wiring.png")], check=True)
+        subprocess.run(["rsvg-convert", "-w", "2000", "-b", "white", os.path.join(HERE, "wiring.svg"), "-o", p("wiring.png")], check=True)
         print("wrote", os.path.relpath(p("wiring.png"), HERE))
     if "cutsheet" in want:
         for L in (48, 24):
-            Lm = L * IN
             svg = os.path.join(OUT, f"cutsheet_{L}.svg")
             dxf = os.path.join(OUT, f"cutsheet_{L}.dxf")
             tmp_p, tmp_t = os.path.join(OUT, "_parts.svg"), os.path.join(OUT, "_text.svg")
@@ -104,26 +95,28 @@ def main(want):
             run(tmp_t, "cuttext", L, [0, 0, 0, 0, 0, 0, 1])
             run(dxf, "cutdxf", L, [0, 0, 0, 0, 0, 0, 1])
             merge_svg(tmp_p, tmp_t, svg)
-            os.remove(tmp_p); os.remove(tmp_t)
+            os.remove(tmp_p)
+            os.remove(tmp_t)
             print("wrote", os.path.relpath(svg, HERE))
             png = p(f"cutsheet_{L}.png")
             if shutil.which("rsvg-convert") and shutil.which("magick"):
-                subprocess.run(["rsvg-convert", "-w", "3000", "-b", "white", svg, "-o", png], check=True)
+                subprocess.run(["rsvg-convert", "-w", "3200", "-b", "white", svg, "-o", png], check=True)
                 subprocess.run(["magick", png, "-trim", "+repage", "-bordercolor", "white", "-border", "40", png], check=True)
                 print("wrote", os.path.relpath(png, HERE))
 
 
 def merge_svg(parts, text, out):
-    """Combine the outline SVG (light fill, black stroke) and the annotation SVG (solid black text)."""
-    import re
+    """Combine the outline layer (light fill, black stroke) and the annotation layer (solid text)."""
     ps, ts = open(parts).read(), open(text).read()
     body = lambda s: re.search(r"<path.*?/>", s, re.S).group(0)
     head = ps[:ps.index("<path")]
-    pp = re.sub(r'stroke="black" fill="lightgray" stroke-width="0.5"', 'stroke="black" fill="#eef2f6" stroke-width="0.6" fill-rule="evenodd"', body(ps))
-    tp = re.sub(r'stroke="black" fill="lightgray" stroke-width="0.5"', 'stroke="none" fill="#111" fill-rule="evenodd"', body(ts))
+    pp = re.sub(r'stroke="black" fill="lightgray" stroke-width="0.5"',
+                'stroke="black" fill="#eef2f6" stroke-width="0.6" fill-rule="evenodd"', body(ps))
+    tp = re.sub(r'stroke="black" fill="lightgray" stroke-width="0.5"',
+                'stroke="none" fill="#111" fill-rule="evenodd"', body(ts))
     open(out, "w").write(head + pp + "\n" + tp + "\n</svg>\n")
 
 
 if __name__ == "__main__":
-    allv = ["assembled", "exploded", "section", "top", "rear", "bottom", "bay", "wiring", "cutsheet"]
+    allv = ["assembled", "exploded", "section", "end", "panel", "top", "rear", "bottom", "elec", "cap", "wiring", "cutsheet"]
     main(sys.argv[1:] or allv)
