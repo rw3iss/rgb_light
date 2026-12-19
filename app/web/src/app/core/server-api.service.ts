@@ -1,10 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { SettingsService } from './settings.service';
+import type { RadioResult } from './transport/device-transport';
 import type {
 	DeviceConfig,
 	DeviceInfo,
 	DeviceState,
 	KnownDevice,
+	RadioRequest,
 	Scene,
 	Schedule,
 	StatePatch,
@@ -17,10 +19,22 @@ export class ApiError extends Error {
 	constructor(
 		message: string,
 		readonly status: number,
+		/** Server error code (`{"error": code}`), e.g. 'asleep'. */
+		readonly code = '',
 	) {
 		super(message);
 	}
 }
+
+/** Shown when the server answers 503 {"error":"asleep"} without a detail. */
+export const ASLEEP_MESSAGE = 'This tank is asleep and could not be woken. Use Wake, or the panel (POWER + MODE 3 s).';
+
+/**
+ * Proxy requests can wake an asleep tank first (BLE bridge, up to 20 s), so they get a longer timeout.
+ * `POST /wake` waits until the tank is reachable.
+ */
+export const PROXY_TIMEOUT_MS = 25000;
+export const WAKE_TIMEOUT_MS = 35000;
 
 /** Thin typed client for the local server REST API (docs/PROTOCOL.md, "Local server API"). */
 @Injectable({ providedIn: 'root' })
@@ -52,8 +66,10 @@ export class ServerApi {
 			const text = await res.text();
 			const data = text ? (JSON.parse(text) as unknown) : null;
 			if (!res.ok) {
-				const msg = data && typeof data === 'object' && 'error' in data ? String((data as { error: unknown }).error) : res.statusText;
-				throw new ApiError(msg || `HTTP ${res.status}`, res.status);
+				const body = data && typeof data === 'object' ? (data as { error?: unknown; detail?: unknown }) : {};
+				const code = body.error !== undefined ? String(body.error) : '';
+				if (res.status === 503 && code === 'asleep') throw new ApiError(body.detail ? String(body.detail) : ASLEEP_MESSAGE, 503, code);
+				throw new ApiError(code || res.statusText || `HTTP ${res.status}`, res.status, code);
 			}
 			return data as T;
 		} catch (e) {
@@ -90,6 +106,13 @@ export class ServerApi {
 	private dev(id: string, path: string): string {
 		return `/api/devices/${encodeURIComponent(id)}/api/${path}`;
 	}
+	private proxy<T>(method: string, id: string, path: string, body?: unknown): Promise<T> {
+		return this.request(method, this.dev(id, path), body, PROXY_TIMEOUT_MS);
+	}
+	/** Wake / hotspot / sleep a tank; works on asleep tanks (server BLE bridge). */
+	wake(id: string, req: RadioRequest): Promise<RadioResult> {
+		return this.request('POST', `/api/devices/${encodeURIComponent(id)}/wake`, req, WAKE_TIMEOUT_MS);
+	}
 	getInfo(id: string): Promise<DeviceInfo> {
 		return this.request('GET', this.dev(id, 'info'));
 	}
@@ -97,40 +120,40 @@ export class ServerApi {
 		return this.request('GET', this.dev(id, 'state'));
 	}
 	postState(id: string, patch: StatePatch): Promise<DeviceState> {
-		return this.request('POST', this.dev(id, 'state'), patch);
+		return this.proxy('POST', id, 'state', patch);
 	}
 	getConfig(id: string): Promise<DeviceConfig> {
-		return this.request('GET', this.dev(id, 'config'));
+		return this.proxy('GET', id, 'config');
 	}
 	putConfig(id: string, cfg: DeviceConfig): Promise<DeviceConfig> {
-		return this.request('PUT', this.dev(id, 'config'), cfg);
+		return this.proxy('PUT', id, 'config', cfg);
 	}
 	getSchedule(id: string): Promise<Schedule> {
-		return this.request('GET', this.dev(id, 'schedule'));
+		return this.proxy('GET', id, 'schedule');
 	}
 	putSchedule(id: string, s: Schedule): Promise<{ ok: boolean; bytes: number }> {
-		return this.request('PUT', this.dev(id, 'schedule'), s);
+		return this.proxy('PUT', id, 'schedule', s);
 	}
 	getScenes(id: string): Promise<Scene[]> {
-		return this.request('GET', this.dev(id, 'scenes'));
+		return this.proxy('GET', id, 'scenes');
 	}
 	putScenes(id: string, scenes: Scene[]): Promise<{ ok: boolean }> {
-		return this.request('PUT', this.dev(id, 'scenes'), scenes);
+		return this.proxy('PUT', id, 'scenes', scenes);
 	}
 	/** Sim-only: press a simulated front-panel button. */
 	simButton(id: string, button: string, long: boolean): Promise<DeviceState> {
 		return this.request('POST', `/api/devices/${encodeURIComponent(id)}/sim/button`, { button, long });
 	}
 	getTime(id: string): Promise<TimeInfo> {
-		return this.request('GET', this.dev(id, 'time'));
+		return this.proxy('GET', id, 'time');
 	}
 	postTime(id: string, t: TimeSet): Promise<TimeInfo> {
-		return this.request('POST', this.dev(id, 'time'), t);
+		return this.proxy('POST', id, 'time', t);
 	}
 	postWifi(id: string, w: WifiSet): Promise<{ ok: boolean }> {
-		return this.request('POST', this.dev(id, 'wifi'), w);
+		return this.proxy('POST', id, 'wifi', w);
 	}
 	identify(id: string): Promise<{ ok: boolean }> {
-		return this.request('POST', this.dev(id, 'identify'));
+		return this.proxy('POST', id, 'identify');
 	}
 }

@@ -39,10 +39,15 @@ void EspPlatform::startNtp(const std::string &tz, const std::string &server) {
 	Serial.printf("[time] SNTP %s\n", server.c_str());
 }
 
+void EspPlatform::stopNtp() {
+	if (esp_sntp_enabled()) esp_sntp_stop();
+}
+
 void EspPlatform::loop(uint64_t) {
 	if (!g_ntpSynced.exchange(false)) return;
 	const int64_t epoch = epochNow();
 	if (epoch < MIN_VALID_EPOCH) return;
+	ntpSyncEdge_ = true;
 	valid_ = true;
 	source_ = TimeSource::Ntp;
 	if (rtcPresent_) pcf8563::write(epoch);

@@ -7,6 +7,7 @@ import {
 	type DeviceState,
 	EFFECT_NONE,
 	type Mode,
+	type RadioRequest,
 	type Scene,
 	type Schedule,
 	type StatePatch,
@@ -15,7 +16,7 @@ import {
 	type WifiSet,
 	defaultConfig,
 } from '../shared';
-import type { DeviceTransport } from './device-transport';
+import type { DeviceTransport, RadioResult } from './device-transport';
 
 // docs/PROTOCOL.md "BLE (GATT)"
 export const BLE_SERVICE = '6e0a0001-7a3b-4c8e-9f1d-a9c0ffee0001';
@@ -224,5 +225,10 @@ export class BleTransport implements DeviceTransport {
 	}
 	async identify(id: string): Promise<void> {
 		await this.send(id, { type: 'identify' });
+	}
+	/** `{"type":"radio",op,min?}` on `cmd`: this is how a phone wakes a sleeping tank's Wi-Fi. */
+	async radio(id: string, req: RadioRequest): Promise<RadioResult> {
+		await this.send(id, { type: 'radio', ...req });
+		return { ok: true, via: 'ble' };
 	}
 }

@@ -7,10 +7,12 @@ import { cssColor } from '../../core/color';
 import { TankView } from '../../scene';
 import { ClockService } from '../../core/clock.service';
 import { Throttler } from '../../core/static-patch';
+import { RadioStatusBar } from '../../ui/radio-status';
 
 @Component({
 	selector: 'al-tank-card',
-	imports: [TankView, RouterLink],
+	imports: [TankView, RouterLink, RadioStatusBar],
+	host: { '[class.asleep]': 'device().asleep' },
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		@let v = device();
@@ -24,7 +26,7 @@ import { Throttler } from '../../core/static-patch';
 		</a>
 		<div class="body">
 			<div class="row title">
-				<span class="dot" [class.on]="v.online" [attr.aria-label]="v.online ? 'Online' : 'Offline'"></span>
+				<span class="dot" [class.on]="v.online && !v.asleep" [class.sleep]="v.asleep" [attr.aria-label]="v.asleep ? 'Asleep' : v.online ? 'Online' : 'Offline'"></span>
 				<a class="name" [routerLink]="['/tank', v.id]">{{ v.name }}</a>
 				<span class="spacer"></span>
 				<span class="mono dim" title="Device local time">{{ tod() }}</span>
@@ -43,6 +45,7 @@ import { Throttler } from '../../core/static-patch';
 				<span class="spacer"></span>
 				<span class="mono dim">{{ watts() }}</span>
 			</div>
+			<al-radio-status [device]="v" [compact]="true" />
 			<div class="row controls">
 				<label class="switch" [title]="v.state?.power ? 'Turn off' : 'Turn on'">
 					<input type="checkbox" [checked]="!!v.state?.power" [disabled]="!v.state" (change)="togglePower($event)" [attr.aria-label]="'Power ' + v.name" />
@@ -120,6 +123,16 @@ import { Throttler } from '../../core/static-patch';
 			color: var(--warn);
 			border-color: rgba(255, 181, 71, 0.4);
 		}
+		/* Asleep: last known state, dimmed (not offline). */
+		:host(.asleep) .stage,
+		:host(.asleep) .meta,
+		:host(.asleep) .controls {
+			opacity: 0.55;
+		}
+		.dot.sleep {
+			background: transparent;
+			border: 1px solid var(--text-faint);
+		}
 		.pct {
 			width: 40px;
 			text-align: right;
@@ -137,7 +150,7 @@ export class TankCard {
 	protected readonly swatches = computed(() => this.strips().map((s) => (s.enabled === false ? '#000' : cssColor(s.type, s.color))));
 	protected readonly modeLabel = computed(() => {
 		const st = this.device().state;
-		if (!st) return this.device().online ? 'Loading…' : 'Offline';
+		if (!st) return this.device().asleep ? 'Asleep' : this.device().online ? 'Loading…' : 'Offline';
 		if (!st.power) return 'Power off';
 		return MODE_LABEL[st.mode] ?? st.mode;
 	});

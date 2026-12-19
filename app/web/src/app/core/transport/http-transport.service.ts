@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { ServerApi } from '../server-api.service';
-import type { DeviceConfig, DeviceInfo, DeviceState, Scene, Schedule, StatePatch, TimeInfo, TimeSet, WifiSet } from '../shared';
-import type { DeviceTransport, PanelButton } from './device-transport';
+import type { DeviceConfig, DeviceInfo, DeviceState, RadioRequest, Scene, Schedule, StatePatch, TimeInfo, TimeSet, WifiSet } from '../shared';
+import type { DeviceTransport, PanelButton, RadioResult } from './device-transport';
 
 /** Device access through the local server's proxy (/api/devices/:id/api/*). */
 @Injectable({ providedIn: 'root' })
@@ -44,5 +44,8 @@ export class HttpTransport implements DeviceTransport {
 	}
 	async identify(id: string): Promise<void> {
 		await this.api.identify(id);
+	}
+	radio(id: string, req: RadioRequest): Promise<RadioResult> {
+		return this.api.wake(id, req);
 	}
 }

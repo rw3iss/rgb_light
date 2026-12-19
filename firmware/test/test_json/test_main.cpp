@@ -648,6 +648,160 @@ static void test_strip_positions() {
 	TEST_ASSERT_NOT_NULL(std::strstr(err.message.c_str(), "strips[0].position"));
 }
 
+
+// ---------------------------------------------------------------- radio
+static void test_radio_config() {
+	DeviceConfig def = defaultConfig();
+	TEST_ASSERT_TRUE(def.radio.mode == RadioMode::Ble);
+	TEST_ASSERT_TRUE(def.radio.network == NetworkMode::Home);
+	TEST_ASSERT_TRUE(def.radio.hotspot == HotspotMode::Auto);
+	TEST_ASSERT_EQUAL_INT(10, def.radio.awakeMin);
+	TEST_ASSERT_EQUAL_INT(24, def.radio.syncH);
+	TEST_ASSERT_EQUAL_STRING("AquaLight-Net", def.radio.sharedSsid.c_str());
+	TEST_ASSERT_EQUAL_STRING("", def.radio.sharedPass.c_str());
+	TEST_ASSERT_TRUE(def.radio.lowTx);
+	TEST_ASSERT_EQUAL_INT(2, def.radio.bleIntervalS);
+
+	// round trip
+	DeviceConfig src = defaultConfig();
+	src.radio.mode = RadioMode::Off;
+	src.radio.network = NetworkMode::Shared;
+	src.radio.hotspot = HotspotMode::OnDemand;
+	src.radio.awakeMin = 30;
+	src.radio.syncH = 0;
+	src.radio.sharedSsid = "TankNet";
+	src.radio.sharedPass = "fishfish";
+	src.radio.lowTx = false;
+	src.radio.bleIntervalS = 7;
+	JsonDocument doc;
+	writeConfig(doc.to<JsonObject>(), src);
+	TEST_ASSERT_EQUAL_STRING("onDemand", doc["radio"]["hotspot"].as<const char *>());
+	DeviceConfig dst = defaultConfig();
+	std::string err;
+	TEST_ASSERT_TRUE_MESSAGE(cfgRead(ser(doc), dst, err), err.c_str());
+	TEST_ASSERT_TRUE(dst.radio.mode == RadioMode::Off);
+	TEST_ASSERT_TRUE(dst.radio.network == NetworkMode::Shared);
+	TEST_ASSERT_TRUE(dst.radio.hotspot == HotspotMode::OnDemand);
+	TEST_ASSERT_EQUAL_INT(30, dst.radio.awakeMin);
+	TEST_ASSERT_EQUAL_INT(0, dst.radio.syncH);
+	TEST_ASSERT_EQUAL_STRING("TankNet", dst.radio.sharedSsid.c_str());
+	TEST_ASSERT_EQUAL_STRING("fishfish", dst.radio.sharedPass.c_str());
+	TEST_ASSERT_FALSE(dst.radio.lowTx);
+	TEST_ASSERT_EQUAL_INT(7, dst.radio.bleIntervalS);
+
+	// absent radio keeps the current values; partial object keeps the other fields
+	DeviceConfig keep = dst;
+	TEST_ASSERT_TRUE(cfgRead("{\"name\":\"x\"}", keep, err));
+	TEST_ASSERT_EQUAL_INT(30, keep.radio.awakeMin);
+	TEST_ASSERT_TRUE(cfgRead("{\"radio\":{\"mode\":\"wifi\"}}", keep, err));
+	TEST_ASSERT_TRUE(keep.radio.mode == RadioMode::Wifi);
+	TEST_ASSERT_EQUAL_STRING("TankNet", keep.radio.sharedSsid.c_str());
+
+	// clamping
+	DeviceConfig c = defaultConfig();
+	TEST_ASSERT_TRUE(cfgRead("{\"radio\":{\"awakeMin\":0,\"syncH\":1000,\"bleIntervalS\":0}}", c, err));
+	TEST_ASSERT_EQUAL_INT(1, c.radio.awakeMin);
+	TEST_ASSERT_EQUAL_INT(168, c.radio.syncH);
+	TEST_ASSERT_EQUAL_INT(1, c.radio.bleIntervalS);
+	TEST_ASSERT_TRUE(cfgRead("{\"radio\":{\"awakeMin\":500,\"syncH\":-3,\"bleIntervalS\":60}}", c, err));
+	TEST_ASSERT_EQUAL_INT(120, c.radio.awakeMin);
+	TEST_ASSERT_EQUAL_INT(0, c.radio.syncH);
+	TEST_ASSERT_EQUAL_INT(10, c.radio.bleIntervalS);
+	TEST_ASSERT_TRUE(cfgRead("{\"radio\":{\"bleIntervalS\":4.6}}", c, err));
+	TEST_ASSERT_EQUAL_INT(5, c.radio.bleIntervalS);
+	// sharedSsid counts UTF-8 bytes: 16 x "é" (2 bytes) = 32 ok, 17 = 34 too long
+	std::string e16, e17;
+	for (int i = 0; i < 16; i++) e16 += "\xC3\xA9";
+	e17 = e16 + "\xC3\xA9";
+	TEST_ASSERT_TRUE_MESSAGE(cfgRead("{\"radio\":{\"sharedSsid\":\"" + e16 + "\"}}", c, err), err.c_str());
+	TEST_ASSERT_EQUAL_size_t(32, c.radio.sharedSsid.size());
+	TEST_ASSERT_FALSE(cfgRead("{\"radio\":{\"sharedSsid\":\"" + e17 + "\"}}", c, err));
+	TEST_ASSERT_EQUAL_STRING("radio.sharedSsid: expected 1..32 bytes", err.c_str());
+	// sharedPass: printable ASCII only (space and ~ are fine)
+	TEST_ASSERT_TRUE_MESSAGE(cfgRead("{\"radio\":{\"sharedPass\":\" fish~fish \"}}", c, err), err.c_str());
+
+	// errors with field paths; a failed read leaves the config unchanged
+	struct Bad {
+		const char *json, *path;
+	} bad[] = {
+	    {"{\"radio\":5}", "radio"},
+	    {"{\"radio\":{\"mode\":\"zigbee\"}}", "radio.mode"},
+	    {"{\"radio\":{\"network\":1}}", "radio.network"},
+	    {"{\"radio\":{\"hotspot\":\"always\"}}", "radio.hotspot"},
+	    {"{\"radio\":{\"awakeMin\":\"10\"}}", "radio.awakeMin"},
+	    {"{\"radio\":{\"syncH\":true}}", "radio.syncH"},
+	    {"{\"radio\":{\"lowTx\":1}}", "radio.lowTx"},
+	    {"{\"radio\":{\"bleIntervalS\":\"2\"}}", "radio.bleIntervalS"},
+	    {"{\"radio\":{\"sharedPass\":\"fish\\tfish\"}}", "radio.sharedPass"},
+	    {"{\"radio\":{\"sharedPass\":\"fischf\xC3\xBC\xC3\x9F\"}}", "radio.sharedPass"},
+	    {"{\"radio\":{\"sharedSsid\":\"\"}}", "radio.sharedSsid"},
+	    {"{\"radio\":{\"sharedSsid\":\"123456789012345678901234567890123\"}}", "radio.sharedSsid"},
+	    {"{\"radio\":{\"sharedPass\":\"short\"}}", "radio.sharedPass"},
+	    {"{\"radio\":{\"sharedPass\":\"1234567890123456789012345678901234567890123456789012345678901234\"}}",
+	     "radio.sharedPass"},
+	    {"{\"radio\":{\"network\":\"shared\"}}", "radio.sharedPass"},
+	    {"{\"radio\":{\"network\":\"shared\",\"sharedPass\":\"\"}}", "radio.sharedPass"},
+	};
+	for (const Bad &b : bad) {
+		DeviceConfig x = defaultConfig();
+		TEST_ASSERT_FALSE_MESSAGE(cfgRead(b.json, x, err), b.json);
+		TEST_ASSERT_TRUE_MESSAGE(err.rfind(std::string(b.path) + ":", 0) == 0, (std::string(b.json) + " -> " + err).c_str());
+		TEST_ASSERT_TRUE(x.radio.mode == RadioMode::Ble);
+	}
+	DeviceConfig ok = defaultConfig();
+	TEST_ASSERT_TRUE_MESSAGE(cfgRead("{\"radio\":{\"network\":\"shared\",\"sharedPass\":\"12345678\"}}", ok, err), err.c_str());
+	TEST_ASSERT_TRUE(cfgRead("{\"radio\":{\"sharedPass\":\"\"}}", ok, err) == false); // shared still needs it
+}
+
+static void test_radio_request_and_status() {
+	auto req = [](const char *json, RadioRequest &q, std::string &err) {
+		JsonDocument d;
+		deserializeJson(d, json);
+		ParseError e;
+		const bool ok = readRadioRequest(d.as<JsonVariantConst>(), q, e);
+		err = e.message;
+		return ok;
+	};
+	RadioRequest q;
+	std::string err;
+	TEST_ASSERT_TRUE(req("{\"op\":\"wake\"}", q, err));
+	TEST_ASSERT_TRUE(q.op == RadioOp::Wake);
+	TEST_ASSERT_EQUAL_INT(0, q.min);
+	TEST_ASSERT_TRUE(req("{\"op\":\"hotspot\",\"min\":15}", q, err));
+	TEST_ASSERT_TRUE(q.op == RadioOp::Hotspot);
+	TEST_ASSERT_EQUAL_INT(15, q.min);
+	TEST_ASSERT_TRUE(req("{\"op\":\"sleep\",\"min\":0}", q, err));
+	TEST_ASSERT_TRUE(q.op == RadioOp::Sleep);
+	TEST_ASSERT_EQUAL_INT(1, q.min);
+	TEST_ASSERT_TRUE(req("{\"op\":\"wake\",\"min\":999}", q, err));
+	TEST_ASSERT_EQUAL_INT(120, q.min);
+	TEST_ASSERT_FALSE(req("{\"op\":\"nap\"}", q, err));
+	TEST_ASSERT_EQUAL_STRING("op: expected wake | hotspot | sleep", err.c_str());
+	TEST_ASSERT_FALSE(req("{}", q, err));
+	TEST_ASSERT_FALSE(req("{\"op\":\"wake\",\"min\":\"5\"}", q, err));
+	TEST_ASSERT_EQUAL_STRING("min: expected a number", err.c_str());
+	TEST_ASSERT_FALSE(req("[1]", q, err));
+
+	RadioStatus st;
+	st.mode = RadioMode::Wifi;
+	st.network = NetworkMode::Shared;
+	st.wifi = WifiState::Host;
+	st.ble = true;
+	st.bleClients = 1;
+	st.sleepInS = 42;
+	st.wake = WakeReason::Peers;
+	st.apClients = 2;
+	JsonDocument doc;
+	writeRadioStatus(doc.to<JsonObject>(), st);
+	TEST_ASSERT_EQUAL_STRING(
+	    "{\"mode\":\"wifi\",\"network\":\"shared\",\"wifi\":\"host\",\"ble\":true,\"bleClients\":1,\"sleepInS\":42,"
+	    "\"wake\":\"peers\",\"apClients\":2}",
+	    ser(doc).c_str());
+	TEST_ASSERT_EQUAL_STRING("connecting", toString(WifiState::Connecting));
+	TEST_ASSERT_EQUAL_STRING("always", toString(WakeReason::Always));
+	TEST_ASSERT_EQUAL_STRING("sync", toString(WakeReason::Sync));
+}
+
 int main(int, char **) {
 	UNITY_BEGIN();
 	RUN_TEST(test_strip_positions);
@@ -672,5 +826,7 @@ int main(int, char **) {
 	RUN_TEST(test_wifi_set);
 	RUN_TEST(test_json_number_precision);
 	RUN_TEST(test_enum_strings);
+	RUN_TEST(test_radio_config);
+	RUN_TEST(test_radio_request_and_status);
 	return UNITY_END();
 }

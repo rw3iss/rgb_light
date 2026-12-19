@@ -71,9 +71,9 @@ export class DashboardPage {
 	});
 
 	constructor() {
-		// Strip types come from each device's config: load them once per device.
+		// Strip types come from each device's config: load them once per device (never wake a sleeping tank for it).
 		effect(() => {
-			for (const d of this.devices()) if (!d.config && d.online) void this.store.ensureDetails(d.id).catch(() => undefined);
+			for (const d of this.devices()) if ((!d.config || d.configCached) && d.online && !d.asleep) void this.store.ensureDetails(d.id).catch(() => undefined);
 		});
 	}
 

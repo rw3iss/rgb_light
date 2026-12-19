@@ -64,6 +64,48 @@ struct StripConfig {
 	int position = -1; // physical mounting order, 0 = front (UI only); -1 = not set, normalized to id order
 };
 
+// ---------------------------------------------------------------- radio (docs/PROTOCOL.md "Radio")
+/** Idle radio: ble = slow BLE advertising, Wi-Fi off until woken; wifi = Wi-Fi always joined; off = nothing. */
+enum class RadioMode : uint8_t { Ble, Wifi, Off };
+/** home = saved home Wi-Fi; shared = one AquaLight network that one tank hosts. */
+enum class NetworkMode : uint8_t { Home, Shared };
+/** auto = open the hotspot when no network can be joined; onDemand = only on a gesture / request. */
+enum class HotspotMode : uint8_t { Auto, OnDemand };
+/** RadioStatus.wifi. */
+enum class WifiState : uint8_t { Off, Connecting, Station, Hotspot, Host };
+/** Why Wi-Fi is up (RadioStatus.wake). */
+enum class WakeReason : uint8_t { None, Always, Boot, App, Panel, Sync, Peers };
+
+struct RadioConfig {
+	RadioMode mode = RadioMode::Ble;
+	NetworkMode network = NetworkMode::Home;
+	HotspotMode hotspot = HotspotMode::Auto;
+	int awakeMin = 10; // 1..120
+	int syncH = 24;    // 0..168, 0 = never
+	std::string sharedSsid = "AquaLight-Net";
+	std::string sharedPass;
+	bool lowTx = true;   // Wi-Fi 8.5 dBm / BLE -6 dBm (else 19.5 dBm / +3 dBm)
+	int bleIntervalS = 2; // BLE advertising interval 1..10 s
+};
+
+struct RadioStatus {
+	RadioMode mode = RadioMode::Ble;
+	NetworkMode network = NetworkMode::Home;
+	WifiState wifi = WifiState::Off;
+	bool ble = false;
+	int bleClients = 0;
+	int32_t sleepInS = -1;
+	WakeReason wake = WakeReason::None;
+	int apClients = 0;
+};
+
+/** POST /api/radio, WS / BLE {"type":"radio"}. */
+enum class RadioOp : uint8_t { Wake, Hotspot, Sleep };
+struct RadioRequest {
+	RadioOp op = RadioOp::Wake;
+	int min = 0; // 0 = config awakeMin
+};
+
 struct DeviceConfig {
 	std::string name = "AquaLight";
 	std::vector<StripConfig> strips;
@@ -77,6 +119,7 @@ struct DeviceConfig {
 	float thermalDerateC = 70;
 	std::string tz = "UTC0";
 	std::string ntpServer = "pool.ntp.org";
+	RadioConfig radio;
 };
 
 // ---------------------------------------------------------------- schedule

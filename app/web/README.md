@@ -10,8 +10,8 @@ installable PWA (`@angular/service-worker`).
 
 | Page | What it does |
 |---|---|
-| **Tanks** (`/`) | One card per tank, each with a live 3D view: glass tank, water tinted by the light, light cones and god rays, sand caustics, plants, rocks and swimming fish, and a light bar per strip in that strip's **current** color, front to back by `position`. Also shows online state, device time, mode, active panel scene, a **"Changed on the panel"** badge when the last change came from the enclosure buttons (`lastChange: 'panel'`), schedule name, watts, a power switch and a master slider. Buttons switch all tanks on or off. |
-| **Tank** (`/tank/:id`) | Large 3D view and live controls (power, mode, master, effects and level, static color and intensity per strip with W/WW sliders for the strip type, **Color set** menu that applies a saved set to all strips at once, **Save color set** with a name (a replace confirmation opens when the name exists), static effect, front-panel scenes). **Preview** scrubber with play at 1×/60×/600×/3600× (runs locally with the shared engine, or on the tank with **Preview on device**). **Day timeline editor**, a draft that is saved automatically with a diff indicator, and **Publish to tank**. **Panel** tab: the ≤ 8 **panel scenes** the enclosure's MODE button steps through (add from library scenes or the current colors, rename, reorder, **Publish scenes** = `PUT /api/scenes`, **Show** = `{scene: i}`), plus a virtual 4-button front panel (POWER, MODE, UP, DOWN; hold 1.5 s for a long press) for simulated tanks. **Clock & device** tab: tank time vs PC time and **Sync time** (epoch + POSIX TZ). **Hardware** tab: strip list (front→back order, connector, type, channels, length, LED density, max duty) and load calculation. |
+| **Tanks** (`/`) | One card per tank, each with a live 3D view: glass tank, water tinted by the light, light cones and god rays, sand caustics, plants, rocks and swimming fish, and a light bar per strip in that strip's **current** color, front to back by `position`. Also shows online state, **radio status chips** with a **Wake** button (see Radio), device time, mode, active panel scene, a **"Changed on the panel"** badge when the last change came from the enclosure buttons (`lastChange: 'panel'`), schedule name, watts, a power switch and a master slider. Buttons switch all tanks on or off. |
+| **Tank** (`/tank/:id`) | Large 3D view and live controls (power, mode, master, effects and level, static color and intensity per strip with W/WW sliders for the strip type, **Color set** menu that applies a saved set to all strips at once, **Save color set** with a name (a replace confirmation opens when the name exists), static effect, front-panel scenes). **Preview** scrubber with play at 1×/60×/600×/3600× (runs locally with the shared engine, or on the tank with **Preview on device**). **Day timeline editor**, a draft that is saved automatically with a diff indicator, and **Publish to tank**. **Panel** tab: the ≤ 8 **panel scenes** the enclosure's MODE button steps through (add from library scenes or the current colors, rename, reorder, **Publish scenes** = `PUT /api/scenes`, **Show** = `{scene: i}`), plus a virtual 4-button front panel (POWER, MODE, UP, DOWN; hold 1.5 s for a long press) for simulated tanks. **Clock & device** tab: tank time vs PC time and **Sync time** (epoch + POSIX TZ). **Hardware** tab: strip list (front→back order, connector, type, channels, length, LED density, max duty) and load calculation, plus the **Radio** section (see Radio). The header shows the radio status and actions. |
 | **Program** (`/program/:id`) | The same editor for a "My programs" entry, against the strip config saved with it. Changes are saved to the library. |
 | **Library** (`/library`) | Built-in day programs, scenes and effect presets. Each one adapts to the target tank's strip types. **Apply to tank** opens the editor with the preset as a draft. **Duplicate to mine** copies it into "My programs", where you can edit, rename and delete it. **Color sets** tab: your saved static looks for all strips. **Apply to tank** / **Apply to all** show a set at once (static mode), **Start a schedule** opens the tank editor with an all-day draft from the set's colors; rename and delete. |
 | **Settings** (`/settings`) | Server URL override, offline mode, add a device by URL, network scan, Web Bluetooth connect and Wi-Fi provisioning, JSON export/import, dark/light theme. |
@@ -40,7 +40,9 @@ src/app/
   core/                      services + pure logic (no UI)
     shared.ts                re-export of app/shared/src/{protocol,engine}.ts (tsconfig path @aqualight/shared/*)
     server-api.service.ts    ServerApi: typed REST client for the local server and the device proxy
-    live.service.ts          LiveService: WS /ws (LocalServerMsg), reconnects with backoff
+    live.service.ts          LiveService: WS /ws (LocalServerMsg in, LocalClientMsg out), reconnects with backoff
+    view-sync.service.ts     ViewSync: sends {type:'view', visible, open} to the server
+    radio.ts                 radio config defaults / validation, status chips, actions, view message (pure)
     device-store.service.ts  DeviceStore: signal store of every tank; sends each command over that device's transport
     connection.service.ts    online vs demo mode, background probe, store sync on connect
     persistence.service.ts   IndexedDB collections (programs, drafts, settings, colorSets) + two-way server sync
@@ -53,8 +55,8 @@ src/app/
   scene/                     TankRendererService (ONE shared WebGLRenderer) + TankScene + <al-tank-view>
   editor/                    <al-timeline-editor>, key/window inspectors, keyframe-ops.ts (pure edits)
   library/                   presets.ts (data), adapt.ts (preset -> strip types), color-sets.ts (capture / match / apply), LibraryStore, LibraryPage
-  ui/                        <al-color-editor>, <al-slider-field>, ConfirmService + <al-confirm-host> (modal, replaces window.confirm)
-  pages/                     dashboard, tank (editor page, live controls, panel tab, clock, hardware, load.ts, diff.ts), settings
+  ui/                        <al-color-editor>, <al-slider-field>, ConfirmService + <al-confirm-host> (modal, replaces window.confirm), <al-radio-status>
+  pages/                     dashboard, tank (editor page, live controls, panel tab, clock, hardware, radio settings, load.ts, diff.ts), settings
 ```
 
 - **One WebGL context.** `TankRendererService` owns a single offscreen `WebGLRenderer`. Each
@@ -92,6 +94,38 @@ src/app/
   12 V strips with 3 LEDs per group and 20 mA per group. The page warns when a channel is over
   2 A, when the board is over its 10 A fuse, when the total is over the power budget, and when
   two strips use the same channel.
+
+## Radio
+
+Tanks keep their radio as quiet as possible (docs/PROTOCOL.md "Radio"). A tank without
+`config.radio` uses `RADIO_DEFAULTS` (Bluetooth mode). Pure logic: `core/radio.ts`.
+
+- **Radio section** (tank page, Hardware tab, **Save radio** writes `DeviceConfig.radio` with `PUT config`):
+  - When idle: **Bluetooth — quiet** (default) / **Wi-Fi always on** / **Off — panel wake only**.
+  - Network: **Home Wi-Fi** / **Shared AquaLight network**. Shared shows the name and password
+    (1..32 bytes / 8..63 printable ASCII) and **Apply network settings to all tanks**: after a confirmation, it copies
+    network, name and password into the config of every other online or asleep tank (not BLE links: they cannot read config).
+  - Hotspot: **Automatic** / **Only on request**. Awake window (1..120 min), sync check-in (0..168 h, 0 = never), Bluetooth advertising interval
+    (1..10 s, default 2; presence only, no data), low transmit power (Wi-Fi and Bluetooth).
+- **Status chips** (`<al-radio-status>`, from `KnownDevice.asleep` / `bleSeen` and `DeviceInfo.radio`):
+
+  | Chip | When |
+  |---|---|
+  | Asleep · Bluetooth / Asleep · radio off | `asleep` (Wi-Fi sleeps by policy). The card keeps the last state, dimmed, and is not "offline". |
+  | Wi-Fi / Shared net (· sleeps in m:ss) | `wifi: station`; the countdown runs from `sleepInS` when awake by request |
+  | Hotspot / Shared-net host (· N joined) | `wifi: hotspot` / `host` |
+  | Bluetooth / Radio off | awake info, Wi-Fi off |
+  | BLE seen | the server's BLE bridge saw the tank in the last 2 min |
+
+- **Actions** (`DeviceStore.radio` → `DeviceTransport.radio`): **Wake**, **Open hotspot**, **Sleep now**.
+  HTTP: `POST /api/devices/:id/wake {op, min?}` (35 s timeout). BLE: `{"type":"radio",op}` on `cmd`. Demo: simulated.
+  Proxy requests use a 25 s timeout because the server may wake the tank first. A `503 {"error":"asleep","detail"}`
+  shows the detail as the toast / inline message.
+- **View messages** (`core/view-sync.service.ts`): on every WS connect, tab visibility change and route change the
+  app sends `{type:'view', visible, open}` on `/ws`. `open` is the tank of the open `/tank/:id` page while the tab is
+  visible, so the server keeps that tank awake and lets the others sleep. The dashboard never loads config of an asleep tank.
+- An asleep tank keeps its 3D shape: the last config is cached in localStorage (`aqualight.configCache.<id>`) and reloaded when the tank is awake.
+- **Demo tanks** use radio mode `wifi` and report `info.radio`; their radio settings are saved and requests are simulated.
 
 ## Offline and sync
 
@@ -169,4 +203,4 @@ or Edge, HTTPS or localhost):
 type (`library/adapt.spec.ts`), timeline keyframe and effect-window edit operations
 (`editor/keyframe-ops.spec.ts`, `editor/timeline-editor.spec.ts`), POSIX TZ mapping
 (`core/tz.spec.ts`), sync merge (`core/sync.spec.ts`), load calculation
-(`pages/tank/load.spec.ts`), the schedule diff (`pages/tank/diff.spec.ts`) and strip order / connector helpers (`core/strip-order.spec.ts`).
+(`pages/tank/load.spec.ts`), the schedule diff (`pages/tank/diff.spec.ts`) and strip order / connector helpers (`core/strip-order.spec.ts`) and radio validation, status chips, actions, view messages and the radio transports (`core/radio.spec.ts`).

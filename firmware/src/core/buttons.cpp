@@ -2,6 +2,18 @@
 
 namespace aq {
 
+namespace {
+struct Combo {
+	ButtonId a, b;
+	PanelAction action;
+};
+const Combo COMBOS[] = {
+    {BTN_UP, BTN_DOWN, PanelAction::Identify},
+    {BTN_POWER, BTN_MODE, PanelAction::RadioWake},
+    {BTN_POWER, BTN_DOWN, PanelAction::HotspotOpen},
+};
+} // namespace
+
 const char *toString(PanelAction a) {
 	switch (a) {
 	case PanelAction::None: return "none";
@@ -17,6 +29,8 @@ const char *toString(PanelAction a) {
 	case PanelAction::EffectsDown: return "mode+down";
 	case PanelAction::Identify: return "identify";
 	case PanelAction::WifiReset: return "boot-long";
+	case PanelAction::RadioWake: return "radio-wake";
+	case PanelAction::HotspotOpen: return "hotspot";
 	}
 	return "none";
 }
@@ -63,22 +77,30 @@ int ButtonPanel::update(uint8_t pressedMask, uint32_t nowMs, PanelAction *out, i
 		}
 	}
 
-	// UP + DOWN combo
-	Button &up = btn_[BTN_UP];
-	Button &down = btn_[BTN_DOWN];
-	if (up.stable && down.stable) {
-		if (!comboActive_) {
-			comboActive_ = true;
+	// two-button combos: both pressed -> consume both; held comboMs -> fire once
+	if (combo_ >= 0) {
+		const Combo &c = COMBOS[combo_];
+		if (btn_[c.a].stable && btn_[c.b].stable) {
+			if (!comboFired_ && nowMs - comboSince_ >= timing_.comboMs) {
+				comboFired_ = true;
+				emit(c.action);
+			}
+		} else if (!btn_[c.a].stable && !btn_[c.b].stable) {
+			combo_ = -1;
+		}
+	}
+	if (combo_ < 0) {
+		for (int k = 0; k < (int)(sizeof COMBOS / sizeof COMBOS[0]); k++) {
+			Button &a = btn_[COMBOS[k].a];
+			Button &b = btn_[COMBOS[k].b];
+			if (!a.stable || !b.stable || (a.consumed && b.consumed)) continue;
+			combo_ = k;
 			comboFired_ = false;
 			comboSince_ = nowMs;
-			up.consumed = true;
-			down.consumed = true;
-		} else if (!comboFired_ && nowMs - comboSince_ >= timing_.comboMs) {
-			comboFired_ = true;
-			emit(PanelAction::Identify);
+			a.consumed = true;
+			b.consumed = true;
+			break;
 		}
-	} else if (!up.stable && !down.stable) {
-		comboActive_ = false;
 	}
 
 	// holds

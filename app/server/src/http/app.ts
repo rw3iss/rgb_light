@@ -1,5 +1,6 @@
 import express, { type ErrorRequestHandler, type Express } from 'express';
-import type { DeviceRegistry } from '../devices/registry';
+import { WakeError, type DeviceRegistry } from '../devices/registry';
+import type { RadioRequest } from '@aqualight/shared';
 import type { JsonStore } from '../store/store';
 import { StoreError } from '../store/store';
 import { logger } from '../log';
@@ -69,6 +70,30 @@ export function createApp({ registry, store, webDist, discover }: AppDeps): Expr
 			res.status(r.status).type('json').send(await r.text());
 		} catch (err) {
 			res.status(502).json({ error: `device ${dev.name} unreachable: ${(err as Error).message}` });
+		}
+	});
+	// wake a sleeping tank (BLE bridge) or forward {op, min} to its /api/radio (PROTOCOL.md "Local server API")
+	app.post('/api/devices/:id/wake', express.json({ limit: '4kb', strict: false }), async (req, res) => {
+		const b = (req.body ?? {}) as { op?: unknown; min?: unknown };
+		if (typeof b !== 'object' || Array.isArray(b)) {
+			res.status(400).json({ error: 'body must be {"op"?: "wake"|"hotspot"|"sleep", "min"?: 1..120}' });
+			return;
+		}
+		const op = b.op ?? 'wake';
+		if (op !== 'wake' && op !== 'hotspot' && op !== 'sleep') {
+			res.status(400).json({ error: 'op: must be wake, hotspot or sleep' });
+			return;
+		}
+		if (b.min !== undefined && !(typeof b.min === 'number' && Number.isFinite(b.min))) {
+			res.status(400).json({ error: 'min: expected a number (minutes, clamped to 1..120)' });
+			return;
+		}
+		const body: RadioRequest = b.min === undefined ? { op } : { op, min: Math.min(120, Math.max(1, Math.round(b.min as number))) };
+		try {
+			res.json(await registry.wake(req.params.id, body));
+		} catch (err) {
+			if (err instanceof WakeError) res.status(err.status).json(err.body);
+			else throw err;
 		}
 	});
 	app.use(proxyRouter(registry));

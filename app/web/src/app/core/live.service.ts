@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { ServerApi } from './server-api.service';
-import type { LocalServerMsg } from './shared';
+import type { LocalClientMsg, LocalServerMsg } from './shared';
 
 /**
  * Live stream from the local server (WS /ws, LocalServerMsg). Reconnects with
@@ -14,6 +14,8 @@ export class LiveService {
 	private retryTimer: ReturnType<typeof setTimeout> | null = null;
 	private wanted = false;
 	readonly connected = signal(false);
+	/** Increments on every (re)connect, so per-connection state (the view message) can be re-sent. */
+	readonly sessions = signal(0);
 	/** Set by DeviceStore. */
 	handler: ((msg: LocalServerMsg) => void) | null = null;
 
@@ -31,6 +33,7 @@ export class LiveService {
 		ws.onopen = () => {
 			this.retryMs = 1000;
 			this.connected.set(true);
+			this.sessions.update((n) => n + 1);
 		};
 		ws.onmessage = (ev) => {
 			try {
@@ -46,6 +49,13 @@ export class LiveService {
 			if (this.wanted) this.scheduleRetry();
 		};
 		ws.onerror = () => ws.close();
+	}
+
+	/** Send a LocalClientMsg; false when the socket is not open (re-send on the next `sessions` change). */
+	send(msg: LocalClientMsg): boolean {
+		if (this.ws?.readyState !== WebSocket.OPEN) return false;
+		this.ws.send(JSON.stringify(msg));
+		return true;
 	}
 
 	disconnect(): void {

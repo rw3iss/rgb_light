@@ -94,7 +94,83 @@ export interface DeviceConfig {
 	/** POSIX TZ string, e.g. "EST5EDT,M3.2.0,M11.1.0". */
 	tz: string;
 	ntpServer: string;
+	/** Radio policy (docs/PROTOCOL.md "Radio"). Optional on input (absent = keep / defaults); the device always returns it. */
+	radio?: RadioConfig;
 }
+
+// ---------------------------------------------------------------- radio
+/**
+ * Idle radio policy. The lights always run from the stored config + schedule + RTC; the radio is only for control.
+ * ble  = Bluetooth LE advertises slowly; Wi-Fi is off until something wakes it (default).
+ * wifi = Wi-Fi stays joined (power save, low transmit power); BLE only during a panel wake.
+ * off  = no radio at all until a panel wake or a sync check-in.
+ */
+export type RadioMode = 'ble' | 'wifi' | 'off';
+/** home = join the home Wi-Fi (saved credentials). shared = all tanks use one AquaLight network that one tank hosts. */
+export type NetworkMode = 'home' | 'shared';
+/** auto = open the hotspot by itself when Wi-Fi is awake but no network can be joined (and on request); onDemand = only on a panel gesture or an app request. */
+export type HotspotMode = 'auto' | 'onDemand';
+
+export interface RadioConfig {
+	mode: RadioMode;
+	network: NetworkMode;
+	hotspot: HotspotMode;
+	/** Minutes Wi-Fi (or the hotspot) stays up after the last interactive request. 1..120. */
+	awakeMin: number;
+	/** Hours between background check-ins (Wi-Fi up for up to 2 min: time sync, server refresh). 0 = never. 0..168. */
+	syncH: number;
+	/** Shared network name (network 'shared'); the same on every tank. 1..32 bytes (UTF-8). */
+	sharedSsid: string;
+	/** Shared network WPA2 password, 8..63 printable ASCII chars (required for network 'shared'; '' otherwise allowed). */
+	sharedPass: string;
+	/** Reduced transmit power: Wi-Fi about 8.5 dBm instead of 20 dBm, BLE -6 dBm instead of +3 dBm. */
+	lowTx: boolean;
+	/** BLE advertising interval in seconds, 1..10 (longer = less radio, slower to connect: about 1-2 intervals). */
+	bleIntervalS: number;
+}
+
+export const RADIO_DEFAULTS: RadioConfig = {
+	mode: 'ble',
+	network: 'home',
+	hotspot: 'auto',
+	awakeMin: 10,
+	syncH: 24,
+	sharedSsid: 'AquaLight-Net',
+	sharedPass: '',
+	lowTx: true,
+	bleIntervalS: 2,
+};
+
+/** Why Wi-Fi is up right now. */
+export type WakeReason = 'none' | 'always' | 'boot' | 'app' | 'panel' | 'sync' | 'peers';
+
+export interface RadioStatus {
+	mode: RadioMode;
+	network: NetworkMode;
+	/** off; connecting; station (joined home or shared net); hotspot (setup / on-demand AP); host (this tank runs the shared net). */
+	wifi: 'off' | 'connecting' | 'station' | 'hotspot' | 'host';
+	/** BLE advertising / connectable now. */
+	ble: boolean;
+	bleClients: number;
+	/** Seconds until Wi-Fi goes back to sleep; -1 = no sleep pending (mode 'wifi', or Wi-Fi already off). */
+	sleepInS: number;
+	wake: WakeReason;
+	/** Station count on our AP (hotspot / host), else 0. */
+	apClients: number;
+}
+
+/** POST /api/radio body, WS / BLE {"type":"radio",...}. */
+export interface RadioRequest {
+	/** wake = Wi-Fi up on the configured network (extends the window if already up); hotspot = open the hotspot; sleep = back to the idle policy now. */
+	op: 'wake' | 'hotspot' | 'sleep';
+	/** Window length in minutes (default config.radio.awakeMin), 1..120. */
+	min?: number;
+}
+
+/**
+ * BLE advertising carries only flags + the service UUID (name in the scan response): no status data.
+ * The tank sends nothing on its own; state is read only when a client connects and asks.
+ */
 
 // ---------------------------------------------------------------- schedule
 export type Ease = 'linear' | 'smooth' | 'step';
@@ -250,6 +326,8 @@ export interface DeviceInfo {
 	modules: ModuleInfo[];
 	ble: boolean;
 	uptimeS: number;
+	/** Radio status (firmware with radio policy; absent on older firmware). */
+	radio?: RadioStatus;
 }
 
 /** Partial update accepted by POST /api/state and the WS / BLE "state" op. */
@@ -282,13 +360,18 @@ export type ClientMsg =
 	| { type: 'state'; data: StatePatch }
 	| { type: 'time'; data: TimeSet }
 	| { type: 'identify' }
-	| { type: 'subscribe'; hz: number };
+	/**
+	 * hz 0..20: periodic state pushes (0 = none: events + a state push after each change only).
+	 * awake: while this client stays connected, Wi-Fi does not go back to sleep (an open tank page).
+	 */
+	| { type: 'subscribe'; hz: number; awake?: boolean }
+	| ({ type: 'radio' } & RadioRequest);
 
 export type ServerMsg =
 	| { type: 'info'; data: DeviceInfo }
 	| { type: 'state'; data: DeviceState }
 	| { type: 'ack'; op: string; ok: boolean; error?: string }
-	| { type: 'event'; event: 'button' | 'schedule' | 'config' | 'thermal' | 'module'; detail: string };
+	| { type: 'event'; event: 'button' | 'schedule' | 'config' | 'thermal' | 'module' | 'radio'; detail: string };
 
 // ---------------------------------------------------------------- local server (app/server) API
 export interface KnownDevice {
@@ -300,12 +383,25 @@ export interface KnownDevice {
 	online: boolean;
 	lastSeen: number; // epoch ms
 	info: DeviceInfo | null;
+	/**
+	 * Wi-Fi is asleep by policy (radio mode 'ble' / 'off'): not reachable over HTTP, but not broken.
+	 * The server keeps the last state; a request through the proxy wakes it (BLE bridge) first.
+	 * While asleep, `online` is false. The server re-sends `devices` when `asleep` or `info.radio` changes.
+	 */
+	asleep?: boolean;
+	/** Seen advertising by the server's BLE bridge in the last 2 minutes (presence only; no status in the advertisement). */
+	bleSeen?: boolean;
 }
 
 export type LocalServerMsg =
 	| { type: 'devices'; data: KnownDevice[] }
 	| { type: 'deviceState'; id: string; data: DeviceState }
 	| { type: 'deviceOnline'; id: string; online: boolean };
+
+/** Web UI -> local server (WS /ws). */
+export type LocalClientMsg =
+	/** visible: the UI tab is visible; open: device ids whose tank page is open (live view, keeps them awake). A hidden tab sends open: []. */
+	{ type: 'view'; visible: boolean; open: string[] };
 
 // ---------------------------------------------------------------- defaults
 export const EFFECT_NONE: EffectParams = {

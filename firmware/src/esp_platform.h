@@ -16,8 +16,15 @@ public:
 	void beginClock(const std::string &tz);
 	/** (Re)start SNTP with the configured server + TZ (call when the station connects or the config changes). */
 	void startNtp(const std::string &tz, const std::string &server);
+	void stopNtp();
 	/** Main loop: pick up SNTP sync events (writes the RTC). */
 	void loop(uint64_t nowMs);
+	/** True once after each SNTP sync (radio policy: end the sync check-in). */
+	bool takeNtpSyncEdge() {
+		const bool e = ntpSyncEdge_;
+		ntpSyncEdge_ = false;
+		return e;
+	}
 
 	bool clockValid() const { return valid_; }
 	TimeSource clockSource() const { return source_; }
@@ -41,6 +48,7 @@ private:
 	TimeSource source_ = TimeSource::None;
 	bool rtcPresent_ = false;
 	uint64_t rebootAtMs_ = 0;
+	bool ntpSyncEdge_ = false;
 	std::atomic<bool> forgetWifi_{false};
 };
 

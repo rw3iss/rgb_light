@@ -46,6 +46,25 @@ then port the change to `firmware/src/core/` until `pio test -e native` passes.
 - **Output**: master brightness → strip channel mapping (white / rgb / rgbw / rgbww) → gamma 2.2 →
   per-strip duty cap → power budget and thermal scale → 12-bit PWM.
 
+## Radio: quiet by default
+
+The lights never depend on the radio: the brain runs its stored config, schedule and scenes, and the RTC
+keeps time through power cuts. Each tank has a radio policy (`DeviceConfig.radio`, details in
+[PROTOCOL.md "Radio"](PROTOCOL.md#radio)):
+
+| Mode | Idle radio | Wakes Wi-Fi |
+|---|---|---|
+| `ble` (default) | BLE advertising every 2 s (1–10 s setting, no status data); Wi-Fi off | BLE wake command (phone, or the server's BLE bridge), panel POWER + MODE 3 s, boot, daily time check-in |
+| `wifi` | Wi-Fi joined, power save, low transmit power; BLE off | always on |
+| `off` | nothing | panel POWER + MODE 3 s, check-in |
+
+Wi-Fi stays up while someone interacts (tank page open, edits, publishes) and sleeps `awakeMin` (10 min)
+after the last action. The tank never transmits status on its own. The server never polls a sleeping tank:
+it shows the last known state, sees only that the tank is present (BLE advertising), and wakes it when you
+open its page or a request needs it. All tanks use one network: the home Wi-Fi (default), or one shared AquaLight network that the
+first awake tank hosts. The `AquaLight-XXXXXX` hotspot opens when Wi-Fi cannot join a network
+(`hotspot: auto`) or only on request (POWER + DOWN 3 s, or the app).
+
 ## Who wins: panel or app
 
 The latest action wins. Panel buttons change the device locally (`lastChange: "panel"`); any app command

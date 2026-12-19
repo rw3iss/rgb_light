@@ -17,6 +17,12 @@ const char *const EASE_NAMES[] = {"linear", "smooth", "step"};
 const char *const EFFECT_NAMES[] = {"none", "shimmer", "caustics", "clouds", "storm", "breathe", "hueDrift", "twinkle"};
 const char *const TIME_SOURCE_NAMES[] = {"none", "rtc", "ntp", "api"};
 const char *const CHANGE_SOURCE_NAMES[] = {"boot", "app", "panel"};
+const char *const RADIO_MODE_NAMES[] = {"ble", "wifi", "off"};
+const char *const NETWORK_MODE_NAMES[] = {"home", "shared"};
+const char *const HOTSPOT_MODE_NAMES[] = {"auto", "onDemand"};
+const char *const WIFI_STATE_NAMES[] = {"off", "connecting", "station", "hotspot", "host"};
+const char *const WAKE_REASON_NAMES[] = {"none", "always", "boot", "app", "panel", "sync", "peers"};
+const char *const RADIO_OP_NAMES[] = {"wake", "hotspot", "sleep"};
 
 template <typename E, size_t N> bool parseEnum(const char *s, const char *const (&names)[N], E &out) {
 	if (!s) return false;
@@ -37,6 +43,11 @@ const char *toString(Ease e) { return EASE_NAMES[(int)e]; }
 const char *toString(EffectType t) { return EFFECT_NAMES[(int)t]; }
 const char *toString(TimeSource s) { return TIME_SOURCE_NAMES[(int)s]; }
 const char *toString(ChangeSource s) { return CHANGE_SOURCE_NAMES[(int)s]; }
+const char *toString(RadioMode m) { return RADIO_MODE_NAMES[(int)m]; }
+const char *toString(NetworkMode m) { return NETWORK_MODE_NAMES[(int)m]; }
+const char *toString(HotspotMode m) { return HOTSPOT_MODE_NAMES[(int)m]; }
+const char *toString(WifiState s) { return WIFI_STATE_NAMES[(int)s]; }
+const char *toString(WakeReason r) { return WAKE_REASON_NAMES[(int)r]; }
 bool parseMode(const char *s, Mode &out) { return parseEnum(s, MODE_NAMES, out); }
 bool parseStripType(const char *s, StripType &out) { return parseEnum(s, STRIP_TYPE_NAMES, out); }
 bool parseEase(const char *s, Ease &out) { return parseEnum(s, EASE_NAMES, out); }
@@ -110,6 +121,30 @@ void writeConfig(JsonObject o, const DeviceConfig &cfg) {
 	o["thermalDerateC"] = r4(cfg.thermalDerateC);
 	o["tz"] = cfg.tz;
 	o["ntpServer"] = cfg.ntpServer;
+	writeRadioConfig(o["radio"].to<JsonObject>(), cfg.radio);
+}
+
+void writeRadioConfig(JsonObject o, const RadioConfig &r) {
+	o["mode"] = toString(r.mode);
+	o["network"] = toString(r.network);
+	o["hotspot"] = toString(r.hotspot);
+	o["awakeMin"] = r.awakeMin;
+	o["syncH"] = r.syncH;
+	o["sharedSsid"] = r.sharedSsid;
+	o["sharedPass"] = r.sharedPass;
+	o["lowTx"] = r.lowTx;
+	o["bleIntervalS"] = r.bleIntervalS;
+}
+
+void writeRadioStatus(JsonObject o, const RadioStatus &s) {
+	o["mode"] = toString(s.mode);
+	o["network"] = toString(s.network);
+	o["wifi"] = toString(s.wifi);
+	o["ble"] = s.ble;
+	o["bleClients"] = s.bleClients;
+	o["sleepInS"] = s.sleepInS;
+	o["wake"] = toString(s.wake);
+	o["apClients"] = s.apClients;
 }
 
 void writeSchedule(JsonObject o, const Schedule &s) {
@@ -420,7 +455,68 @@ bool readConfig(JsonVariantConst v, DeviceConfig &out, ParseError &err) {
 		}
 	}
 	normalizePositions(c.strips);
+	if (!o["radio"].isNull() && !readRadioConfig(o["radio"], c.radio, err, "radio")) return false;
 	out = c;
+	return true;
+}
+
+bool readRadioConfig(JsonVariantConst v, RadioConfig &out, ParseError &err, const char *path) {
+	Reader r(err);
+	if (!r.object(v, path)) return false;
+	JsonObjectConst o = v.as<JsonObjectConst>();
+	RadioConfig c = out;
+	auto enumField = [&](const char *key, auto parse, const char *expected) {
+		JsonVariantConst f = o[key];
+		if (f.isNull()) return true;
+		if (!f.template is<const char *>() || !parse(f.template as<const char *>()))
+			return r.fail(Reader::join(path, key), expected);
+		return true;
+	};
+	if (!enumField("mode", [&](const char *s) { return parseEnum(s, RADIO_MODE_NAMES, c.mode); }, "expected ble | wifi | off") ||
+	    !enumField("network", [&](const char *s) { return parseEnum(s, NETWORK_MODE_NAMES, c.network); },
+	               "expected home | shared") ||
+	    !enumField("hotspot", [&](const char *s) { return parseEnum(s, HOTSPOT_MODE_NAMES, c.hotspot); },
+	               "expected auto | onDemand") ||
+	    !r.integer(o, "awakeMin", path, 1, MAX_AWAKE_MIN, c.awakeMin) ||
+	    !r.integer(o, "syncH", path, 0, MAX_SYNC_H, c.syncH) || !r.boolean(o, "lowTx", path, c.lowTx) ||
+	    !r.integer(o, "bleIntervalS", path, 1, MAX_BLE_INTERVAL_S, c.bleIntervalS))
+		return false;
+	JsonVariantConst ssid = o["sharedSsid"];
+	if (!ssid.isNull()) {
+		if (!ssid.is<const char *>()) return r.fail(Reader::join(path, "sharedSsid"), "expected a string");
+		c.sharedSsid = ssid.as<const char *>();
+		if (c.sharedSsid.empty() || c.sharedSsid.size() > MAX_SSID_LEN)
+			return r.fail(Reader::join(path, "sharedSsid"), "expected 1..32 bytes");
+	}
+	JsonVariantConst pass = o["sharedPass"];
+	if (!pass.isNull()) {
+		if (!pass.is<const char *>()) return r.fail(Reader::join(path, "sharedPass"), "expected a string");
+		c.sharedPass = pass.as<const char *>();
+		bool printable = true;
+		for (unsigned char ch : c.sharedPass) printable = printable && ch >= 0x20 && ch <= 0x7E;
+		if (!c.sharedPass.empty() && (c.sharedPass.size() < 8 || c.sharedPass.size() > 63 || !printable))
+			return r.fail(Reader::join(path, "sharedPass"), "expected '' or 8..63 printable ASCII characters");
+	}
+	if (c.network == NetworkMode::Shared && c.sharedPass.empty())
+		return r.fail(Reader::join(path, "sharedPass"),
+		              "network shared needs a password of 8..63 printable ASCII characters");
+	out = c;
+	return true;
+}
+
+bool readRadioRequest(JsonVariantConst v, RadioRequest &out, ParseError &err) {
+	Reader r(err);
+	if (!r.object(v, "")) return false;
+	JsonObjectConst o = v.as<JsonObjectConst>();
+	RadioRequest q;
+	JsonVariantConst op = o["op"];
+	if (!op.is<const char *>() || !parseEnum(op.as<const char *>(), RADIO_OP_NAMES, q.op))
+		return r.fail("op", "expected wake | hotspot | sleep");
+	if (!o["min"].isNull()) {
+		q.min = 1;
+		if (!r.integer(o, "min", "", 1, MAX_AWAKE_MIN, q.min)) return false;
+	}
+	out = q;
 	return true;
 }
 

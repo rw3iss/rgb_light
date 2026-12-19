@@ -1,0 +1,121 @@
+@let c = r();
+@let e = errors();
+<section class="panel">
+	<div class="panel-title">
+		Radio
+		<span class="spacer"></span>
+		@if (dirty()) {
+			<span class="chip warn">Unsaved</span>
+			<button class="btn small ghost" type="button" (click)="revert()">Revert</button>
+		}
+		<button class="btn small primary" type="button" [disabled]="!dirty() || !valid() || busy()" (click)="submit()">{{ busy() ? 'Saving…' : 'Save radio' }}</button>
+	</div>
+
+	<al-radio-status [device]="device()" (woke)="woke.emit()" />
+	<p class="faint tiny intro">
+		The lights never need the radio: the tank runs its schedule from memory and keeps time with its clock. The radio is only for control, so it stays as quiet as possible.
+	</p>
+
+	<div class="groups">
+		<fieldset>
+			<legend>When idle</legend>
+			@for (o of modes; track o.id) {
+				<label class="opt" [class.on]="c.mode === o.id">
+					<input type="radio" [name]="'mode-' + uid" [checked]="c.mode === o.id" (change)="set('mode', o.id)" />
+					<span><strong>{{ o.label }}</strong><span class="faint tiny">{{ o.help }}</span></span>
+				</label>
+			}
+		</fieldset>
+
+		<fieldset>
+			<legend>Network</legend>
+			@for (o of networks; track o.id) {
+				<label class="opt" [class.on]="c.network === o.id">
+					<input type="radio" [name]="'net-' + uid" [checked]="c.network === o.id" (change)="set('network', o.id)" />
+					<span><strong>{{ o.label }}</strong><span class="faint tiny">{{ o.help }}</span></span>
+				</label>
+			}
+			@if (c.network === 'shared') {
+				<div class="shared">
+					<label class="field"
+						>Shared network name
+						<input type="text" maxlength="32" [value]="c.sharedSsid" (input)="set('sharedSsid', $any($event.target).value)" [class.bad]="!!e.sharedSsid" autocomplete="off" spellcheck="false" />
+						@if (e.sharedSsid) {
+							<span class="danger-text tiny">{{ e.sharedSsid }}</span>
+						}
+					</label>
+					<label class="field"
+						>Password (8 to 63 characters)
+						<span class="pass">
+							<input [type]="showPass() ? 'text' : 'password'" maxlength="63" [value]="c.sharedPass" (input)="set('sharedPass', $any($event.target).value)" [class.bad]="!!e.sharedPass" autocomplete="new-password" spellcheck="false" />
+							<button class="btn small ghost" type="button" (click)="showPass.set(!showPass())" [attr.aria-pressed]="showPass()">{{ showPass() ? 'Hide' : 'Show' }}</button>
+						</span>
+						@if (e.sharedPass) {
+							<span class="danger-text tiny">{{ e.sharedPass }}</span>
+						}
+					</label>
+				</div>
+				<div class="row apply">
+					<button class="btn small" type="button" [disabled]="dirty() || saved().network !== 'shared' || !others().length || applying()" (click)="applyToAll()">
+						{{ applying() ? 'Applying…' : 'Apply network settings to all tanks' }}
+					</button>
+					<span class="faint tiny">
+						@if (dirty() || saved().network !== 'shared') {
+							Save first.
+						} @else if (!others().length) {
+							No other tanks are online.
+						} @else {
+							Copies network, name and password to {{ others().length }} other tank{{ others().length === 1 ? '' : 's' }}.
+						}
+					</span>
+				</div>
+				@if (applyResult(); as res) {
+					<p class="tiny" role="status">{{ res }}</p>
+				}
+			}
+		</fieldset>
+
+		<fieldset>
+			<legend>Hotspot</legend>
+			@for (o of hotspots; track o.id) {
+				<label class="opt" [class.on]="c.hotspot === o.id">
+					<input type="radio" [name]="'hot-' + uid" [checked]="c.hotspot === o.id" (change)="set('hotspot', o.id)" />
+					<span><strong>{{ o.label }}</strong><span class="faint tiny">{{ o.help }}</span></span>
+				</label>
+			}
+			<p class="faint tiny note">iPhone Safari has no Web Bluetooth. To reach a sleeping tank from an iPhone without the server, use the hotspot (POWER + DOWN 3 s) or set Wi-Fi always on.</p>
+		</fieldset>
+
+		<fieldset>
+			<legend>Timing and power</legend>
+			<label class="field"
+				>Awake window (minutes)
+				<input type="number" min="1" max="120" step="1" [value]="c.awakeMin" (change)="set('awakeMin', num($event))" [class.bad]="!!e.awakeMin" />
+				<span class="faint tiny">How long Wi-Fi stays on after the last request. Longer = fewer waits, more radio time.</span>
+				@if (e.awakeMin) {
+					<span class="danger-text tiny">{{ e.awakeMin }}</span>
+				}
+			</label>
+			<label class="field"
+				>Sync check-in (hours, 0 = never)
+				<input type="number" min="0" max="168" step="1" [value]="c.syncH" (change)="set('syncH', num($event))" [class.bad]="!!e.syncH" />
+				<span class="faint tiny">Wi-Fi turns on for at most 2 min every N hours to set the clock and let the server refresh.</span>
+				@if (e.syncH) {
+					<span class="danger-text tiny">{{ e.syncH }}</span>
+				}
+			</label>
+			<label class="field"
+				>Bluetooth advertising interval (seconds)
+				<input type="number" min="1" max="10" step="1" [value]="c.bleIntervalS" (change)="set('bleIntervalS', num($event))" [class.bad]="!!e.bleIntervalS" />
+				<span class="faint tiny">How often the tank says "I am here" so a phone or the server can connect. It sends no data. Longer = less radio, slower to connect (about 1 to 2 intervals).</span>
+				@if (e.bleIntervalS) {
+					<span class="danger-text tiny">{{ e.bleIntervalS }}</span>
+				}
+			</label>
+			<div class="opt toggle">
+				<label class="switch"><input type="checkbox" [checked]="c.lowTx" (change)="set('lowTx', $any($event.target).checked)" aria-label="Low transmit power" /><span></span></label>
+				<span><strong>Low transmit power</strong><span class="faint tiny">Wi-Fi about 8.5 dBm instead of 20 dBm, Bluetooth −6 dBm instead of +3 dBm. Turn it off only when the tank is far from the router or phone.</span></span>
+			</div>
+		</fieldset>
+	</div>
+</section>

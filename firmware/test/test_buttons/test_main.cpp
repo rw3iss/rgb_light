@@ -155,6 +155,35 @@ static void test_combo_short_gives_nothing() {
 	TEST_ASSERT_EQUAL_INT(0, (int)r.actions.size());
 }
 
+
+static void test_combo_radio_wake() {
+	Rig r;
+	r.hold(POWER, 50); // POWER first, MODE a moment later
+	r.hold(POWER | MODE, 3000 + 200);
+	r.hold(0, 200);
+	TEST_ASSERT_EQUAL_INT(1, r.count(PanelAction::RadioWake));
+	TEST_ASSERT_EQUAL_INT(1, (int)r.actions.size()); // no power toggle / all off / mode step
+	Rig s;
+	s.hold(MODE, 50);
+	s.hold(POWER | MODE, 1000); // too short
+	s.hold(0, 200);
+	TEST_ASSERT_EQUAL_INT(0, (int)s.actions.size());
+}
+
+static void test_combo_hotspot() {
+	Rig r;
+	r.hold(POWER | DOWN, 3000 + 200);
+	r.hold(0, 200);
+	TEST_ASSERT_EQUAL_INT(1, r.count(PanelAction::HotspotOpen));
+	TEST_ASSERT_EQUAL_INT(1, (int)r.actions.size()); // no down repeat, no all off
+	// release one button: the combo stays done until both are up
+	Rig s;
+	s.hold(POWER | DOWN, 3000 + 200);
+	s.hold(DOWN, 300);
+	s.hold(0, 200);
+	TEST_ASSERT_EQUAL_INT(1, (int)s.actions.size());
+}
+
 static void test_boot() {
 	Rig r;
 	r.hold(BOOT, 5000 + 200);
@@ -194,6 +223,8 @@ static void test_to_string() {
 	TEST_ASSERT_EQUAL_STRING("mode+down", toString(PanelAction::EffectsDown));
 	TEST_ASSERT_EQUAL_STRING("identify", toString(PanelAction::Identify));
 	TEST_ASSERT_EQUAL_STRING("boot-long", toString(PanelAction::WifiReset));
+	TEST_ASSERT_EQUAL_STRING("radio-wake", toString(PanelAction::RadioWake));
+	TEST_ASSERT_EQUAL_STRING("hotspot", toString(PanelAction::HotspotOpen));
 }
 
 int main(int, char **) {
@@ -209,6 +240,8 @@ int main(int, char **) {
 	RUN_TEST(test_down_short_and_hold);
 	RUN_TEST(test_combo_identify);
 	RUN_TEST(test_combo_short_gives_nothing);
+	RUN_TEST(test_combo_radio_wake);
+	RUN_TEST(test_combo_hotspot);
 	RUN_TEST(test_boot);
 	RUN_TEST(test_is_pressed);
 	RUN_TEST(test_to_string);

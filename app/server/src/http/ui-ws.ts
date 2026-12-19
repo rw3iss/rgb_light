@@ -2,12 +2,17 @@
  * WS /ws for the web UI: LocalServerMsg stream. On connect: `devices` + the latest
  * `deviceState` of every device. Then device list changes, online changes, and each
  * device's state at most 4 Hz (latest wins).
+ *
+ * Client -> server: LocalClientMsg {type:"view", visible, open:[ids]}. The views of all clients are
+ * aggregated (view.ts) and drive the device subscriptions (registry.setView). A client that has not
+ * sent a view yet counts as visible with no tank page open.
  */
 import type { IncomingMessage, Server } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, WebSocket } from 'ws';
 import type { DeviceState, LocalServerMsg } from '@aqualight/shared';
 import type { DeviceRegistry } from '../devices/registry';
+import { aggregateViews, parseViewMsg, type ClientView } from '../devices/view';
 
 const STATE_HZ = 4;
 
@@ -17,6 +22,7 @@ export class UiSocket {
 	private timer: NodeJS.Timeout;
 	private pingTimer: NodeJS.Timeout;
 	private alive = new WeakSet<WebSocket>();
+	private views = new Map<WebSocket, ClientView>();
 
 	constructor(
 		server: Server,
@@ -49,12 +55,34 @@ export class UiSocket {
 		this.alive.add(ws);
 		ws.on('pong', () => this.alive.add(ws));
 		ws.on('error', () => undefined);
-		ws.on('message', () => undefined); // no client -> server messages yet
+		this.views.set(ws, { visible: true, open: [] });
+		this.updateView();
+		ws.on('message', (raw, isBinary) => {
+			if (isBinary) return;
+			let msg: unknown;
+			try {
+				msg = JSON.parse(raw.toString());
+			} catch {
+				return;
+			}
+			const view = parseViewMsg(msg);
+			if (!view || !this.views.has(ws)) return;
+			this.views.set(ws, view);
+			this.updateView();
+		});
+		ws.on('close', () => {
+			this.views.delete(ws);
+			this.updateView();
+		});
 		this.send(ws, { type: 'devices', data: this.registry.list() });
 		for (const d of this.registry.list()) {
 			const s = this.registry.latestState(d.id);
 			if (s) this.send(ws, { type: 'deviceState', id: d.id, data: s });
 		}
+	}
+
+	private updateView(): void {
+		this.registry.setView(aggregateViews(this.views.values()));
 	}
 
 	private flush(): void {
@@ -91,6 +119,7 @@ export class UiSocket {
 		this.registry.off('devices', this.onDevices);
 		this.registry.off('online', this.onOnline);
 		this.registry.off('state', this.onState);
+		this.views.clear();
 		for (const ws of this.wss.clients) ws.close(1001, 'server shutting down');
 		this.wss.close();
 	}

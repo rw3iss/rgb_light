@@ -7,6 +7,9 @@
 //   BTN4 DOWN   short = master -10 %            hold = -2 % every 100 ms
 //   MODE held + UP / DOWN = effects level +-10 % (MODE then does not step / toggle)
 //   BTN3 + BTN4 held together 3 s = identify
+//   POWER + MODE held together 3 s = wake Wi-Fi + BLE
+//   POWER + DOWN held together 3 s = open the hotspot
+//   (a combo suppresses the single-button actions of both buttons)
 //   BOOT        held 5 s = forget Wi-Fi + start the setup AP
 #pragma once
 
@@ -30,6 +33,8 @@ enum class PanelAction : uint8_t {
 	EffectsDown,    // MODE + DOWN: effects level -10 %
 	Identify,
 	WifiReset,
+	RadioWake,   // POWER + MODE 3 s
+	HotspotOpen, // POWER + DOWN 3 s
 };
 
 const char *toString(PanelAction a);
@@ -39,7 +44,7 @@ struct ButtonTiming {
 	uint32_t longMs = 1500;       // POWER / MODE long press
 	uint32_t repeatDelayMs = 500; // UP / DOWN: hold this long before repeating
 	uint32_t repeatMs = 100;      // UP / DOWN repeat interval
-	uint32_t comboMs = 3000;      // UP + DOWN together -> identify
+	uint32_t comboMs = 3000;      // two-button combos (identify, radio wake, hotspot)
 	uint32_t bootHoldMs = 5000;   // BOOT -> Wi-Fi reset
 };
 
@@ -71,7 +76,7 @@ private:
 
 	ButtonTiming timing_;
 	Button btn_[BTN_COUNT];
-	bool comboActive_ = false;
+	int combo_ = -1; // active entry of COMBOS, -1 = none
 	bool comboFired_ = false;
 	uint32_t comboSince_ = 0;
 };

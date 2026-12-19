@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import type { RadioMode } from '@aqualight/shared';
 import { logger } from '../log';
 import { profileFor } from './profiles';
 import { SimDevice } from './sim-device';
@@ -10,12 +11,24 @@ const log = logger('sim');
 
 /**
  * Start `count` simulated brains on 127.0.0.1:(basePort + n). basePort 0 = random free ports.
- * State files live in <home>/sim/<id>.json.
+ * State files live in <home>/sim/<id>.json. `radio.mode` forces the radio mode, `radio.awakeMs` shortens the awake window.
  */
-export async function startSims(count: number, basePort: number, home: string): Promise<SimDevice[]> {
+export async function startSims(
+	count: number,
+	basePort: number,
+	home: string,
+	radio: { mode?: RadioMode; awakeMs?: number } = {},
+): Promise<SimDevice[]> {
 	const sims: SimDevice[] = [];
 	for (let n = 0; n < count; n++) {
-		const sim = new SimDevice({ index: n, profile: profileFor(n), port: basePort ? basePort + n : 0, dataDir: join(home, 'sim') });
+		const sim = new SimDevice({
+			index: n,
+			profile: profileFor(n),
+			port: basePort ? basePort + n : 0,
+			dataDir: join(home, 'sim'),
+			radioMode: radio.mode,
+			awakeMs: radio.awakeMs || undefined,
+		});
 		try {
 			await sim.start();
 			sims.push(sim);

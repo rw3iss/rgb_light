@@ -7,6 +7,7 @@
 #include "buttons.h"
 #include "engine.h"
 #include "json_codec.h"
+#include "radio_policy.h"
 #include "status_led.h"
 #include "types.h"
 
@@ -51,7 +52,10 @@ struct NetStatus {
 	NetMode mode = NetMode::None;
 	bool hasRssi = false;
 	int rssi = 0;
-	bool ble = false;
+	bool ble = false;      // BLE stack up
+	WifiState wifi = WifiState::Off;
+	int bleClients = 0;
+	int apClients = 0;
 };
 
 struct ApiResponse {
@@ -60,7 +64,7 @@ struct ApiResponse {
 };
 
 struct DeviceEvent {
-	std::string event; // button | schedule | config | thermal | module
+	std::string event; // button | schedule | config | thermal | module | radio
 	std::string detail;
 };
 
@@ -98,15 +102,30 @@ public:
 	                   uint64_t nowMs);
 	/**
 	 * One WebSocket / BLE client message. Returns the ack JSON (empty for messages without an ack).
-	 * subscribeHz is set (1..20) for "subscribe" messages, else left unchanged.
+	 * For "subscribe" messages subscribeHz is set (0..20) and subscribeAwake to the awake flag
+	 * (false when absent); for other messages both are left unchanged.
 	 */
-	std::string handleClientMsg(const char *json, size_t len, uint64_t nowMs, int *subscribeHz = nullptr);
+	std::string handleClientMsg(const char *json, size_t len, uint64_t nowMs, int *subscribeHz = nullptr,
+	                            bool *subscribeAwake = nullptr);
 	void panel(PanelAction action, uint64_t nowMs);
 
 	std::string stateJson() const;
 	std::string infoJson() const;
-	/** Compact state for the BLE state characteristic (fits one 512-byte attribute). */
-	std::string compactStateJson() const;
+	/**
+	 * Compact state for the BLE state characteristic (fits one 512-byte attribute).
+	 * includeTod = false leaves out "tod" (to detect real changes).
+	 */
+	std::string compactStateJson(bool includeTod = true) const;
+	/** RadioStatus from the policy output + net status. */
+	RadioStatus radioStatus() const;
+	std::string radioJson() const;
+	/** Apply a radio request (wake / hotspot / sleep) now. */
+	void radioRequest(const RadioRequest &req, uint64_t nowMs, WakeReason reason = WakeReason::App);
+	/**
+	 * Increments on every state change by the app or the panel and on schedule / config / scenes
+	 * saves (WebSocket hz 0 pushes). Internal: not advertised.
+	 */
+	uint16_t changeSeq() const { return changeSeq_; }
 
 	// ------------------------------------------------------------ runtime (main loop)
 	/** Update the clock status (called before each tick). epoch = system UTC seconds. */
@@ -153,6 +172,7 @@ public:
 	std::array<ModuleInfo, MAX_MODULES> modules{};
 	NetStatus net;
 	uint32_t uptimeS = 0;
+	RadioPolicy radio; // main.cpp feeds the inputs and applies the output
 
 private:
 	Platform &platform_;
@@ -162,6 +182,9 @@ private:
 	bool identifyRunning_ = false;
 	uint64_t identifyStartMs_ = 0;
 	ChunkUpload upload_;
+	uint16_t changeSeq_ = 0;
+
+	void bumpChange() { changeSeq_++; }
 
 	/** Apply a patch (scene selection first, then the engine patch) and record who changed it. */
 	void applyPatch(const StatePatch &p, uint64_t nowMs, ChangeSource src);
@@ -171,7 +194,7 @@ private:
 	ApiResponse putScenes(JsonVariantConst body, uint64_t nowMs);
 	void markStateChanged(uint64_t nowMs);
 	void setTimeFromApi(int64_t epoch, bool hasTz, const std::string &tz);
-	ApiResponse putConfig(JsonVariantConst body);
+	ApiResponse putConfig(JsonVariantConst body, uint64_t nowMs);
 	ApiResponse putSchedule(JsonDocument &body, uint64_t nowMs);
 	ApiResponse error(int status, const std::string &msg) const;
 	ApiResponse ok() const;

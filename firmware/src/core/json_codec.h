@@ -17,6 +17,11 @@ const char *toString(Ease e);
 const char *toString(EffectType t);
 const char *toString(TimeSource s);
 const char *toString(ChangeSource s);
+const char *toString(RadioMode m);
+const char *toString(NetworkMode m);
+const char *toString(HotspotMode m);
+const char *toString(WifiState s);
+const char *toString(WakeReason r);
 bool parseMode(const char *s, Mode &out);
 bool parseStripType(const char *s, StripType &out);
 bool parseEase(const char *s, Ease &out);
@@ -36,6 +41,8 @@ double r4(double v);
 void writeColor(JsonObject o, const Color &c);
 void writeEffect(JsonObject o, const EffectParams &e);
 void writeConfig(JsonObject o, const DeviceConfig &cfg);
+void writeRadioConfig(JsonObject o, const RadioConfig &r);
+void writeRadioStatus(JsonObject o, const RadioStatus &s);
 void writeSchedule(JsonObject o, const Schedule &s);
 void writeTimeInfo(JsonObject o, const TimeInfo &t);
 void writeModule(JsonObject o, const ModuleInfo &m);
@@ -60,6 +67,10 @@ bool readStatePatch(JsonVariantConst v, StatePatch &out, ParseError &err);
 bool readEffect(JsonVariantConst v, EffectParams &out, ParseError &err, const char *path = "effect");
 bool readColor(JsonVariantConst v, Color &out, ParseError &err, const char *path = "c");
 bool readTimeSet(JsonVariantConst v, int64_t &epoch, bool &hasTz, std::string &tz, ParseError &err);
+/** RadioConfig object (partial: missing fields keep `out`). path = "radio". */
+bool readRadioConfig(JsonVariantConst v, RadioConfig &out, ParseError &err, const char *path = "radio");
+/** RadioRequest {op, min?}; min clamped to 1..120, 0 when absent. */
+bool readRadioRequest(JsonVariantConst v, RadioRequest &out, ParseError &err);
 bool readWifiSet(JsonVariantConst v, std::string &ssid, std::string &pass, ParseError &err);
 /** Scene[] (at most MAX_SCENES). */
 bool readScenes(JsonVariantConst v, std::vector<Scene> &out, ParseError &err);
@@ -72,6 +83,9 @@ constexpr size_t MAX_TZ_LEN = 63;
 constexpr size_t MAX_HOST_LEN = 63;
 constexpr size_t MAX_SSID_LEN = 32;
 constexpr size_t MAX_PASS_LEN = 64;
+constexpr int MAX_AWAKE_MIN = 120;
+constexpr int MAX_SYNC_H = 168;
+constexpr int MAX_BLE_INTERVAL_S = 10;
 constexpr size_t MAX_BODY_BYTES = 32 * 1024;
 
 } // namespace aq

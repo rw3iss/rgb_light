@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { SwUpdate } from '@angular/service-worker';
 import { ConnectionService } from './core/connection.service';
 import { DeviceStore } from './core/device-store.service';
+import { ViewSync } from './core/view-sync.service';
 import { ConfirmHost } from './ui/confirm-dialog';
 
 @Component({
@@ -72,6 +73,7 @@ export class App {
 
 	constructor() {
 		this.conn.start();
+		inject(ViewSync); // view messages to the server (keeps open tank pages awake)
 		const sw = inject(SwUpdate);
 		if (sw.isEnabled) sw.versionUpdates.subscribe((e) => e.type === 'VERSION_READY' && this.updateReady.set(true));
 		effect(() => {

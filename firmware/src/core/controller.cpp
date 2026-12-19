@@ -74,6 +74,7 @@ bool Controller::loadConfig(const char *json, size_t len) {
 	if (!readConfig(doc.as<JsonVariantConst>(), c, err)) return false;
 	cfg = c;
 	time.tz = cfg.tz;
+	radio.setConfig(cfg.radio, 0);
 	tickPending_ = true;
 	return true;
 }
@@ -185,6 +186,7 @@ void Controller::applyPatch(const StatePatch &p, uint64_t nowMs, ChangeSource sr
 	engine.patch(rest, (double)nowMs);
 	if (engine.state.mode != Mode::Static) sceneIndex = -1;
 	lastChange = src;
+	bumpChange();
 	markStateChanged(nowMs);
 	tickPending_ = true;
 }
@@ -208,7 +210,7 @@ std::string Controller::timeJson() const {
 }
 
 // ---------------------------------------------------------------- API
-ApiResponse Controller::putConfig(JsonVariantConst body) {
+ApiResponse Controller::putConfig(JsonVariantConst body, uint64_t nowMs) {
 	DeviceConfig c = cfg;
 	ParseError err;
 	if (!readConfig(body, c, err)) return error(400, err.message);
@@ -218,6 +220,8 @@ ApiResponse Controller::putConfig(JsonVariantConst body) {
 	cfg = c;
 	time.tz = cfg.tz;
 	if (tzChanged) platform_.applyTimezone(cfg.tz);
+	radio.setConfig(cfg.radio, nowMs);
+	bumpChange();
 	configDirty = true;
 	tickPending_ = true;
 	pushEvent("config", "updated");
@@ -231,6 +235,7 @@ ApiResponse Controller::putScenes(JsonVariantConst body, uint64_t nowMs) {
 	scenes = s;
 	scenesDirty = true;
 	lastChange = ChangeSource::App;
+	bumpChange();
 	if (sceneIndex >= (int)scenes.size()) sceneIndex = -1;
 	else if (sceneIndex >= 0 && engine.state.mode == Mode::Static) selectScene(sceneIndex, nowMs); // show the edit
 	markStateChanged(nowMs);
@@ -277,13 +282,15 @@ ApiResponse Controller::handle(const std::string &method, const std::string &pat
 	    {"/api/config", true, false, true, true},     {"/api/schedule", true, false, true, true},
 	    {"/api/time", true, true, false, true},       {"/api/wifi", false, true, false, true},
 	    {"/api/identify", false, true, false, false}, {"/api/reboot", false, true, false, false},
-	    {"/api/scenes", true, false, true, true},
+	    {"/api/scenes", true, false, true, true},     {"/api/radio", true, true, false, true},
 	};
 	const Route *route = nullptr;
 	for (const Route &r : routes)
 		if (path == r.path) route = &r;
 	if (!route) return error(404, "not found");
 	if (!((get && route->get) || (post && route->post) || (put && route->put))) return error(405, "method not allowed");
+	// interactive request: keeps Wi-Fi awake (health checks and state polls do not)
+	if (!(get && (path == "/api/info" || path == "/api/state"))) radio.activity(nowMs);
 
 	if (get) {
 		if (path == "/api/info") return {200, infoJson()};
@@ -291,6 +298,7 @@ ApiResponse Controller::handle(const std::string &method, const std::string &pat
 		if (path == "/api/config") return {200, configJson()};
 		if (path == "/api/schedule") return {200, scheduleJson()};
 		if (path == "/api/scenes") return {200, scenesJson()};
+		if (path == "/api/radio") return {200, radioJson()};
 		return {200, timeJson()};
 	}
 
@@ -311,10 +319,16 @@ ApiResponse Controller::handle(const std::string &method, const std::string &pat
 	if (de) return error(400, std::string("invalid JSON: ") + de.c_str());
 	JsonVariantConst v = doc.as<JsonVariantConst>();
 
-	if (path == "/api/config") return putConfig(v);
+	if (path == "/api/config") return putConfig(v, nowMs);
 	if (path == "/api/schedule") return putSchedule(doc, nowMs);
 	if (path == "/api/scenes") return putScenes(v, nowMs);
 	ParseError err;
+	if (path == "/api/radio") {
+		RadioRequest req;
+		if (!readRadioRequest(v, req, err)) return error(400, err.message);
+		radioRequest(req, nowMs);
+		return {200, radioJson()};
+	}
 	if (path == "/api/state") {
 		StatePatch p;
 		if (!readStatePatch(v, p, err)) return error(400, err.message);
@@ -338,7 +352,8 @@ ApiResponse Controller::handle(const std::string &method, const std::string &pat
 	return ok();
 }
 
-std::string Controller::handleClientMsg(const char *json, size_t len, uint64_t nowMs, int *subscribeHz) {
+std::string Controller::handleClientMsg(const char *json, size_t len, uint64_t nowMs, int *subscribeHz,
+                                        bool *subscribeAwake) {
 	JsonDocument ack;
 	ack["type"] = "ack";
 	auto finish = [&](bool okFlag, const std::string &err) {
@@ -362,6 +377,7 @@ std::string Controller::handleClientMsg(const char *json, size_t len, uint64_t n
 	ParseError err;
 
 	if (type == "hello") return finish(true, "");
+	if (type != "subscribe") radio.activity(nowMs); // interactive command: keeps Wi-Fi awake
 	if (type == "state") {
 		StatePatch p;
 		if (!readStatePatch(data, p, err)) return finish(false, err.message);
@@ -385,9 +401,18 @@ std::string Controller::handleClientMsg(const char *json, size_t len, uint64_t n
 	}
 	if (type == "subscribe") {
 		JsonVariantConst hz = doc["hz"];
-		if (!hz.is<double>() || hz.is<bool>()) return finish(false, "hz: expected a number 1..20");
-		const int v = (int)std::lround(std::min(20.0, std::max(1.0, hz.as<double>())));
+		if (!hz.is<double>() || hz.is<bool>()) return finish(false, "hz: expected a number 0..20");
+		JsonVariantConst awake = doc["awake"];
+		if (!awake.isNull() && !awake.is<bool>()) return finish(false, "awake: expected a boolean");
+		const int v = (int)std::lround(std::min(20.0, std::max(0.0, hz.as<double>())));
 		if (subscribeHz) *subscribeHz = v;
+		if (subscribeAwake) *subscribeAwake = awake.is<bool>() && awake.as<bool>();
+		return finish(true, "");
+	}
+	if (type == "radio") {
+		RadioRequest req;
+		if (!readRadioRequest(doc.as<JsonVariantConst>(), req, err)) return finish(false, err.message);
+		radioRequest(req, nowMs);
 		return finish(true, "");
 	}
 	if (type == "wifi") {
@@ -494,7 +519,20 @@ void Controller::panel(PanelAction action, uint64_t nowMs) {
 		identifyRunning_ = true;
 		identifyStartMs_ = nowMs;
 		break;
-	case PanelAction::WifiReset: platform_.forgetWifi(); break;
+	case PanelAction::WifiReset:
+		platform_.forgetWifi();
+		radio.hotspot(nowMs, 0, WakeReason::Panel); // setup AP
+		break;
+	case PanelAction::RadioWake:
+		radio.wake(nowMs, 0, WakeReason::Panel, true);
+		radio.refresh(nowMs);
+		pushEvent("radio", "wake:panel");
+		break;
+	case PanelAction::HotspotOpen:
+		radio.hotspot(nowMs, 0, WakeReason::Panel);
+		radio.refresh(nowMs);
+		pushEvent("radio", "hotspot");
+		break;
 	case PanelAction::None: return;
 	}
 	if (p.hasPower || p.hasMode || p.hasMaster || p.hasEffectsEnabled || p.hasEffectsLevel || p.hasScene)
@@ -566,6 +604,45 @@ void Controller::buildInfo(JsonObject o) const {
 	for (const ModuleInfo &m : modules) writeModule(mods.add<JsonObject>(), m);
 	o["ble"] = net.ble;
 	o["uptimeS"] = uptimeS;
+	writeRadioStatus(o["radio"].to<JsonObject>(), radioStatus());
+}
+
+RadioStatus Controller::radioStatus() const {
+	const RadioOutput &out = radio.output();
+	RadioStatus s;
+	s.mode = cfg.radio.mode;
+	s.network = cfg.radio.network;
+	s.wifi = net.wifi;
+	s.ble = out.ble;
+	s.bleClients = net.bleClients;
+	s.sleepInS = out.sleepInS;
+	s.wake = out.wake;
+	s.apClients = (net.wifi == WifiState::Hotspot || net.wifi == WifiState::Host) ? net.apClients : 0;
+	return s;
+}
+
+std::string Controller::radioJson() const {
+	JsonDocument doc;
+	writeRadioStatus(doc.to<JsonObject>(), radioStatus());
+	return toJson(doc);
+}
+
+void Controller::radioRequest(const RadioRequest &req, uint64_t nowMs, WakeReason reason) {
+	switch (req.op) {
+	case RadioOp::Wake:
+		radio.wake(nowMs, req.min, reason);
+		pushEvent("radio", std::string("wake:") + toString(reason));
+		break;
+	case RadioOp::Hotspot:
+		radio.hotspot(nowMs, req.min, reason);
+		pushEvent("radio", "hotspot");
+		break;
+	case RadioOp::Sleep:
+		radio.sleep(nowMs);
+		pushEvent("radio", "sleep");
+		break;
+	}
+	radio.refresh(nowMs);
 }
 
 std::string Controller::stateJson() const {
@@ -580,7 +657,7 @@ std::string Controller::infoJson() const {
 	return toJson(doc);
 }
 
-std::string Controller::compactStateJson() const {
+std::string Controller::compactStateJson(bool includeTod) const {
 	const EngineState &st = engine.state;
 	const double tod = engine.activeTod(time.valid ? time.tod : FALLBACK_TOD);
 	for (double scale : {1000.0, 100.0}) {
@@ -589,7 +666,7 @@ std::string Controller::compactStateJson() const {
 		doc["m"] = toString(st.mode);
 		doc["b"] = std::round(st.master * 100) / 100;
 		doc["e"] = st.effectsEnabled ? 1 : 0;
-		doc["tod"] = (int32_t)tod;
+		if (includeTod) doc["tod"] = (int32_t)tod;
 		JsonArray c = doc["c"].to<JsonArray>();
 		for (const StripConfig &s : cfg.strips) {
 			const Color &col = engine.rendered[s.id];

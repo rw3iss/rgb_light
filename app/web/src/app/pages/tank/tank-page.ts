@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { DeviceStore } from '../../core/device-store.service';
 import { PersistenceService } from '../../core/persistence.service';
 import { ClockService } from '../../core/clock.service';
 import { SettingsService } from '../../core/settings.service';
 import type { DeviceView, ScheduleDraft, UserProgram } from '../../core/models';
-import { DAY, type Color, type DeviceConfig, type Schedule, clamp01, previewAt, scaleColor } from '../../core/shared';
+import { DAY, type Color, type DeviceConfig, type RadioConfig, type Schedule, clamp01, previewAt, scaleColor } from '../../core/shared';
 import { MODE_LABEL, deviceTodNow, fmtTod, seedOf, tankStrips } from '../../core/view-utils';
 import { TankView, type TankStrip } from '../../scene';
 import { TimelineEditor } from '../../editor/timeline-editor';
@@ -17,6 +17,8 @@ import { LiveControls } from './live-controls';
 import { ClockPanel } from './clock-panel';
 import { HardwareConfig } from './hardware-config';
 import { PanelTab } from './panel-tab';
+import { RadioSettings } from './radio-settings';
+import { RadioStatusBar } from '../../ui/radio-status';
 import { diffSchedules } from './diff';
 import { applyOrder, byPosition } from '../../core/strip-order';
 
@@ -29,7 +31,7 @@ const SPEEDS = [1, 60, 600, 3600];
  */
 @Component({
 	selector: 'al-tank-page',
-	imports: [TankView, TimelineEditor, LiveControls, ClockPanel, HardwareConfig, PanelTab, RouterLink],
+	imports: [TankView, TimelineEditor, LiveControls, ClockPanel, HardwareConfig, PanelTab, RadioSettings, RadioStatusBar, RouterLink],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	templateUrl: './tank-page.html',
 	styleUrl: './tank-page.scss',
@@ -104,6 +106,8 @@ export class TankPage {
 	/** Shown after publish when the tank is not in Schedule mode. */
 	protected readonly publishedNote = signal<string | null>(null);
 	protected readonly savingConfig = signal(false);
+	protected readonly savingRadio = signal(false);
+	private readonly radioSettings = viewChild(RadioSettings);
 
 	/** A live control changed the tank: leave the local preview so the 3D view shows the real result. */
 	onLiveChange(): void {
@@ -356,6 +360,29 @@ export class TankPage {
 		} finally {
 			this.savingConfig.set(false);
 		}
+	}
+
+	/** Save the radio policy on its own: the saved config + new radio (a pending hardware edit keeps it too). */
+	async saveRadio(radio: RadioConfig): Promise<void> {
+		const id = this.id();
+		const cfg = this.config();
+		if (!id || !cfg) return;
+		this.savingRadio.set(true);
+		try {
+			await this.store.putConfig(id, { ...cfg, radio });
+			const d = this.configDraft();
+			if (d) this.configDraft.set({ ...d, radio });
+			this.radioSettings()?.savedOk();
+		} catch {
+			/* toast */
+		} finally {
+			this.savingRadio.set(false);
+		}
+	}
+
+	/** A sleeping tank woke up: load what failed while it was asleep. */
+	onWoke(): void {
+		if (!this.isProgram() && (this.loadError() || !this.device()?.config)) void this.load(this.id(), undefined);
 	}
 
 	// ---- preview

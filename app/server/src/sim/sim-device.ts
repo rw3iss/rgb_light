@@ -6,6 +6,9 @@
  * - clock = this PC's clock (+ offset set via POST /api/time); tod from the config's POSIX TZ
  * - fake LM75 driver-board temperatures that follow output power
  * - config / schedule / runtime state persist to <dataDir>/<id>.json
+ * - radio policy (PROTOCOL.md "Radio"): in modes 'ble' / 'off' "Wi-Fi" sleeps after the awake window:
+ *   the HTTP server then drops every new connection, like an unreachable tank. BLE is emulated in-process
+ *   (bleAdvertising / bleCommand / compactState) for the simulator BLE bridge (src/ble/sim.ts).
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -16,6 +19,7 @@ import {
 	Engine,
 	MAX_MODULES,
 	PROTOCOL_VERSION,
+	RADIO_DEFAULTS,
 	type ClientMsg,
 	type Color,
 	type DeviceConfig,
@@ -24,6 +28,11 @@ import {
 	type EngineState,
 	type ModuleInfo,
 	type OutputResult,
+	type RadioConfig,
+	type RadioMode,
+	type RadioRequest,
+	type RadioStatus,
+	type WakeReason,
 	type Scene,
 	type Schedule,
 	type ServerMsg,
@@ -31,6 +40,7 @@ import {
 	type TimeInfo,
 	type TimeSet,
 } from '@aqualight/shared';
+import { BLE_NAME_PREFIX, type CompactState } from '../ble/gatt';
 import { logger } from '../log';
 import { readJson, writeJsonAtomic } from '../util/fs';
 import { defaultScenes, type SimProfile } from './profiles';
@@ -38,9 +48,11 @@ import { localPosixTz, localTod } from './tz';
 import {
 	ValidationError,
 	validateConfig,
+	validateRadioRequest,
 	validateScenes,
 	validateSchedule,
 	validateStatePatch,
+	validateSubscribe,
 	validateTimeSet,
 	validateWifi,
 } from './validate';
@@ -75,7 +87,14 @@ export interface SimDeviceOptions {
 	host?: string;
 	/** Folder for <id>.json state files. */
 	dataDir: string;
+	/** Force this radio mode at start (default: the saved config, else 'wifi' so the demo stays live). */
+	radioMode?: RadioMode;
+	/** Awake window length in ms, overriding radio.awakeMin minutes (tests, demos). */
+	awakeMs?: number;
 }
+
+/** Radio config for sims without one saved: like RADIO_DEFAULTS but Wi-Fi always on. */
+export const SIM_RADIO_DEFAULTS: RadioConfig = { ...RADIO_DEFAULTS, mode: 'wifi' };
 
 class HttpError extends Error {
 	constructor(
@@ -113,6 +132,15 @@ export class SimDevice {
 	private frameTimer: NodeJS.Timeout | null = null;
 	private saveTimer: NodeJS.Timeout | null = null;
 	private actualPort = 0;
+	// radio
+	private wifiUp = true;
+	private hotspot = false;
+	private wakeReason: WakeReason = 'boot';
+	private sleepAt = 0;
+	private sleepTimer: NodeJS.Timeout | null = null;
+	private panelBleUntil = 0;
+	private awakeHolders = new Set<WebSocket>();
+	private quiet = new Set<WebSocket>();
 
 	constructor(private opts: SimDeviceOptions) {
 		const n = opts.index + 1;
@@ -121,6 +149,16 @@ export class SimDevice {
 		this.id = `al-${this.mac.replaceAll(':', '')}`;
 		this.host = `aqualight-${tail}`;
 		this.log = logger(`sim ${this.id}`);
+	}
+
+	/** BLE name: AquaLight- + the last 3 MAC bytes. */
+	get bleName(): string {
+		return BLE_NAME_PREFIX + this.mac.replaceAll(':', '').slice(-6).toUpperCase();
+	}
+
+	/** Wi-Fi up (HTTP / WS reachable). */
+	get awake(): boolean {
+		return this.wifiUp;
 	}
 
 	get port(): number {
@@ -148,9 +186,13 @@ export class SimDevice {
 		this.startFrames();
 		this.runFrame(); // outputs are valid before the first request
 		const server = createServer((req, res) => void this.handle(req, res));
+		// Wi-Fi asleep: the tank is not on the network, so drop every connection at once
+		server.on('connection', (socket) => {
+			if (!this.wifiUp) socket.destroy();
+		});
 		server.on('upgrade', (req, socket, head) => {
 			const path = (req.url ?? '').split('?')[0];
-			if (path !== '/ws' || this.rebooting) {
+			if (path !== '/ws' || this.rebooting || !this.wifiUp) {
 				socket.destroy();
 				return;
 			}
@@ -162,9 +204,12 @@ export class SimDevice {
 		});
 		this.server = server;
 		this.actualPort = (server.address() as AddressInfo).port;
+		this.startRadio();
 	}
 
 	async stop(): Promise<void> {
+		if (this.sleepTimer) clearTimeout(this.sleepTimer);
+		this.sleepTimer = null;
 		if (this.tickTimer) clearTimeout(this.tickTimer);
 		if (this.frameTimer) clearInterval(this.frameTimer);
 		this.tickTimer = this.frameTimer = null;
@@ -195,11 +240,12 @@ export class SimDevice {
 		let scenes: Scene[];
 		try {
 			config = saved ? validateConfig(saved.config) : this.opts.profile.config(localPosixTz());
+			config = { ...config, radio: { ...(config.radio ?? SIM_RADIO_DEFAULTS), ...(this.opts.radioMode ? { mode: this.opts.radioMode } : {}) } };
 			schedule = saved ? validateSchedule(saved.schedule) : this.opts.profile.schedule();
 			scenes = saved?.scenes ? validateScenes(saved.scenes) : defaultScenes(config);
 		} catch (err) {
 			this.log.warn(`saved state invalid (${(err as Error).message}); using defaults`);
-			config = this.opts.profile.config(localPosixTz());
+			config = { ...this.opts.profile.config(localPosixTz()), radio: { ...SIM_RADIO_DEFAULTS, ...(this.opts.radioMode ? { mode: this.opts.radioMode } : {}) } };
 			schedule = this.opts.profile.schedule();
 			scenes = defaultScenes(config);
 			saved = undefined;
@@ -343,8 +389,9 @@ export class SimDevice {
 			host: this.host,
 			channels: modules.filter((m) => m.present).length * CHANNELS_PER_MODULE,
 			modules,
-			ble: false,
+			ble: this.bleAdvertising(),
 			uptimeS: Math.floor((Date.now() - this.bootMs) / 1000),
+			radio: this.radioStatus(),
 		};
 	}
 
@@ -395,6 +442,7 @@ export class SimDevice {
 		this.lastChange = by;
 		eng.tick(this.todNow(), performance.now());
 		this.scheduleSave();
+		this.changed();
 		return this.state();
 	}
 
@@ -452,16 +500,23 @@ export class SimDevice {
 		this.lastChange = 'app';
 		this.engine.tick(this.todNow(), performance.now());
 		this.scheduleSave();
+		this.changed();
 		this.event('schedule', `schedule "${s.name}" applied`);
 	}
 
 	setConfig(c: DeviceConfig): void {
 		const hzChanged = c.frameHz !== this.engine.cfg.frameHz;
-		this.engine.setConfig(c);
+		const prevMode = this.radioCfg.mode;
+		this.engine.setConfig({ ...c, radio: c.radio ?? this.radioCfg });
 		if (hzChanged) this.startFrames();
 		this.engine.tick(this.todNow(), performance.now());
 		this.scheduleSave();
+		this.changed();
 		this.event('config', 'config saved');
+		if (this.radioCfg.mode !== prevMode) {
+			if (this.radioCfg.mode === 'wifi') this.wakeWifi('always', 0);
+			else this.arm(this.windowMs());
+		}
 	}
 
 	identify(): void {
@@ -477,8 +532,163 @@ export class SimDevice {
 			this.engine = new Engine(st.config, st.schedule, { ...st.state, preview: null });
 			this.bootMs = Date.now() + REBOOT_MS;
 			this.identifyStart = -Infinity;
+			this.awakeHolders.clear();
+			this.startRadio();
 			this.log.info('rebooting (simulated)');
 		}, 100);
+	}
+
+	// ------------------------------------------------------------ radio
+	get radioCfg(): RadioConfig {
+		return this.engine.cfg.radio ?? SIM_RADIO_DEFAULTS;
+	}
+
+	private windowMs(min?: number): number {
+		return this.opts.awakeMs ?? (min ?? this.radioCfg.awakeMin) * 60_000;
+	}
+
+	/** Boot: mode 'wifi' = always up; otherwise up for the boot window. */
+	private startRadio(): void {
+		this.panelBleUntil = 0;
+		this.hotspot = false;
+		if (this.radioCfg.mode === 'wifi') this.wakeWifi('always', 0);
+		else this.wakeWifi('boot', this.windowMs());
+	}
+
+	/** (Re)start the sleep countdown. No-op in mode 'wifi' or while an awake:true client holds Wi-Fi. */
+	private arm(ms: number): void {
+		if (this.sleepTimer) clearTimeout(this.sleepTimer);
+		this.sleepTimer = null;
+		this.sleepAt = 0;
+		if (!this.wifiUp || this.radioCfg.mode === 'wifi' || this.awakeHolders.size) return;
+		this.sleepAt = Date.now() + ms;
+		this.sleepTimer = setTimeout(() => {
+			this.sleepTimer = null;
+			if (!this.awakeHolders.size && this.radioCfg.mode !== 'wifi') this.sleepWifi();
+		}, ms);
+	}
+
+	/** An interactive request: restarts the awake window. */
+	private touch(): void {
+		if (this.wifiUp && this.radioCfg.mode !== 'wifi' && !this.awakeHolders.size) this.arm(this.windowMs());
+	}
+
+	private wakeWifi(reason: WakeReason, ms: number, hotspot = false): void {
+		const was = this.wifiUp;
+		this.wifiUp = true;
+		this.hotspot = hotspot || (this.hotspot && was);
+		this.wakeReason = this.radioCfg.mode === 'wifi' && !hotspot ? 'always' : reason;
+		this.arm(ms);
+		if (!was) this.log.info(`Wi-Fi awake (${reason})`);
+		this.event('radio', hotspot ? 'hotspot' : `wake:${reason}`);
+	}
+
+	private sleepWifi(): void {
+		if (this.sleepTimer) clearTimeout(this.sleepTimer);
+		this.sleepTimer = null;
+		this.sleepAt = 0;
+		this.hotspot = false;
+		if (this.radioCfg.mode === 'wifi') {
+			this.wakeReason = 'always';
+			return;
+		}
+		if (!this.wifiUp) return;
+		this.event('radio', 'sleep');
+		this.wifiUp = false;
+		this.wakeReason = 'none';
+		this.awakeHolders.clear();
+		for (const ws of this.wss.clients) ws.terminate();
+		this.server?.closeAllConnections();
+		this.log.info('Wi-Fi asleep');
+	}
+
+	/** POST /api/radio, WS / BLE {"type":"radio"}. */
+	radioRequest(r: RadioRequest): RadioStatus {
+		if (r.op === 'wake') this.wakeWifi('app', this.windowMs(r.min));
+		else if (r.op === 'hotspot') this.wakeWifi('app', this.windowMs(r.min), true);
+		else setImmediate(() => this.sleepWifi()); // after the reply is out
+		return this.radioStatus();
+	}
+
+	/** Panel POWER + MODE held 3 s: Wi-Fi + BLE for awakeMin. */
+	panelWake(): void {
+		this.panelBleUntil = Date.now() + this.windowMs();
+		this.wakeWifi('panel', this.windowMs());
+		this.event('button', 'power+mode long');
+	}
+
+	radioStatus(): RadioStatus {
+		const c = this.radioCfg;
+		return {
+			mode: c.mode,
+			network: c.network,
+			wifi: !this.wifiUp ? 'off' : this.hotspot ? 'hotspot' : 'station',
+			ble: this.bleAdvertising(),
+			bleClients: 0,
+			sleepInS: this.sleepAt ? Math.max(0, Math.ceil((this.sleepAt - Date.now()) / 1000)) : -1,
+			wake: this.wakeReason,
+			apClients: 0,
+		};
+	}
+
+	/** BLE advertising now (mode 'ble', or during a panel wake). */
+	bleAdvertising(): boolean {
+		return this.radioCfg.mode === 'ble' || Date.now() < this.panelBleUntil;
+	}
+
+	/** State change by the app / panel / a schedule or config save: push one state to hz 0 clients. */
+	private changed(): void {
+		if (!this.quiet.size) return;
+		const data = JSON.stringify({ type: 'state', data: this.state() } satisfies ServerMsg);
+		for (const ws of this.quiet) if (ws.readyState === WebSocket.OPEN) ws.send(data);
+	}
+
+	/** The compact BLE `state` characteristic. */
+	compactState(): CompactState {
+		const st = this.engine.state;
+		const r3 = (x: number) => Math.round(x * 1000) / 1000;
+		return {
+			p: st.power ? 1 : 0,
+			m: st.mode,
+			b: Math.round(st.master * 100) / 100,
+			e: st.effectsEnabled ? 1 : 0,
+			tod: Math.floor(st.preview ? st.preview.simTod : this.todNow()),
+			c: this.engine.cfg.strips.map((s) => {
+				const c = this.engine.rendered[s.id];
+				return [r3(c.r), r3(c.g), r3(c.b), r3(c.w), r3(c.ww ?? 0)];
+			}),
+		};
+	}
+
+	/** One JSON ClientMsg written to the BLE `cmd` characteristic. Throws on errors. */
+	bleCommand(raw: unknown): void {
+		if (!this.bleAdvertising()) throw new Error('not connectable (BLE off)');
+		this.command(raw as ClientMsg);
+	}
+
+	/** Shared WS / BLE command handling (except subscribe). Returns the op name. Interactive ops restart the awake window. */
+	private command(msg: ClientMsg): string {
+		const op = typeof msg?.type === 'string' ? msg.type : 'unknown';
+		if (op !== 'hello' && op !== 'subscribe') this.touch();
+		switch (msg.type) {
+			case 'hello':
+				break;
+			case 'state':
+				this.patchState(validateStatePatch(msg.data));
+				break;
+			case 'time':
+				this.setTime(validateTimeSet(msg.data));
+				break;
+			case 'identify':
+				this.identify();
+				break;
+			case 'radio':
+				this.radioRequest(validateRadioRequest(msg));
+				break;
+			default:
+				throw new ValidationError(`unknown op: ${op}`);
+		}
+		return op;
 	}
 
 	// ------------------------------------------------------------ WebSocket
@@ -496,39 +706,37 @@ export class SimDevice {
 		let timer: NodeJS.Timeout | null = null;
 		const setRate = (hz: number) => {
 			if (timer) clearInterval(timer);
-			timer = setInterval(() => send({ type: 'state', data: this.state() }), 1000 / hz);
+			timer = null;
+			if (hz > 0) {
+				this.quiet.delete(ws);
+				timer = setInterval(() => send({ type: 'state', data: this.state() }), 1000 / hz);
+			} else this.quiet.add(ws);
+		};
+		const release = () => {
+			if (this.awakeHolders.delete(ws) && !this.awakeHolders.size) this.arm(this.windowMs());
 		};
 		send({ type: 'info', data: this.info() });
 		send({ type: 'state', data: this.state() });
 		setRate(5);
-		ws.on('close', () => timer && clearInterval(timer));
+		ws.on('close', () => {
+			if (timer) clearInterval(timer);
+			this.quiet.delete(ws);
+			release();
+		});
 		ws.on('error', () => undefined);
 		ws.on('message', (raw) => {
 			let op = 'unknown';
 			try {
 				const msg = JSON.parse(raw.toString()) as ClientMsg;
 				op = typeof msg?.type === 'string' ? msg.type : 'unknown';
-				switch (msg.type) {
-					case 'hello':
-						break;
-					case 'state':
-						this.patchState(validateStatePatch(msg.data));
-						break;
-					case 'time':
-						this.setTime(validateTimeSet(msg.data));
-						break;
-					case 'identify':
-						this.identify();
-						break;
-					case 'subscribe': {
-						const hz = Math.round(Number(msg.hz));
-						if (!(hz >= 1 && hz <= 20)) throw new ValidationError('hz: must be 1..20');
-						setRate(hz);
-						break;
-					}
-					default:
-						throw new ValidationError(`unknown op: ${op}`);
-				}
+				if (msg.type === 'subscribe') {
+					const sub = validateSubscribe(msg);
+					setRate(sub.hz);
+					if (sub.awake) {
+						this.awakeHolders.add(ws);
+						this.arm(0); // held: no sleep pending
+					} else release();
+				} else this.command(msg);
 				send({ type: 'ack', op, ok: true });
 				if (op === 'state' || op === 'time') send({ type: 'state', data: this.state() });
 			} catch (err) {
@@ -555,6 +763,7 @@ export class SimDevice {
 			}
 			const path = (req.url ?? '/').split('?')[0];
 			const route = `${req.method} ${path}`;
+			if (route !== 'GET /api/info' && route !== 'GET /api/state') this.touch();
 			switch (route) {
 				case 'GET /':
 					return this.statusPage(res);
@@ -567,7 +776,7 @@ export class SimDevice {
 				case 'GET /api/config':
 					return json(200, this.engine.cfg);
 				case 'PUT /api/config':
-					this.setConfig(validateConfig(await readBody(req)));
+					this.setConfig(validateConfig(await readBody(req), this.radioCfg));
 					return json(200, this.engine.cfg);
 				case 'GET /api/schedule':
 					return json(200, this.engine.schedule);
@@ -593,6 +802,10 @@ export class SimDevice {
 				case 'POST /api/wifi':
 					validateWifi(await readBody(req));
 					return json(200, { ok: true });
+				case 'GET /api/radio':
+					return json(200, this.radioStatus());
+				case 'POST /api/radio':
+					return json(200, this.radioRequest(validateRadioRequest(await readBody(req))));
 				case 'POST /api/identify':
 					this.identify();
 					return json(200, { ok: true });
@@ -600,7 +813,7 @@ export class SimDevice {
 					this.reboot();
 					return json(200, { ok: true });
 			}
-			const known = ['/', '/api/info', '/api/state', '/api/config', '/api/schedule', '/api/scenes', '/api/sim/button', '/api/time', '/api/wifi', '/api/identify', '/api/reboot'];
+			const known = ['/', '/api/info', '/api/state', '/api/config', '/api/schedule', '/api/scenes', '/api/sim/button', '/api/time', '/api/wifi', '/api/radio', '/api/identify', '/api/reboot'];
 			throw new HttpError(known.includes(path) ? 405 : 404, known.includes(path) ? 'method not allowed' : 'not found');
 		} catch (err) {
 			if (err instanceof HttpError) json(err.status, { error: err.message });

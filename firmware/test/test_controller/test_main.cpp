@@ -6,6 +6,7 @@
 #include <unity.h>
 
 #include <cmath>
+#include <cstring>
 #include <string>
 
 using namespace aq;
@@ -271,8 +272,19 @@ static void test_msg_subscribe() {
 	Json a = ack(c, "{\"type\":\"subscribe\",\"hz\":50}", 0, &hz);
 	TEST_ASSERT_TRUE(a["ok"].as<bool>());
 	TEST_ASSERT_EQUAL_INT(20, hz);
+	bool awake = true;
 	ack(c, "{\"type\":\"subscribe\",\"hz\":0}", 0, &hz);
-	TEST_ASSERT_EQUAL_INT(1, hz);
+	TEST_ASSERT_EQUAL_INT(0, hz); // 0 = pushes only after a change
+	std::string m = "{\"type\":\"subscribe\",\"hz\":4,\"awake\":true}";
+	c.handleClientMsg(m.data(), m.size(), 0, &hz, &awake);
+	TEST_ASSERT_EQUAL_INT(4, hz);
+	TEST_ASSERT_TRUE(awake);
+	m = "{\"type\":\"subscribe\",\"hz\":0}";
+	c.handleClientMsg(m.data(), m.size(), 0, &hz, &awake);
+	TEST_ASSERT_FALSE(awake); // absent = false
+	m = "{\"type\":\"subscribe\",\"hz\":1,\"awake\":\"yes\"}";
+	Json badAwake = Json(c.handleClientMsg(m.data(), m.size(), 0, &hz, &awake));
+	TEST_ASSERT_FALSE(badAwake["ok"].as<bool>());
 	ack(c, "{\"type\":\"subscribe\",\"hz\":10}", 0, &hz);
 	TEST_ASSERT_EQUAL_INT(10, hz);
 	hz = 7;
@@ -722,6 +734,172 @@ static void test_load_and_persist() {
 	TEST_ASSERT_EQUAL_STRING("Tiny", c.schedule.name.c_str());
 }
 
+
+// ---------------------------------------------------------------- radio
+static RadioInputs offline() {
+	RadioInputs in;
+	in.timeValid = true;
+	in.hasCredentials = true;
+	return in;
+}
+
+static void test_radio_route_and_info() {
+	FakePlatform p;
+	Controller c(p);
+	c.radio.begin(c.cfg.radio, 0);
+	c.radio.update(0, offline());
+	Json info(call(c, "GET", "/api/info").body);
+	TEST_ASSERT_EQUAL_STRING("ble", info["radio"]["mode"].as<const char *>());
+	TEST_ASSERT_EQUAL_STRING("home", info["radio"]["network"].as<const char *>());
+	TEST_ASSERT_EQUAL_STRING("off", info["radio"]["wifi"].as<const char *>());
+	TEST_ASSERT_EQUAL_STRING("boot", info["radio"]["wake"].as<const char *>());
+	TEST_ASSERT_TRUE(info["radio"]["ble"].as<bool>());
+	TEST_ASSERT_EQUAL_INT(600, info["radio"]["sleepInS"].as<int>());
+	TEST_ASSERT_EQUAL_INT(0, info["radio"]["apClients"].as<int>());
+
+	ApiResponse g = call(c, "GET", "/api/radio");
+	TEST_ASSERT_EQUAL_INT(200, g.status);
+	TEST_ASSERT_EQUAL_STRING("boot", Json(g.body)["wake"].as<const char *>());
+
+	// wake for 30 min: replies with the new status, pushes a radio event
+	c.events.clear();
+	ApiResponse w = call(c, "POST", "/api/radio", "{\"op\":\"wake\",\"min\":30}", 60000);
+	TEST_ASSERT_EQUAL_INT(200, w.status);
+	Json wj(w.body);
+	TEST_ASSERT_EQUAL_STRING("app", wj["wake"].as<const char *>());
+	TEST_ASSERT_EQUAL_INT(1800, wj["sleepInS"].as<int>());
+	TEST_ASSERT_EQUAL_STRING("radio", c.events.back().event.c_str());
+	TEST_ASSERT_EQUAL_STRING("wake:app", c.events.back().detail.c_str());
+
+	// sleep: back to idle at once
+	Json sj(call(c, "POST", "/api/radio", "{\"op\":\"sleep\"}", 61000).body);
+	TEST_ASSERT_EQUAL_STRING("none", sj["wake"].as<const char *>());
+	TEST_ASSERT_EQUAL_INT(-1, sj["sleepInS"].as<int>());
+	TEST_ASSERT_EQUAL_STRING("sleep", c.events.back().detail.c_str());
+
+	// hotspot
+	call(c, "POST", "/api/radio", "{\"op\":\"hotspot\",\"min\":5}", 62000);
+	TEST_ASSERT_EQUAL_INT((int)WifiTarget::StationAndHotspot, (int)c.radio.output().wifi);
+	TEST_ASSERT_EQUAL_STRING("hotspot", c.events.back().detail.c_str());
+
+	ApiResponse bad = call(c, "POST", "/api/radio", "{\"op\":\"nap\"}");
+	TEST_ASSERT_EQUAL_INT(400, bad.status);
+	TEST_ASSERT_NOT_NULL(std::strstr(bad.body.c_str(), "op"));
+	TEST_ASSERT_EQUAL_INT(405, call(c, "PUT", "/api/radio", "{}").status);
+}
+
+static void test_radio_client_msg() {
+	FakePlatform p;
+	Controller c(p);
+	c.radio.begin(c.cfg.radio, 0);
+	c.radio.sleep(0);
+	c.radio.update(0, offline());
+	TEST_ASSERT_EQUAL_INT((int)WifiTarget::Off, (int)c.radio.output().wifi);
+	Json a = ack(c, "{\"type\":\"radio\",\"op\":\"wake\"}", 1000);
+	TEST_ASSERT_TRUE(a["ok"].as<bool>());
+	TEST_ASSERT_EQUAL_STRING("radio", a["op"].as<const char *>());
+	TEST_ASSERT_EQUAL_INT((int)WifiTarget::Station, (int)c.radio.output().wifi);
+	TEST_ASSERT_EQUAL_INT(600, c.radio.output().sleepInS);
+	Json b = ack(c, "{\"type\":\"radio\",\"op\":\"wake\",\"min\":500}", 1000);
+	TEST_ASSERT_TRUE(b["ok"].as<bool>());
+	TEST_ASSERT_EQUAL_INT(7200, c.radio.output().sleepInS); // min clamped to 120
+	Json e = ack(c, "{\"type\":\"radio\"}", 1000);
+	TEST_ASSERT_FALSE(e["ok"].as<bool>());
+}
+
+static void test_radio_activity() {
+	FakePlatform p;
+	Controller c(p);
+	c.radio.begin(c.cfg.radio, 0);
+	c.radio.update(0, offline());
+	const uint64_t t = 5 * 60000; // 5 min into the 10 min boot window
+	c.radio.update(t, offline());
+	TEST_ASSERT_EQUAL_INT(300, c.radio.output().sleepInS);
+	// health checks and state polls do not count
+	call(c, "GET", "/api/info", "", t);
+	call(c, "GET", "/api/state", "", t);
+	ack(c, "{\"type\":\"hello\"}", t);
+	ack(c, "{\"type\":\"subscribe\",\"hz\":0}", t);
+	TEST_ASSERT_EQUAL_INT(300, c.radio.refresh(t).sleepInS);
+	// any other request restarts the window
+	call(c, "GET", "/api/config", "", t);
+	TEST_ASSERT_EQUAL_INT(600, c.radio.refresh(t).sleepInS);
+	ack(c, "{\"type\":\"identify\"}", t + 60000);
+	TEST_ASSERT_EQUAL_INT(600, c.radio.refresh(t + 60000).sleepInS);
+	// asleep: activity does not wake Wi-Fi (BLE commands work without it)
+	c.radio.sleep(t + 70000);
+	c.radio.update(t + 70000, offline());
+	ack(c, "{\"type\":\"state\",\"data\":{\"master\":0.5}}", t + 71000);
+	TEST_ASSERT_EQUAL_INT((int)WifiTarget::Off, (int)c.radio.refresh(t + 71000).wifi);
+}
+
+static void test_change_seq() {
+	FakePlatform p;
+	Controller c(p);
+	uint16_t s = c.changeSeq();
+	call(c, "POST", "/api/state", "{\"master\":0.5}");
+	TEST_ASSERT_EQUAL_UINT16(s + 1, c.changeSeq());
+	c.panel(PanelAction::MasterUp, 2000);
+	TEST_ASSERT_EQUAL_UINT16(s + 2, c.changeSeq());
+	call(c, "PUT", "/api/config", "{\"name\":\"Reef\"}");
+	TEST_ASSERT_EQUAL_UINT16(s + 3, c.changeSeq());
+	call(c, "PUT", "/api/scenes", c.scenesJson());
+	TEST_ASSERT_EQUAL_UINT16(s + 4, c.changeSeq());
+	const uint16_t before = c.changeSeq();
+	call(c, "PUT", "/api/schedule", c.scheduleJson());
+	TEST_ASSERT_TRUE(c.changeSeq() != before);
+	const uint16_t after = c.changeSeq();
+	call(c, "GET", "/api/state");
+	c.panel(PanelAction::Identify, 3000);
+	c.tick(4000);
+	TEST_ASSERT_EQUAL_UINT16(after, c.changeSeq()); // reads, identify and ticks are not changes
+}
+
+static void test_panel_radio_actions() {
+	FakePlatform p;
+	Controller c(p);
+	c.cfg.radio.mode = RadioMode::Off;
+	c.radio.begin(c.cfg.radio, 0);
+	c.radio.sleep(0);
+	c.radio.update(0, offline());
+	TEST_ASSERT_FALSE(c.radio.output().ble);
+	c.events.clear();
+	c.panel(PanelAction::RadioWake, 1000);
+	TEST_ASSERT_TRUE(c.radio.output().ble);
+	TEST_ASSERT_EQUAL_INT((int)WifiTarget::Station, (int)c.radio.output().wifi);
+	TEST_ASSERT_EQUAL_STRING("panel", toString(c.radio.output().wake));
+	TEST_ASSERT_EQUAL_STRING("wake:panel", c.events.front().detail.c_str());
+	TEST_ASSERT_EQUAL_STRING("radio-wake", c.events.back().detail.c_str());
+	c.panel(PanelAction::HotspotOpen, 2000);
+	TEST_ASSERT_EQUAL_INT((int)WifiTarget::StationAndHotspot, (int)c.radio.output().wifi);
+	TEST_ASSERT_EQUAL_UINT16(0, c.changeSeq()); // radio gestures do not change the light state
+}
+
+static void test_config_radio() {
+	FakePlatform p;
+	Controller c(p);
+	ApiResponse r = call(c, "PUT", "/api/config", "{\"radio\":{\"mode\":\"wifi\",\"awakeMin\":5}}");
+	TEST_ASSERT_EQUAL_INT(200, r.status);
+	Json j(r.body);
+	TEST_ASSERT_EQUAL_STRING("wifi", j["radio"]["mode"].as<const char *>());
+	TEST_ASSERT_EQUAL_INT(5, j["radio"]["awakeMin"].as<int>());
+	TEST_ASSERT_EQUAL_INT(24, j["radio"]["syncH"].as<int>());
+	TEST_ASSERT_TRUE(c.radio.config().mode == RadioMode::Wifi);
+	TEST_ASSERT_EQUAL_INT(5, c.radio.config().awakeMin);
+	ApiResponse bad = call(c, "PUT", "/api/config", "{\"radio\":{\"network\":\"shared\"}}");
+	TEST_ASSERT_EQUAL_INT(400, bad.status);
+	TEST_ASSERT_NOT_NULL(std::strstr(bad.body.c_str(), "radio.sharedPass"));
+	TEST_ASSERT_TRUE(c.cfg.radio.network == NetworkMode::Home); // unchanged
+}
+
+static void test_compact_state_without_tod() {
+	FakePlatform p;
+	Controller c(p);
+	// compact state without tod (change detection)
+	TEST_ASSERT_NULL(std::strstr(c.compactStateJson(false).c_str(), "tod"));
+	TEST_ASSERT_NOT_NULL(std::strstr(c.compactStateJson().c_str(), "\"tod\""));
+}
+
 int main(int, char **) {
 	UNITY_BEGIN();
 	RUN_TEST(test_get_info);
@@ -759,5 +937,12 @@ int main(int, char **) {
 	RUN_TEST(test_compact_state_default);
 	RUN_TEST(test_compact_state_16_rgbww);
 	RUN_TEST(test_load_and_persist);
+	RUN_TEST(test_radio_route_and_info);
+	RUN_TEST(test_radio_client_msg);
+	RUN_TEST(test_radio_activity);
+	RUN_TEST(test_change_seq);
+	RUN_TEST(test_panel_radio_actions);
+	RUN_TEST(test_config_radio);
+	RUN_TEST(test_compact_state_without_tod);
 	return UNITY_END();
 }

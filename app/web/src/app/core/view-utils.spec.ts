@@ -14,6 +14,9 @@ function view(power: boolean, master: number): DeviceView {
 		scenes: null,
 		schedule: null,
 		stateAt: 0,
+		asleep: false,
+		bleSeen: false,
+		radioAt: 0,
 		state: { power, master, strips: [{ id: 0, current: { r: 1, g: 0.5, b: 0, w: 0.2 }, target: { r: 1, g: 0.5, b: 0, w: 0.2 }, duty: [] }] } as unknown as DeviceView['state'],
 	};
 }

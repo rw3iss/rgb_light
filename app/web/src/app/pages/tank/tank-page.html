@@ -21,10 +21,15 @@
 				@if (s.limitScale < 0.999) {
 					· <span class="warn-text">limited to {{ (s.limitScale * 100).toFixed(0) }}%</span>
 				}
+			} @else if (v?.asleep) {
+				Asleep · wake it to load its settings
 			} @else {
 				Connecting…
 			}
 		</p>
+		@if (!isProgram() && v) {
+			<al-radio-status class="radio" [device]="v" (woke)="onWoke()" />
+		}
 	</div>
 	<span class="spacer"></span>
 	@if (!isProgram()) {
@@ -127,7 +132,7 @@
 				@if (isProgram()) {
 					<button class="btn primary" type="button" (click)="saveProgram()" [disabled]="!dirty()">Save program</button>
 				} @else {
-					<button class="btn primary" type="button" (click)="publish()" [disabled]="publishing() || !v?.online">{{ publishing() ? 'Publishing…' : 'Publish to tank' }}</button>
+					<button class="btn primary" type="button" (click)="publish()" [disabled]="publishing() || !(v?.online || v?.asleep)">{{ publishing() ? 'Publishing…' : 'Publish to tank' }}</button>
 				}
 			</section>
 			@if (configDirty()) {
@@ -185,6 +190,9 @@
 	@case ('hardware') {
 		@if (cfg) {
 			<al-hardware-config [config]="cfg" [(draft)]="configDraft" [device]="v ?? null" [busy]="savingConfig()" (save)="saveConfig($event)" />
+			@if (!isProgram() && v) {
+				<al-radio-settings class="radio-settings" [device]="v" [config]="cfg" [busy]="savingRadio()" (save)="saveRadio($event)" (woke)="onWoke()" />
+			}
 		}
 	}
 }

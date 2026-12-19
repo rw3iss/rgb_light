@@ -78,7 +78,12 @@ describe('local server with simulated devices', () => {
 
 	it('UI WebSocket sends devices then deviceState messages', async () => {
 		const id = devices.find((d) => d.id === srv.sims[0].id)!.id;
-		const msgs = (await collectWs(`ws://127.0.0.1:${srv.port}/ws`, (m) => m.filter((x) => x.type === 'deviceState' && x.id === id).length >= 3)) as LocalServerMsg[];
+		// open tank page -> the server subscribes that tank at 4 Hz (others get hz 0: state on change only)
+		const msgs = (await collectWs(
+			`ws://127.0.0.1:${srv.port}/ws`,
+			(m) => m.filter((x) => x.type === 'deviceState' && x.id === id).length >= 3,
+			(ws) => ws.send(JSON.stringify({ type: 'view', visible: true, open: [id] })),
+		)) as LocalServerMsg[];
 		expect(msgs[0].type).toBe('devices');
 		// on connect: last known state of every device (incl. the offline one), then live updates
 		const states = msgs.filter((m): m is Extract<LocalServerMsg, { type: 'deviceState' }> => m.type === 'deviceState' && m.id === id);

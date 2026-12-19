@@ -19,6 +19,9 @@
 #include <Arduino.h>
 #include <esp_timer.h>
 
+#include <algorithm>
+#include <cstdlib>
+
 using namespace aq;
 
 namespace {
@@ -32,6 +35,7 @@ constexpr uint32_t BUTTON_POLL_MS = 5;
 constexpr uint32_t SENSOR_POLL_MS = 1000;
 constexpr uint32_t HOTPLUG_SCAN_MS = 5000;
 constexpr uint32_t LED_UPDATE_MS = 20;
+constexpr uint32_t RADIO_POLL_MS = 100;
 constexpr double MAX_FRAME_DT_MS = 250;
 
 WifiManager g_wifi;
@@ -48,6 +52,8 @@ uint64_t g_nextButtonMs = 0;
 uint64_t g_nextSensorMs = 0;
 uint64_t g_nextScanMs = 0;
 uint64_t g_nextLedMs = 0;
+uint64_t g_nextRadioMs = 0;
+WifiState g_lastWifiState = WifiState::Off;
 bool g_writeFailed = false;
 std::string g_consoleLine;
 
@@ -139,7 +145,8 @@ void saveFiles(uint64_t now, bool force) {
 // ---------------------------------------------------------------- serial console
 void consoleCommand(const std::string &line) {
 	if (line == "help") {
-		Serial.println("commands: info | state | config | schedule | scenes | time | scan | heap | wifi <ssid> [pass] | forget | reboot");
+		Serial.println("commands: info | state | config | schedule | scenes | time | scan | heap | radio | wake [min] | "
+		               "sleep | hotspot [min] | wifi <ssid> [pass] | forget | reboot");
 	} else if (line == "info") {
 		Serial.println(g_ctl->infoJson().c_str());
 	} else if (line == "state") {
@@ -165,6 +172,19 @@ void consoleCommand(const std::string &line) {
 		const std::string pass = sp == std::string::npos ? "" : args.substr(sp + 1);
 		g_platform.setWifi(ssid, pass);
 		Serial.printf("saved \"%s\", rebooting\n", ssid.c_str());
+	} else if (line == "radio") {
+		const RadioOutput &o = g_ctl->radio.output();
+		Serial.printf("%s\nwifi target %s, ble %s%s, credentials %s\n", g_ctl->radioJson().c_str(), toString(o.wifi),
+		              o.ble ? "on" : "off", o.fastAdvertising ? " (fast)" : "", g_wifi.hasCredentials() ? "yes" : "no");
+	} else if (line == "wake" || line.rfind("wake ", 0) == 0 || line == "hotspot" || line.rfind("hotspot ", 0) == 0 ||
+	           line == "sleep") {
+		RadioRequest req;
+		const size_t sp = line.find(' ');
+		const std::string op = line.substr(0, sp);
+		req.op = op == "wake" ? RadioOp::Wake : op == "hotspot" ? RadioOp::Hotspot : RadioOp::Sleep;
+		if (sp != std::string::npos) req.min = std::max(1, std::min(MAX_AWAKE_MIN, atoi(line.c_str() + sp + 1)));
+		g_ctl->radioRequest(req, nowMs());
+		Serial.println(g_ctl->radioJson().c_str());
 	} else if (line == "forget") {
 		g_platform.forgetWifi();
 	} else if (line == "reboot") {
@@ -194,6 +214,44 @@ void updateNetStatus() {
 	n.ip = g_wifi.ip();
 	n.hasRssi = g_wifi.staConnected();
 	n.rssi = n.hasRssi ? g_wifi.rssi() : 0;
+	n.wifi = g_wifi.state();
+	n.apClients = g_wifi.apStations();
+	n.bleClients = (int)ble::connectedCount();
+}
+
+/** Radio policy: feed the inputs, apply the output to Wi-Fi and BLE. */
+void runRadio(uint64_t now) {
+	RadioInputs in;
+	in.timeValid = g_platform.clockValid();
+	in.hasCredentials = g_wifi.hasCredentials();
+	in.staConnected = g_wifi.staConnected();
+	in.staDownMs = g_wifi.staDownMs(now);
+	in.wifi = g_wifi.state();
+	in.apClients = g_wifi.apStations();
+	in.awakeClients = web::awakeClientCount();
+	const RadioOutput &o = g_ctl->radio.update(now, in);
+	const RadioConfig &rc = g_ctl->cfg.radio;
+	WifiPlan plan;
+	plan.target = o.wifi;
+	plan.network = rc.network;
+	plan.sharedSsid = rc.sharedSsid;
+	plan.sharedPass = rc.sharedPass;
+	plan.lowTx = rc.lowTx;
+	if (plan.target == WifiTarget::Off && g_wifi.state() != WifiState::Off) {
+		web::closeAll(); // say goodbye while the link is still up
+		g_platform.stopNtp();
+	}
+	g_wifi.apply(plan, now);
+	ble::setAdvertising(o.ble, o.fastAdvertising, rc.bleIntervalS, rc.lowTx);
+
+	const WifiState st = g_wifi.state();
+	if (st != g_lastWifiState) {
+		Serial.printf("[radio] wifi %s (wake %s, sleep in %d s)\n", toString(st), toString(o.wake), (int)o.sleepInS);
+		if (st == WifiState::Host) g_ctl->pushEvent("radio", "host");
+		else if (st == WifiState::Station) g_ctl->pushEvent("radio", "station");
+		g_lastWifiState = st;
+	}
+	updateNetStatus();
 }
 
 void runTick(uint64_t now) {
@@ -214,7 +272,7 @@ void updateLeds(uint64_t now) {
 	const LedPattern status = statusPattern(g_ctl->thermalLimited(), g_ctl->anyModule(), g_ctl->time.valid);
 	bool statusOn = ledLevel(status, now);
 	if (g_ctl->identifyActive(now)) statusOn = (now / 100) % 2 == 0;
-	panel::setLeds(statusOn, ledLevel(netPattern(g_wifi.mode()), now));
+	panel::setLeds(statusOn, ledLevel(netPattern(g_wifi.mode()), now)); // LED_NET off while Wi-Fi sleeps
 }
 
 } // namespace
@@ -236,7 +294,7 @@ void setup() {
 	g_ctl->net.id = g_ident.id;
 	g_ctl->net.mac = g_ident.mac;
 	g_ctl->net.host = g_ident.host;
-	g_ctl->net.ble = true;
+	g_ctl->net.ble = true; // BLE stack up (advertising follows the radio policy)
 
 	if (!storage::begin()) Serial.println("[fs] LittleFS mount failed");
 	loadFiles();
@@ -255,6 +313,11 @@ void setup() {
 	ble::begin(g_ident.apName, *g_ctl);
 
 	const uint64_t now = nowMs();
+	g_ctl->radio.begin(g_ctl->cfg.radio, now); // boot window
+	{
+		Locked lock;
+		runRadio(now);
+	}
 	runTick(now);
 	g_nextFrameUs = nowUs();
 	g_nextScanMs = now + HOTPLUG_SCAN_MS;
@@ -292,7 +355,6 @@ void loop() {
 			g_nextSensorMs = now + SENSOR_POLL_MS;
 			pollTemperatures();
 			g_ctl->uptimeS = (uint32_t)(now / 1000);
-			updateNetStatus();
 		}
 		if (g_writeFailed || now >= g_nextScanMs) {
 			g_writeFailed = false;
@@ -305,14 +367,21 @@ void loop() {
 			reconfigureHardware();
 		}
 		if (g_platform.takeForgetWifi()) {
-			Serial.println("[wifi] credentials cleared, starting setup AP");
-			g_wifi.forgetAndStartAp();
+			Serial.println("[wifi] credentials cleared, opening the hotspot");
+			g_wifi.forgetCredentials();
+			g_ctl->radio.hotspot(now, 0, WakeReason::Panel);
+			g_nextRadioMs = now;
+		}
+		if (now >= g_nextRadioMs) {
+			g_nextRadioMs = now + RADIO_POLL_MS;
+			runRadio(now);
 		}
 		g_wifi.loop(now);
 		if (g_wifi.takeConnectedEdge() || (g_ctl->ntpDirty && g_wifi.staConnected())) {
 			g_ctl->ntpDirty = false;
 			g_platform.startNtp(g_ctl->cfg.tz, g_ctl->cfg.ntpServer);
 		}
+		if (g_platform.takeNtpSyncEdge()) g_ctl->radio.timeSynced(now);
 
 		const bool rebooting = g_platform.rebootDue(now);
 		saveFiles(now, rebooting);

@@ -1,6 +1,7 @@
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { RadioMode } from '@aqualight/shared';
 
 export interface ServerConfig {
 	/** HTTP + WS port of the local server. */
@@ -17,6 +18,14 @@ export interface ServerConfig {
 	discovery: boolean;
 	/** Built web UI folder (Angular browser output). */
 	webDist: string;
+	/** BLE bridge: 'on' = BlueZ (Linux) + simulators, 'sim' = simulators only, 'off' = none. Default 'off' when omitted. */
+	ble?: 'on' | 'sim' | 'off';
+	/** Start simulators in this radio mode (default: saved config, else 'wifi'). */
+	simRadio?: RadioMode;
+	/** Simulator awake window in ms (overrides radio.awakeMin; 0 / omitted = awakeMin minutes). */
+	simAwakeMs?: number;
+	/** Registry timing overrides (tests). */
+	registry?: import('./devices/registry').RegistryOptions;
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -38,5 +47,8 @@ export function loadConfig(): ServerConfig {
 		simBasePort: intEnv('SIM_BASE_PORT', 8801),
 		discovery: process.env.DISCOVERY !== '0',
 		webDist: resolve(process.env.WEB_DIST || DEFAULT_WEB_DIST),
+		ble: process.env.AQUALIGHT_BLE === '0' ? 'off' : process.env.AQUALIGHT_BLE === 'sim' ? 'sim' : 'on',
+		simRadio: (['ble', 'wifi', 'off'] as const).find((m) => m === process.env.SIM_RADIO),
+		simAwakeMs: Math.max(0, intEnv('SIM_AWAKE_S', 0)) * 1000,
 	};
 }

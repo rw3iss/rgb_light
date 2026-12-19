@@ -10,8 +10,11 @@ import {
 	CHANNELS_PER_MODULE,
 	MAX_STRIPS,
 	STRIP_CHANNELS,
+	RADIO_DEFAULTS,
 	type Color,
 	type DeviceConfig,
+	type RadioConfig,
+	type RadioRequest,
 	type EffectParams,
 	type EffectType,
 	type Scene,
@@ -35,6 +38,8 @@ function num(v: unknown, path: string, min = -Infinity, max = Infinity): number 
 	if ((v as number) < min || (v as number) > max) fail(`${path}: out of range ${min}..${max}`);
 	return v as number;
 }
+/** Numbers that clamp (firmware rule): must be a finite number, then rounded and clamped to min..max. */
+const clampInt = (v: unknown, path: string, min: number, max: number): number => Math.min(max, Math.max(min, Math.round(num(v, path))));
 const int = (v: unknown, path: string, min: number, max: number): number => {
 	const n = num(v, path, min, max);
 	if (!Number.isInteger(n)) fail(`${path}: expected an integer`);
@@ -129,7 +134,8 @@ export function validateSchedule(v: unknown): Schedule {
 	};
 }
 
-export function validateConfig(v: unknown): DeviceConfig {
+/** `radio` absent = keep `prevRadio` (or leave unset); given = merged over `prevRadio` / defaults, then validated. */
+export function validateConfig(v: unknown, prevRadio?: RadioConfig): DeviceConfig {
 	const o = obj(v, 'config');
 	const ids = new Set<number>();
 	const strips = arr(o.strips, 'strips', MAX_STRIPS).map((s, i) => {
@@ -172,7 +178,50 @@ export function validateConfig(v: unknown): DeviceConfig {
 		thermalDerateC: num(o.thermalDerateC, 'thermalDerateC', 0, 150),
 		tz: str(o.tz, 'tz', 64),
 		ntpServer: str(o.ntpServer, 'ntpServer', 64),
+		...(o.radio !== undefined ? { radio: validateRadio(o.radio, prevRadio) } : prevRadio ? { radio: prevRadio } : {}),
 	};
+}
+
+function oneOf<T extends string>(v: unknown, path: string, values: readonly T[]): T {
+	if (!values.includes(v as T)) fail(`${path}: must be one of ${values.join(', ')}`);
+	return v as T;
+}
+
+/** RadioConfig (PROTOCOL.md "Radio"). Missing fields come from `base`. */
+export function validateRadio(v: unknown, base: RadioConfig = RADIO_DEFAULTS): RadioConfig {
+	const o = { ...base, ...obj(v, 'radio') };
+	const network = oneOf(o.network, 'radio.network', ['home', 'shared'] as const);
+	const sharedSsid = str(o.sharedSsid, 'radio.sharedSsid', 32);
+	const ssidBytes = Buffer.byteLength(sharedSsid, 'utf8');
+	if (ssidBytes < 1 || ssidBytes > 32) fail('radio.sharedSsid: must be 1..32 bytes (UTF-8)');
+	const sharedPass = str(o.sharedPass, 'radio.sharedPass', 63);
+	if (sharedPass.length && (sharedPass.length < 8 || !/^[\x20-\x7e]+$/.test(sharedPass))) fail('radio.sharedPass: must be empty or 8..63 printable ASCII characters');
+	if (network === 'shared' && !sharedPass) fail('radio.sharedPass: required for network "shared" (8..63 characters)');
+	return {
+		mode: oneOf(o.mode, 'radio.mode', ['ble', 'wifi', 'off'] as const),
+		network,
+		hotspot: oneOf(o.hotspot, 'radio.hotspot', ['auto', 'onDemand'] as const),
+		awakeMin: clampInt(o.awakeMin, 'radio.awakeMin', 1, 120),
+		syncH: clampInt(o.syncH, 'radio.syncH', 0, 168),
+		sharedSsid,
+		sharedPass,
+		lowTx: bool(o.lowTx, 'radio.lowTx'),
+		bleIntervalS: clampInt(o.bleIntervalS, 'radio.bleIntervalS', 1, 10),
+	};
+}
+
+/** POST /api/radio body, WS / BLE {"type":"radio",...}. */
+export function validateRadioRequest(v: unknown): RadioRequest {
+	const o = obj(v, 'radio');
+	const op = oneOf(o.op, 'op', ['wake', 'hotspot', 'sleep'] as const);
+	return o.min === undefined ? { op } : { op, min: clampInt(o.min, 'min', 1, 120) };
+}
+
+/** WS {"type":"subscribe","hz":N,"awake"?:bool}: hz 0..20. */
+export function validateSubscribe(v: unknown): { hz: number; awake: boolean } {
+	const o = obj(v, 'subscribe');
+	const hz = int(o.hz, 'hz', 0, 20);
+	return { hz, awake: o.awake === undefined ? false : bool(o.awake, 'awake') };
 }
 
 /**

@@ -25,7 +25,9 @@ AsyncWebSocket g_ws("/ws");
 Controller *g_ctl = nullptr;
 
 struct WsClient {
-	int hz = DEFAULT_PUSH_HZ;
+	int hz = DEFAULT_PUSH_HZ; // 0 = push only after a change
+	bool awake = false;       // holds Wi-Fi awake while connected
+	uint16_t lastSeq = 0;     // controller change counter at the last push (hz 0)
 	uint64_t lastPushMs = 0;
 	std::string rx; // multi-frame message assembly
 };
@@ -86,9 +88,15 @@ void handleWsMessage(AsyncWebSocketClient *client, const std::string &msg) {
 	std::string ack;
 	{
 		Locked lock;
-		int hz = 0;
-		ack = g_ctl->handleClientMsg(msg.data(), msg.size(), nowMs(), &hz);
-		if (hz > 0) g_clients[client->id()].hz = hz;
+		int hz = -1;
+		bool awake = false;
+		ack = g_ctl->handleClientMsg(msg.data(), msg.size(), nowMs(), &hz, &awake);
+		if (hz >= 0) {
+			WsClient &c = g_clients[client->id()];
+			c.hz = hz;
+			c.awake = awake;
+			c.lastSeq = g_ctl->changeSeq();
+		}
 	}
 	if (!ack.empty()) client->text(ack.c_str(), ack.size());
 }
@@ -100,7 +108,9 @@ void onWsEvent(AsyncWebSocket *server, AsyncWebSocketClient *client, AwsEventTyp
 		std::string info;
 		{
 			Locked lock;
-			g_clients[client->id()] = WsClient{};
+			WsClient c;
+			c.lastSeq = g_ctl->changeSeq();
+			g_clients[client->id()] = c;
 			info = "{\"type\":\"info\",\"data\":" + g_ctl->infoJson() + "}";
 		}
 		client->text(info.c_str(), info.size());
@@ -146,11 +156,18 @@ void begin(Controller &ctl) {
 	DefaultHeaders::Instance().addHeader("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
 	DefaultHeaders::Instance().addHeader("Access-Control-Allow-Headers", "Content-Type");
 
-	static const char *const apiPaths[] = {"/api/info",  "/api/state", "/api/config",   "/api/schedule",
-	                                       "/api/time",  "/api/wifi",  "/api/identify", "/api/reboot", "/api/scenes"};
+	static const char *const apiPaths[] = {"/api/info",     "/api/state",  "/api/config", "/api/schedule",
+	                                       "/api/time",     "/api/wifi",   "/api/identify", "/api/reboot",
+	                                       "/api/scenes",   "/api/radio"};
 	for (const char *path : apiPaths) g_server.on(path, HTTP_ANY, onApi, nullptr, onApiBody);
 
-	g_server.on("/", HTTP_GET, [](AsyncWebServerRequest *req) { req->send(200, "text/html", SETUP_PAGE_HTML); });
+	g_server.on("/", HTTP_GET, [](AsyncWebServerRequest *req) {
+		{
+			Locked lock;
+			g_ctl->radio.activity(nowMs()); // someone is using the setup page
+		}
+		req->send(200, "text/html", SETUP_PAGE_HTML);
+	});
 
 	g_server.onNotFound([](AsyncWebServerRequest *req) {
 		if (req->method() == HTTP_OPTIONS) {
@@ -185,6 +202,15 @@ void broadcastEvent(const char *event, const char *detail) {
 
 size_t clientCount() { return g_ws.count(); }
 
+int awakeClientCount() {
+	Locked lock;
+	int n = 0;
+	for (const auto &kv : g_clients) n += kv.second.awake ? 1 : 0;
+	return n;
+}
+
+void closeAll() { g_ws.closeAll(); }
+
 void loop(uint64_t now) {
 	if (now - g_lastCleanupMs >= CLEANUP_MS) {
 		g_lastCleanupMs = now;
@@ -196,8 +222,14 @@ void loop(uint64_t now) {
 	{
 		Locked lock;
 		events.swap(g_ctl->events);
+		const uint16_t seq = g_ctl->changeSeq();
 		for (auto &kv : g_clients) {
-			if (now - kv.second.lastPushMs >= 1000u / (uint32_t)kv.second.hz) {
+			if (kv.second.hz == 0) { // one push after each change
+				if (kv.second.lastSeq != seq) {
+					kv.second.lastSeq = seq;
+					due.push_back(kv.first);
+				}
+			} else if (now - kv.second.lastPushMs >= 1000u / (uint32_t)kv.second.hz) {
 				kv.second.lastPushMs = now;
 				due.push_back(kv.first);
 			}

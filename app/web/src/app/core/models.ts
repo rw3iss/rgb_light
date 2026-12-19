@@ -12,12 +12,20 @@ export interface DeviceView {
 	state: DeviceState | null;
 	/** Loaded on demand (GET config). */
 	config: DeviceConfig | null;
+	/** `config` is the last copy saved in this browser (the tank was asleep): shape / strip types only, reload when awake. */
+	configCached?: boolean;
 	/** Loaded on demand (GET schedule) — the schedule currently on the device. */
 	schedule: Schedule | null;
 	/** Loaded on demand (GET scenes) — the front-panel scenes stored on the device. */
 	scenes: Scene[] | null;
 	/** Wall-clock ms when `state` was received. */
 	stateAt: number;
+	/** Wi-Fi asleep by radio policy (KnownDevice.asleep): last known state is kept; wake it to talk over HTTP. */
+	asleep: boolean;
+	/** Seen in BLE advertising by the server's BLE bridge in the last 2 minutes (KnownDevice.bleSeen). */
+	bleSeen: boolean;
+	/** Wall-clock ms when `info.radio` was received (sleepInS countdown base). */
+	radioAt: number;
 }
 
 /** A record in a persisted collection. Every stored value carries updatedAt (epoch ms) for last-write-wins sync. */

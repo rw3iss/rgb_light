@@ -75,6 +75,10 @@ applied to any tank from Live controls or the library.
 - **Hood buttons**: POWER (on/off), MODE (schedule → stored scenes; hold = effects on/off), UP/DOWN (brightness;
   with MODE held = effect level). The latest action wins: publishing from the app overrides the panel.
 - Everything you create is stored in the browser (IndexedDB) and in `~/.aqualight/` through the local server.
+- **Radio**: quiet by default. A tank advertises over Bluetooth LE and keeps Wi-Fi off until you interact
+  (open its page, change something, or hold POWER + MODE 3 s on the hood). Choose per tank on the tank page
+  (Hardware → Radio): Bluetooth (default), Wi-Fi always on, or Off; home Wi-Fi or one shared AquaLight network;
+  hotspot automatic or on request (POWER + DOWN 3 s). iPhone Safari has no Web Bluetooth: use Wi-Fi or the hotspot.
 
 ## Status
 

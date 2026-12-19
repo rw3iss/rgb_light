@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import type { DeviceTransport, PanelButton } from './transport/device-transport';
+import type { DeviceTransport, PanelButton, RadioResult } from './transport/device-transport';
 import {
 	DAY,
 	type DeviceConfig,
@@ -9,6 +9,10 @@ import {
 	type KnownDevice,
 	type Keyframe,
 	PROTOCOL_VERSION,
+	RADIO_DEFAULTS,
+	type RadioRequest,
+	type RadioStatus,
+	type WakeReason,
 	type Scene,
 	type Schedule,
 	type StatePatch,
@@ -35,13 +39,28 @@ interface SimTank {
 	sceneIndex: number;
 	lastChange: 'app' | 'panel' | 'boot';
 	startedMs: number;
+	radio: SimRadio;
 }
+
+/** Simulated radio window: what Wi-Fi does now and until when (0 = no sleep pending). */
+interface SimRadio {
+	wifi: RadioStatus['wifi'];
+	until: number;
+	wake: WakeReason;
+}
+
+/** Demo tanks stay reachable: their default radio mode is 'wifi' (Wi-Fi always on). */
+const DEMO_RADIO = { ...RADIO_DEFAULTS, mode: 'wifi' as const };
 
 interface Saved {
 	[id: string]: { config: DeviceConfig; schedule: Schedule; clockOffsetS: number; tz: string; scenes?: Scene[] };
 }
 
 const h = (hh: number, mm = 0) => hh * 3600 + mm * 60;
+
+function idleRadio(mode: RadioStatus['mode']): SimRadio {
+	return mode === 'wifi' ? { wifi: 'station', until: 0, wake: 'always' } : { wifi: 'off', until: 0, wake: 'none' };
+}
 
 function plantedSchedule(): Schedule {
 	const k = (t: number, r: number, g: number, b: number, w: number, i: number): Keyframe => ({ t, c: { r, g, b, w, ww: 0 }, i, ease: 'smooth' });
@@ -109,7 +128,7 @@ export class DemoSimulator implements DeviceTransport {
 			source: 'sim',
 			online: true,
 			lastSeen: Date.now(),
-			info: { ...t.info, name: t.engine.cfg.name },
+			info: { ...t.info, name: t.engine.cfg.name, radio: this.radioStatus(t) },
 		}));
 	}
 
@@ -136,6 +155,7 @@ export class DemoSimulator implements DeviceTransport {
 		const mk = (id: string, mac: string, cfg: DeviceConfig, sched: Schedule, offset: number) => {
 			const s = saved[id];
 			const config = s?.config ?? cfg;
+			config.radio = { ...DEMO_RADIO, ...(config.radio ?? {}) };
 			const engine = new Engine(config, s?.schedule ?? sched, { mode: 'schedule' });
 			this.tanks.set(id, {
 				info: {
@@ -161,6 +181,7 @@ export class DemoSimulator implements DeviceTransport {
 				sceneIndex: -1,
 				lastChange: 'boot',
 				startedMs: Date.now(),
+				radio: idleRadio(config.radio.mode),
 			});
 		};
 		mk('demo-reef', 'DE:AD:00:00:00:01', defaultConfig('Living Room Reef 48"'), defaultSchedule(), 0);
@@ -250,16 +271,48 @@ export class DemoSimulator implements DeviceTransport {
 		this.createTanks();
 	}
 
+	private radioStatus(t: SimTank, now = Date.now()): RadioStatus {
+		const cfg = { ...DEMO_RADIO, ...(t.engine.cfg.radio ?? {}) };
+		if (t.radio.until && now >= t.radio.until) t.radio = idleRadio(cfg.mode);
+		return {
+			mode: cfg.mode,
+			network: cfg.network,
+			wifi: t.radio.wifi,
+			ble: cfg.mode === 'ble' || t.radio.wake === 'panel',
+			bleClients: 0,
+			sleepInS: t.radio.until ? Math.ceil((t.radio.until - now) / 1000) : -1,
+			wake: t.radio.wake,
+			apClients: 0,
+		};
+	}
+
 	// ---- DeviceTransport
 	async getInfo(id: string): Promise<DeviceInfo> {
-		return this.tank(id).info;
+		const t = this.tank(id);
+		return { ...t.info, name: t.engine.cfg.name, radio: this.radioStatus(t) };
+	}
+	/** Radio request, simulated like the firmware (docs/PROTOCOL.md "Radio"). The demo tank never really sleeps. */
+	async radio(id: string, req: RadioRequest): Promise<RadioResult> {
+		const t = this.tank(id);
+		const cfg = { ...DEMO_RADIO, ...(t.engine.cfg.radio ?? {}) };
+		const until = Date.now() + Math.min(120, Math.max(1, req.min ?? cfg.awakeMin)) * 60_000;
+		this.radioStatus(t); // expire an old window first
+		if (req.op === 'sleep') t.radio = idleRadio(cfg.mode);
+		else if (req.op === 'hotspot') t.radio = { wifi: 'hotspot', until, wake: 'app' };
+		else if (t.radio.wifi === 'hotspot') t.radio = { ...t.radio, until };
+		else if (cfg.mode !== 'wifi') t.radio = { wifi: 'station', until, wake: 'app' };
+		return { ok: true, via: 'wifi', radio: this.radioStatus(t) };
 	}
 	async getConfig(id: string): Promise<DeviceConfig> {
 		return structuredClone(this.tank(id).engine.cfg);
 	}
 	async putConfig(id: string, cfg: DeviceConfig): Promise<DeviceConfig> {
 		const t = this.tank(id);
-		t.engine.setConfig(structuredClone(cfg));
+		const prevMode = t.engine.cfg.radio?.mode;
+		// radio is optional on input: absent = keep the stored policy
+		cfg = { ...structuredClone(cfg), radio: { ...DEMO_RADIO, ...(t.engine.cfg.radio ?? {}), ...(cfg.radio ?? {}) } };
+		t.engine.setConfig(cfg);
+		if (cfg.radio!.mode !== prevMode && !t.radio.until) t.radio = idleRadio(cfg.radio!.mode);
 		t.tz = cfg.tz || t.tz;
 		this.save();
 		return structuredClone(cfg);

@@ -2,10 +2,30 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { DemoSimulator } from './demo-simulator.service';
 import { LiveService } from './live.service';
 import type { DeviceView } from './models';
-import type { DeviceConfig, DeviceInfo, DeviceState, KnownDevice, LocalServerMsg, Scene, Schedule, StatePatch, TimeSet, WifiSet } from './shared';
+import type { DeviceConfig, DeviceInfo, DeviceState, KnownDevice, LocalServerMsg, RadioRequest, Scene, Schedule, StatePatch, TimeSet, WifiSet } from './shared';
 import { BleTransport } from './transport/ble-transport.service';
-import type { DeviceTransport, PanelButton } from './transport/device-transport';
+import type { DeviceTransport, PanelButton, RadioResult } from './transport/device-transport';
 import { HttpTransport } from './transport/http-transport.service';
+
+const CONFIG_CACHE_KEY = 'aqualight.configCache.';
+
+/** Last known config per server tank, so an asleep tank's card keeps its shape and strip types without waking it. */
+function cachedConfig(id: string): DeviceConfig | null {
+	try {
+		const raw = globalThis.localStorage?.getItem(CONFIG_CACHE_KEY + id);
+		return raw ? (JSON.parse(raw) as DeviceConfig) : null;
+	} catch {
+		return null;
+	}
+}
+
+function rememberConfig(id: string, cfg: DeviceConfig): void {
+	try {
+		globalThis.localStorage?.setItem(CONFIG_CACHE_KEY + id, JSON.stringify(cfg));
+	} catch {
+		// storage full / disabled: the cache is optional
+	}
+}
 
 /**
  * Signal store of every tank the UI knows about (server-discovered, demo-simulated or BLE).
@@ -67,18 +87,24 @@ export class DeviceStore {
 			}
 			for (const k of list) {
 				const prev = m[k.id];
+				const info = k.info ?? prev?.info ?? null;
+				const sameRadio = JSON.stringify(info?.radio) === JSON.stringify(prev?.info?.radio);
 				next[k.id] = {
 					id: k.id,
 					name: k.info?.name || k.name || prev?.name || k.id,
 					url: k.url,
 					source: viewSource ?? k.source,
 					online: k.online,
-					info: k.info ?? prev?.info ?? null,
+					info,
 					state: prev?.state ?? null,
-					config: prev?.config ?? null,
+					config: prev?.config ?? (viewSource ? null : cachedConfig(k.id)),
+					configCached: prev?.config ? prev.configCached : !viewSource && !!cachedConfig(k.id),
 					scenes: prev?.scenes ?? null,
 					schedule: prev?.schedule ?? null,
 					stateAt: prev?.stateAt ?? 0,
+					asleep: !!k.asleep,
+					bleSeen: !!k.bleSeen,
+					radioAt: sameRadio && prev ? prev.radioAt : Date.now(),
 				};
 			}
 			return next;
@@ -99,7 +125,22 @@ export class DeviceStore {
 		if (!this.map()[id]) {
 			this.map.update((m) => ({
 				...m,
-				[id]: { id, name: info.name, url: 'ble://' + id, source: 'ble', online: true, info, state: null, config: null, schedule: null, scenes: null, stateAt: 0 },
+				[id]: {
+					id,
+					name: info.name,
+					url: 'ble://' + id,
+					source: 'ble',
+					online: true,
+					info,
+					state: null,
+					config: null,
+					schedule: null,
+					scenes: null,
+					stateAt: 0,
+					asleep: false,
+					bleSeen: true,
+					radioAt: Date.now(),
+				},
 			}));
 		}
 		if (st) this.setState(id, st);
@@ -119,13 +160,31 @@ export class DeviceStore {
 		this.holds.set(id, { patch: mergePatch(base, p), until: now + HOLD_MS });
 	}
 
-	/** Load config + schedule for a device (cached unless force). */
-	async ensureDetails(id: string, force = false): Promise<void> {
+	private loading = new Map<string, Promise<void>>();
+
+	/** Load config + schedule for a device (cached unless force). Concurrent non-forced calls share one load. */
+	ensureDetails(id: string, force = false): Promise<void> {
+		const busy = this.loading.get(id);
+		if (busy && !force) return busy;
+		const job = this.loadDetails(id, force).finally(() => {
+			if (this.loading.get(id) === job) this.loading.delete(id);
+		});
+		this.loading.set(id, job);
+		return job;
+	}
+
+	private async loadDetails(id: string, force: boolean): Promise<void> {
 		const v = this.map()[id];
 		if (!v) return;
 		const t = this.transport(id);
 		const jobs: Promise<unknown>[] = [];
-		if (force || !v.config) jobs.push(t.getConfig(id).then((config) => this.update(id, (x) => ({ ...x, config }))));
+		if (force || !v.config || v.configCached)
+			jobs.push(
+				t.getConfig(id).then((config) => {
+					if (t.kind === 'http') rememberConfig(id, config);
+					this.update(id, (x) => ({ ...x, config, configCached: false }));
+				}),
+			);
 		if (force || !v.schedule)
 			jobs.push(
 				t
@@ -170,8 +229,31 @@ export class DeviceStore {
 	}
 
 	async putConfig(id: string, c: DeviceConfig): Promise<void> {
-		const saved = await this.run(() => this.transport(id).putConfig(id, c));
-		this.update(id, (v) => ({ ...v, config: saved ?? c, name: (saved ?? c).name || v.name }));
+		const t = this.transport(id);
+		const before = JSON.stringify(this.map()[id]?.config?.radio);
+		const saved = await this.run(() => t.putConfig(id, c));
+		if (this.transport(id).kind === 'http') rememberConfig(id, saved ?? c);
+		this.update(id, (v) => ({ ...v, config: saved ?? c, configCached: false, name: (saved ?? c).name || v.name }));
+		// A new radio policy changes the radio status: refresh it (GET /api/info does not keep Wi-Fi awake).
+		if (JSON.stringify((saved ?? c).radio) !== before && t.kind !== 'ble') {
+			void t
+				.getInfo(id)
+				.then((info) => this.update(id, (v) => ({ ...v, info, radioAt: Date.now() })))
+				.catch(() => undefined);
+		}
+	}
+
+	/** Wake Wi-Fi, open the hotspot or sleep now. Updates the radio status / asleep flag from the reply. */
+	async radio(id: string, req: RadioRequest): Promise<RadioResult> {
+		const res = await this.run(() => this.transport(id).radio(id, req));
+		this.update(id, (v) => ({
+			...v,
+			// the server's device list confirms later; until then trust the request
+			asleep: req.op === 'sleep' ? v.asleep : res.ok ? false : v.asleep,
+			info: res.radio && v.info ? { ...v.info, radio: res.radio } : v.info,
+			radioAt: res.radio ? Date.now() : v.radioAt,
+		}));
+		return res;
 	}
 
 	async setTime(id: string, t: TimeSet): Promise<void> {
