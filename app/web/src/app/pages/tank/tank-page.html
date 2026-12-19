@@ -118,6 +118,9 @@
 					@if (published()) {
 						<span class="chip ok">{{ isProgram() ? 'Program saved ✓' : 'Published ✓' }}</span>
 					}
+					@if (publishedNote(); as n) {
+						<span class="chip warn" role="status">{{ n }}</span>
+					}
 				</div>
 				<span class="spacer"></span>
 				<button class="btn" type="button" (click)="discard()" [disabled]="!dirty()">Discard</button>

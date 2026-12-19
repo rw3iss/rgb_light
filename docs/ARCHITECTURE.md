@@ -49,4 +49,4 @@ then port the change to `firmware/src/core/` until `pio test -e native` passes.
 ## Who wins: panel or app
 
 The latest action wins. Panel buttons change the device locally (`lastChange: "panel"`); any app command
-or schedule publish applies at once (`lastChange: "app"`). Publishing a schedule switches to schedule mode.
+or schedule publish applies at once (`lastChange: "app"`). Publishing a schedule stores it and does not change the mode (a static tank stays static). Static changes from Live controls apply at once and the device saves them to state.json.

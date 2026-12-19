@@ -98,6 +98,8 @@ export class TankPage {
 	});
 	protected readonly publishing = signal(false);
 	protected readonly published = signal(false);
+	/** Shown after publish when the tank is not in Schedule mode. */
+	protected readonly publishedNote = signal<string | null>(null);
 	protected readonly savingConfig = signal(false);
 
 	/** A live control changed the tank: leave the local preview so the 3D view shows the real result. */
@@ -290,13 +292,17 @@ export class TankPage {
 			const clean: Schedule = { ...d, timelines: d.timelines.map((t) => ({ ...t, keys: [...t.keys].sort((a, b) => a.t - b.t) })) };
 			await this.store.putSchedule(id, clean);
 			if (this.onDevice()) this.stopDevicePreview();
-			await this.store.patchState(id, { mode: 'schedule' });
+			// Publishing stores the schedule only. A tank in Static or Off mode stays there
+			// (switching it to Schedule would undo the static colors the user just set).
+			const mode = this.store.device(id)?.state?.mode;
+			this.publishedNote.set(mode === 'static' || mode === 'off' ? `Saved. The tank stays in ${MODE_LABEL[mode]} mode: select Schedule in Live controls to run it.` : null);
 			this.baseJson.set(JSON.stringify(clean));
 			this.draft.set(clean);
 			this.draftSource.set(null);
 			await this.db.delete('drafts', id);
 			this.published.set(true);
 			setTimeout(() => this.published.set(false), 2500);
+			setTimeout(() => this.publishedNote.set(null), 8000);
 		} catch {
 			/* toast shown by the store */
 		} finally {
