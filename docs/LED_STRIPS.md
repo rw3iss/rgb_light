@@ -30,6 +30,15 @@ The strips hang upside down at about 50 °C, so strip adhesive creeps over time.
   Kapton tape strap.
 - Strain-relieve the feed wires near the driver, so a pull on a wire does not peel the strip.
 
+## Backup adhesive
+
+- **General backup: clear neutral-cure silicone** (GE Silicone 2, Permatex Ultra Grey). It holds every strip
+  type, stays flexible from −40 to 200 °C and can be peeled off for a repair.
+- **When a strip's own tape lets go** (IP20 / IP65): peel it, clean the back with alcohol and apply
+  **3M 300LSE adhesive transfer tape** (9472LE / 467MP class), thin and high-temperature.
+- **Not super glue (cyanoacrylate):** it is brittle and cracks with heat cycling, does not bond the silicone
+  casings, and its fumes leave a white haze on LED lenses and on the acrylic window.
+
 ## Coating bare strips
 
 - Use a **silicone conformal coating** (for example MG Chemicals 422C): two thin coats, brushed or sprayed.
