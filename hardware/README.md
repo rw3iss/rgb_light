@@ -6,7 +6,7 @@ Three boards, all KiCad 10, generated from Python scripts in [`tools/`](tools/).
 |---|---|---|---|---|
 | **Driver module** | [`driver/`](driver/README.md) | 100 × 50 mm | 16 PWM channels = 4 strips × R, G, B, W. PCA9685 + 16 × AO3400A + LM75B, 10 A fused 12 V input | JLCPCB SMT + hand-solder terminals |
 | **Brain** | [`brain/`](brain/README.md) | 64 × 58 mm | ESP32-C3 (Wi-Fi + BLE), RTC with coin cell, bus master for up to 4 driver modules, panel connector | JLCPCB SMT + hand-solder connectors |
-| **Front panel** | [`panel/`](panel/README.md) | 106 × 14 mm (rev C) | 4 buttons (POWER, MODE, UP, DOWN) + 2 rectangular LEDs, mounted behind a hood wall | Bare PCB, all hand-soldered |
+| **Front panel** | [`panel/`](panel/README.md) | 106 × 14 mm (rev D) | 4 buttons (POWER, MODE, UP, DOWN) centered + a rectangular LED at each end (symmetric), behind the control box front face | Bare PCB, all hand-soldered |
 
 ![driver](images/driver-3d-iso.png)
 

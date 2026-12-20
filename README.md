@@ -20,7 +20,7 @@ storm, twinkle …). Control it from a web app on your PC or phone (Wi-Fi or Blu
 | [`firmware/`](firmware/README.md) | PlatformIO firmware for the brain: lighting engine, schedules, effects, REST + WebSocket + BLE + mDNS, RTC/NTP, buttons | `firmware/README.md` |
 | [`app/`](app/README.md) | Local app: `server/` (Node: discovery, proxy, storage, simulated tanks), `web/` (Angular 22 PWA with 3D tanks, timeline editor, library), `shared/` (protocol types + reference lighting engine) | `app/README.md` |
 | [`enclosure/`](enclosure/README.md) | DIY light hood (6 in wide: dark-stained wood shell, aluminum L-angle corners + center tube, full-view acrylic window, strips across the full width, boards on top, panel on the right end) + a [minimal all-aluminum variant](enclosure/minimal/README.md) (1.0 in tall, flat all-aluminum top with one continuous plate heat sink, slide-in flush window, boards against the plate): parametric OpenSCAD models, cut sheets, materials, costs, build steps | `enclosure/README.md` |
-| [`docs/`](docs/) | [Architecture](docs/ARCHITECTURE.md), [protocol](docs/PROTOCOL.md), [pin map](docs/PINMAP.md), [loads, limits and scaling](docs/LOADS_AND_SCALING.md) | |
+| [`docs/`](docs/) | [Architecture](docs/ARCHITECTURE.md), [protocol](docs/PROTOCOL.md), [pin map](docs/PINMAP.md), [loads, limits and scaling](docs/LOADS_AND_SCALING.md), [mounting the LED strips](docs/LED_STRIPS.md) | |
 
 ## How it fits together
 

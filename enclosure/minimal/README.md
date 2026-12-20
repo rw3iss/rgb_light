@@ -340,7 +340,7 @@ are outside the panel (y 0.91–5.09 in).
    front, RGBW back) at the centers in §2. Runs: 48 in x = 0.75–21.75 and 26.25–47.25; 24 in
    0.75–18.75; 18 in 0.75–12.75. The strip ends sit on the plate (it starts at 0.625 in) and on the
    right end leg (48 in).
-2. Kapton strap or a dab of neutral-cure silicone every 4–6 in.
+2. Kapton strap or a dab of neutral-cure silicone every 4–6 in. Strip types, tapes, silicone and coating: [docs/LED_STRIPS.md](../../docs/LED_STRIPS.md).
 3. **One feed per strip, at the bay end.** Solder 20 AWG silicone leads to the bay-end pads of the
    left run (24/18 in: the only run) and take them through the gap between the boards to driver
    J4–J7 (CH1 white: +12 V and W only).

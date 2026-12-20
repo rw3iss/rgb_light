@@ -49,33 +49,35 @@
   )
   (placement
     (component Button_Switch_THT:SW_PUSH_6mm_H13mm
-      (place SW4 147750 -104750 front 0 (PN DOWN))
-      (place SW3 134750 -104750 front 0 (PN UP))
-      (place SW2 121750 -104750 front 0 (PN MODE))
-      (place SW1 108750 -104750 front 0 (PN POWER))
+      (place SW4 164250 -110250 front 90 (PN DOWN))
+      (place SW3 155250 -110250 front 90 (PN UP))
+      (place SW2 146250 -110250 front 90 (PN MODE))
+      (place SW1 137250 -110250 front 90 (PN POWER))
     )
     (component Resistor_SMD:R_1206_3216Metric
-      (place R2 172000 -111500 back 180 (PN 1k))
-      (place R1 163000 -111500 back 180 (PN 1k))
+      (place R2 196000 -111800 back 180 (PN 1k))
+      (place R1 110000 -111800 back 180 (PN 1k))
     )
     (component "Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical"
-      (place J1 179250 -107525 back 180 (PN "TO BRAIN J5"))
+      (place J1 173050 -107525 back 180 (PN "TO BRAIN J5"))
     )
     (component MountingHole:MountingHole_3.2mm_M3
       (place H2 202998.736 -107000 front 0 (PN M3))
       (place H1 102998.736 -107000 front 0 (PN M3))
     )
     (component LED_THT:LED_Rectangular_W5.0mm_H2.0mm
-      (place D2 170730 -107000 front 0 (PN "NET (blue)"))
-      (place D1 161730 -107000 front 0 (PN "STATUS (green)"))
+      (place D2 194730 -107000 front 0 (PN "NET (blue)"))
+    )
+    (component LED_THT:LED_Rectangular_W5.0mm_H2.0mm::1
+      (place D1 111270 -107000 front 180 (PN "STATUS (green)"))
     )
     (component Capacitor_SMD:C_1206_3216Metric
-      (place C1 118500 -111500 back 180 (PN 100nF))
+      (place C1 124200 -107000 back 180 (PN 100nF))
     )
   )
   (library
     (image Button_Switch_THT:SW_PUSH_6mm_H13mm
-      (outline (polygon signal 0  7995 -5995  -1495 -5995  -1495 1495  7995 1495))
+      (outline (polygon signal 0  -1495 -5995  -1495 1495  7995 1495  7995 -5995))
       (outline (path signal 120  -250 -1500  -250 -3000))
       (outline (path signal 120  1000 -5500  5500 -5500))
       (outline (path signal 120  5500 1000  1000 1000))
@@ -85,18 +87,18 @@
       (outline (path signal 100  3250 750  6250 750))
       (outline (path signal 100  6250 750  6250 -5250))
       (outline (path signal 100  6250 -5250  250 -5250))
-      (outline (path signal 100  5265.56 -2250  5246.79 -2524.45  5190.82 -2793.79  5098.7 -3053
-            4972.14 -3297.26  4813.5 -3522  4625.73 -3723.05  4412.34 -3896.66
-            4177.29 -4039.59  3924.97 -4149.19  3660.08 -4223.41  3387.55 -4260.86
-            3112.45 -4260.86  2839.92 -4223.41  2575.03 -4149.19  2322.71 -4039.59
-            2087.66 -3896.66  1874.27 -3723.05  1686.5 -3522  1527.86 -3297.26
-            1401.3 -3053  1309.18 -2793.79  1253.21 -2524.45  1234.44 -2250
-            1253.21 -1975.55  1309.18 -1706.21  1401.3 -1447  1527.86 -1202.74
-            1686.5 -978.002  1874.27 -776.953  2087.66 -603.345  2322.71 -460.411
-            2575.03 -350.813  2839.92 -276.593  3112.45 -239.135  3387.55 -239.135
-            3660.08 -276.593  3924.97 -350.813  4177.29 -460.411  4412.34 -603.345
-            4625.73 -776.953  4813.5 -978.002  4972.14 -1202.74  5098.7 -1447
-            5190.82 -1706.21  5246.79 -1975.55  5265.56 -2250))
+      (outline (path signal 100  3250 -4265.56  2975.55 -4246.79  2706.21 -4190.82  2447 -4098.7
+            2202.74 -3972.14  1978 -3813.5  1776.95 -3625.73  1603.35 -3412.34
+            1460.41 -3177.29  1350.81 -2924.97  1276.59 -2660.08  1239.13 -2387.55
+            1239.13 -2112.45  1276.59 -1839.92  1350.81 -1575.03  1460.41 -1322.71
+            1603.35 -1087.66  1776.95 -874.27  1978 -686.504  2202.74 -527.863
+            2447 -401.302  2706.21 -309.179  2975.55 -253.209  3250 -234.436
+            3524.45 -253.209  3793.79 -309.179  4053 -401.302  4297.26 -527.863
+            4522 -686.504  4723.05 -874.27  4896.65 -1087.66  5039.59 -1322.71
+            5149.19 -1575.03  5223.41 -1839.92  5260.86 -2112.45  5260.86 -2387.55
+            5223.41 -2660.08  5149.19 -2924.97  5039.59 -3177.29  4896.65 -3412.34
+            4723.05 -3625.73  4522 -3813.5  4297.26 -3972.14  4053 -4098.7
+            3793.79 -4190.82  3524.45 -4246.79  3250 -4265.56))
       (pin Round[A]Pad_2000.000000_um (rotate 90) 1 0 0)
       (pin Round[A]Pad_2000.000000_um (rotate 90) 1@1 6500 0)
       (pin Round[A]Pad_2000.000000_um (rotate 90) 2 0 -4500)
@@ -172,6 +174,21 @@
     )
     (image LED_THT:LED_Rectangular_W5.0mm_H2.0mm
       (outline (polygon signal 0  4075 -1305  -1535 -1305  -1535 1305  4075 1305))
+      (outline (path signal 120  -1290 1060  -1080 1060))
+      (outline (path signal 120  -1290 -1060  -1290 1060))
+      (outline (path signal 120  -1170 1060  -1170 -1060))
+      (outline (path signal 120  -1080 -1060  -1290 -1060))
+      (outline (path signal 120  1080 1060  2333 1060))
+      (outline (path signal 120  2333 -1060  1080 -1060))
+      (outline (path signal 120  2747 1060  3830 1060))
+      (outline (path signal 120  3830 1060  3830 -1060))
+      (outline (path signal 120  3830 -1060  2747 -1060))
+      (outline (path signal 100  -1230 1000  3770 1000  3770 -1000  -1230 -1000  -1230 1000))
+      (pin Rect[A]Pad_1800.000000x1800.000000_um 1 0 0)
+      (pin Round[A]Pad_1800.000000_um 2 2540 0)
+    )
+    (image LED_THT:LED_Rectangular_W5.0mm_H2.0mm::1
+      (outline (polygon signal 0  -1535 1305  4075 1305  4075 -1305  -1535 -1305))
       (outline (path signal 120  -1290 1060  -1080 1060))
       (outline (path signal 120  -1290 -1060  -1290 1060))
       (outline (path signal 120  -1170 1060  -1170 -1060))
