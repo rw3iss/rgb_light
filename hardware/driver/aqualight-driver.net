@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/home/rw3iss/Projects/RGB_Lighting/hardware/driver/aqualight-driver.kicad_sch")
-		(date "2026-12-19T01:52:34")
+		(date "2026-12-20T05:10:41")
 		(tool "Eeschema 10.0.8-1.fc44")
 		(sheet
 			(number "1")
@@ -11,8 +11,8 @@
 			(title_block
 				(title "AquaLight Driver Module")
 				(company "AquaLight aquarium lighting")
-				(rev "A")
-				(date "2026-12-18")
+				(rev "B")
+				(date "2026-12-20")
 				(source "aqualight-driver.kicad_sch")
 				(comment
 					(number "1")
@@ -59,8 +59,8 @@
 			(title_block
 				(title "AquaLight Driver Module")
 				(company "AquaLight aquarium lighting")
-				(rev "A")
-				(date "2026-12-18")
+				(rev "B")
+				(date "2026-12-20")
 				(source "power.kicad_sch")
 				(comment
 					(number "1")
@@ -107,8 +107,8 @@
 			(title_block
 				(title "AquaLight Driver Module")
 				(company "AquaLight aquarium lighting")
-				(rev "A")
-				(date "2026-12-18")
+				(rev "B")
+				(date "2026-12-20")
 				(source "logic.kicad_sch")
 				(comment
 					(number "1")
@@ -155,8 +155,8 @@
 			(title_block
 				(title "AquaLight Driver Module")
 				(company "AquaLight aquarium lighting")
-				(rev "A")
-				(date "2026-12-18")
+				(rev "B")
+				(date "2026-12-20")
 				(source "outputs.kicad_sch")
 				(comment
 					(number "1")
@@ -200,22 +200,34 @@
 	(components
 		(comp
 			(ref "C1")
-			(value "470uF 25V")
-			(footprint "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
-			(description "Bulk cap for the PWM edges, low-ESR 105 C. Hand-solder.")
+			(value "100uF 35V")
+			(footprint "Capacitor_SMD:CP_Elec_6.3x5.4")
+			(description "Bulk, 4 x 100 uF = 400 uF, 5.4 mm tall. Hand-solder (JLC extended part).")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
+					(name "Buy") "LCSC C2887272")
+				(field
+					(name "MPN") "VT100UF35V34RV0158 (6.3 x 5.4 mm)")
+				(field
+					(name "Footprint") "Capacitor_SMD:CP_Elec_6.3x5.4")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Bulk cap for the PWM edges, low-ESR 105 C. Hand-solder.")
+					(name "Description") "Bulk, 4 x 100 uF = 400 uF, 5.4 mm tall. Hand-solder (JLC extended part).")
 			)
 			(libsource
 				(lib "Device")
 				(part "C_Polarized")
 				(description "Polarized capacitor")
+			)
+			(property
+				(name "Buy")
+				(value "LCSC C2887272")
+			)
+			(property
+				(name "MPN")
+				(value "VT100UF35V34RV0158 (6.3 x 5.4 mm)")
 			)
 			(property
 				(name "Sheetname")
@@ -237,7 +249,7 @@
 				(names "/Power/")
 				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
 			)
-			(tstamps "61349d4c-1026-5a23-b216-64785f53e284")
+			(tstamps "68dd2d92-12cf-514e-99a5-234a461d6da3")
 			(units
 				(unit
 					(name "A")
@@ -297,7 +309,7 @@
 				(names "/Power/")
 				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
 			)
-			(tstamps "39d5e088-f13b-5c13-b0f1-a6c03da0580a")
+			(tstamps "89bda9e9-06a2-5325-b120-39dee4da7744")
 			(units
 				(unit
 					(name "A")
@@ -357,7 +369,7 @@
 				(names "/Power/")
 				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
 			)
-			(tstamps "70bf8918-6b1b-56c0-a67c-c0a41d589753")
+			(tstamps "e26bb736-ee44-547e-a8ca-6f88ac7bba70")
 			(units
 				(unit
 					(name "A")
@@ -493,10 +505,208 @@
 			)
 		)
 		(comp
+			(ref "C9")
+			(value "100uF 35V")
+			(footprint "Capacitor_SMD:CP_Elec_6.3x5.4")
+			(description "Bulk, 4 x 100 uF = 400 uF, 5.4 mm tall. Hand-solder (JLC extended part).")
+			(fields
+				(field
+					(name "Buy") "LCSC C2887272")
+				(field
+					(name "MPN") "VT100UF35V34RV0158 (6.3 x 5.4 mm)")
+				(field
+					(name "Footprint") "Capacitor_SMD:CP_Elec_6.3x5.4")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Bulk, 4 x 100 uF = 400 uF, 5.4 mm tall. Hand-solder (JLC extended part).")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Polarized")
+				(description "Polarized capacitor")
+			)
+			(property
+				(name "Buy")
+				(value "LCSC C2887272")
+			)
+			(property
+				(name "MPN")
+				(value "VT100UF35V34RV0158 (6.3 x 5.4 mm)")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "CP_*")
+			)
+			(sheetpath
+				(names "/Power/")
+				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
+			)
+			(tstamps "144d0c71-2820-5b0f-b80d-6ab3a6d9d026")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C10")
+			(value "100uF 35V")
+			(footprint "Capacitor_SMD:CP_Elec_6.3x5.4")
+			(description "Bulk, 4 x 100 uF = 400 uF, 5.4 mm tall. Hand-solder (JLC extended part).")
+			(fields
+				(field
+					(name "Buy") "LCSC C2887272")
+				(field
+					(name "MPN") "VT100UF35V34RV0158 (6.3 x 5.4 mm)")
+				(field
+					(name "Footprint") "Capacitor_SMD:CP_Elec_6.3x5.4")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Bulk, 4 x 100 uF = 400 uF, 5.4 mm tall. Hand-solder (JLC extended part).")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Polarized")
+				(description "Polarized capacitor")
+			)
+			(property
+				(name "Buy")
+				(value "LCSC C2887272")
+			)
+			(property
+				(name "MPN")
+				(value "VT100UF35V34RV0158 (6.3 x 5.4 mm)")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "CP_*")
+			)
+			(sheetpath
+				(names "/Power/")
+				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
+			)
+			(tstamps "43248697-ea7d-576b-94db-a81c6de2b2d8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C11")
+			(value "100uF 35V")
+			(footprint "Capacitor_SMD:CP_Elec_6.3x5.4")
+			(description "Bulk, 4 x 100 uF = 400 uF, 5.4 mm tall. Hand-solder (JLC extended part).")
+			(fields
+				(field
+					(name "Buy") "LCSC C2887272")
+				(field
+					(name "MPN") "VT100UF35V34RV0158 (6.3 x 5.4 mm)")
+				(field
+					(name "Footprint") "Capacitor_SMD:CP_Elec_6.3x5.4")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Bulk, 4 x 100 uF = 400 uF, 5.4 mm tall. Hand-solder (JLC extended part).")
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Polarized")
+				(description "Polarized capacitor")
+			)
+			(property
+				(name "Buy")
+				(value "LCSC C2887272")
+			)
+			(property
+				(name "MPN")
+				(value "VT100UF35V34RV0158 (6.3 x 5.4 mm)")
+			)
+			(property
+				(name "Sheetname")
+				(value "Power")
+			)
+			(property
+				(name "Sheetfile")
+				(value "power.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "CP_*")
+			)
+			(sheetpath
+				(names "/Power/")
+				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
+			)
+			(tstamps "2dcf439e-8931-5132-988a-7287710e5b9d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "D1")
 			(value "SMBJ15A")
 			(footprint "Diode_SMD:D_SMB")
-			(description "Clamps spikes; on reverse polarity it conducts and blows F1.")
+			(description "Clamps spikes; on reverse polarity it conducts and blows the fuse.")
 			(fields
 				(field
 					(name "LCSC") "C19077569")
@@ -508,7 +718,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Clamps spikes; on reverse polarity it conducts and blows F1.")
+					(name "Description") "Clamps spikes; on reverse polarity it conducts and blows the fuse.")
 			)
 			(libsource
 				(lib "Device")
@@ -543,7 +753,7 @@
 				(names "/Power/")
 				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
 			)
-			(tstamps "9812d443-2952-5b5f-b445-cb38d4daf492")
+			(tstamps "14eb9be6-812c-5268-becb-b889a01df61d")
 			(units
 				(unit
 					(name "A")
@@ -758,19 +968,23 @@
 		)
 		(comp
 			(ref "F1")
-			(value "10A ATM")
-			(footprint "Fuse:Fuseholder_Blade_Mini_Keystone_3568")
-			(description "Mini blade fuse holder. Fuse = 1.25 x max load (10 A for 4 x 48 in). Hand-solder.")
+			(value "15A")
+			(footprint "Fuse:Fuse_Littelfuse-NANO2-451_453")
+			(description "Backup fuse, soldered. The inline 10 A ATM fuse in the top box is the one that blows. Hand-solder.")
 			(fields
 				(field
-					(name "MPN") "Keystone 3568 + ATM mini blade fuse")
+					(name "Buy") "LCSC C44480")
 				(field
-					(name "Footprint") "Fuse:Fuseholder_Blade_Mini_Keystone_3568")
+					(name "MPN") "0451015.MRL (Littelfuse NANO2 451, 15 A fast, 2410)")
+				(field
+					(name "Manufacturer") "Littelfuse")
+				(field
+					(name "Footprint") "Fuse:Fuse_Littelfuse-NANO2-451_453")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Mini blade fuse holder. Fuse = 1.25 x max load (10 A for 4 x 48 in). Hand-solder.")
+					(name "Description") "Backup fuse, soldered. The inline 10 A ATM fuse in the top box is the one that blows. Hand-solder.")
 			)
 			(libsource
 				(lib "Device")
@@ -778,8 +992,16 @@
 				(description "Fuse")
 			)
 			(property
+				(name "Buy")
+				(value "LCSC C44480")
+			)
+			(property
 				(name "MPN")
-				(value "Keystone 3568 + ATM mini blade fuse")
+				(value "0451015.MRL (Littelfuse NANO2 451, 15 A fast, 2410)")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Littelfuse")
 			)
 			(property
 				(name "Sheetname")
@@ -1031,21 +1253,27 @@
 		(comp
 			(ref "J1")
 			(value "12V IN")
-			(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
-			(description "12 V supply: 1 = +12 V, 2 = GND. 5.08 mm screw terminal, 16 AWG. Hand-solder.")
+			(footprint "AquaLight:WirePads_1x02_P6.0mm_D1.9mm")
+			(description "12 V supply: 1 = +12 V, 2 = GND. Solder holes for 16 AWG, no connector (flat). The user-replaceable 10 A ATM fuse is inline, in the top box.")
 			(fields
 				(field
-					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+					(name "Buy") "16 AWG wire pair")
+				(field
+					(name "Footprint") "AquaLight:WirePads_1x02_P6.0mm_D1.9mm")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "12 V supply: 1 = +12 V, 2 = GND. 5.08 mm screw terminal, 16 AWG. Hand-solder.")
+					(name "Description") "12 V supply: 1 = +12 V, 2 = GND. Solder holes for 16 AWG, no connector (flat). The user-replaceable 10 A ATM fuse is inline, in the top box.")
 			)
 			(libsource
-				(lib "Connector")
-				(part "Screw_Terminal_01x02")
-				(description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+				(lib "Connector_Generic")
+				(part "Conn_01x02")
+				(description "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "Buy")
+				(value "16 AWG wire pair")
 			)
 			(property
 				(name "Sheetname")
@@ -1057,11 +1285,11 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "screw terminal")
+				(value "connector")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "TerminalBlock*:*")
+				(value "Connector*:*_1x??_*")
 			)
 			(sheetpath
 				(names "/Power/")
@@ -1679,21 +1907,39 @@
 		(comp
 			(ref "J2")
 			(value "BUS IN")
-			(footprint "Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical")
-			(description "Bus: 1 +12V_BUS, 2 GND, 3 SDA, 4 SCL, 5 OE_N, 6 GND. JST XH 6-pin, wired 1:1. Hand-solder.")
+			(footprint "Connector_JST:JST_XH_S6B-XH-A_1x06_P2.50mm_Horizontal")
+			(description "Bus: 1 +12V_BUS, 2 GND, 3 SDA, 4 SCL, 5 OE_N, 6 GND. JST XH 6-pin side entry (S6B-XH-A), wired 1:1. Hand-solder.")
 			(fields
 				(field
-					(name "Footprint") "Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical")
+					(name "Buy") "LCSC C157919")
+				(field
+					(name "MPN") "S6B-XH-A(LF)(SN)")
+				(field
+					(name "Manufacturer") "JST")
+				(field
+					(name "Footprint") "Connector_JST:JST_XH_S6B-XH-A_1x06_P2.50mm_Horizontal")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Bus: 1 +12V_BUS, 2 GND, 3 SDA, 4 SCL, 5 OE_N, 6 GND. JST XH 6-pin, wired 1:1. Hand-solder.")
+					(name "Description") "Bus: 1 +12V_BUS, 2 GND, 3 SDA, 4 SCL, 5 OE_N, 6 GND. JST XH 6-pin side entry (S6B-XH-A), wired 1:1. Hand-solder.")
 			)
 			(libsource
 				(lib "Connector_Generic")
 				(part "Conn_01x06")
 				(description "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "Buy")
+				(value "LCSC C157919")
+			)
+			(property
+				(name "MPN")
+				(value "S6B-XH-A(LF)(SN)")
+			)
+			(property
+				(name "Manufacturer")
+				(value "JST")
 			)
 			(property
 				(name "Sheetname")
@@ -1745,21 +1991,39 @@
 		(comp
 			(ref "J3")
 			(value "BUS OUT")
-			(footprint "Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical")
-			(description "Bus: 1 +12V_BUS, 2 GND, 3 SDA, 4 SCL, 5 OE_N, 6 GND. JST XH 6-pin, wired 1:1. Hand-solder.")
+			(footprint "Connector_JST:JST_XH_S6B-XH-A_1x06_P2.50mm_Horizontal")
+			(description "Bus: 1 +12V_BUS, 2 GND, 3 SDA, 4 SCL, 5 OE_N, 6 GND. JST XH 6-pin side entry (S6B-XH-A), wired 1:1. Hand-solder.")
 			(fields
 				(field
-					(name "Footprint") "Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical")
+					(name "Buy") "LCSC C157919")
+				(field
+					(name "MPN") "S6B-XH-A(LF)(SN)")
+				(field
+					(name "Manufacturer") "JST")
+				(field
+					(name "Footprint") "Connector_JST:JST_XH_S6B-XH-A_1x06_P2.50mm_Horizontal")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Bus: 1 +12V_BUS, 2 GND, 3 SDA, 4 SCL, 5 OE_N, 6 GND. JST XH 6-pin, wired 1:1. Hand-solder.")
+					(name "Description") "Bus: 1 +12V_BUS, 2 GND, 3 SDA, 4 SCL, 5 OE_N, 6 GND. JST XH 6-pin side entry (S6B-XH-A), wired 1:1. Hand-solder.")
 			)
 			(libsource
 				(lib "Connector_Generic")
 				(part "Conn_01x06")
 				(description "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "Buy")
+				(value "LCSC C157919")
+			)
+			(property
+				(name "MPN")
+				(value "S6B-XH-A(LF)(SN)")
+			)
+			(property
+				(name "Manufacturer")
+				(value "JST")
 			)
 			(property
 				(name "Sheetname")
@@ -2464,22 +2728,28 @@
 		)
 		(comp
 			(ref "J4")
-			(value "STRIP A")
-			(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal")
-			(description "Strip A: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. 3.5 mm screw terminal. Hand-solder.")
+			(value "STRIP A L")
+			(footprint "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+			(description "Strip A, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
 			(fields
 				(field
-					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal")
+					(name "Buy") "20 AWG wire")
+				(field
+					(name "Footprint") "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Strip A: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. 3.5 mm screw terminal. Hand-solder.")
+					(name "Description") "Strip A, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
 			)
 			(libsource
-				(lib "Connector")
-				(part "Screw_Terminal_01x05")
-				(description "Generic screw terminal, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+				(lib "Connector_Generic")
+				(part "Conn_01x05")
+				(description "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "Buy")
+				(value "20 AWG wire")
 			)
 			(property
 				(name "Sheetname")
@@ -2491,11 +2761,11 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "screw terminal")
+				(value "connector")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "TerminalBlock*:*")
+				(value "Connector*:*_1x??_*")
 			)
 			(sheetpath
 				(names "/Outputs/")
@@ -2527,22 +2797,28 @@
 		)
 		(comp
 			(ref "J5")
-			(value "STRIP B")
-			(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal")
-			(description "Strip B: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. 3.5 mm screw terminal. Hand-solder.")
+			(value "STRIP B L")
+			(footprint "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+			(description "Strip B, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
 			(fields
 				(field
-					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal")
+					(name "Buy") "20 AWG wire")
+				(field
+					(name "Footprint") "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Strip B: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. 3.5 mm screw terminal. Hand-solder.")
+					(name "Description") "Strip B, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
 			)
 			(libsource
-				(lib "Connector")
-				(part "Screw_Terminal_01x05")
-				(description "Generic screw terminal, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+				(lib "Connector_Generic")
+				(part "Conn_01x05")
+				(description "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "Buy")
+				(value "20 AWG wire")
 			)
 			(property
 				(name "Sheetname")
@@ -2554,11 +2830,11 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "screw terminal")
+				(value "connector")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "TerminalBlock*:*")
+				(value "Connector*:*_1x??_*")
 			)
 			(sheetpath
 				(names "/Outputs/")
@@ -2590,22 +2866,28 @@
 		)
 		(comp
 			(ref "J6")
-			(value "STRIP C")
-			(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal")
-			(description "Strip C: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. 3.5 mm screw terminal. Hand-solder.")
+			(value "STRIP C L")
+			(footprint "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+			(description "Strip C, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
 			(fields
 				(field
-					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal")
+					(name "Buy") "20 AWG wire")
+				(field
+					(name "Footprint") "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Strip C: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. 3.5 mm screw terminal. Hand-solder.")
+					(name "Description") "Strip C, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
 			)
 			(libsource
-				(lib "Connector")
-				(part "Screw_Terminal_01x05")
-				(description "Generic screw terminal, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+				(lib "Connector_Generic")
+				(part "Conn_01x05")
+				(description "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "Buy")
+				(value "20 AWG wire")
 			)
 			(property
 				(name "Sheetname")
@@ -2617,11 +2899,11 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "screw terminal")
+				(value "connector")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "TerminalBlock*:*")
+				(value "Connector*:*_1x??_*")
 			)
 			(sheetpath
 				(names "/Outputs/")
@@ -2653,22 +2935,28 @@
 		)
 		(comp
 			(ref "J7")
-			(value "STRIP D")
-			(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal")
-			(description "Strip D: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. 3.5 mm screw terminal. Hand-solder.")
+			(value "STRIP D L")
+			(footprint "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+			(description "Strip D, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
 			(fields
 				(field
-					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal")
+					(name "Buy") "20 AWG wire")
+				(field
+					(name "Footprint") "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Strip D: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. 3.5 mm screw terminal. Hand-solder.")
+					(name "Description") "Strip D, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
 			)
 			(libsource
-				(lib "Connector")
-				(part "Screw_Terminal_01x05")
-				(description "Generic screw terminal, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+				(lib "Connector_Generic")
+				(part "Conn_01x05")
+				(description "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "Buy")
+				(value "20 AWG wire")
 			)
 			(property
 				(name "Sheetname")
@@ -2680,17 +2968,293 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "screw terminal")
+				(value "connector")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "TerminalBlock*:*")
+				(value "Connector*:*_1x??_*")
 			)
 			(sheetpath
 				(names "/Outputs/")
 				(tstamps "/07472e1a-2d05-538a-9442-1c0cba43bc4d/")
 			)
 			(tstamps "304b8867-52ee-5517-85ae-63d6a99dc1ef")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J8")
+			(value "STRIP A R")
+			(footprint "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+			(description "Strip A, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+			(fields
+				(field
+					(name "Buy") "20 AWG wire")
+				(field
+					(name "Footprint") "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Strip A, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+			)
+			(libsource
+				(lib "Connector_Generic")
+				(part "Conn_01x05")
+				(description "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "Buy")
+				(value "20 AWG wire")
+			)
+			(property
+				(name "Sheetname")
+				(value "Outputs")
+			)
+			(property
+				(name "Sheetfile")
+				(value "outputs.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "connector")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Connector*:*_1x??_*")
+			)
+			(sheetpath
+				(names "/Outputs/")
+				(tstamps "/07472e1a-2d05-538a-9442-1c0cba43bc4d/")
+			)
+			(tstamps "dd435e6d-1935-596e-bdf4-52f695866aa4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J9")
+			(value "STRIP B R")
+			(footprint "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+			(description "Strip B, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+			(fields
+				(field
+					(name "Buy") "20 AWG wire")
+				(field
+					(name "Footprint") "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Strip B, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+			)
+			(libsource
+				(lib "Connector_Generic")
+				(part "Conn_01x05")
+				(description "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "Buy")
+				(value "20 AWG wire")
+			)
+			(property
+				(name "Sheetname")
+				(value "Outputs")
+			)
+			(property
+				(name "Sheetfile")
+				(value "outputs.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "connector")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Connector*:*_1x??_*")
+			)
+			(sheetpath
+				(names "/Outputs/")
+				(tstamps "/07472e1a-2d05-538a-9442-1c0cba43bc4d/")
+			)
+			(tstamps "30aaa3e7-7633-5481-a439-5dbfa649df03")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J10")
+			(value "STRIP C R")
+			(footprint "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+			(description "Strip C, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+			(fields
+				(field
+					(name "Buy") "20 AWG wire")
+				(field
+					(name "Footprint") "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Strip C, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+			)
+			(libsource
+				(lib "Connector_Generic")
+				(part "Conn_01x05")
+				(description "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "Buy")
+				(value "20 AWG wire")
+			)
+			(property
+				(name "Sheetname")
+				(value "Outputs")
+			)
+			(property
+				(name "Sheetfile")
+				(value "outputs.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "connector")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Connector*:*_1x??_*")
+			)
+			(sheetpath
+				(names "/Outputs/")
+				(tstamps "/07472e1a-2d05-538a-9442-1c0cba43bc4d/")
+			)
+			(tstamps "b0bb77b8-3a3e-5f49-b8fd-550f17445c27")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J11")
+			(value "STRIP D R")
+			(footprint "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+			(description "Strip D, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+			(fields
+				(field
+					(name "Buy") "20 AWG wire")
+				(field
+					(name "Footprint") "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Strip D, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+			)
+			(libsource
+				(lib "Connector_Generic")
+				(part "Conn_01x05")
+				(description "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "Buy")
+				(value "20 AWG wire")
+			)
+			(property
+				(name "Sheetname")
+				(value "Outputs")
+			)
+			(property
+				(name "Sheetfile")
+				(value "outputs.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "connector")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Connector*:*_1x??_*")
+			)
+			(sheetpath
+				(names "/Outputs/")
+				(tstamps "/07472e1a-2d05-538a-9442-1c0cba43bc4d/")
+			)
+			(tstamps "a359fe9e-5a5d-585b-8ffc-c6067d5ad839")
 			(units
 				(unit
 					(name "A")
@@ -5840,16 +6404,17 @@
 	(libparts
 		(libpart
 			(lib "Connector")
-			(part "Screw_Terminal_01x02")
-			(description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			(part "TestPoint")
+			(description "test point")
 			(footprints
-				(fp "TerminalBlock*:*")
+				(fp "Pin*")
+				(fp "Test*")
 			)
 			(fields
 				(field
-					(name "Reference") "J")
+					(name "Reference") "TP")
 				(field
-					(name "Value") "Screw_Terminal_01x02")
+					(name "Value") "TestPoint")
 				(field
 					(name "Footprint")
 				)
@@ -5857,7 +6422,36 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+					(name "Description") "test point")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Connector_Generic")
+			(part "Conn_01x02")
+			(description "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			(footprints
+				(fp "Connector*:*_1x??_*")
+			)
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Conn_01x02")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
 			)
 			(pins
 				(pin
@@ -5873,17 +6467,17 @@
 			)
 		)
 		(libpart
-			(lib "Connector")
-			(part "Screw_Terminal_01x05")
-			(description "Generic screw terminal, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			(lib "Connector_Generic")
+			(part "Conn_01x05")
+			(description "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
 			(footprints
-				(fp "TerminalBlock*:*")
+				(fp "Connector*:*_1x??_*")
 			)
 			(fields
 				(field
 					(name "Reference") "J")
 				(field
-					(name "Value") "Screw_Terminal_01x05")
+					(name "Value") "Conn_01x05")
 				(field
 					(name "Footprint")
 				)
@@ -5891,7 +6485,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Generic screw terminal, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+					(name "Description") "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
 			)
 			(pins
 				(pin
@@ -5917,36 +6511,6 @@
 				(pin
 					(num "5")
 					(name "Pin_5")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "Connector")
-			(part "TestPoint")
-			(description "test point")
-			(footprints
-				(fp "Pin*")
-				(fp "Test*")
-			)
-			(fields
-				(field
-					(name "Reference") "TP")
-				(field
-					(name "Value") "TestPoint")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "test point")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "1")
 					(type "passive")
 				)
 			)
@@ -6744,12 +7308,27 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C10")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C11")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "C2")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
 				(ref "C3")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C9")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -6777,6 +7356,18 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "J10")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J11")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+			(node
 				(ref "J4")
 				(pin "1")
 				(pinfunction "Pin_1_1")
@@ -6796,6 +7387,18 @@
 			)
 			(node
 				(ref "J7")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
 				(pin "1")
 				(pinfunction "Pin_1_1")
 				(pintype "passive")
@@ -7261,6 +7864,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "J8")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
+			(node
 				(ref "Q1")
 				(pin "3")
 				(pinfunction "D_3")
@@ -7273,6 +7882,12 @@
 			(class "HighCurrent")
 			(node
 				(ref "J4")
+				(pin "3")
+				(pinfunction "Pin_3_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
 				(pin "3")
 				(pinfunction "Pin_3_3")
 				(pintype "passive")
@@ -7295,6 +7910,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "J8")
+				(pin "4")
+				(pinfunction "Pin_4_4")
+				(pintype "passive")
+			)
+			(node
 				(ref "Q3")
 				(pin "3")
 				(pinfunction "D_3")
@@ -7307,6 +7928,12 @@
 			(class "HighCurrent")
 			(node
 				(ref "J4")
+				(pin "5")
+				(pinfunction "Pin_5_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
 				(pin "5")
 				(pinfunction "Pin_5_5")
 				(pintype "passive")
@@ -7329,6 +7956,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "J9")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
+			(node
 				(ref "Q5")
 				(pin "3")
 				(pinfunction "D_3")
@@ -7341,6 +7974,12 @@
 			(class "HighCurrent")
 			(node
 				(ref "J5")
+				(pin "3")
+				(pinfunction "Pin_3_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
 				(pin "3")
 				(pinfunction "Pin_3_3")
 				(pintype "passive")
@@ -7363,6 +8002,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "J9")
+				(pin "4")
+				(pinfunction "Pin_4_4")
+				(pintype "passive")
+			)
+			(node
 				(ref "Q7")
 				(pin "3")
 				(pinfunction "D_3")
@@ -7380,6 +8025,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "J9")
+				(pin "5")
+				(pinfunction "Pin_5_5")
+				(pintype "passive")
+			)
+			(node
 				(ref "Q8")
 				(pin "3")
 				(pinfunction "D_3")
@@ -7390,6 +8041,12 @@
 			(code "31")
 			(name "/Outputs/OUT8")
 			(class "HighCurrent")
+			(node
+				(ref "J10")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
 			(node
 				(ref "J6")
 				(pin "2")
@@ -7408,6 +8065,12 @@
 			(name "/Outputs/OUT9")
 			(class "HighCurrent")
 			(node
+				(ref "J10")
+				(pin "3")
+				(pinfunction "Pin_3_3")
+				(pintype "passive")
+			)
+			(node
 				(ref "J6")
 				(pin "3")
 				(pinfunction "Pin_3_3")
@@ -7424,6 +8087,12 @@
 			(code "33")
 			(name "/Outputs/OUT10")
 			(class "HighCurrent")
+			(node
+				(ref "J10")
+				(pin "4")
+				(pinfunction "Pin_4_4")
+				(pintype "passive")
+			)
 			(node
 				(ref "J6")
 				(pin "4")
@@ -7442,6 +8111,12 @@
 			(name "/Outputs/OUT11")
 			(class "HighCurrent")
 			(node
+				(ref "J10")
+				(pin "5")
+				(pinfunction "Pin_5_5")
+				(pintype "passive")
+			)
+			(node
 				(ref "J6")
 				(pin "5")
 				(pinfunction "Pin_5_5")
@@ -7458,6 +8133,12 @@
 			(code "35")
 			(name "/Outputs/OUT12")
 			(class "HighCurrent")
+			(node
+				(ref "J11")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
 			(node
 				(ref "J7")
 				(pin "2")
@@ -7476,6 +8157,12 @@
 			(name "/Outputs/OUT13")
 			(class "HighCurrent")
 			(node
+				(ref "J11")
+				(pin "3")
+				(pinfunction "Pin_3_3")
+				(pintype "passive")
+			)
+			(node
 				(ref "J7")
 				(pin "3")
 				(pinfunction "Pin_3_3")
@@ -7493,6 +8180,12 @@
 			(name "/Outputs/OUT14")
 			(class "HighCurrent")
 			(node
+				(ref "J11")
+				(pin "4")
+				(pinfunction "Pin_4_4")
+				(pintype "passive")
+			)
+			(node
 				(ref "J7")
 				(pin "4")
 				(pinfunction "Pin_4_4")
@@ -7509,6 +8202,12 @@
 			(code "38")
 			(name "/Outputs/OUT15")
 			(class "HighCurrent")
+			(node
+				(ref "J11")
+				(pin "5")
+				(pinfunction "Pin_5_5")
+				(pintype "passive")
+			)
 			(node
 				(ref "J7")
 				(pin "5")
@@ -7586,6 +8285,16 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C10")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C11")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "C2")
 				(pin "2")
 				(pintype "passive")
@@ -7617,6 +8326,11 @@
 			)
 			(node
 				(ref "C8")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C9")
 				(pin "2")
 				(pintype "passive")
 			)

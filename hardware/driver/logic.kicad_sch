@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "AquaLight Driver Module")
-		(date "2026-12-18")
-		(rev "A")
+		(date "2026-12-20")
+		(rev "B")
 		(company "AquaLight aquarium lighting")
 		(comment 1 "PCA9685 PWM controller, LM75B temperature, address jumpers, bus")
 	)
@@ -2270,8 +2270,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "ebef721b-2e3c-5ec1-ba57-910e8c1e866e")
-		(property "Reference" "#PWR025"
+		(uuid "f121979f-98eb-5f03-b245-d53019ce3326")
+		(property "Reference" "#PWR031"
 			(at 29.21 69.85 0)
 			(hide yes)
 			(effects
@@ -2317,12 +2317,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "aba02c93-70bb-5775-90f2-cd84bf368300")
+			(uuid "d011c91b-2098-5317-9562-6ba6948573ad")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR025")
+					(reference "#PWR031")
 					(unit 1)
 				)
 			)
@@ -2348,8 +2348,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "2542f8a0-5704-5be7-aa41-2cae53e73760")
-		(property "Reference" "#PWR026"
+		(uuid "191586a3-1eab-5d08-b55b-010276345510")
+		(property "Reference" "#PWR032"
 			(at 29.21 72.39 0)
 			(hide yes)
 			(effects
@@ -2395,12 +2395,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0ab9da24-aa5f-5989-a027-4fd9e4e54b63")
+			(uuid "8d3b8e46-8ab0-5465-97e4-4fb81e6ad42b")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR026")
+					(reference "#PWR032")
 					(unit 1)
 				)
 			)
@@ -2426,8 +2426,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "806b6e94-24e9-5fc6-8a95-6365d5be3fb4")
-		(property "Reference" "#PWR027"
+		(uuid "dd48d9ce-689f-5f43-93bb-79ce7c922632")
+		(property "Reference" "#PWR033"
 			(at 29.21 74.93 0)
 			(hide yes)
 			(effects
@@ -2473,12 +2473,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "12357dca-a807-56b7-bcd1-5185982d3329")
+			(uuid "bb1a4ebb-1ff9-5ec6-9e8a-69dbbf7df54d")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR027")
+					(reference "#PWR033")
 					(unit 1)
 				)
 			)
@@ -2752,8 +2752,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "977e6772-c855-5370-8b62-e27c785a81df")
-		(property "Reference" "#PWR028"
+		(uuid "1cb91834-61c5-5904-bb14-7b526889e30a")
+		(property "Reference" "#PWR034"
 			(at 49.53 90.17 0)
 			(hide yes)
 			(effects
@@ -2798,12 +2798,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "19d7cee4-2603-5d76-b321-30c067f03c6e")
+			(uuid "7182d980-e04e-54b2-8d7c-9213101a4304")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR028")
+					(reference "#PWR034")
 					(unit 1)
 				)
 			)
@@ -3107,8 +3107,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "8229449b-62ac-5e89-9d9c-3ac65d87aaa1")
-		(property "Reference" "#PWR029"
+		(uuid "ba732c66-0870-55f1-bb98-94c312ba72ba")
+		(property "Reference" "#PWR035"
 			(at 29.21 80.01 0)
 			(hide yes)
 			(effects
@@ -3153,12 +3153,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "89f56e91-085b-5fc9-abfc-5995930ec010")
+			(uuid "8da58c66-71d5-5770-a23d-25bb33657e60")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR029")
+					(reference "#PWR035")
 					(unit 1)
 				)
 			)
@@ -3184,8 +3184,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "173059bd-8da4-59a8-a755-4faf5a2de016")
-		(property "Reference" "#PWR030"
+		(uuid "cde80fa1-755f-5e56-bd1c-02fe443f7961")
+		(property "Reference" "#PWR036"
 			(at 29.21 46.99 0)
 			(hide yes)
 			(effects
@@ -3231,12 +3231,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "901b5f6f-f52a-5540-ac45-561c1478eb53")
+			(uuid "54dd7168-5604-550b-a562-f670287a756f")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR030")
+					(reference "#PWR036")
 					(unit 1)
 				)
 			)
@@ -3324,8 +3324,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "1d3c645f-5d9c-5ac1-a8ae-57bfa3d9003f")
-		(property "Reference" "#PWR031"
+		(uuid "33c8a5a2-e98b-5fd1-b367-3395edd61609")
+		(property "Reference" "#PWR037"
 			(at 49.53 31.75 0)
 			(hide yes)
 			(effects
@@ -3370,12 +3370,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7900dab6-e99d-56a6-8a21-2a4e8fe7fa95")
+			(uuid "8e6528f8-395c-5042-8887-1d9f6eed83b5")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR031")
+					(reference "#PWR037")
 					(unit 1)
 				)
 			)
@@ -3481,8 +3481,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "c0840e82-9b33-5742-8537-e5e9caf2e401")
-		(property "Reference" "#PWR032"
+		(uuid "adfa830f-b8d1-5943-b51f-9d4a7324fea5")
+		(property "Reference" "#PWR038"
 			(at 85.09 31.75 0)
 			(hide yes)
 			(effects
@@ -3527,12 +3527,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1a47240a-bb92-56eb-a26f-f820b82634c1")
+			(uuid "9ee949af-c3be-559b-893c-e8a2b6fa79f4")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR032")
+					(reference "#PWR038")
 					(unit 1)
 				)
 			)
@@ -3558,8 +3558,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "398a6cd9-1f41-50ed-80f2-28ff552bc40c")
-		(property "Reference" "#PWR033"
+		(uuid "805db46a-cf44-5e8a-90d0-f71284a879a7")
+		(property "Reference" "#PWR039"
 			(at 85.09 44.45 0)
 			(hide yes)
 			(effects
@@ -3604,12 +3604,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d6d815b3-a381-564f-853c-68a7ad5aa16d")
+			(uuid "622f9ff6-65fe-5981-a582-44e434abf1c8")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR033")
+					(reference "#PWR039")
 					(unit 1)
 				)
 			)
@@ -3715,8 +3715,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "63bc0948-334c-5f29-96c0-dee679a7bcf1")
-		(property "Reference" "#PWR034"
+		(uuid "4783a8d0-1ab1-52da-b86a-e4d4075e6d0c")
+		(property "Reference" "#PWR040"
 			(at 101.6 31.75 0)
 			(hide yes)
 			(effects
@@ -3761,12 +3761,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "817e4b88-3fe4-5b83-afba-990ffa5c10ef")
+			(uuid "992df1af-b581-5be1-9faf-f8dab5855c5b")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR034")
+					(reference "#PWR040")
 					(unit 1)
 				)
 			)
@@ -3792,8 +3792,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "1c8dcb35-ab55-5a3c-9671-f5acb0f55228")
-		(property "Reference" "#PWR035"
+		(uuid "3465cd0e-9477-5512-bde0-5dbb48915eca")
+		(property "Reference" "#PWR041"
 			(at 101.6 44.45 0)
 			(hide yes)
 			(effects
@@ -3838,12 +3838,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "218bcf96-7225-58ee-b7a5-00a6d1fe506c")
+			(uuid "f987b801-c62a-5dcf-8b2b-3596a3ed5398")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR035")
+					(reference "#PWR041")
 					(unit 1)
 				)
 			)
@@ -3949,8 +3949,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "4af991b5-7843-51ab-bce8-cb826452e1e0")
-		(property "Reference" "#PWR036"
+		(uuid "c4180270-86f8-54a1-bf7a-926a8ceac650")
+		(property "Reference" "#PWR042"
 			(at 116.84 31.75 0)
 			(hide yes)
 			(effects
@@ -3995,12 +3995,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f0bcb533-4826-5e4b-a47e-107a779e3e93")
+			(uuid "bce6636d-e641-52e4-8a86-24d60c5d6c6c")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR036")
+					(reference "#PWR042")
 					(unit 1)
 				)
 			)
@@ -4160,8 +4160,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "f61d36f9-c9ca-55d3-83cb-486ee772ab0a")
-		(property "Reference" "#PWR037"
+		(uuid "c82c248a-3ef5-5b2c-921c-1e7945be46ec")
+		(property "Reference" "#PWR043"
 			(at 147.32 31.75 0)
 			(hide yes)
 			(effects
@@ -4206,12 +4206,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "195f0bc8-1e22-5f03-8eb0-972e4da08d30")
+			(uuid "40919144-8abb-510a-8672-4b9fbeb9b674")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR037")
+					(reference "#PWR043")
 					(unit 1)
 				)
 			)
@@ -4357,8 +4357,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "1240a6ff-1a43-5aae-95b0-38549abfb5e7")
-		(property "Reference" "#PWR038"
+		(uuid "b7e97c94-0a75-5080-9f19-f4df0406e6cb")
+		(property "Reference" "#PWR044"
 			(at 173.99 44.45 0)
 			(hide yes)
 			(effects
@@ -4403,12 +4403,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f5146d7d-e86d-5d59-b072-308973681f1a")
+			(uuid "6f25dfc4-ee48-520a-9212-e04cdc3a1068")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR038")
+					(reference "#PWR044")
 					(unit 1)
 				)
 			)
@@ -4513,8 +4513,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "1cb1cf11-2627-5eae-8b4d-f6003bf55307")
-		(property "Reference" "#PWR039"
+		(uuid "1ad2ba69-b4f8-5b5e-9ae1-e95f436cd773")
+		(property "Reference" "#PWR045"
 			(at 190.5 31.75 0)
 			(hide yes)
 			(effects
@@ -4559,12 +4559,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c3478afc-c769-55da-905c-d1e637222469")
+			(uuid "9b652fba-5e25-54ae-ae1f-1cb82dda6d62")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR039")
+					(reference "#PWR045")
 					(unit 1)
 				)
 			)
@@ -4710,8 +4710,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "32385fa0-7a25-5990-8f68-acf69073d3e3")
-		(property "Reference" "#PWR040"
+		(uuid "e0ad7069-44eb-5d65-9a4d-9a5882448801")
+		(property "Reference" "#PWR046"
 			(at 217.17 44.45 0)
 			(hide yes)
 			(effects
@@ -4756,12 +4756,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b4d8537b-2cdb-59f3-8805-0e239f9cd631")
+			(uuid "84a70c2a-b02b-5255-a61f-cb1c33549f24")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR040")
+					(reference "#PWR046")
 					(unit 1)
 				)
 			)
@@ -4867,8 +4867,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "3925f48b-e404-5fb7-b6e9-b797dc7668aa")
-		(property "Reference" "#PWR041"
+		(uuid "b7d2b924-2519-5f6c-91cb-cdc57197bdb1")
+		(property "Reference" "#PWR047"
 			(at 229.87 31.75 0)
 			(hide yes)
 			(effects
@@ -4913,12 +4913,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0fc7e42b-f0dd-568e-a999-52a38d1d5db4")
+			(uuid "68e570f3-bd24-549e-a0bf-25f3124c121c")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR041")
+					(reference "#PWR047")
 					(unit 1)
 				)
 			)
@@ -5055,8 +5055,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "01c8827a-4144-586b-8a95-01fe77fe55b7")
-		(property "Reference" "#PWR042"
+		(uuid "1776c20c-e0b8-5dc4-b0c4-4dc46aad4f8d")
+		(property "Reference" "#PWR048"
 			(at 243.84 31.75 0)
 			(hide yes)
 			(effects
@@ -5101,12 +5101,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e0be9af9-cfb0-59de-8f96-cf84101ecdbd")
+			(uuid "73c0f1ac-db4f-51d7-8d94-41afc4d47802")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR042")
+					(reference "#PWR048")
 					(unit 1)
 				)
 			)
@@ -5369,8 +5369,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "5571fafa-2f3a-5bcd-ac57-cc8487162184")
-		(property "Reference" "#PWR043"
+		(uuid "25af9087-3bf3-5bc9-8029-1174b742a37e")
+		(property "Reference" "#PWR049"
 			(at 36.83 147.32 0)
 			(hide yes)
 			(effects
@@ -5415,12 +5415,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "eb07fe4b-605e-5566-87a9-80cbabdefd81")
+			(uuid "d54fc022-c60d-5b39-a439-117c6bb54ef1")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR043")
+					(reference "#PWR049")
 					(unit 1)
 				)
 			)
@@ -5456,8 +5456,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "4d77be83-9ca5-58da-8a2e-8b30883c6f1f")
-		(property "Reference" "#PWR044"
+		(uuid "d5e98dc5-423c-5ce0-822f-2ad8086d5cf6")
+		(property "Reference" "#PWR050"
 			(at 24.13 142.24 0)
 			(hide yes)
 			(effects
@@ -5502,12 +5502,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8a6812a8-54e8-5e7f-8510-ea2c332347a7")
+			(uuid "3ed4db86-9a7e-5376-9a1e-0d94017839c0")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR044")
+					(reference "#PWR050")
 					(unit 1)
 				)
 			)
@@ -5573,8 +5573,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "b84631d8-cb3a-51da-b039-da97e71bd44c")
-		(property "Reference" "#PWR045"
+		(uuid "f88709d7-aaeb-5cec-80ef-dc350617ef7b")
+		(property "Reference" "#PWR051"
 			(at 36.83 127 0)
 			(hide yes)
 			(effects
@@ -5619,12 +5619,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "6ed814b8-0759-51d5-9f5c-419c7076b29d")
+			(uuid "bb041178-07bb-5f82-b674-7bbb1c6ad30f")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR045")
+					(reference "#PWR051")
 					(unit 1)
 				)
 			)
@@ -5730,8 +5730,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "6376c30d-f52f-53b4-9d15-85c35e6d2f12")
-		(property "Reference" "#PWR046"
+		(uuid "303e2984-24b8-5680-b526-34df5992fe65")
+		(property "Reference" "#PWR052"
 			(at 67.31 127 0)
 			(hide yes)
 			(effects
@@ -5776,12 +5776,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "44cd873a-1521-5277-98bd-5d017bb745b8")
+			(uuid "497ddaa9-3742-5a66-abd0-3a78d8128765")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR046")
+					(reference "#PWR052")
 					(unit 1)
 				)
 			)
@@ -5807,8 +5807,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "a2cc8df3-7d9f-5f74-8830-a37d150d2c60")
-		(property "Reference" "#PWR047"
+		(uuid "5fdd2930-5ee2-53a0-9516-10e70c8a4d51")
+		(property "Reference" "#PWR053"
 			(at 67.31 139.7 0)
 			(hide yes)
 			(effects
@@ -5853,12 +5853,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "6b1343fb-7557-5fcd-a13d-1c16848a339b")
+			(uuid "4d92f0ea-c62c-5afd-961c-b7b733f7080d")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR047")
+					(reference "#PWR053")
 					(unit 1)
 				)
 			)
@@ -5876,7 +5876,7 @@
 		)
 		(uuid "29f1a5a9-0ede-58d9-aa1d-31fd6a28c5a2")
 	)
-	(text "Bus IN / OUT (daisy chain, pins wired 1:1)"
+	(text "Bus IN / OUT (daisy chain, pins wired 1:1, side entry)"
 		(exclude_from_sim no)
 		(at 93.98 111.76 0)
 		(effects
@@ -5915,7 +5915,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_XH_S6B-XH-A_1x06_P2.50mm_Horizontal"
 			(at 116.84 129.54 0)
 			(hide yes)
 			(effects
@@ -5933,7 +5933,34 @@
 				)
 			)
 		)
-		(property "Description" "Bus: 1 +12V_BUS, 2 GND, 3 SDA, 4 SCL, 5 OE_N, 6 GND. JST XH 6-pin, wired 1:1. Hand-solder."
+		(property "Description" "Bus: 1 +12V_BUS, 2 GND, 3 SDA, 4 SCL, 5 OE_N, 6 GND. JST XH 6-pin side entry (S6B-XH-A), wired 1:1. Hand-solder."
+			(at 116.84 129.54 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Buy" "LCSC C157919"
+			(at 116.84 129.54 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "S6B-XH-A(LF)(SN)"
+			(at 116.84 129.54 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "JST"
 			(at 116.84 129.54 0)
 			(hide yes)
 			(effects
@@ -6020,8 +6047,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "87c7509c-3dae-5b5e-8d10-a684e7c6cf69")
-		(property "Reference" "#PWR048"
+		(uuid "fda5fa2c-b085-52ce-9aed-2a8137a4f002")
+		(property "Reference" "#PWR054"
 			(at 109.22 127 0)
 			(hide yes)
 			(effects
@@ -6067,12 +6094,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f13c9742-f9a8-56c2-8359-1d4032bfa884")
+			(uuid "32a0f069-fc22-5af1-9287-7dce46c7e1cf")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR048")
+					(reference "#PWR054")
 					(unit 1)
 				)
 			)
@@ -6190,8 +6217,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "b96cad94-f114-5d1a-b739-19099bbab74a")
-		(property "Reference" "#PWR049"
+		(uuid "9a7b457c-3101-5c67-8f2a-2eca57e73db3")
+		(property "Reference" "#PWR055"
 			(at 109.22 139.7 0)
 			(hide yes)
 			(effects
@@ -6236,12 +6263,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "57d0d679-e353-580e-89fa-138e5b699d05")
+			(uuid "9d858691-3dcb-5566-a5f0-16e8bc95a771")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR049")
+					(reference "#PWR055")
 					(unit 1)
 				)
 			)
@@ -6274,7 +6301,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_XH_S6B-XH-A_1x06_P2.50mm_Horizontal"
 			(at 144.78 129.54 0)
 			(hide yes)
 			(effects
@@ -6292,7 +6319,34 @@
 				)
 			)
 		)
-		(property "Description" "Bus: 1 +12V_BUS, 2 GND, 3 SDA, 4 SCL, 5 OE_N, 6 GND. JST XH 6-pin, wired 1:1. Hand-solder."
+		(property "Description" "Bus: 1 +12V_BUS, 2 GND, 3 SDA, 4 SCL, 5 OE_N, 6 GND. JST XH 6-pin side entry (S6B-XH-A), wired 1:1. Hand-solder."
+			(at 144.78 129.54 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Buy" "LCSC C157919"
+			(at 144.78 129.54 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "S6B-XH-A(LF)(SN)"
+			(at 144.78 129.54 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "JST"
 			(at 144.78 129.54 0)
 			(hide yes)
 			(effects
@@ -6379,8 +6433,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "0f719f12-3ddd-53ea-9ec5-07ce6366dee2")
-		(property "Reference" "#PWR050"
+		(uuid "ea9ed911-8344-554b-bdd0-e817f3c3e694")
+		(property "Reference" "#PWR056"
 			(at 137.16 127 0)
 			(hide yes)
 			(effects
@@ -6426,12 +6480,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "184bf6c2-9f53-5e3a-970e-c330e5cda1e8")
+			(uuid "dadc0a9b-3c04-5d63-866a-b4e44ba8867b")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR050")
+					(reference "#PWR056")
 					(unit 1)
 				)
 			)
@@ -6549,8 +6603,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "ad3c6b4f-3b72-51a6-a6db-badc24994d74")
-		(property "Reference" "#PWR051"
+		(uuid "351790d8-9cb5-5eb8-9a1d-d5a66523e43a")
+		(property "Reference" "#PWR057"
 			(at 137.16 139.7 0)
 			(hide yes)
 			(effects
@@ -6595,12 +6649,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4575c89e-55e1-5105-b185-c6326ade0b10")
+			(uuid "acd9cda3-a8a8-57cf-90fc-39e822bc80a2")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/87b2fd61-91fc-5025-b88b-13604ad19b0f"
-					(reference "#PWR051")
+					(reference "#PWR057")
 					(unit 1)
 				)
 			)

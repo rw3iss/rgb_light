@@ -4,7 +4,7 @@ Three boards, all KiCad 10, generated from Python scripts in [`tools/`](tools/).
 
 | Board | Folder | Size | What | Build |
 |---|---|---|---|---|
-| **Driver module** | [`driver/`](driver/README.md) | 100 × 50 mm | 16 PWM channels = 4 strips × R, G, B, W. PCA9685 + 16 × AO3400A + LM75B, 10 A fused 12 V input | JLCPCB SMT + hand-solder terminals |
+| **Driver module** | [`driver/`](driver/README.md) | 108 × 46 mm (rev B, flat: 6.1 mm max) | 16 PWM channels = 4 strips × R, G, B, W. PCA9685 + 16 × AO3400A + LM75B. Mounts component side down under the LED plate; strip solder holes on both long edges (left / right hood half, in parallel); 12 V in on 16 AWG holes, 15 A SMD backup fuse (10 A ATM fuse inline in the top box) | JLCPCB SMT + hand-solder fuse, caps, XH, wires |
 | **Brain** | [`brain/`](brain/README.md) | 64 × 58 mm | ESP32-C3 (Wi-Fi + BLE), RTC with coin cell, bus master for up to 4 driver modules, panel connector | JLCPCB SMT + hand-solder connectors |
 | **Front panel** | [`panel/`](panel/README.md) | 106 × 14 mm (rev D) | 4 buttons (POWER, MODE, UP, DOWN) centered + a rectangular LED at each end (symmetric), behind the control box front face | Bare PCB, all hand-soldered |
 
@@ -17,12 +17,12 @@ Three boards, all KiCad 10, generated from Python scripts in [`tools/`](tools/).
 ## System wiring
 
 ```
- 12 V PSU (outside the hood) ──► rear DC jack ─► switch ─► DRIVER J1 (12V IN, fused F1)
+ 12 V PSU ──► DC jack ─► switch ─► inline 10 A ATM fuse (top box) ─► DRIVER J1 (12V IN, F1 15 A backup)
                                                               │
-     strips (front → back)                                    │  J4  STRIP A  +12V R G B W  ── White   (uses + and W)
-     White, RGB, RGBW front, RGBW back                        │  J5  STRIP B  +12V R G B W  ── RGB     (uses + R G B)
-                                                              │  J6  STRIP C  +12V R G B W  ── RGBW front
-                                                              │  J7  STRIP D  +12V R G B W  ── RGBW back
+     strips (front → back)                                    │  STRIP A  +12V R G B W  ── White   (uses + and W)
+     White, RGB, RGBW front, RGBW back                        │  STRIP B  +12V R G B W  ── RGB     (uses + R G B)
+     (left half → J4–J7, right half → J8–J11, in parallel)    │  STRIP C  +12V R G B W  ── RGBW front
+                                                              │  STRIP D  +12V R G B W  ── RGBW back
                                                               │
    DRIVER J2 (BUS IN) ◄── JST XH 6, 1:1 ──► BRAIN J3/J4 (BUS) │  +12V_BUS powers the brain (no second supply)
    DRIVER J3 (BUS OUT) ──► next driver module (0x41..0x43)    │
@@ -30,9 +30,10 @@ Three boards, all KiCad 10, generated from Python scripts in [`tools/`](tools/).
    BRAIN USB-C: flashing / serial console (also powers the logic, not the LEDs)
 ```
 
-All four strip terminals are identical and universal (5-pin: +12 V, R, G, B, W). Any strip type goes on any
-terminal; the firmware's strip config says which channels a strip uses. A white-only strip uses **+12 V and W**
-(2 wires in the same 5-pin terminal, no adapter). The mounting order in the hood (front → back) is a separate
+All four strip groups are identical and universal (5 holes: +12 V, R, G, B, W). Any strip type goes on any
+group; the firmware's strip config says which channels a strip uses. A white-only strip uses **+12 V and W**
+(2 wires in the same group, no adapter). Each group exists on both long edges of the driver (J4–J7 left hood
+half, J8–J11 right hood half), wired in parallel. The mounting order in the hood (front → back) is a separate
 `position` setting in the app, so a strip can be moved without rewiring.
 
 Pin maps, I2C addresses and the bus pinout: [`../docs/PINMAP.md`](../docs/PINMAP.md).
@@ -42,7 +43,7 @@ Loads, limits and how to scale up or down: [`../docs/LOADS_AND_SCALING.md`](../d
 
 | Board | ERC | DRC | Routing |
 |---|---|---|---|
-| Driver | 0 errors, 0 warnings | 0 errors, 0 warnings, 0 unconnected, schematic parity OK | Freerouting 2.6 (logic) + hand-routed 1.5 mm drain tracks + power pours |
+| Driver | 0 errors, 0 warnings | 0 errors, 0 warnings, 0 unconnected, schematic parity OK | Freerouting 2.6 (logic) + hand-routed channel columns, PWM fan-out, bus corridor + power pours |
 | Brain | 0 / 0 | 0 / 0 / 0 | Freerouting 2.6, GND pours both sides, antenna keep-out |
 | Panel | 0 / 0 | 0 / 0 / 0 | Freerouting 2.6 |
 
@@ -56,7 +57,7 @@ Reports: `*/erc-report.txt`, `*/drc-report.txt`. Rules: JLCPCB 2-layer standard 
 | Driver: 5 PCBs + economic SMT for 2 (2 fee parts: PCA9685, LM75B) | $30–40 |
 | Brain: 5 PCBs + economic SMT for 2 (2 fee parts: ESP32-C3 module, USB-C; buck, inductor, polyfuse, CR1220 holder hand-soldered) | $30–40 |
 | Panel: 5 bare PCBs | $5–8 |
-| Hand-solder parts per set (terminals, fuse holder + fuse, XH headers, cap, buttons, LEDs, CR1220 + holder, brain buck + inductor + polyfuse) | $10–14 |
+| Hand-solder parts per set (driver SMD fuse + 4 bulk caps, inline ATM fuse holder + fuse, XH connectors, brain terminal, buttons, LEDs, CR1220 + holder, brain buck + inductor + polyfuse) | $10–14 |
 | 12 V supply, one per hood (all 4 strips): 48 in hood = 3.4 A / 40 W (1 LED / in strips) → 12 V 5 A (Mean Well GST60A12 or LRS-75-12); 18–24 in hood = 1.0–1.7 A → 12 V 3 A brick | $15–30 |
 
 Parts cost per assembled board is low (driver ≈ $7, brain ≈ $7); setup and extended-part fees dominate at

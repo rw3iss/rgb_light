@@ -292,7 +292,8 @@ class Board:
 # ------------------------------------------------------------------ geometry helpers
 def load_fp(fpid):
     lib, name = fpid.split(":", 1)
-    return pcbnew.FootprintLoad(os.path.join(FPDIR, lib + ".pretty"), name)
+    local = os.path.join(HERE, "..", "lib", lib + ".pretty")      # project library (tools/footprints.py)
+    return pcbnew.FootprintLoad(local if os.path.isdir(local) else os.path.join(FPDIR, lib + ".pretty"), name)
 
 
 def crt_box(fp):

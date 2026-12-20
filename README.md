@@ -31,7 +31,7 @@ storm, twinkle …). Control it from a web app on your PC or phone (Wi-Fi or Blu
 ```
 
 Default hood (48 in), front → back: **White**, **RGB**, **RGBW front**, **RGBW back**, all 1 LED / in — 3.36 A / 40 W at 100 % (2 × 21 in runs; 46 W with full 48 in strips).
-The order is a setting (drag to reorder in the app); all strip terminals are the same 5-pin type.
+The order is a setting (drag to reorder in the app); all strip groups are the same 5-pin type.
 
 ## Getting started
 
@@ -51,7 +51,8 @@ with two tanks simulated in the browser. Development: `npm run dev` (server + `n
 1. Review the boards in KiCad (`hardware/*/aqualight-*.kicad_pro`).
 2. Order the driver and brain from JLCPCB with SMT assembly (gerbers, BOM and CPL in `hardware/*/fab/`),
    and the panel as a bare PCB. Steps and costs: [`hardware/README.md`](hardware/README.md).
-3. Hand-solder the terminals, connectors, fuse holder and the panel parts (lists in `fab/*-hand-solder.csv`).
+3. Hand-solder the connectors, the driver fuse and bulk caps, the strip and power wires, and the panel parts
+   (lists in `fab/*-hand-solder.csv`).
 4. Build the hood: [`enclosure/README.md`](enclosure/README.md).
 
 ### 3. Flash the firmware

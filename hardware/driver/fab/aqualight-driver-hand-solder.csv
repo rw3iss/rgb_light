@@ -1,10 +1,14 @@
 Designator,Qty,Value,Footprint,Part,Buy
-C1,1,470uF 25V,CP_Radial_D10.0mm_P5.00mm,,
-F1,1,10A ATM,Fuseholder_Blade_Mini_Keystone_3568,Keystone 3568 + ATM mini blade fuse,
-J1,1,12V IN,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",,
-J2,1,BUS IN,JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical,,
-J3,1,BUS OUT,JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical,,
-J4,1,STRIP A,"TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal",,
-J5,1,STRIP B,"TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal",,
-J6,1,STRIP C,"TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal",,
-J7,1,STRIP D,"TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal",,
+"C1,C9,C10,C11",4,100uF 35V,CP_Elec_6.3x5.4,VT100UF35V34RV0158 (6.3 x 5.4 mm),LCSC C2887272
+F1,1,15A,Fuse_Littelfuse-NANO2-451_453,"0451015.MRL (Littelfuse NANO2 451, 15 A fast, 2410)",LCSC C44480
+J1,1,12V IN,WirePads_1x02_P6.0mm_D1.9mm,,16 AWG wire pair
+J2,1,BUS IN,JST_XH_S6B-XH-A_1x06_P2.50mm_Horizontal,S6B-XH-A(LF)(SN),LCSC C157919
+J3,1,BUS OUT,JST_XH_S6B-XH-A_1x06_P2.50mm_Horizontal,S6B-XH-A(LF)(SN),LCSC C157919
+J4,1,STRIP A L,WirePads_1x05_P3.5mm_D1.2mm,,20 AWG wire
+J5,1,STRIP B L,WirePads_1x05_P3.5mm_D1.2mm,,20 AWG wire
+J6,1,STRIP C L,WirePads_1x05_P3.5mm_D1.2mm,,20 AWG wire
+J7,1,STRIP D L,WirePads_1x05_P3.5mm_D1.2mm,,20 AWG wire
+J8,1,STRIP A R,WirePads_1x05_P3.5mm_D1.2mm,,20 AWG wire
+J9,1,STRIP B R,WirePads_1x05_P3.5mm_D1.2mm,,20 AWG wire
+J10,1,STRIP C R,WirePads_1x05_P3.5mm_D1.2mm,,20 AWG wire
+J11,1,STRIP D R,WirePads_1x05_P3.5mm_D1.2mm,,20 AWG wire

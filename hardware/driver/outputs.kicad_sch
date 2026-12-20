@@ -6,13 +6,13 @@
 	(paper "A3")
 	(title_block
 		(title "AquaLight Driver Module")
-		(date "2026-12-18")
-		(rev "A")
+		(date "2026-12-20")
+		(rev "B")
 		(company "AquaLight aquarium lighting")
 		(comment 1 "16 low-side MOSFET channels, 4 strip connectors")
 	)
 	(lib_symbols
-		(symbol "Connector:Screw_Terminal_01x05"
+		(symbol "Connector_Generic:Conn_01x05"
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -32,7 +32,7 @@
 					)
 				)
 			)
-			(property "Value" "Screw_Terminal_01x05"
+			(property "Value" "Conn_01x05"
 				(at 0 -7.62 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -64,7 +64,7 @@
 					)
 				)
 			)
-			(property "Description" "Generic screw terminal, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(property "Description" "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -75,7 +75,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "screw terminal"
+			(property "ki_keywords" "connector"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -86,7 +86,7 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "TerminalBlock*:*"
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -97,7 +97,7 @@
 					)
 				)
 			)
-			(symbol "Screw_Terminal_01x05_1_1"
+			(symbol "Conn_01x05_1_1"
 				(rectangle
 					(start -1.27 6.35)
 					(end 1.27 -6.35)
@@ -109,11 +109,9 @@
 						(type background)
 					)
 				)
-				(polyline
-					(pts
-						(xy -0.5334 5.4102)
-						(xy 0.3302 4.572)
-					)
+				(rectangle
+					(start -1.27 5.207)
+					(end 0 4.953)
 					(stroke
 						(width 0.1524)
 						(type default)
@@ -122,11 +120,9 @@
 						(type none)
 					)
 				)
-				(polyline
-					(pts
-						(xy -0.5334 2.8702)
-						(xy 0.3302 2.032)
-					)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
 					(stroke
 						(width 0.1524)
 						(type default)
@@ -135,11 +131,9 @@
 						(type none)
 					)
 				)
-				(polyline
-					(pts
-						(xy -0.5334 0.3302)
-						(xy 0.3302 -0.508)
-					)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
 					(stroke
 						(width 0.1524)
 						(type default)
@@ -148,11 +142,9 @@
 						(type none)
 					)
 				)
-				(polyline
-					(pts
-						(xy -0.5334 -2.2098)
-						(xy 0.3302 -3.048)
-					)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
 					(stroke
 						(width 0.1524)
 						(type default)
@@ -161,131 +153,9 @@
 						(type none)
 					)
 				)
-				(polyline
-					(pts
-						(xy -0.5334 -4.7498)
-						(xy 0.3302 -5.588)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.3556 5.588)
-						(xy 0.508 4.7498)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.3556 3.048)
-						(xy 0.508 2.2098)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.3556 0.508)
-						(xy 0.508 -0.3302)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.3556 -2.032)
-						(xy 0.508 -2.8702)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.3556 -4.572)
-						(xy 0.508 -5.4102)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 0 5.08)
-					(radius 0.635)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 0 2.54)
-					(radius 0.635)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 0 0)
-					(radius 0.635)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 0 -2.54)
-					(radius 0.635)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 0 -5.08)
-					(radius 0.635)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
 					(stroke
 						(width 0.1524)
 						(type default)
@@ -1125,7 +995,7 @@
 	)
 	(rectangle
 		(start 12.7 15.24)
-		(end 334.01 55.88)
+		(end 356.87 55.88)
 		(stroke
 			(width 0)
 			(type dash)
@@ -1133,7 +1003,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "7a5e31f5-cd10-5047-99e1-c2cfd7c7b4fb")
+		(uuid "d1f116f0-59a6-5623-9162-45ec93504285")
 	)
 	(text "Strip A: channels 0-3 (R, G, B, W)"
 		(exclude_from_sim no)
@@ -1396,8 +1266,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "fe7a8521-30a3-534c-8189-d237ec89cc64")
-		(property "Reference" "#PWR052"
+		(uuid "e796951d-669f-57da-bbab-2f46e34476e5")
+		(property "Reference" "#PWR058"
 			(at 48.26 41.91 0)
 			(hide yes)
 			(effects
@@ -1442,12 +1312,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c3ea2421-cbe1-5c4d-88b7-c8c3c8625e8a")
+			(uuid "83a95b8f-f3f1-5f29-a3f0-e0620745a428")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR052")
+					(reference "#PWR058")
 					(unit 1)
 				)
 			)
@@ -1594,8 +1464,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "1bb10fc8-a0d6-5bde-ad64-60f8dfe7e930")
-		(property "Reference" "#PWR053"
+		(uuid "3e10bf20-6b15-55ca-8672-dd020cd23dd6")
+		(property "Reference" "#PWR059"
 			(at 74.93 45.72 0)
 			(hide yes)
 			(effects
@@ -1640,12 +1510,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "da47a8eb-389d-52b5-ba72-f92fa37341dd")
+			(uuid "1cb0ce76-6b9e-5655-af6d-383b1e43cfa3")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR053")
+					(reference "#PWR059")
 					(unit 1)
 				)
 			)
@@ -1920,8 +1790,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "7cd717b3-8a31-581d-836a-402c6f808c90")
-		(property "Reference" "#PWR054"
+		(uuid "13912f80-5cd7-50d8-92e1-603270f9da8c")
+		(property "Reference" "#PWR060"
 			(at 120.65 41.91 0)
 			(hide yes)
 			(effects
@@ -1966,12 +1836,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1a7a5b4d-3afa-5acb-b43a-ed9007712cc6")
+			(uuid "09d53d97-6141-5964-9634-4bb61fd04186")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR054")
+					(reference "#PWR060")
 					(unit 1)
 				)
 			)
@@ -2118,8 +1988,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "d80bb92f-061f-56f1-ba60-41e8585a4ef8")
-		(property "Reference" "#PWR055"
+		(uuid "d561d32d-de0c-50f6-b371-83563bf170ca")
+		(property "Reference" "#PWR061"
 			(at 147.32 45.72 0)
 			(hide yes)
 			(effects
@@ -2164,12 +2034,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7d49528c-2c04-57fd-b503-bab4697c7e0d")
+			(uuid "046a82a8-f76d-5d61-b5b1-ad036f106c8f")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR055")
+					(reference "#PWR061")
 					(unit 1)
 				)
 			)
@@ -2444,8 +2314,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "94dfbc59-4fc5-5b82-bacb-cae27ab4d3cd")
-		(property "Reference" "#PWR056"
+		(uuid "154cdd9d-93e2-50ce-85b0-8f158282b54c")
+		(property "Reference" "#PWR062"
 			(at 194.31 41.91 0)
 			(hide yes)
 			(effects
@@ -2490,12 +2360,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "71821037-1003-5e03-857b-7dee9b36b9aa")
+			(uuid "0961af1a-7c6c-563f-a5ae-7556f9afa1e6")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR056")
+					(reference "#PWR062")
 					(unit 1)
 				)
 			)
@@ -2642,8 +2512,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "5965f03b-4d16-5400-94b9-63df71b03648")
-		(property "Reference" "#PWR057"
+		(uuid "a16fcb07-86ec-561f-a1ee-71f74890dd6d")
+		(property "Reference" "#PWR063"
 			(at 219.71 45.72 0)
 			(hide yes)
 			(effects
@@ -2688,12 +2558,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "49e89be7-f2af-5ee8-a73e-32df56eaee87")
+			(uuid "0bbfa01e-e1d5-555a-be27-621236e2f559")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR057")
+					(reference "#PWR063")
 					(unit 1)
 				)
 			)
@@ -2968,8 +2838,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "68c9fbaa-550d-54da-b7b0-904df7f24286")
-		(property "Reference" "#PWR058"
+		(uuid "2fe2af8c-7b2f-5154-b80f-5da639a11c80")
+		(property "Reference" "#PWR064"
 			(at 266.7 41.91 0)
 			(hide yes)
 			(effects
@@ -3014,12 +2884,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4fed4103-4477-56f1-962c-b888ddf782ff")
+			(uuid "c02ef1b7-3f59-5086-9111-291fd006e35c")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR058")
+					(reference "#PWR064")
 					(unit 1)
 				)
 			)
@@ -3166,8 +3036,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "036351d6-36ae-531f-9ca8-8da94cfde46d")
-		(property "Reference" "#PWR059"
+		(uuid "2a007ff3-5b27-558a-a1f5-e8335b397051")
+		(property "Reference" "#PWR065"
 			(at 293.37 45.72 0)
 			(hide yes)
 			(effects
@@ -3212,12 +3082,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "5224ceca-479e-5856-a7e2-6937f1054659")
+			(uuid "31bc3625-9437-5c0b-baff-32aae6303769")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR059")
+					(reference "#PWR065")
 					(unit 1)
 				)
 			)
@@ -3244,7 +3114,7 @@
 		(uuid "3bdafae4-4355-5937-bed4-0af345aaa1ae")
 	)
 	(symbol
-		(lib_id "Connector:Screw_Terminal_01x05")
+		(lib_id "Connector_Generic:Conn_01x05")
 		(at 322.58 39.37 0)
 		(unit 1)
 		(body_style 1)
@@ -3262,7 +3132,7 @@
 				)
 			)
 		)
-		(property "Value" "STRIP A"
+		(property "Value" "STRIP A L"
 			(at 322.58 46.99 0)
 			(effects
 				(font
@@ -3270,7 +3140,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal"
+		(property "Footprint" "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"
 			(at 322.58 39.37 0)
 			(hide yes)
 			(effects
@@ -3288,7 +3158,16 @@
 				)
 			)
 		)
-		(property "Description" "Strip A: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. 3.5 mm screw terminal. Hand-solder."
+		(property "Description" "Strip A, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge."
+			(at 322.58 39.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Buy" "20 AWG wire"
 			(at 322.58 39.37 0)
 			(hide yes)
 			(effects
@@ -3351,8 +3230,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "16771d69-771c-5f55-ae79-561c7dfd187d")
-		(property "Reference" "#PWR060"
+		(uuid "fb55ead9-5e8f-5984-be2b-3c5101e5467a")
+		(property "Reference" "#PWR066"
 			(at 314.96 31.75 0)
 			(hide yes)
 			(effects
@@ -3397,12 +3276,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ec6e35e8-9324-5810-985b-60d1f1cf1fde")
+			(uuid "d68637ac-595a-50ea-8028-3161ead651a8")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR060")
+					(reference "#PWR066")
 					(unit 1)
 				)
 			)
@@ -3488,9 +3367,263 @@
 		)
 		(uuid "960fb3f5-8ce4-50ef-8ad1-905c9e745d9e")
 	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x05")
+		(at 345.44 39.37 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "dd435e6d-1935-596e-bdf4-52f695866aa4")
+		(property "Reference" "J8"
+			(at 345.44 31.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "STRIP A R"
+			(at 345.44 46.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"
+			(at 345.44 39.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 345.44 39.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Strip A, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge."
+			(at 345.44 39.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Buy" "20 AWG wire"
+			(at 345.44 39.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cc092e38-cb16-54e8-9ae3-e6c3549558e5")
+		)
+		(pin "2"
+			(uuid "5c3bbd50-fa0e-56a1-b7a2-d924b5801429")
+		)
+		(pin "3"
+			(uuid "7818ec40-d672-55e6-bfb5-fd50a14f3cd8")
+		)
+		(pin "4"
+			(uuid "84e36ebe-1ff2-5074-a0d6-1dd219b47f12")
+		)
+		(pin "5"
+			(uuid "6aea6ec3-7a38-51e9-befc-f044c23e5e46")
+		)
+		(instances
+			(project "aqualight-driver"
+				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
+					(reference "J8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 340.36 34.29) (xy 337.82 34.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1b879fd3-4a5d-5875-acb3-3e90330a52f9")
+	)
+	(wire
+		(pts
+			(xy 337.82 34.29) (xy 337.82 31.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8d223c60-101f-5659-9fad-3c9d386e3b0f")
+	)
+	(symbol
+		(lib_id "power:+12V")
+		(at 337.82 31.75 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "aa2f3a2f-c57b-5213-875f-e48b51f4309d")
+		(property "Reference" "#PWR067"
+			(at 337.82 31.75 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+12V"
+			(at 337.82 28.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 337.82 31.75 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 337.82 31.75 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 337.82 31.75 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d3624cf4-8a44-523d-9246-e9414dd1086b")
+		)
+		(instances
+			(project "aqualight-driver"
+				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
+					(reference "#PWR067")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 340.36 36.83) (xy 337.82 36.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b4fc89ac-b7c4-5279-8cb9-a7e2e321f912")
+	)
+	(label "OUT0"
+		(at 337.82 36.83 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b45bb8e3-a2b3-5c3a-a053-ed7cfdb9e3fe")
+	)
+	(wire
+		(pts
+			(xy 340.36 39.37) (xy 337.82 39.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "94c92a38-ce17-5b27-9501-da1be7668cbb")
+	)
+	(label "OUT1"
+		(at 337.82 39.37 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "4dcd22ff-ee76-5ada-8461-18e66f699ced")
+	)
+	(wire
+		(pts
+			(xy 340.36 41.91) (xy 337.82 41.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1cba5a67-9af8-52ed-9433-0d883ada36aa")
+	)
+	(label "OUT2"
+		(at 337.82 41.91 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "fb0c5875-8d49-5829-9ecc-9e34d1c9ec0c")
+	)
+	(wire
+		(pts
+			(xy 340.36 44.45) (xy 337.82 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b4d756ff-59a6-5bfe-a9b3-bdd05034ab63")
+	)
+	(label "OUT3"
+		(at 337.82 44.45 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "4916fdd6-9b62-5492-b70e-24b92b2ffce7")
+	)
 	(rectangle
 		(start 12.7 60.96)
-		(end 334.01 101.6)
+		(end 356.87 101.6)
 		(stroke
 			(width 0)
 			(type dash)
@@ -3498,7 +3631,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "3c295319-25cc-52ac-b4e4-93f6638304a0")
+		(uuid "8dc710e9-f5d8-5ee6-a625-f922ada2a1ec")
 	)
 	(text "Strip B: channels 4-7 (R, G, B, W)"
 		(exclude_from_sim no)
@@ -3761,8 +3894,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "3b85f52e-1207-51b6-9e7f-36ffa28b055f")
-		(property "Reference" "#PWR061"
+		(uuid "536eaa1f-57b2-51ea-adc2-a0a2e68d2581")
+		(property "Reference" "#PWR068"
 			(at 48.26 87.63 0)
 			(hide yes)
 			(effects
@@ -3807,12 +3940,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e5e49241-3e29-5e3a-af23-8193ab03b066")
+			(uuid "cf5f729f-5153-59d9-b374-e758494c36e7")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR061")
+					(reference "#PWR068")
 					(unit 1)
 				)
 			)
@@ -3959,8 +4092,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "a88bc773-cae1-5e67-9773-085332ed134c")
-		(property "Reference" "#PWR062"
+		(uuid "bb3a70e4-c3ff-53aa-83db-652cfaf52f90")
+		(property "Reference" "#PWR069"
 			(at 74.93 91.44 0)
 			(hide yes)
 			(effects
@@ -4005,12 +4138,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f93019b1-87c6-53dc-b7ae-1285970f112c")
+			(uuid "e41ea655-d820-541d-963a-822637f5a71f")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR062")
+					(reference "#PWR069")
 					(unit 1)
 				)
 			)
@@ -4285,8 +4418,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "69e2ca7c-5daa-5fc6-bcf9-100dc0a9c5bb")
-		(property "Reference" "#PWR063"
+		(uuid "9d8223c4-52b0-5f8d-ab0a-5b4f7054e692")
+		(property "Reference" "#PWR070"
 			(at 120.65 87.63 0)
 			(hide yes)
 			(effects
@@ -4331,12 +4464,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "35a3588c-4382-5267-a051-0a809b9bd473")
+			(uuid "84259f73-28c4-5a0c-beff-9a8e6a5a225d")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR063")
+					(reference "#PWR070")
 					(unit 1)
 				)
 			)
@@ -4483,8 +4616,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "e3588c74-ac60-593c-a7c4-299864fc526f")
-		(property "Reference" "#PWR064"
+		(uuid "b0203520-3619-5d77-9731-32eeff1539ea")
+		(property "Reference" "#PWR071"
 			(at 147.32 91.44 0)
 			(hide yes)
 			(effects
@@ -4529,12 +4662,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f2efe71b-2820-55b6-a371-1046263d49d5")
+			(uuid "323f3f5f-3d5b-5dcf-b148-3c9228326c92")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR064")
+					(reference "#PWR071")
 					(unit 1)
 				)
 			)
@@ -4809,8 +4942,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "c5b2d3c7-a72f-549d-b3ff-7578c630dce3")
-		(property "Reference" "#PWR065"
+		(uuid "37e0d09e-3de6-5ed4-ab18-920f70e1f337")
+		(property "Reference" "#PWR072"
 			(at 194.31 87.63 0)
 			(hide yes)
 			(effects
@@ -4855,12 +4988,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "072dc7cb-38bf-5825-a93a-8ab12f810b8a")
+			(uuid "215a0c32-c4fd-500f-a592-2ccd4e89af2d")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR065")
+					(reference "#PWR072")
 					(unit 1)
 				)
 			)
@@ -5007,8 +5140,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "da988fd4-353e-5520-9252-8fa0f68660f5")
-		(property "Reference" "#PWR066"
+		(uuid "b9d8d0a2-8865-5723-b28c-eb3be75b3646")
+		(property "Reference" "#PWR073"
 			(at 219.71 91.44 0)
 			(hide yes)
 			(effects
@@ -5053,12 +5186,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "15053592-3a2e-506a-b998-bc8fb7f244da")
+			(uuid "e164262a-0aa6-5684-8b7f-70925ee8cf57")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR066")
+					(reference "#PWR073")
 					(unit 1)
 				)
 			)
@@ -5333,8 +5466,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "585b9b75-528c-5164-8f16-4a24e320b5d1")
-		(property "Reference" "#PWR067"
+		(uuid "5e33c45f-5651-5cc3-9b99-a6d314bfab81")
+		(property "Reference" "#PWR074"
 			(at 266.7 87.63 0)
 			(hide yes)
 			(effects
@@ -5379,12 +5512,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "abc72dd4-f8f5-5147-94de-ca1fc7cea9bc")
+			(uuid "a1ae2b4c-9833-5797-a739-4868bf986c70")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR067")
+					(reference "#PWR074")
 					(unit 1)
 				)
 			)
@@ -5531,8 +5664,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "a1b0f428-14fc-5fe0-b70b-69eb9e491571")
-		(property "Reference" "#PWR068"
+		(uuid "1b10ca56-536a-52c9-9eb5-502d68edaf6e")
+		(property "Reference" "#PWR075"
 			(at 293.37 91.44 0)
 			(hide yes)
 			(effects
@@ -5577,12 +5710,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "3dfd6c15-8813-5399-af92-da3125bdd295")
+			(uuid "edd748e8-1a53-5be9-9cce-23f7c80c623b")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR068")
+					(reference "#PWR075")
 					(unit 1)
 				)
 			)
@@ -5609,7 +5742,7 @@
 		(uuid "2a88666e-c0d4-55d7-b1d8-418157f3fa7f")
 	)
 	(symbol
-		(lib_id "Connector:Screw_Terminal_01x05")
+		(lib_id "Connector_Generic:Conn_01x05")
 		(at 322.58 85.09 0)
 		(unit 1)
 		(body_style 1)
@@ -5627,7 +5760,7 @@
 				)
 			)
 		)
-		(property "Value" "STRIP B"
+		(property "Value" "STRIP B L"
 			(at 322.58 92.71 0)
 			(effects
 				(font
@@ -5635,7 +5768,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal"
+		(property "Footprint" "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"
 			(at 322.58 85.09 0)
 			(hide yes)
 			(effects
@@ -5653,7 +5786,16 @@
 				)
 			)
 		)
-		(property "Description" "Strip B: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. 3.5 mm screw terminal. Hand-solder."
+		(property "Description" "Strip B, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge."
+			(at 322.58 85.09 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Buy" "20 AWG wire"
 			(at 322.58 85.09 0)
 			(hide yes)
 			(effects
@@ -5716,8 +5858,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "42adb76b-3e29-5f9a-b684-ebc1c41b51e5")
-		(property "Reference" "#PWR069"
+		(uuid "75cca0e3-c245-5b32-909a-7821dab802a9")
+		(property "Reference" "#PWR076"
 			(at 314.96 77.47 0)
 			(hide yes)
 			(effects
@@ -5762,12 +5904,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "99424d5c-fb1d-5aee-a31d-25232d5b8980")
+			(uuid "56c8873b-ccfe-51b5-a95d-4abed1d33a40")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR069")
+					(reference "#PWR076")
 					(unit 1)
 				)
 			)
@@ -5853,9 +5995,263 @@
 		)
 		(uuid "362181d1-3045-5bb2-acae-406c755fd4e6")
 	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x05")
+		(at 345.44 85.09 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "30aaa3e7-7633-5481-a439-5dbfa649df03")
+		(property "Reference" "J9"
+			(at 345.44 77.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "STRIP B R"
+			(at 345.44 92.71 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"
+			(at 345.44 85.09 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 345.44 85.09 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Strip B, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge."
+			(at 345.44 85.09 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Buy" "20 AWG wire"
+			(at 345.44 85.09 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9548d86d-ead8-533f-a003-ca2d2b3e414f")
+		)
+		(pin "2"
+			(uuid "d14ce851-ddda-5e20-9403-a81856fbf754")
+		)
+		(pin "3"
+			(uuid "0c10e8a0-98d1-5323-8075-132b20e2435e")
+		)
+		(pin "4"
+			(uuid "f2eb756f-be61-53c2-9f03-9ac9ba12ed2c")
+		)
+		(pin "5"
+			(uuid "d9442f04-cc61-5aa1-8e19-76fcc5d9b559")
+		)
+		(instances
+			(project "aqualight-driver"
+				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
+					(reference "J9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 340.36 80.01) (xy 337.82 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "150f5d97-5a47-5c68-b5a9-afd2f4047a06")
+	)
+	(wire
+		(pts
+			(xy 337.82 80.01) (xy 337.82 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fcabb6ce-fb54-5bd2-a1b0-9cceb47d9fe6")
+	)
+	(symbol
+		(lib_id "power:+12V")
+		(at 337.82 77.47 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "a4b5e285-0797-51c0-93d6-853ae6ebfd14")
+		(property "Reference" "#PWR077"
+			(at 337.82 77.47 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+12V"
+			(at 337.82 73.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 337.82 77.47 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 337.82 77.47 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 337.82 77.47 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "504a33d2-ef06-5bc0-9460-972a5e268367")
+		)
+		(instances
+			(project "aqualight-driver"
+				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
+					(reference "#PWR077")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 340.36 82.55) (xy 337.82 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f96ffd2a-310f-5b72-a2bf-76f0d75fb4dd")
+	)
+	(label "OUT4"
+		(at 337.82 82.55 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "7fe26e2d-236b-5fa9-8b94-687440353f34")
+	)
+	(wire
+		(pts
+			(xy 340.36 85.09) (xy 337.82 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9ecd5b1f-fa7a-53f9-910a-d97d5836eab8")
+	)
+	(label "OUT5"
+		(at 337.82 85.09 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "13d15fcd-4aaf-5595-814e-ee219a322890")
+	)
+	(wire
+		(pts
+			(xy 340.36 87.63) (xy 337.82 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4fa532ba-3ccb-5618-acf1-b0ffb7722c19")
+	)
+	(label "OUT6"
+		(at 337.82 87.63 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "ecc3deeb-4cbb-54d2-91d3-dc8d7f21d3ec")
+	)
+	(wire
+		(pts
+			(xy 340.36 90.17) (xy 337.82 90.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "62cbe876-5901-50a9-bc5b-d92176a44b78")
+	)
+	(label "OUT7"
+		(at 337.82 90.17 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "2ce507b4-b244-5798-b4fc-b476c5b8b29a")
+	)
 	(rectangle
 		(start 12.7 106.68)
-		(end 340.36 148.59)
+		(end 364.49 148.59)
 		(stroke
 			(width 0)
 			(type dash)
@@ -5863,7 +6259,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "579362f9-9267-520c-bbd0-5f03e077ec22")
+		(uuid "0ec9dac6-9b12-5770-a9b6-fee4d85bec13")
 	)
 	(text "Strip C: channels 8-11 (R, G, B, W)"
 		(exclude_from_sim no)
@@ -6126,8 +6522,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "22f3e5ea-ff91-56cf-bf50-26960622999b")
-		(property "Reference" "#PWR070"
+		(uuid "0ee0948a-496b-511f-943b-00ee09a64d47")
+		(property "Reference" "#PWR078"
 			(at 48.26 133.35 0)
 			(hide yes)
 			(effects
@@ -6172,12 +6568,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "caa59f0c-1287-5163-a479-497065160e9d")
+			(uuid "b16e1aff-6d7b-573c-a62b-972f649c526f")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR070")
+					(reference "#PWR078")
 					(unit 1)
 				)
 			)
@@ -6324,8 +6720,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "3acb0658-d33c-5147-8a8d-f447ca2892f6")
-		(property "Reference" "#PWR071"
+		(uuid "485c1b35-6614-53c2-8d8a-c50d241b21d9")
+		(property "Reference" "#PWR079"
 			(at 74.93 137.16 0)
 			(hide yes)
 			(effects
@@ -6370,12 +6766,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b0964935-7d37-52b7-a429-fcce0ff70487")
+			(uuid "f78666a4-c749-5669-a189-99affa0cc9f5")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR071")
+					(reference "#PWR079")
 					(unit 1)
 				)
 			)
@@ -6650,8 +7046,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "7367ee2a-a7ef-52f8-8893-daf06ff54cfd")
-		(property "Reference" "#PWR072"
+		(uuid "f04efaf6-0962-5fec-989d-1ef93e4381b3")
+		(property "Reference" "#PWR080"
 			(at 120.65 133.35 0)
 			(hide yes)
 			(effects
@@ -6696,12 +7092,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a7909198-d80c-50b0-beb0-98355e1e3861")
+			(uuid "833da721-09d0-53bc-952e-1bcadf391364")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR072")
+					(reference "#PWR080")
 					(unit 1)
 				)
 			)
@@ -6848,8 +7244,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "81c81494-da96-5f7f-9951-c48716ecfc9b")
-		(property "Reference" "#PWR073"
+		(uuid "251d458b-392e-578b-9454-754e94fef4b3")
+		(property "Reference" "#PWR081"
 			(at 147.32 137.16 0)
 			(hide yes)
 			(effects
@@ -6894,12 +7290,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c896acdd-63c7-519b-8fa9-d9144a7430ef")
+			(uuid "12c6271b-b72a-5c6e-b03f-92fdd3e8b0f5")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR073")
+					(reference "#PWR081")
 					(unit 1)
 				)
 			)
@@ -7174,8 +7570,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "01b842a9-f26b-5c8a-9655-42e187daf754")
-		(property "Reference" "#PWR074"
+		(uuid "09cb3277-8c38-5625-afc6-7c850eb1359a")
+		(property "Reference" "#PWR082"
 			(at 195.58 133.35 0)
 			(hide yes)
 			(effects
@@ -7220,12 +7616,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "61d79664-022e-52f8-b2c5-1325ef862aba")
+			(uuid "64c5ebff-e026-599c-80e5-f599dc5caa3b")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR074")
+					(reference "#PWR082")
 					(unit 1)
 				)
 			)
@@ -7372,8 +7768,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "6cbb7b55-30e0-5321-9566-95db0dd05949")
-		(property "Reference" "#PWR075"
+		(uuid "fb1a67bb-7f6b-5ddc-b497-b1b484f0b3c9")
+		(property "Reference" "#PWR083"
 			(at 222.25 138.43 0)
 			(hide yes)
 			(effects
@@ -7418,12 +7814,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ac0e96b6-4af8-5528-aab0-99ddb457f413")
+			(uuid "65aabd9d-26e0-5439-8c81-70eb5e78a221")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR075")
+					(reference "#PWR083")
 					(unit 1)
 				)
 			)
@@ -7698,8 +8094,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "7d4ce428-7d3b-56ae-9ec6-d1fb713dde6b")
-		(property "Reference" "#PWR076"
+		(uuid "cfb7f9ab-e478-5521-8d89-93543bcb2b8c")
+		(property "Reference" "#PWR084"
 			(at 271.78 133.35 0)
 			(hide yes)
 			(effects
@@ -7744,12 +8140,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ad29256c-9c7f-57dc-a6ba-1417981db248")
+			(uuid "75d8d2ba-79de-5f59-80ab-47081ae932dc")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR076")
+					(reference "#PWR084")
 					(unit 1)
 				)
 			)
@@ -7896,8 +8292,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "7faff4e6-f7e4-5e24-834f-3c046e7a7476")
-		(property "Reference" "#PWR077"
+		(uuid "2d84e763-90db-55e5-948b-dad1bda556c9")
+		(property "Reference" "#PWR085"
 			(at 298.45 138.43 0)
 			(hide yes)
 			(effects
@@ -7942,12 +8338,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "634a3808-df65-5bb7-891d-4ed4dc9c935d")
+			(uuid "8b5dcf0b-a60c-595f-bf1e-3896d52f25a3")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR077")
+					(reference "#PWR085")
 					(unit 1)
 				)
 			)
@@ -7974,7 +8370,7 @@
 		(uuid "fe3f1809-8c71-512c-b659-943ced8c5ed9")
 	)
 	(symbol
-		(lib_id "Connector:Screw_Terminal_01x05")
+		(lib_id "Connector_Generic:Conn_01x05")
 		(at 328.93 130.81 0)
 		(unit 1)
 		(body_style 1)
@@ -7992,7 +8388,7 @@
 				)
 			)
 		)
-		(property "Value" "STRIP C"
+		(property "Value" "STRIP C L"
 			(at 328.93 138.43 0)
 			(effects
 				(font
@@ -8000,7 +8396,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal"
+		(property "Footprint" "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"
 			(at 328.93 130.81 0)
 			(hide yes)
 			(effects
@@ -8018,7 +8414,16 @@
 				)
 			)
 		)
-		(property "Description" "Strip C: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. 3.5 mm screw terminal. Hand-solder."
+		(property "Description" "Strip C, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge."
+			(at 328.93 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Buy" "20 AWG wire"
 			(at 328.93 130.81 0)
 			(hide yes)
 			(effects
@@ -8081,8 +8486,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "2c7dffd8-fe13-591c-b82b-94828e28eb7b")
-		(property "Reference" "#PWR078"
+		(uuid "a46b12e7-367c-50e6-932e-dcbd07ac8071")
+		(property "Reference" "#PWR086"
 			(at 321.31 123.19 0)
 			(hide yes)
 			(effects
@@ -8127,12 +8532,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b2b5d0a2-ffce-5804-85e6-d7a83d4b5da9")
+			(uuid "5895ae7c-9b2b-5039-bfd3-1c50e7794cc5")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR078")
+					(reference "#PWR086")
 					(unit 1)
 				)
 			)
@@ -8218,9 +8623,263 @@
 		)
 		(uuid "547f056f-05a5-59a7-8111-69ace9ccd190")
 	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x05")
+		(at 351.79 130.81 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b0bb77b8-3a3e-5f49-b8fd-550f17445c27")
+		(property "Reference" "J10"
+			(at 351.79 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "STRIP C R"
+			(at 351.79 138.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"
+			(at 351.79 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 351.79 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Strip C, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge."
+			(at 351.79 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Buy" "20 AWG wire"
+			(at 351.79 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d78c5396-5676-54de-b261-eeb867ba4709")
+		)
+		(pin "2"
+			(uuid "5903c87c-b637-5d85-aab9-32fc4293a827")
+		)
+		(pin "3"
+			(uuid "a34ad70c-4eac-5718-ae2b-af0ab990bfda")
+		)
+		(pin "4"
+			(uuid "edf902a1-d3bf-514c-b626-95a54efa1024")
+		)
+		(pin "5"
+			(uuid "01348dc2-832a-55f5-84ca-e00ff6bb5f83")
+		)
+		(instances
+			(project "aqualight-driver"
+				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
+					(reference "J10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 346.71 125.73) (xy 344.17 125.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "253a7c8e-16c9-57cb-af89-7e9d4c8ba57a")
+	)
+	(wire
+		(pts
+			(xy 344.17 125.73) (xy 344.17 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "225cdcbe-0f6e-5d00-a2da-7f9dce37acae")
+	)
+	(symbol
+		(lib_id "power:+12V")
+		(at 344.17 123.19 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "9663d36e-4ee9-52ce-bf9b-3198dd1bc684")
+		(property "Reference" "#PWR087"
+			(at 344.17 123.19 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+12V"
+			(at 344.17 119.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 344.17 123.19 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 344.17 123.19 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 344.17 123.19 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "54b5e24d-3bfb-57ca-91a5-11fdea45b9e6")
+		)
+		(instances
+			(project "aqualight-driver"
+				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
+					(reference "#PWR087")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 346.71 128.27) (xy 344.17 128.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c9826a2d-bd89-504b-a45b-358c7480ae99")
+	)
+	(label "OUT8"
+		(at 344.17 128.27 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "37f5abfe-bc9b-5457-be2d-ca177fb3e96a")
+	)
+	(wire
+		(pts
+			(xy 346.71 130.81) (xy 344.17 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "694bdbd6-9b0c-544e-b758-1fb483899d1c")
+	)
+	(label "OUT9"
+		(at 344.17 130.81 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "ed0e0997-d968-533a-8ad2-811c9a601635")
+	)
+	(wire
+		(pts
+			(xy 346.71 133.35) (xy 344.17 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "112b35c8-88fd-504c-80a7-d32c0f0014bf")
+	)
+	(label "OUT10"
+		(at 344.17 133.35 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "cc4b725a-30ba-54cc-8f71-35d165c3a054")
+	)
+	(wire
+		(pts
+			(xy 346.71 135.89) (xy 344.17 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "14fa88da-b13a-544b-8778-c9298fc4e401")
+	)
+	(label "OUT11"
+		(at 344.17 135.89 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "894b8b7d-82a5-53c7-a62c-072d179614d2")
+	)
 	(rectangle
 		(start 12.7 153.67)
-		(end 345.44 195.58)
+		(end 370.84 195.58)
 		(stroke
 			(width 0)
 			(type dash)
@@ -8228,7 +8887,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "f24d4ecb-9357-5931-8734-bc8cd6c44650")
+		(uuid "5086ff08-f312-58b2-b517-b7cad8b91082")
 	)
 	(text "Strip D: channels 12-15 (R, G, B, W)"
 		(exclude_from_sim no)
@@ -8491,8 +9150,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "09e55d96-6bf5-521e-89d9-de1cf734b6c0")
-		(property "Reference" "#PWR079"
+		(uuid "20538d18-cdfb-59d1-872f-208fdf4ace97")
+		(property "Reference" "#PWR088"
 			(at 49.53 180.34 0)
 			(hide yes)
 			(effects
@@ -8537,12 +9196,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "18b3cc67-aa25-5e7f-9646-1bf68e54ad03")
+			(uuid "68a01e98-3fd2-52ab-b5ce-a6ad49f6542a")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR079")
+					(reference "#PWR088")
 					(unit 1)
 				)
 			)
@@ -8689,8 +9348,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "21bba13b-f3de-5581-88fd-9771bb45668d")
-		(property "Reference" "#PWR080"
+		(uuid "8ffc99b0-c0d2-5ec2-8d71-a570a007caed")
+		(property "Reference" "#PWR089"
 			(at 77.47 185.42 0)
 			(hide yes)
 			(effects
@@ -8735,12 +9394,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "372cef50-cba6-53e9-b43e-294edd5f9bce")
+			(uuid "ed8b3bdb-d811-5579-90e3-d9229d0ff376")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR080")
+					(reference "#PWR089")
 					(unit 1)
 				)
 			)
@@ -9015,8 +9674,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "d0878f32-b07f-55de-8c69-2dd9273c24b7")
-		(property "Reference" "#PWR081"
+		(uuid "3becc9b8-5897-5e84-a328-276358b067cb")
+		(property "Reference" "#PWR090"
 			(at 125.73 180.34 0)
 			(hide yes)
 			(effects
@@ -9061,12 +9720,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4b9b0343-71f3-5c48-8a03-e0a720d7943e")
+			(uuid "dfea5b35-85c3-5d97-be69-1dfbc2369a69")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR081")
+					(reference "#PWR090")
 					(unit 1)
 				)
 			)
@@ -9213,8 +9872,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "e6db6d9e-c4a5-50b6-b57d-f3d934cbf90d")
-		(property "Reference" "#PWR082"
+		(uuid "4c847ef6-755e-535b-ad3d-9fe772f43a57")
+		(property "Reference" "#PWR091"
 			(at 152.4 185.42 0)
 			(hide yes)
 			(effects
@@ -9259,12 +9918,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a9039e97-93fd-5bf0-891e-8f43fe7f15fd")
+			(uuid "a4a71588-4a55-5676-b175-6fe720f52830")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR082")
+					(reference "#PWR091")
 					(unit 1)
 				)
 			)
@@ -9539,8 +10198,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "a4ff86cc-2de9-5d2a-a9c3-06a04a827a58")
-		(property "Reference" "#PWR083"
+		(uuid "c6c8d769-31d8-5573-96d8-dc5c244e6fd2")
+		(property "Reference" "#PWR092"
 			(at 200.66 180.34 0)
 			(hide yes)
 			(effects
@@ -9585,12 +10244,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "98851ff9-15c9-50d9-80ef-cfd0ef0e1fe4")
+			(uuid "0421c93b-f6b2-5509-8d44-84a8a153a5a6")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR083")
+					(reference "#PWR092")
 					(unit 1)
 				)
 			)
@@ -9737,8 +10396,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "6d85ad3d-a054-5b6e-9bf7-39b82a5acc4b")
-		(property "Reference" "#PWR084"
+		(uuid "9ecfe6d2-045b-5e89-ae8a-91881aa65d79")
+		(property "Reference" "#PWR093"
 			(at 228.6 185.42 0)
 			(hide yes)
 			(effects
@@ -9783,12 +10442,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a2c2c6e2-9d1b-5f69-9482-d019752fccdd")
+			(uuid "81af4729-3d39-55e5-8045-20ee85ae4b4f")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR084")
+					(reference "#PWR093")
 					(unit 1)
 				)
 			)
@@ -10063,8 +10722,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "aeed84fb-0f97-5e59-87d9-fe550db9a336")
-		(property "Reference" "#PWR085"
+		(uuid "9473d782-57c8-5290-9a2d-db482bb92480")
+		(property "Reference" "#PWR094"
 			(at 276.86 180.34 0)
 			(hide yes)
 			(effects
@@ -10109,12 +10768,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "577ece17-ead0-5f71-8a04-1e2c1ccdc957")
+			(uuid "4c1f77bd-bf1b-58c2-9ad4-8f46a8852d20")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR085")
+					(reference "#PWR094")
 					(unit 1)
 				)
 			)
@@ -10261,8 +10920,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "de438973-8fb7-504c-9515-a209e7c8f30e")
-		(property "Reference" "#PWR086"
+		(uuid "e0cd51ef-f615-596d-b79c-26ebf14fa551")
+		(property "Reference" "#PWR095"
 			(at 303.53 185.42 0)
 			(hide yes)
 			(effects
@@ -10307,12 +10966,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "67e70abc-3ee6-54ae-b2ef-a4543348b2ce")
+			(uuid "b7685fd6-d587-577f-b5bf-647b9f7f62e6")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR086")
+					(reference "#PWR095")
 					(unit 1)
 				)
 			)
@@ -10339,7 +10998,7 @@
 		(uuid "d9914e3f-c3cd-5af4-bb04-6a175956d86d")
 	)
 	(symbol
-		(lib_id "Connector:Screw_Terminal_01x05")
+		(lib_id "Connector_Generic:Conn_01x05")
 		(at 334.01 177.8 0)
 		(unit 1)
 		(body_style 1)
@@ -10357,7 +11016,7 @@
 				)
 			)
 		)
-		(property "Value" "STRIP D"
+		(property "Value" "STRIP D L"
 			(at 334.01 185.42 0)
 			(effects
 				(font
@@ -10365,7 +11024,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-5-3.5-H_1x05_P3.50mm_Horizontal"
+		(property "Footprint" "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"
 			(at 334.01 177.8 0)
 			(hide yes)
 			(effects
@@ -10383,7 +11042,16 @@
 				)
 			)
 		)
-		(property "Description" "Strip D: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. 3.5 mm screw terminal. Hand-solder."
+		(property "Description" "Strip D, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge."
+			(at 334.01 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Buy" "20 AWG wire"
 			(at 334.01 177.8 0)
 			(hide yes)
 			(effects
@@ -10446,8 +11114,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "cbe696ae-c6da-5147-9aba-d07ade9f7a5c")
-		(property "Reference" "#PWR087"
+		(uuid "7fa8634b-f68a-5330-8b6d-891517765d89")
+		(property "Reference" "#PWR096"
 			(at 326.39 170.18 0)
 			(hide yes)
 			(effects
@@ -10492,12 +11160,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "298b9591-c92f-5cab-ba95-9be67a749f69")
+			(uuid "bd769a04-66d3-58a7-985a-ea063a8edf1d")
 		)
 		(instances
 			(project "aqualight-driver"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR087")
+					(reference "#PWR096")
 					(unit 1)
 				)
 			)
@@ -10583,7 +11251,261 @@
 		)
 		(uuid "40cdd5a9-2b8e-57cd-a453-ca56b4475187")
 	)
-	(text "AO3400A: 30 V, 48 mOhm at Vgs 2.5 V. Rated here 2 A continuous per channel (~0.15 W), 3 A peak.\nEach strip connector carries up to 6 A on pin 1 (+12 V). White-only strips use pin 1 + pin 5 (W)."
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x05")
+		(at 358.14 177.8 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a359fe9e-5a5d-585b-8ffc-c6067d5ad839")
+		(property "Reference" "J11"
+			(at 358.14 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "STRIP D R"
+			(at 358.14 185.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"
+			(at 358.14 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 358.14 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Strip D, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge."
+			(at 358.14 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Buy" "20 AWG wire"
+			(at 358.14 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cbfd0c68-3349-500b-b700-ffe1acb38421")
+		)
+		(pin "2"
+			(uuid "99a73e5f-d4c7-52e9-a727-639c2f85bd18")
+		)
+		(pin "3"
+			(uuid "35a35759-cd1c-5c31-8099-71a5e8cc7aa1")
+		)
+		(pin "4"
+			(uuid "fee1c13d-a1ed-5c29-af1e-5f71ce84688c")
+		)
+		(pin "5"
+			(uuid "8c0d548b-84e7-53f6-97e5-f0ff500d7952")
+		)
+		(instances
+			(project "aqualight-driver"
+				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
+					(reference "J11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 353.06 172.72) (xy 350.52 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f34b7696-97a2-5356-b792-f7ca43ffedd1")
+	)
+	(wire
+		(pts
+			(xy 350.52 172.72) (xy 350.52 170.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "db563720-0f46-5dfa-bad7-3d6700d7ae07")
+	)
+	(symbol
+		(lib_id "power:+12V")
+		(at 350.52 170.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "7a7ee64c-6454-5807-b2f5-b71c57d40028")
+		(property "Reference" "#PWR097"
+			(at 350.52 170.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+12V"
+			(at 350.52 166.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 350.52 170.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 350.52 170.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 350.52 170.18 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "73fa7691-bed0-52d3-9d9e-05fbdb60442d")
+		)
+		(instances
+			(project "aqualight-driver"
+				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
+					(reference "#PWR097")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 353.06 175.26) (xy 350.52 175.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "82cead9f-786c-54d9-b5df-17970d36a481")
+	)
+	(label "OUT12"
+		(at 350.52 175.26 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "21b55c87-3602-519f-a507-c78d482bc80f")
+	)
+	(wire
+		(pts
+			(xy 353.06 177.8) (xy 350.52 177.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e25311bb-a58d-5c38-889c-49b7d854396f")
+	)
+	(label "OUT13"
+		(at 350.52 177.8 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5414949a-b750-53fd-b80b-648d26ae808e")
+	)
+	(wire
+		(pts
+			(xy 353.06 180.34) (xy 350.52 180.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d4c7a46a-4ff0-5aad-840c-f5d3f7797c01")
+	)
+	(label "OUT14"
+		(at 350.52 180.34 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b42d872e-d1fe-5e54-8845-9258a78cfe1c")
+	)
+	(wire
+		(pts
+			(xy 353.06 182.88) (xy 350.52 182.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d6810a8b-02ab-5dec-aeb4-a16f18809551")
+	)
+	(label "OUT15"
+		(at 350.52 182.88 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "4cf80a69-1578-590d-a342-f4b6f88de3c2")
+	)
+	(text "AO3400A: 30 V, 48 mOhm at Vgs 2.5 V. Rated here 2 A continuous per channel (~0.15 W), 3 A peak.\nJ4-J7 (left half) and J8-J11 (right half) are in parallel: each strip half has its own +12 V and\nchannel wires. White-only strips use pin 1 + pin 5 (W)."
 		(exclude_from_sim no)
 		(at 15.24 203.3992 0)
 		(effects

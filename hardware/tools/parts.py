@@ -15,6 +15,11 @@ SMA = "Diode_SMD:D_SMA"
 SMB = "Diode_SMD:D_SMB"
 SOT23 = "Package_TO_SOT_SMD:SOT-23"
 XH = "Connector_JST:JST_XH_B{n}B-XH-A_1x{n:02d}_P2.50mm_Vertical"
+XH_RA = "Connector_JST:JST_XH_S{n}B-XH-A_1x{n:02d}_P2.50mm_Horizontal"   # side entry, 6.1 mm tall
+WIRE20_5 = "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"    # 5 x 20 AWG solder holes (tools/footprints.py)
+WIRE16_2 = "AquaLight:WirePads_1x02_P6.0mm_D1.9mm"    # 2 x 16 AWG solder holes
+FUSE2410 = "Fuse:Fuse_Littelfuse-NANO2-451_453"      # 2410 (6.1 x 2.6 mm) SMD fuse
+CP63 = "Capacitor_SMD:CP_Elec_6.3x5.4"
 TB35 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-{n}-3.5-H_1x{n:02d}_P3.50mm_Horizontal"
 TB508_2 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
 HDR = "Connector_PinHeader_2.54mm:PinHeader_1x{n:02d}_P2.54mm_Vertical"
@@ -77,7 +82,7 @@ def conn(ref, value, nets, fp, lib=None, **k):
     return Part(ref, lib, value, fp, {str(i + 1): net for i, net in enumerate(nets)}, **k)
 
 
-def BUS(ref, value="BUS"):
+def BUS(ref, value="BUS", fp=XH.format(n=6), kind="JST XH 6-pin", **k):
     """Brain <-> driver bus, JST XH 6-pin: +12V_BUS, GND, SDA, SCL, OE_N, GND."""
-    return conn(ref, value, ["+12V_BUS", "GND", "I2C_SDA", "I2C_SCL", "BUS_OE_N", "GND"], XH.format(n=6),
-                desc="Bus: 1 +12V_BUS, 2 GND, 3 SDA, 4 SCL, 5 OE_N, 6 GND. JST XH 6-pin, wired 1:1. Hand-solder.")
+    return conn(ref, value, ["+12V_BUS", "GND", "I2C_SDA", "I2C_SCL", "BUS_OE_N", "GND"], fp, **k,
+                desc=f"Bus: 1 +12V_BUS, 2 GND, 3 SDA, 4 SCL, 5 OE_N, 6 GND. {kind}, wired 1:1. Hand-solder.")

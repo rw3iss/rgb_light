@@ -60,14 +60,14 @@ At ≤ 4 A a standard 5.5 mm barrel jack is fine; for more, use a panel jack rat
 and fit the hood's locking connector). Building our own 120 V → 12 V supply is not worth it: about
 $20–30 per unit in parts + assembly at small quantity, no UL listing, and mains-voltage safety risk.
 
-## Operating limits (rev A driver module)
+## Operating limits (driver module rev B; rev A values in brackets where different)
 
 | Item | Limit | Set by |
 |---|---|---|
 | Supply voltage | 12 V nominal, 10.8–14 V (TVS clamps above ~16.7 V) | SMBJ15A, AMS1117 15 V max |
-| Per channel | **2 A continuous**, 3 A short peak | AO3400A in SOT-23 (≈ 0.16–0.2 W at 2 A), 1.5 mm drain track |
-| Per strip terminal | 6 A on pin 1 (+12 V) | 3.5 mm terminal (8 A typ.) + pour |
-| Per driver module | **10 A** (fuse F1) | Board copper (1 oz pours), 5.08 mm input terminal |
+| Per channel | **2 A continuous**, 3 A short peak | AO3400A in SOT-23 (≈ 0.16–0.2 W at 2 A), 1.0 mm B.Cu column + 2 vias [1.5 mm drain track] |
+| Per strip group | 3 A on each pin-1 hole (+12 V, one per hood half), 6 A per long-edge band [6 A on terminal pin 1] | 20 AWG wire + band pour [3.5 mm terminal] |
+| Per driver module | **10 A** (inline ATM fuse in the top box; F1 15 A SMD backup) [F1 10 A ATM on board] | Board copper (1 oz pours), 16 AWG on J1 |
 | Driver temperature | Outputs derate from 70 °C, off at 85 °C | LM75B + `thermalDerateC` |
 | PWM | 12-bit, ~1.5 kHz | PCA9685 (max 1526 Hz) |
 | Modules per brain | 4 (addresses 0x40–0x43) | 2 address jumpers |
@@ -81,16 +81,16 @@ $20–30 per unit in parts + assembly at small quantity, no UL listing, and main
 
 1. Compute the new per-channel current. Keep it **≤ 2 A** per channel.
    - 1 LED / in (the default strips): 0.32 A per 48 in, so ≤ 2 A → up to ~300 in per channel. 2 LEDs / in: up to ~150 in.
-2. Strip terminal pin 1 carries the sum of that strip's channels: keep ≤ 6 A.
-3. Sum all strips on the module: keep ≤ 10 A, and size **F1** to 1.25 × the real load (5, 7.5, 10 or 15 A ATM).
+2. A strip group's +12 V hole carries the sum of that strip half's channels: keep ≤ 3 A per hole (≤ 6 A per strip).
+3. Sum all strips on the module: keep ≤ 10 A, and size the **inline ATM fuse** to 1.25 × the real load (5, 7.5, 10 or 15 A).
    Above 10 A, order the board with **2 oz copper** and use 14 AWG to J1; better: split the strips over two driver modules.
 4. Wire gauge from the driver to a strip: ≤ 3 A → 22 AWG, ≤ 6 A → 18 AWG; supply to J1: ≤ 10 A → 16 AWG.
 5. Strips longer than ~5 m (200 in) drop voltage at the far end: feed +12 V at both ends.
 6. Supply: ≥ 1.25 × total load.
 7. Firmware / app: set the strip's `lengthIn`, `ledsPerIn` and (best) the measured `fullCurrentA`; set
    `powerBudgetW` below the supply rating (e.g. 90 W on a 150 W supply).
-8. More than 2 A on one channel: rev A cannot do it safely. Options: an external MOSFET module per channel
-   driven from the strip terminal, or a rev B driver with DPAK/PowerPAK MOSFETs (e.g. AOD514, 5 V gate driver).
+8. More than 2 A on one channel: the driver (rev A or B) cannot do it safely. Options: an external MOSFET module per channel
+   driven from the strip holes, or a future driver revision with DPAK/PowerPAK MOSFETs (e.g. AOD514, 5 V gate driver).
 
 ### Shorter strips or fewer strips
 

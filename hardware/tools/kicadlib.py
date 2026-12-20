@@ -117,6 +117,15 @@ def bbox(sym, unit=1):
     return (min(xs), min(ys), max(xs), max(ys))
 
 
+# project footprint libraries (hardware/lib/<Lib>.pretty), checked before the KiCad system libraries
+PROJECT_FP_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib")
+
+
+def footprint_dir(lib):
+    local = os.path.join(PROJECT_FP_DIR, lib + ".pretty")
+    return local if os.path.isdir(local) else os.path.join(FP_DIR, lib + ".pretty")
+
+
 def footprint_exists(fp):
     lib, name = fp.split(":", 1)
-    return os.path.exists(os.path.join(FP_DIR, lib + ".pretty", name + ".kicad_mod"))
+    return os.path.exists(os.path.join(footprint_dir(lib), name + ".kicad_mod"))
