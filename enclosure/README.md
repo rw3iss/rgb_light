@@ -58,14 +58,14 @@ the tube).
 | Overall L × W × H | 18 × 6 × 2.5 in (457 × 152 × 64 mm) | 24 × 6 × 2.5 in (610 × 152 × 64 mm) | 48 × 6 × 2.5 in (1219 × 152 × 64 mm) |
 | Height over the tube | 3.0 in (76 mm) | 3.0 in | 3.0 in |
 | Strip runs | 1 × 15 in | 1 × 21 in | 2 × 21 in, 2.5 in center gap |
-| LEDs: white / RGB / each RGBW | 15 / 15 / 30 | 21 / 21 / 42 | 42 / 42 / 84 |
-| Worst-case load (all 100 %) | 24 W, 2.0 A | 34 W, 2.8 A | 67 W, 5.6 A (77 W with 4 × 48 in strips) |
-| Driver fuse F1 (ATM) | 3 A | 5 A | 10 A |
-| Supply | 12 V 5 A brick | 12 V 5 A brick | Mean Well LRS-100-12 (8.5 A) |
+| LEDs per channel, all strips 1 / in | 15 | 21 | 42 |
+| Worst-case load (all 100 %) | 14 W, 1.2 A | 20 W, 1.7 A | 40 W, 3.4 A (46 W with 4 × 48 in strips) |
+| Driver fuse F1 (ATM) | 2 A | 3 A | 5 A |
+| Supply | 12 V 3 A brick | 12 V 3 A brick | 12 V 5 A (Mean Well GST60A12 or LRS-75-12) |
 | `powerBudgetW` (passive, 25 °C room, §10) | 20 W | 28 W | 55 W |
 | Weight (approx.) | 2.5 lb (1.1 kg) | 3.5 lb (1.6 kg) | 6.5 lb (3.0 kg) |
 
-Strip lengths are multiples of 3 in (valid cut for 1/in and 2/in strips). Load formula:
+All strips are 1 LED / in (RGBW = RGB + W chips side by side). Strip lengths are multiples of 3 in (the cut unit). Load formula:
 `docs/LOADS_AND_SCALING.md`. In the app, enter the **total** LED count per strip (both halves).
 
 ### Heights (from the bottom of the L-angle = bottom of the window)
@@ -322,7 +322,7 @@ washers until every cap clicks with a light press. Cable to brain J5.
    +12V→+12V, R→R, G→G, B→B, W→W (5 wires RGBW, 4 RGB, 2 white). This is the normal way to
    extend a strip: both halves share the same bus lines. Never connect + to a color line (true
    series needs 24 V). Heat-shrink every joint. In the app, enter the lit LED count of both
-   halves (e.g. RGBW 2 × 21 in at 2/in = 84).
+   halves (e.g. 2 × 21 in at 1/in = 42).
 4. Solder a JST-SM 5-pin pigtail to the right end of each strip. The lead passes up through
    the 3/16 in slot between the plate end and the right cleat.
 5. Connect the 5-core leads to J4–J7 (CH1 white: +12 V and W only; insulate R, G, B).
@@ -388,10 +388,10 @@ The chamber loses heat through the wood (~0.6 W/K) and by chimney flow from the 
 
 | Load (48 in) | Plate rise | Plate / strip temperature | Chamber (boards) | Window |
 |---|---|---|---|---|
-| **77 W** (4 × 48 in strips, all 100 %) | **+49 °C** | 74 / ~78 °C: **too hot for continuous use** | +27 °C | +20 °C (45 °C) |
-| 67 W (the 2 × 21 in strips here, all 100 %) | +43 °C | 68 / ~72 °C: too hot | +24 °C | +18 °C |
+| 77 W (old 2 / in RGBW strips, 4 × 48 in) | **+49 °C** | 74 / ~78 °C: **too hot for continuous use** | +27 °C | +20 °C (45 °C) |
+| 67 W (old 2 / in RGBW strips, 2 × 21 in) | +43 °C | 68 / ~72 °C: too hot | +24 °C | +18 °C |
 | **55 W** (recommended `powerBudgetW`) | **+36 °C** | 61 / ~64 °C | +20 °C | +15 °C |
-| 40 W (typical day program) | +27 °C | 52 / ~55 °C | +15 °C | +11 °C |
+| **40 W** (all channels 100 %, 1 / in strips, 2 × 21 in) | +27 °C | 52 / ~55 °C | +15 °C | +11 °C |
 | 30 W | +20 °C | 45 / ~48 °C | +12 °C | +9 °C |
 | 77 W with the optional 40 mm fan | ~+31 °C | ~56 / ~60 °C | ~+8 °C | ~+15 °C |
 
@@ -400,7 +400,8 @@ The rise per watt per inch is the same for every length: use `powerBudgetW` = 20
 every °C above 25 °C. The firmware limits the total to this budget.
 
 The limit is the plate area that touches air, not the vents: even with unlimited vents the
-plate would still rise ~30 °C at 77 W. If you want full power continuously, add the fan: mount
+plate would still rise ~30 °C at 77 W. With the 1 / in strips the full load (40 W) is below the passive
+budget, so no fan is needed. Only for denser strips (2 / in RGBW, 67–77 W) add the fan: mount
 a 40 mm 12 V fan on the inside of the back at the left end over a 1-1/2 in hole (mesh guard),
 blowing out, wired to +12 V after the switch. It pulls room air in through the vents and
 across the plate.

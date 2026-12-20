@@ -14,36 +14,49 @@ in the strip's `fullCurrentA` — the firmware's power budget and the app's load
 
 ## Default hood (4 × 48 in, front → back)
 
-| Position | Strip | Connector | LEDs | Per channel | Channels | Strip total | Watts |
+All four strips are **1 LED / in** (39/m). The RGBW strips are an RGB chip and a separate white chip side
+by side, each 1 / in, so every channel has 48 LEDs per 48 in = 16 groups of 3.
+
+| Position | Strip | Connector | LEDs per channel | Per channel | Channels | Strip total | Watts |
 |---|---|---|---|---|---|---|---|
-| 0 (front) | White (3528, 1 / in) | A (+12V, W) | 48 | 0.32 A | 1 | 0.32 A | 3.8 W |
+| 0 (front) | White (1 / in) | A (+12V, W) | 48 | 0.32 A | 1 | 0.32 A | 3.8 W |
 | 1 | RGB (5050, 1 / in) | B | 48 | 0.32 A | 3 | 0.96 A | 11.5 W |
-| 2 | RGBW front (5050, 2 / in) | C | 96 | 0.64 A | 4 | 2.56 A | 30.7 W |
-| 3 (back) | RGBW back (5050, 2 / in) | D | 96 | 0.64 A | 4 | 2.56 A | 30.7 W |
-| | **Total (all channels 100 %)** | | | | | **6.4 A** | **77 W** |
+| 2 | RGBW front (RGB + W, 1 / in each) | C | 48 | 0.32 A | 4 | 1.28 A | 15.4 W |
+| 3 (back) | RGBW back (RGB + W, 1 / in each) | D | 48 | 0.32 A | 4 | 1.28 A | 15.4 W |
+| | **Total (all 12 channels 100 %)** | | | | | **3.84 A** | **46 W** |
 
-If your "dual" strip is an RGB chip plus a separate white chip side by side (not 4-in-1 RGBW chips), each
-channel has half as many LEDs: 0.32 A per channel, 1.28 A per strip.
+The current hoods do not light the full 48 in: the strips run as **2 × 21 in** (42 LEDs per channel, 14 groups):
+0.28 A per channel, **3.36 A / 40 W** for the whole hood at 100 %. In the app, enter the lit length (42 in) or
+the LED count of both halves.
 
-| Hood length | Total at 100 % (same mix) | Supply |
-|---|---|---|
-| 18 in | 2.4 A / 29 W | 12 V 5 A brick |
-| 24 in | 3.2 A / 38 W | 12 V 5 A brick |
-| 36 in | 4.8 A / 58 W | 12 V 8 A (Mean Well LRS-100-12) |
-| 48 in | 6.4 A / 77 W | Mean Well LRS-100-12 (8.5 A, 75 % loaded at 100 % output) or LRS-150-12 for headroom |
+A strip with 4-in-1 RGBW chips at 2 / in would double each RGBW channel (0.64 A per 48 in); set
+`ledsPerIn` = 2 for it in the app.
 
-A real day program rarely runs every channel at 100 %; set `powerBudgetW` to cap the worst case anyway.
+| Hood | Lit strip length | Total at 100 % (same mix) | Inline fuse (ATM, 1.25 × load) | Supply |
+|---|---|---|---|---|
+| 18 in | 12–15 in | 0.96–1.2 A / 12–14 W | 2 A | 12 V 2–3 A brick |
+| 24 in | 18–21 in | 1.44–1.68 A / 17–20 W | 2–3 A | 12 V 3 A brick |
+| 36 in | 2 × 15 in | 2.4 A / 29 W | 3 A | 12 V 3–5 A brick |
+| 48 in | 2 × 21 in | 3.36 A / 40 W | 5 A | 12 V 5 A (Mean Well GST60A12, 60 W) or LRS-75-12 (6 A) |
+| 48 in, full 48 in strips | 48 in | 3.84 A / 46 W | 5 A | same |
 
-### Plug-in supply options (48 in hood, ≤ 80 W, barrel plug)
+A real day program rarely runs every channel at 100 %. Set `powerBudgetW` to the full load as a guard, or
+lower if the hood's thermal budget says so (see the enclosure README).
+
+### Plug-in supply options (48 in hood, barrel plug)
+
+The 48 in hood needs ≤ 46 W, so a 60 W (5 A) supply is enough; the 80–96 W units below give headroom (for
+example a second module later).
 
 | Supply | Rating | Plug | Notes |
 |---|---|---|---|
-| Mean Well GST90A12-P1M | 12 V 6.67 A, 80 W | 5.5 × 2.5 mm | Best quality pick, ~$28–31 (Jameco, CDI). Level VI. AC cord sold separately. Set `powerBudgetW` = 72 W. |
+| Mean Well GST60A12-P1J | 12 V 5 A, 60 W | 5.5 × 2.1 mm | Enough for one 48 in hood (77 % at full load). Level VI. Set `powerBudgetW` ≤ 54 W. |
+| Mean Well GST90A12-P1M | 12 V 6.67 A, 80 W | 5.5 × 2.5 mm | Best quality pick with headroom, ~$28–31 (Jameco, CDI). Level VI. AC cord sold separately. |
 | LEDwholesalers 3224-12VR2 | 12 V 8 A, 96 W | 5.5 × 2.5 mm (+ 2.1 mm adapter) | UL listed, 1-year warranty, thermal/overload/short protection. |
 | ALITOVE ALT-1208 | 12 V 8 A, 96 W | 5.5 × 2.5 mm or 2.1 mm (check listing) | Cheapest; ~4.4★ (424 ratings). Maker says ≤ 80 % load (76 W). Some reports of voltage sag. |
 | UltraPoE PS-DC8000DU | 12 V 8 A, 96 W | 5.5 × 2.5 mm | UL listed, Level VI. |
 
-A 5.5 mm barrel carries 6–7 A only with a jack rated for it: use a panel jack rated ≥ 8 A (or cut the plug
+At ≤ 4 A a standard 5.5 mm barrel jack is fine; for more, use a panel jack rated for it (or cut the plug
 and fit the hood's locking connector). Building our own 120 V → 12 V supply is not worth it: about
 $20–30 per unit in parts + assembly at small quantity, no UL listing, and mains-voltage safety risk.
 
@@ -67,7 +80,7 @@ $20–30 per unit in parts + assembly at small quantity, no UL listing, and main
 ### Longer or denser strips (more current)
 
 1. Compute the new per-channel current. Keep it **≤ 2 A** per channel.
-   - 1 LED / in: ≤ 2 A → up to ~300 in per channel. 2 LEDs / in: up to ~150 in.
+   - 1 LED / in (the default strips): 0.32 A per 48 in, so ≤ 2 A → up to ~300 in per channel. 2 LEDs / in: up to ~150 in.
 2. Strip terminal pin 1 carries the sum of that strip's channels: keep ≤ 6 A.
 3. Sum all strips on the module: keep ≤ 10 A, and size **F1** to 1.25 × the real load (5, 7.5, 10 or 15 A ATM).
    Above 10 A, order the board with **2 oz copper** and use 14 AWG to J1; better: split the strips over two driver modules.

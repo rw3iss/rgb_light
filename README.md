@@ -30,7 +30,7 @@ storm, twinkle …). Control it from a web app on your PC or phone (Wi-Fi or Blu
  schedules and previews them in 3D, then publishes them.        PANEL (POWER, MODE, UP, DOWN) ──► BRAIN
 ```
 
-Default hood (48 in), front → back: **White**, **RGB**, **RGBW front**, **RGBW back** — 6.4 A / 77 W at 100 %.
+Default hood (48 in), front → back: **White**, **RGB**, **RGBW front**, **RGBW back**, all 1 LED / in — 3.36 A / 40 W at 100 % (2 × 21 in runs; 46 W with full 48 in strips).
 The order is a setting (drag to reorder in the app); all strip terminals are the same 5-pin type.
 
 ## Getting started

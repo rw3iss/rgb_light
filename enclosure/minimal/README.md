@@ -84,10 +84,10 @@ driver (F1 is linked) and no switch in the hood. The fuse and the optional switc
 | Over the tube | 1.5 in (38 mm) | 1.5 in | 1.5 in |
 | Strip runs | 1 × 12 in | 1 × 18 in | 2 × 21 in |
 | Bay (electronics) | 4.5 in at the right end (12.75–17.25 in) | 4.5 in at the right end (18.75–23.25 in) | 4.5 in center (21.75–26.25 in) |
-| LEDs in the app: white / RGB / each RGBW | 12 / 12 / 24 | 18 / 18 / 36 | 42 / 42 / 84 |
-| Worst-case load (all 100 %) | 19 W, 1.6 A | 29 W, 2.4 A | 67 W, 5.6 A |
-| Inline fuse (ATM) | 2 A | 3 A | 7.5 A |
-| Supply | 12 V 3 A brick | 12 V 5 A brick | Mean Well LRS-100-12 or 12 V 8 A brick |
+| LEDs per channel in the app (all strips 1 / in) | 12 | 18 | 42 |
+| Worst-case load (all 100 %) | 12 W, 1.0 A | 17 W, 1.4 A | 40 W, 3.4 A |
+| Inline fuse (ATM) | 2 A | 2 A | 5 A |
+| Supply | 12 V 2–3 A brick | 12 V 3 A brick | 12 V 5 A (Mean Well GST60A12 or LRS-75-12) |
 | Weight (approx.) | 3.5 lb (1.6 kg) | 4.5 lb (2.0 kg) | 8.3 lb (3.8 kg) |
 
 Strip lengths are multiples of 3 in. Load formula: `docs/LOADS_AND_SCALING.md`. The hood is about
@@ -453,15 +453,16 @@ area, and a smaller path goes down to the window and the tank.
 
 | Load (48 in) | Plate / strip, **black top** | Plate / strip, bare top | Previous minimal, black |
 |---|---|---|---|
-| **67 W** (all channels 100 %) | **45 / 49 °C** | 54 / 58 °C | 48 / 52 °C |
+| 67 W (old 2 / in RGBW strips) | 45 / 49 °C | 54 / 58 °C | 48 / 52 °C |
 | 55 W | 42 / 46 °C | 49 / 53 °C | 44 / 48 °C |
-| 40 W (typical day) | 37 / 41 °C | 43 / 47 °C | 40 / 44 °C |
+| **40 W** (all channels 100 %, 1 / in strips) | 37 / 41 °C | 43 / 47 °C | 40 / 44 °C |
 
 Rise per watt per inch of strip is the same for 24 and 18 in. Accuracy about ±5 °C.
 
 **Recommendation:** paint the plate top (and the L top legs, if you like) flat black. Then no
-`powerBudgetW` limit and no fan are needed (set `powerBudgetW` to the full load, 67 / 29 / 19 W, as a
-guard). With a bare top, set `powerBudgetW` to **62 W** (48 in), **27 W** (24 in), **18 W** (18 in).
+`powerBudgetW` limit and no fan are needed (set `powerBudgetW` to the full load, 40 / 17 / 12 W, as a
+guard). With a bare top the thermal budget is **62 W** (48 in), **27 W** (24 in), **18 W** (18 in), above
+the 1 / in full load, so the full-load guard is enough there too.
 Room above 25 °C: subtract ~1.5 W per °C (48 in). Keep 4 in of free air above the hood and do not
 put anything on the top.
 
@@ -494,7 +495,7 @@ must stay reachable (window removal), or lift the hood off to clean the window.
 | Screws and bolts (48 in) | ~85 | 56 | **51** (16 top leg, 16 plate, 4 end, 5 tube, 8 board, 2 panel), none in the window |
 | Height | 2.5 in (3.0 over the tube) | 1.45 in (1.95) | **1.0 in (1.5)** |
 | Light | Unclipped 120° beams | 86 % direct | **93 % direct, 120° beams unclipped** |
-| Thermal at 67 W | Needs a 55 W budget or fan | 48 °C plate (black) | **45 °C plate (black)** |
+| Thermal at 67 W (old 2 / in strips) | Needs a 55 W budget or fan | 48 °C plate (black) | **45 °C plate (black)** |
 | Looks | Dark wood box, metal corners | Slim metal frame, wood top edges | **All-aluminum slab, black/metal top, no wood visible** |
 | Build time | ~2 weekends | ~1 day + finish cure | **~1 day** + epoxy and urethane cure |
 
