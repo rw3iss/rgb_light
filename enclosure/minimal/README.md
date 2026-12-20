@@ -1,5 +1,8 @@
 # AquaLight minimal hood: enclosure and build guide
 
+> Newer design: the [rib-frame hood](../rib/README.md) (2 mm plate on VHB, ribs + beam, flush
+> screwed window, electronics in a printed top box).
+
 The cheapest, flattest AquaLight hood. Four **1 × 1 × 1/8 in aluminum L-angles** form the frame with
 the **horizontal leg on top**: the vertical leg is the wall, the top leg laps 1 in over a
 **1/4 in plywood core** that sits inside the walls. **One 1/8 in aluminum plate, 4.0 in wide**, lies on

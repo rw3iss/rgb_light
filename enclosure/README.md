@@ -31,6 +31,7 @@ the tube).
 | Cut files (1:1 SVG with dimensions, DXF outlines in mm) | `cad/out/cutsheet_48.svg/.dxf`, `cad/out/cutsheet_24.svg/.dxf` |
 | Button cap (3D print) | `cad/out/button_cap.stl` |
 | **Minimal variant** (1.0 in tall, L-angle frame with a flat aluminum top, slide-in window, fewest parts) | [minimal/README.md](minimal/README.md) |
+| **Rib-frame hood** (newest: 3/4 in L frame, 2 mm plate heat sink on VHB, 4 ribs + beam, full flush window screwed from below, driver in a center gap, brain/panel/fuse/12 V in a printed top box) | [rib/README.md](rib/README.md) |
 
 ---
 
@@ -460,7 +461,7 @@ see the chamber temperature; the driver derates only above 70 °C.
 | File | Content |
 |---|---|
 | `cad/hood.scad` | Parametric model: `L_in` (18/24/48), `gap_in`, `split_over_in`, `W_in` (≤ 6), `top_u_in` (height), `show_hooks`, `show_elec`, `view` |
-| `cad/render.py` | Regenerates every PNG, the SVG/DXF cut sheets, the cap STL and the wiring PNG: `python3 cad/render.py [views...]` |
+| `cad/render.py` | Regenerates every PNG, the SVG/DXF cut sheets, the cap STL and the wiring PNG: `python3 cad/render.py [views...]`; also renders the rib-frame hood and top box (`rib`, `rib-*` views, see `rib/README.md`) |
 | `cad/wiring.svg` | Wiring diagram source |
 | `cad/out/cutsheet_{48,24}.svg` | 1:1 cut sheet with dimensions (mm units) |
 | `cad/out/cutsheet_{48,24}.dxf` | Outlines only (mm) for CNC or laser |

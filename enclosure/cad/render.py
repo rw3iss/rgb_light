@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Render every AquaLight hood image, cut sheet and the button cap with the OpenSCAD CLI.
 
-Usage:  python3 render.py              # everything
+Usage:  python3 render.py              # everything (rev 2 hood + rib-frame hood + top box)
         python3 render.py section end  # only some views
+        python3 render.py rib          # only the rib-frame hood and the top box (rib-* views)
+        python3 render.py rib-section  # one rib-frame view
 
-Writes PNGs to ../images/, SVG/DXF cut sheets and button_cap.stl to ./out/.
+Writes PNGs to ../images/ (rib-frame: ../rib/images/), SVG/DXF cut sheets and STLs to ./out/.
 Needs: openscad (2021.01+), ImageMagick `magick` (trim, captions), rsvg-convert (SVG -> PNG).
 """
 import os, re, shutil, subprocess, sys
@@ -13,20 +15,31 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(HERE, "..", "images")
 OUT = os.path.join(HERE, "out")
 SCAD = os.path.join(HERE, "hood.scad")
+RIB_SCAD = os.path.join(HERE, "hood_rib.scad")
+BOX_SCAD = os.path.join(HERE, "topbox.scad")
+RIB_IMG = os.path.join(HERE, "..", "rib", "images")
+if not os.environ.get("DISPLAY") and os.path.exists("/tmp/.X11-unix/X0"):   # OpenSCAD PNG export needs an X display
+    os.environ["DISPLAY"] = ":0"
+    import glob
+    xa = glob.glob(f"/run/user/{os.getuid()}/xauth_*")
+    if xa and not os.environ.get("XAUTHORITY"):
+        os.environ["XAUTHORITY"] = xa[0]
 IN = 25.4
 W = 6.0 * IN
 H = 3.0 * IN
 BG = "#f8f8f8"
 
 
-def run(out, view, L, camera, size=(1600, 1000), ortho=False, fit=False, extra=()):
+def run(out, view, L, camera, size=(1600, 1000), ortho=False, fit=False, extra=(), scad=None):
+    scad = scad or SCAD
+    var = "tb_view" if scad == BOX_SCAD else "view"
     cmd = ["openscad", "-o", out, f"--imgsize={size[0]},{size[1]}", "--colorscheme=Tomorrow",
            f"--camera={','.join(str(round(c, 2)) for c in camera)}",
            *(["--viewall", "--autocenter"] if fit else []),
-           "-D", f'view="{view}"', "-D", f"L_in={L}", *extra]
+           "-D", f'{var}="{view}"', *(["-D", f"L_in={L}"] if L else []), *extra]
     if ortho:
         cmd.append("--projection=o")
-    cmd.append(SCAD)
+    cmd.append(scad)
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0 or not os.path.exists(out):
         print(r.stdout, r.stderr)
@@ -105,6 +118,65 @@ def main(want):
                 print("wrote", os.path.relpath(png, HERE))
 
 
+def rib(want):
+    """Rib-frame hood (hood_rib.scad) and its top box (topbox.scad)."""
+    os.makedirs(RIB_IMG, exist_ok=True)
+    p = lambda n: os.path.join(RIB_IMG, n)
+    w = lambda v: "rib" in want or f"rib-{v}" in want
+    R, B = RIB_SCAD, BOX_SCAD
+    for L in (48, 24, 18):
+        c = [L * IN / 2, W / 2, 20]
+        if w("assembled") and L != 18 or w("assembled18") and L == 18:
+            run(p(f"rib{L}_assembled.png"), "assembled", L, [*c, 58, 0, 32, 1], size=(2400, 1200), fit=True, scad=R)
+            title(p(f"rib{L}_assembled.png"), f"AquaLight rib-frame hood {L} in - assembled (front-right)")
+    if w("exploded"):
+        run(p("rib48_exploded.png"), "exploded", 48, [24 * IN, W / 2, 40, 62, 0, 32, 1], size=(2400, 1500), fit=True, scad=R)
+        title(p("rib48_exploded.png"), "AquaLight rib-frame hood 48 in - exploded view")
+    Lm = 48 * IN
+    if w("section"):
+        run(p("rib_section.png"), "section", 48, [Lm * 2 / 3, W / 2 + 10, 25, 90, 0, 90, 640], size=(2600, 1500), ortho=True, scad=R)
+    if w("center"):
+        run(p("rib_center.png"), "center", 48, [Lm / 2, W / 2 + 10, 25, 90, 0, 90, 640], size=(2600, 1500), ortho=True, scad=R)
+    if w("top"):
+        run(p("rib48_top.png"), "top", 48, [Lm / 2, W / 2, 60, 0, 0, 0, 700], size=(3000, 620), ortho=True, scad=R)
+    if w("bottom"):
+        run(p("rib48_bottom.png"), "bottom", 48, [Lm / 2, W / 2, -10, 180, 0, 0, 700], size=(3000, 680), ortho=True, scad=R)
+        run(p("rib24_bottom.png"), "bottom", 24, [12 * IN, W / 2 + 10, -10, 180, 0, 0, 560], size=(2400, 900), ortho=True, scad=R)
+    if w("elec"):
+        run(p("rib_electronics.png"), "elec", 48, [Lm / 2, W / 2 + 5, -10, 180, 0, 0, 560], size=(2000, 1600), ortho=True, scad=R)
+    if w("endcap"):
+        run(p("rib_endcap.png"), "endcap", 48, [1.2 * IN, 2.8 * IN, 25, 55, 0, 235, 560], size=(2000, 1400), scad=R)
+        title(p("rib_endcap.png"), "Left end: end cap pulled off, end rib lifted (window, plate and side L stay)")
+    if w("box"):
+        run(p("topbox_assembly.png"), "assembly", 0, [0, 76, 30, 55, 0, 30, 1], size=(2000, 1400), fit=True, scad=B)
+        title(p("topbox_assembly.png"), "Top box - on the hood, beam through, sloped panel face")
+        run(p("topbox_see.png"), "see", 0, [0, 76, 30, 60, 0, 215, 1], size=(2000, 1400), fit=True, scad=B)
+        title(p("topbox_see.png"), "Top box from the back-left, lid see-through: brain (parts down), XT60, fuse, panel")
+        run(p("topbox_inside.png"), "inside", 0, [0, 80, 40, 0, 0, 0, 360], size=(2000, 1800), ortho=True, scad=B)
+        run(p("topbox_exploded.png"), "exploded", 0, [0, 76, 40, 60, 0, 30, 1], size=(2000, 1600), fit=True, scad=B)
+        title(p("topbox_exploded.png"), "Top box - exploded (lid, brain, panel, caps, fuse, XT60)")
+    if w("stl"):
+        for v in ("body", "lid", "caps"):
+            run(os.path.join(OUT, f"topbox_{v}.stl"), v, 0, [0, 0, 0, 0, 0, 0, 1], scad=B)
+    if w("cutsheet"):
+        for L in (48, 24, 18):
+            svg = os.path.join(OUT, f"cutsheet_rib{L}.svg")
+            dxf = os.path.join(OUT, f"cutsheet_rib{L}.dxf")
+            tmp_p, tmp_t = os.path.join(OUT, "_parts.svg"), os.path.join(OUT, "_text.svg")
+            run(tmp_p, "cutparts", L, [0, 0, 0, 0, 0, 0, 1], scad=R)
+            run(tmp_t, "cuttext", L, [0, 0, 0, 0, 0, 0, 1], scad=R)
+            run(dxf, "cutdxf", L, [0, 0, 0, 0, 0, 0, 1], scad=R)
+            merge_svg(tmp_p, tmp_t, svg)
+            os.remove(tmp_p)
+            os.remove(tmp_t)
+            print("wrote", os.path.relpath(svg, HERE))
+            png = p(f"cutsheet_rib{L}.png")
+            if L != 18 and shutil.which("rsvg-convert") and shutil.which("magick"):
+                subprocess.run(["rsvg-convert", "-w", "3600", "-b", "white", svg, "-o", png], check=True)
+                subprocess.run(["magick", png, "-trim", "+repage", "-bordercolor", "white", "-border", "40", png], check=True)
+                print("wrote", os.path.relpath(png, HERE))
+
+
 def merge_svg(parts, text, out):
     """Combine the outline layer (light fill, black stroke) and the annotation layer (solid text)."""
     ps, ts = open(parts).read(), open(text).read()
@@ -118,5 +190,8 @@ def merge_svg(parts, text, out):
 
 
 if __name__ == "__main__":
-    allv = ["assembled", "exploded", "section", "end", "panel", "top", "rear", "bottom", "elec", "cap", "wiring", "cutsheet"]
-    main(sys.argv[1:] or allv)
+    allv = ["assembled", "exploded", "section", "end", "panel", "top", "rear", "bottom", "elec", "cap", "wiring", "cutsheet", "rib"]
+    want = sys.argv[1:] or allv
+    main([v for v in want if not v.startswith("rib")])
+    if any(v.startswith("rib") for v in want):
+        rib(want)
