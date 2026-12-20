@@ -100,16 +100,17 @@ DR_PLUG = 13;                                                 // J2 side-entry p
 BR_HOLES = [[3.6, 3.6], [64 - 3.6, 3.6], [3.6, 58 - 3.6], [64 - 3.6, 58 - 3.6]];
 DR_HOLES = [[3.5, 3], [3.5, 43], [104.5, 3], [104.5, 43]];   // board (bx, by)
 DR_HP = [for (h = DR_HOLES) drp(h)];
-// panel PCB rev C 106 x 14 mm, behind the right end band; PCB x -> +y, PCB y (down from top edge) -> -z
+// panel PCB rev D 106 x 14 mm, behind the right end band; PCB x -> +y, PCB y (down from top edge) -> -z
 PNL_W   = 106;  PNL_H = 14;                  // PCB size (row 7 mm below the top edge)
 PNL_Y0  = W / 2 - PNL_W / 2;
 PCB_FX  = L - TA - 0.5 - 13;                 // component face (plunger tips touch the membrane)
-PNL_BTN = [12, 25, 38, 51];
-PNL_LED = [63, 72];
+PNL_BTN = [39.5, 48.5, 57.5, 66.5];          // panel rev D (9 mm pitch, symmetric about x = 53 except J1)
+PNL_LED = [10, 96];
 PNL_HOLE = [3.0, PNL_W - 3.0];
 SO_HOLE = 7 / 32 * IN;                       // wood hole for the 5 mm OD round panel standoffs (>= 1 mm web to the 3/8 in switch holes)
-PNL_J1  = 88;                                // JST XH 8 (back side) center x on the PCB
-PNL_BTN_NAME = ["POWER", "MODE", "+", "\u2212"];
+PNL_J1  = 81.8;                              // JST XH 8 vertical (back side), body x 70.6-93.0
+PNL_PLUG = 15;                               // J1 + mated plug + cable bend behind the PCB
+PNL_BTN_NAME = ["PWR", "MODE", "+", "\u2212"];
 PNL_LED_NAME = ["STATUS", "NET"];
 function pz(ly) = ROW_Z + 7 - ly;            // PCB local y -> z
 // rear power bay (recessed 12 V input + switch)
@@ -177,7 +178,7 @@ module end_panel(right) {
   difference() {
     translate([x0, T, Z_WOOD]) cube([T, W - 2 * T, WALL_H]);
     if (right) {
-      for (b = PNL_BTN) translate([x0 - 1, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 0.375 * IN, h = T + 2, $fn = 32);
+      hull() for (b = [PNL_BTN[0], PNL_BTN[3]]) translate([x0 - 1, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 0.375 * IN, h = T + 2, $fn = 32);   // one slot: 3/8 in holes at 9 mm pitch would overlap
       for (b = PNL_LED) translate([x0 - 1, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 0.25 * IN, h = T + 2, $fn = 32);
       for (b = PNL_HOLE) translate([x0 - 1, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = SO_HOLE, h = T + 2, $fn = 32);
     }
@@ -318,7 +319,7 @@ module screwheads() {
     for (y = [0.25 * IN, 2 * IN, W - 2 * IN, W - 0.25 * IN]) translate([X_IN / 2 + TA / 2, y, -EPS - 0.2]) cylinder(d = 6.5, h = 0.4, $fn = 24);
     for (x = [TUBE_SCREWS[0], TUBE_SCREWS[1]]) translate([x, W / 2, HOOD_H + EPS + TUBE_T]) cylinder(d = 8, h = 2.5, $fn = 24);
   }
-  color(C_STEEL) for (h = PNL_HOLE) translate([L + EPS - 0.2, PNL_Y0 + h, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 6, h = 0.4, $fn = 24);
+  color(C_STEEL) for (h = PNL_HOLE) translate([L + EPS - 0.2, PNL_Y0 + h, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 5.7, h = 1.65, $fn = 24);   // M3 button heads
 }
 
 module felt() { color([0.35, 0.33, 0.30]) for (x = [0, L - LA]) translate([x + 0.1 * IN, 0.25 * IN, -1.6]) cube([LA - 0.2 * IN, W - 0.5 * IN, 1.6]); }
@@ -363,7 +364,7 @@ module panel_pcb() {
     color([0.12, 0.12, 0.12]) translate([L - TA - 0.5, PNL_Y0 + b, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 6, h = TA + 1.3, $fn = 32); // cap
   }
   for (k = [0 : 1]) color(k == 0 ? [0.2, 1.0, 0.35] : [0.25, 0.55, 1.0]) translate([PCB_FX, PNL_Y0 + PNL_LED[k] - 2.5, ROW_Z - 1]) cube([0.8, 5, 2]);
-  color([0.95, 0.95, 0.92]) translate([PCB_FX - 1.6 - 9, PNL_Y0 + PNL_J1 - 11.25, ROW_Z - 3]) cube([9, 22.5, 6]);
+  color([0.95, 0.95, 0.92]) translate([PCB_FX - 1.6 - PNL_PLUG, PNL_Y0 + PNL_J1 - 11.2, ROW_Z - 3]) cube([PNL_PLUG, 22.4, 6]);   // J1 + plug + bend
   color([0.85, 0.85, 0.80]) for (h = PNL_HOLE) translate([PCB_FX, PNL_Y0 + h, ROW_Z]) rotate([0, 90, 0]) cylinder(d = 5, h = L - TA - 0.5 - PCB_FX, $fn = 24);
   color([0.88, 0.92, 0.95, 0.6]) translate([L - TA - 0.5, PNL_Y0 - 4, ROW_Z - 6]) cube([0.5, PNL_W + 8, 12]);   // silicone membrane
 }
@@ -547,7 +548,7 @@ module panel_labels() {
   for (i = [0 : 3]) ltx([X, PNL_Y0 + PNL_BTN[i], BAND_Z1 + 3.6], i < 2 ? 2.0 : 3.4, PNL_BTN_NAME[i], "center");
   for (i = [0 : 1]) ltx([X, PNL_Y0 + PNL_LED[i], BAND_Z1 + 3.6], 1.7, PNL_LED_NAME[i], "center");
   ltx([X + 2, W / 2, ALL_H + 30], 3.6, "CONTROL PANEL (right end) - legend: black vinyl on the top L-angle", "center");
-  ltx([X + 2, W / 2, -8], 2.4, "caps: 6 mm round, 0.8 mm proud; LED windows 3 x 6 mm; M3 flat-head screws at the ends", "center");
+  ltx([X + 2, W / 2, -8], 2.4, "caps: 6 mm round, 0.8 mm proud; LED windows 3 x 6 mm; M3 button-head screws at the ends", "center");
   ltx([X + 2, W / 2, -13], 2.4, "0.5 mm clear silicone membrane behind the bar seals all 8 holes", "center");
 }
 
@@ -635,7 +636,7 @@ module end_2d(right) {   // outside face; front edge at the left
   difference() {
     square([W - 2 * T, WALL_H]);
     if (right) {
-      for (b = PNL_BTN) translate([PNL_Y0 + b - T, ROW_Z - Z_WOOD]) circle(d = 0.375 * IN, $fn = 32);
+      hull() for (b = [PNL_BTN[0], PNL_BTN[3]]) translate([PNL_Y0 + b - T, ROW_Z - Z_WOOD]) circle(d = 0.375 * IN, $fn = 32);
       for (b = PNL_LED) translate([PNL_Y0 + b - T, ROW_Z - Z_WOOD]) circle(d = 0.25 * IN, $fn = 32);
       for (b = PNL_HOLE) translate([PNL_Y0 + b - T, ROW_Z - Z_WOOD]) circle(d = SO_HOLE, $fn = 32);
     }
@@ -784,3 +785,6 @@ echo(str("DRIVER rev B x=", f3(DR_X0 / IN), "-", f3(DR_X1 / IN), " y=", round(DR
          " PARTS_TO_PLATE=", round((BOARD_Z0 - 6.1 - PLATE_Z1) * 10) / 10, "mm HOLES=", [for (p = DR_HP) [f3(p[0] / IN), round(p[1] * 10) / 10]],
          " GAP_TO_BRAIN=", round((BR_X0 - DR_X1) * 10) / 10, " SUB_X=", [f3(SUB_X0 / IN), f3(SUB_X1 / IN)], " SLOT_W=", round(SLOT_W * 10) / 10,
          " SLOTS=", [for (sl = SLOTS) [f3(sl[0] / IN), f3(sl[1] / IN)]], " EYES=", [for (e = EYES) f3(e / IN)], " TUBE_SCREWS=", [for (x = TUBE_SCREWS) f3(x / IN)]));
+echo(str("PANEL rev D BTN_Y=", [for (b = PNL_BTN) f3((PNL_Y0 + b) / IN)], " LED_Y=", [for (b = PNL_LED) f3((PNL_Y0 + b) / IN)], " M3_Y=", [for (b = PNL_HOLE) f3((PNL_Y0 + b) / IN)],
+         " J1_PLUG_X=", [round(PCB_FX - 1.6 - PNL_PLUG - L), round(PCB_FX - 1.6 - L)], " J1_Y=", [round(PNL_Y0 + 70.6), round(PNL_Y0 + 93)], " J1_Z=", [round(ROW_Z - 3), round(ROW_Z + 3)],
+         " BRAIN_X1=", round(BR_X1 - L), " BRAIN_Y=", [round(BR_Y0), round(BR_Y1)], " BOARD_Z0=", round(BOARD_Z0), " PLATE_Z1=", round(PLATE_Z1), " CLEAT_X=", [round(-CLEAT_X1), round(-X_IN)], " ROW_Z=", f3(ROW_Z / IN)));

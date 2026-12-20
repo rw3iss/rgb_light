@@ -108,7 +108,7 @@ L = hood length. Hole positions: cut sheets (print the SVG at 100 %).
 |---|---|---|---|---|---|
 | A Front | 1 | 17.75 × 1.75 | 23.75 × 1.75 | 47.75 × 1.75 | Plain. L − 1/4 in |
 | B Back | 1 | 17.75 × 1.75 | 23.75 × 1.75 | 47.75 × 1.75 | 3/8 × 3 in vent slots (2 / 3 / 8). Power bay opening 2.75 × 1.0 in, 9.125–11.875 in from the panel's **right** end, 0.575 in above its bottom edge |
-| C Ends | 2 | 5.0 × 1.75 | 5.0 × 1.75 | 5.0 × 1.75 | Right end: 8 holes on a line 1.125 in above the bottom edge (§6) |
+| C Ends | 2 | 5.0 × 1.75 | 5.0 × 1.75 | 5.0 × 1.75 | Right end: switch slot + 4 holes on a line 1.125 in above the bottom edge (§6) |
 | D Top | 1 | 17.75 × 6.0 | 23.75 × 6.0 | 47.75 × 6.0 | 3/8 in × 45° chamfer on both long top edges. 3/8 in exhaust slot on the center line (5 / 11 / 33 in total). Blind: 3/4 in × 3/8 in deep eye-nut counterbores, 8 × M3 insert pilots |
 | E End cleats | 2 | 5.0 × 0.625 | 5.0 × 0.625 | 5.0 × 0.625 | Glued inside each end, on the bottom; they back the window ends |
 | F Ledgers 1/2 × 1/2 | – | front 15.5; back 4.2 + 7.45 | front 21.5; back 10.2 + 7.45 | front 2 × 22.5; back 22.5 + 11.2 + 7.45 | Rip from the sheet. Back ledger stops 0.15 in clear of the power bay plate |
@@ -134,7 +134,7 @@ Window holes: 3/16 in, 1/4 in in from each long edge (8 / 10 / 18 holes). Plate 
 | Bottom L | 2 | 1 × 1 × 1/8 L-angle | 6.0 in | Flange: 4 × #6 countersunk (5/32 in) at 0.25, 2.0, 4.0, 5.75 in along, 0.375 in from the leg face. Leg: 2 × #6 countersunk at 1.0 and 5.0 in along, 0.55 in up |
 | Top L | 2 | 1 × 1 × 1/8 L-angle | 5.25 in | Flange: 2 × #10 (3/16 in) on the center line at 0.375 and 0.875 in from the leg face (tube screws); 2 × #6 countersunk at 0.625 and 4.625 in along, 0.6 in from the leg face. Leg: 2 × #6 countersunk at 0.625 and 4.625 in along, 0.3 in above its lower edge |
 | Tube | 1 (or 2 joined) | 1/2 in square, 1/16 wall | 18 / 24 / 48 in | Each end: 0.375 and 0.875 in from the end, 3/8 in access hole in the top wall + 3/16 in in the bottom wall. Eye bolts: 17/64 in through both walls at 2.5 in from each end (+ center on 48 in) |
-| Right face bar | 1 | 1/8 × 1/2 flat bar | 6.0 in | On the center line, from the front end: buttons 1/4 in at 1.740, 2.252, 2.764, 3.276 in; LED slots 0.24 × 0.12 in (6 × 3 mm) at 3.748, 4.102 in; M3 countersunk (3.4 mm) at 1.409, 4.591 in |
+| Right face bar | 1 | 1/8 × 1/2 flat bar | 6.0 in | On the center line, from the front end: buttons 1/4 in at 2.469, 2.823, 3.177, 3.531 in; LED slots 0.24 × 0.12 in (6 × 3 mm) at 1.307, 4.693 in; M3 3.4 mm (button heads) at 1.031, 4.969 in |
 | Left face bar | 1 | same | 6.0 in | Blank |
 
 **Tube in two pieces** (short stock): join over the 48 in center brace with a 3 in long
@@ -227,22 +227,22 @@ The end is reachable from the side of the tank. The L-angles cover the bottom 1 
 top 1 in of each end, and leave exactly a **1/2 in band** (1.0–1.5 in above the bottom). The
 band holds one row of buttons and LEDs. A **1/8 × 1/2 in aluminum face bar** fills it flush
 with the L legs, so the whole end looks like one machined metal cap, and the L's need no
-cuts. The panel PCB (rev C, 106 × 14 mm) sits behind the wood and the L legs. The brain is next to
+cuts. The panel PCB (rev D, 106 × 14 mm) sits behind the wood and the L legs. The brain is next to
 it, so the 8-pin cable is short.
 
 ![panel](images/hood_panel.png)
 
 | Layer (outside → in) | Detail |
 |---|---|
-| Face bar | Buttons: 1/4 in holes. LEDs: 6 × 3 mm slots. M3 countersunk screws at both ends |
+| Face bar | Buttons: 1/4 in holes (9 mm pitch). LEDs: 6 × 3 mm slots. M3 button-head screws at both ends (3.4 mm holes; a countersink would leave 0.7 mm to the LED slot) |
 | Caps | 6 mm round, 4 mm long (`cad/out/button_cap.stl`, PETG, or 6 mm acrylic rod), 0.8 mm proud |
 | Membrane | 0.5 mm clear silicone strip, 6 × 1/2 in, bonded to the back of the bar with neutral-cure silicone around (not over) the holes. Seals all 8 holes; the caps are glued to it with a dot of silicone |
-| Right end panel | On a line 1.125 in above its bottom edge: 4 × 3/8 in (switch bodies), 2 × 1/4 in (LEDs), 2 × 7/32 in (standoffs; 1.5 mm of wood stays between a standoff hole and the next switch hole) |
+| Right end panel | On a line 1.125 in above its bottom edge: **one 3/8 × 1-7/16 in slot** for the 4 switch bodies (drill 4 overlapping 3/8 in holes at the button centers, file straight: separate holes at 9 mm pitch would overlap), 2 × 1/4 in (LEDs), 2 × 7/32 in (standoffs; only ~1 mm of wood stays between a standoff hole and the LED hole, so drill the LED holes last and slowly) |
 | Standoffs | M3 × 12 mm F-F nylon, **round, 5 mm OD** (a 5.5 mm hex needs a bigger hole) + ~1 mm washer: membrane to PCB face = 13.0 mm (plunger height) |
-| PCB | Component side out. JST XH 8 on the back, cable to brain J5 |
+| PCB | Component side out. JST XH 8 (vertical) on the back at x = 70.6–93 mm; plug + bend ≈ 15 mm, clear of the brain (11 mm) and the cleat (below); cable to brain J5 |
 
-Hole centers (from the hood front face, 6 in hood, panel rev C): buttons 1.386, 1.898, 2.409, 2.921 in;
-LEDs 3.394, 3.748 in; M3 1.031, 4.969 in. Legend: black vinyl letters on the top L-angle leg, just above
+Hole centers (from the hood front face, 6 in hood, panel rev D): buttons 2.469, 2.823, 3.177, 3.531 in;
+LEDs 1.307, 4.693 in; M3 1.031, 4.969 in. Legend: black vinyl letters on the top L-angle leg, just above
 each hole (POWER, MODE, +, −, STATUS, NET). For an engraved look, have the face bar laser-
 marked instead and put the letters between the holes in 2 mm type.
 
@@ -258,7 +258,7 @@ The membrane makes the bar stand 0.5 mm proud of the L legs. This is not visible
 3. Tape the 1:1 cut-sheet print to each part and center-punch the holes.
 4. Back: drill the ends of each vent slot 3/8 in and jigsaw between them. Cut the power bay
    opening (drill the corners, jigsaw).
-5. Right end: drill the 8 panel holes on one line.
+5. Right end: drill the panel holes and the switch slot on one line (§6).
 6. Top: drill the ends of the exhaust slot(s), jigsaw between. Drill the 3/4 in × 3/8 in deep
    eye-nut counterbores and the 4 mm pilots for the M3 inserts (8 board holes). Drill 2.4 mm
    pilots for the top L screws and 2.8 mm pilots for the tube screws.

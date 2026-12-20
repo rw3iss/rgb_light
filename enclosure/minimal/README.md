@@ -175,7 +175,7 @@ move the 24.75 in tube screw to 23.5 in and add one at 24.5 in, so the tube spli
 
 | Part | Qty | Material | 18 in | 24 in | 48 in | Notes |
 |---|---|---|---|---|---|---|
-| A Core | 1 | 1/4 in (6 mm) Baltic birch | 17.75 × 5.75 | 23.75 × 5.75 | 47.75 × 5.75 | Slots 3.5 in wide (y 1.25–4.75) over each run + 1/16 in; bay cut-out (y 0.375–5.625, 1/4 in rims left along the walls); panel pocket at the right end (x ≥ L − 1.25, y 0.875–5.125); 0.9 × 0.6 in notches at the back-wall gland and vents; 48 in only: a 17 × 22 mm **plug pocket** for the driver's J2 plug just left of the bay (y 114.5–136 mm, cut sheet). Holes: #8 4.3 mm, #6 3.7 mm, 1/4 in tee-nut holes at the 4 corners |
+| A Core | 1 | 1/4 in (6 mm) Baltic birch | 17.75 × 5.75 | 23.75 × 5.75 | 47.75 × 5.75 | Slots 3.5 in wide (y 1.25–4.75) over each run + 1/16 in; bay cut-out (y 0.375–5.625, 1/4 in rims left along the walls); panel pocket at the right end (x ≥ L − 1.375, y 0.875–5.125); 0.9 × 0.6 in notches at the back-wall gland and vents; 48 in only: a 17 × 22 mm **plug pocket** for the driver's J2 plug just left of the bay (y 114.5–136 mm, cut sheet). Holes: #8 4.3 mm, #6 3.7 mm, 1/4 in tee-nut holes at the 4 corners |
 | B Window | 1 | 1/8 in clear extruded acrylic | 17.69 × 5.56 | 23.69 × 5.56 | 47.69 × 5.56 | No holes |
 | I RF insert | 1 | 1/8 in acrylic or HDPE | 59.4 × 33.4 mm | same | same | R2.7 corners; flush in the plate |
 | Membrane | 1 | 0.5 mm clear silicone sheet | 3.8 × 0.4 in | same | same | Behind the panel holes |
@@ -262,25 +262,26 @@ parts and build time (§12).
 
 ## 7. Control panel (right end)
 
-The panel PCB rev C (106 × 14 mm, `hardware/panel`) stands upright behind the right end L leg,
+The panel PCB rev D (106 × 14 mm, `hardware/panel`) stands upright behind the right end L leg,
 component side toward the leg, **top edge against the plate underside**. Its button/LED row is 7 mm
 below the top edge = **0.599 in (15.2 mm) above the L bottom edge**. The PCB bottom edge is at
 8.2 mm, above the window (4.6 mm).
 
 The plywood would hit the plungers and standoffs (the plywood underside is only 6 mm below the
-plate, the row is 7 mm below it), so the core has a **pocket** behind the panel (x ≥ L − 1.25 in,
+plate, the row is 7 mm below it), so the core has a **pocket** behind the panel (x ≥ L − 1.375 in,
 y 0.875–5.125 in) instead of a relief slot. The PCB top edge touches the aluminum directly. The
-pocket also clears the JST XH plug on the back of the PCB.
+pocket also clears the JST XH 8 plug on the back of the PCB (J1 + plug + cable bend ≈ 15 mm; the
+pocket starts 2 mm beyond it).
 
 ![panel](images/min_panel.png)
 
 | Layer (outside → in) | Detail |
 |---|---|
-| L leg | Buttons: 1/4 in holes at **1.386, 1.898, 2.409, 2.921 in** from the front face. LEDs: 3 × 6 mm slots at **3.394, 3.748 in**. M3 countersunk at **1.031, 4.969 in**. All on one line **0.599 in** up from the bottom edge |
+| L leg | Buttons: 1/4 in holes at **2.469, 2.823, 3.177, 3.531 in** from the front face (9 mm pitch). LEDs: 3 × 6 mm slots at **1.307, 4.693 in**. M3 3.4 mm at **1.031, 4.969 in** for **button heads** (a countersink would leave only 0.7 mm to the LED slot). All on one line **0.599 in** up from the bottom edge |
 | Caps | 6 mm round (`cad/out/button_cap.stl`, PETG), 0.8 mm proud |
 | Membrane | 0.5 mm clear silicone strip bonded inside the leg with neutral-cure silicone around (not over) the holes |
-| Standoffs | M3 × 12 mm F-F nylon + ~1 mm washer: membrane to PCB face = 13 mm (plunger height) |
-| PCB | Component side toward the leg; JST XH 8 on the back at x = 88 mm; cable to brain J5 |
+| Standoffs | M3 × 12 mm F-F nylon, round 5 mm OD, + ~1 mm washer: membrane to PCB face = 13 mm (plunger height) |
+| PCB | Component side toward the leg; JST XH 8 (vertical) on the back at x = 70.6–93 mm; cable to brain J5 |
 
 Legend: black vinyl letters on the leg just below each hole. The end-leg screws (y = 0.5 / 5.5 in)
 are outside the panel (y 0.91–5.09 in).
