@@ -87,8 +87,8 @@ function sy(i) = W / 2 + (i - 1.5) * PITCH;
 EMIT  = 2.5;
 STRIPS = [["WHITE",      [1.00, 0.95, 0.80], 10, 1],
           ["RGB",        [1.00, 0.35, 0.35], 10, 1],
-          ["RGBW front", [0.55, 0.75, 1.00], 10, 2],
-          ["RGBW back",  [0.65, 1.00, 0.65], 10, 2]];
+          ["RGBW front", [0.55, 0.75, 1.00], 10, 1],
+          ["RGBW back",  [0.65, 1.00, 0.65], 10, 1]];
 // share of a long Lambertian strip's light that passes the opening directly
 function th(d) = atan(d / H_CLIP);
 function direct(y) = (sin(th(y - APT0)) + sin(th(APT1 - y))) / 2;
@@ -112,21 +112,30 @@ NOTCH_W = 0.9 * IN;  NOTCH_D = 0.6 * IN;
 
 /* ---------------- electronics (bay) ---------------- */
 BRD_Z1 = Z_TOP0 - PAD;  BRD_Z0 = BRD_Z1 - PCB_T;   // PCB back up against the ceiling, parts down
-BR_X0 = BAY[0] + 2;  BR_Y0 = 14;                    // brain 64 x 58, rotated: antenna edge toward +x
-DR_X0 = SPLIT ? BC - 50 : BAY[0] + 2;  DR_Y0 = 92;  // driver 100 x 50, terminal edge toward the front
-function bpos(k) = [BR_X0 + 58 - k[1], BR_Y0 + 64 - k[0]];   // brain KiCad (x, y) -> hood (x, y)
-function dpos(k) = [DR_X0 + k[0], DR_Y0 + 50 - k[1]];        // driver KiCad (x, y) -> hood (x, y)
+// Driver rev B, 108 x 46 mm. Board coords: bx 0 (J3 short edge) .. 108 (J1/J2 short edge), by 0 (J8-J11 long edge) .. 46 (J4-J7).
+//  48 in (split bay, 114.3 mm long): along the hood at the back (y 96-142), J1/J2 end at the LEFT (toward the gland); J2's plug
+//    sticks 13 mm past the bay into a plywood pocket. Brain at the front-left, antenna edge toward +x (as before).
+//  24 / 18 in (bay at the control end): the 108 mm board does not fit along the bay without hitting the panel's J1 plug,
+//    so it stands ACROSS the hood at the left of the bay (y 16-124, J1/J2 at the back) and the brain moves to the right of
+//    the bay, turned 180 deg (antenna edge toward -x, toward the bay center).
+DR_LEN = 108;  DR_WID = 46;  DR_PLUG = 13;  DR_PART_H = 6.1;
+DR_X0 = SPLIT ? BC - DR_LEN / 2 : BAY[0] + 2;  DR_Y0 = SPLIT ? 96 : 16;
+BR_X0 = SPLIT ? BAY[0] + 2 : BAY[1] - 2 - 58;  BR_Y0 = 14;
+function bpos(k) = SPLIT ? [BR_X0 + 58 - k[1], BR_Y0 + 64 - k[0]] : [BR_X0 + k[1], BR_Y0 + k[0]];   // brain KiCad (x, y) -> hood (x, y)
+function dpos(b) = SPLIT ? [DR_X0 + DR_LEN - b[0], DR_Y0 + DR_WID - b[1]] : [DR_X0 + DR_WID - b[1], DR_Y0 + b[0]];   // driver (bx, by) -> hood
+DR_FOOT = SPLIT ? [DR_LEN, DR_WID] : [DR_WID, DR_LEN];       // footprint (x, y)
 BR_HOLES = [[3.6, 3.6], [60.4, 3.6], [60.4, 54.5], [3.6, 25.0]];
-DR_HOLES = [[3.6, 3.6], [96.4, 3.6], [96.4, 46.5], [3.6, 20.0]];
+DR_HOLES = [[3.5, 3], [3.5, 43], [104.5, 3], [104.5, 43]];
 BOARD_HOLES = concat([for (h = BR_HOLES) bpos(h)], [for (h = DR_HOLES) dpos(h)]);
 // tube screws, tapped into the plate; moved 0.75 in where a board screw is too close
 function near(x) = min([for (h = BOARD_HOLES) norm([h[0] - x, h[1] - W / 2])]);
 TS    = [for (x = seg(2.25 * IN, L - 2.25 * IN, 12 * IN)) near(x) < 12 ? x + 0.75 * IN : x];
 ANT   = bpos([32, 8.9]);                            // antenna center (module antenna end)
-RFW   = [60, 34];                                   // RF window in the plate (x, y), centered on the antenna
-RF0   = [ANT[0] - RFW[0] / 2, ANT[1] - RFW[1] / 2];
-// tallest parts below the PCB face (mm): XH mated + wire bend, J1, C1 (10 x 12.5 can), PT terminals
-PART_H = [["XH plug + wire bend", 13.3], ["J1 KF128 (KiCad MKDS model 13.8)", 10], ["C1 10 x 12.5 can", 13.0], ["PT 3.5 terminals", 9.2]];
+RFW   = SPLIT ? [60, 34] : [40, 34];                // RF window in the plate (x, y) over the antenna
+RF0   = SPLIT ? [ANT[0] - RFW[0] / 2, ANT[1] - RFW[1] / 2] : [DR_X0 + DR_WID + 1.5, ANT[1] - RFW[1] / 2];   // 24/18: starts past the driver
+// tallest parts below the PCB face (mm): brain XH mated + wire bend, brain J1 PT terminal, driver rev B side-entry XH / 100 uF caps
+PART_H = [["brain XH plug + wire bend", 13.3], ["brain J1 PT 3.5", 9.2], ["driver J2/J3 side-entry XH", 6.1], ["driver 100 uF SMD", 5.7]];
+PLUG_POCKET = SPLIT ? let(a = dpos([107.75 + DR_PLUG + 2, 6]), b = dpos([106, 27.5])) [min(a[0], b[0]), min(a[1], b[1]), abs(b[0] - a[0]), abs(b[1] - a[1])] : [0, 0, 0, 0];   // plywood cut for J2's plug (48 in)
 SPACE  = BRD_Z0 - WIN_Z1;                           // PCB face to window top
 
 // panel PCB rev C 106 x 14 mm behind the right end wall leg; component face toward the wall
@@ -218,6 +227,7 @@ module ply2d() {
     for (s = SLOTS) translate([s[0], SL_Y0]) square([s[1] - s[0], SL_Y1 - SL_Y0]);
     translate([BAYCUT[0], RIM]) square([BAYCUT[1] - BAYCUT[0], W - 2 * RIM]);
     translate([POCKET[0], POCKET[1]]) square([L, POCKET[2] - POCKET[1]]);
+    if (SPLIT) translate([PLUG_POCKET[0], PLUG_POCKET[1]]) square([PLUG_POCKET[2], PLUG_POCKET[3]]);
     for (v = NOTCH) translate([v - NOTCH_W / 2, W - NOTCH_D]) square([NOTCH_W, NOTCH_D]);
     for (s = TLX, y = [TL_U, W - TL_U]) translate([s, y]) circle(d = 4.3, $fn = 16);
     for (s = PSX, y = PS_Y) translate([s, y]) circle(d = 3.7, $fn = 16);
@@ -301,17 +311,17 @@ module fixings(holes) {   // 0.8 mm nylon washer spacers above, M3 nylon nuts be
   }
 }
 GREEN = [0.10, 0.55, 0.25];  CREAM = [0.95, 0.95, 0.92];  BLK = [0.12, 0.12, 0.14];
-module driver() {
-  color([0.08, 0.38, 0.16]) translate([DR_X0, DR_Y0, BRD_Z0]) cube([100, 50, PCB_T]);
-  color(C_PAD) translate([DR_X0 + 1, DR_Y0 + 1, BRD_Z1]) cube([98, 48, PAD]);
-  for (kx = [17.5, 37.0, 56.5, 76.0]) dbox([kx - 1.8, 39.6], [kx + 16.3, 47.6], 9.2, GREEN);   // J4-J7
-  dbox([1.6, 40.2], [12.5, 50.0], 10, GREEN);                                                      // J1
-  for (kx = [15.8, 71.8]) dbox([kx - 2.5, 0.3], [kx + 14.9, 6.1], 9.8, CREAM);                     // J2, J3 + plugs
-  color(BLK) translate([dpos([9.5, 17.5])[0], dpos([9.5, 17.5])[1], BRD_Z0 - 13]) cylinder(d = 10, h = 13, $fn = 24);   // C1
-  dbox([45, 10], [55, 20], 1.2, BLK);          // U1
-  dbox([26.5, 9.2], [33.5, 15.8], 1.8, BLK);   // U2
-  for (i = [0 : 7]) dbox([20 + i * 9.8, 32], [23 + i * 9.8, 35], 1.0, BLK);
-  color([0.9, 0.9, 0.9]) translate([dpos([4.7, 31.9])[0] - 4, dpos([4.7, 31.9])[1] - 1, BRD_Z0 - 0.8]) cube([8, 2, 0.8]);   // F1 link wire
+module driver() {   // rev B, parts down
+  color([0.08, 0.38, 0.16]) translate([DR_X0, DR_Y0, BRD_Z0]) cube([DR_FOOT[0], DR_FOOT[1], PCB_T]);
+  pa = dpos([14, 8]);  pb = dpos([86, 38]);
+  color(C_PAD) translate([min(pa[0], pb[0]), min(pa[1], pb[1]), BRD_Z1]) cube([abs(pb[0] - pa[0]), abs(pb[1] - pa[1]), PAD]);   // pad bx 14-86, by 8-38
+  dbox([94.25, 8], [107.75, 25.5], 6.1, CREAM);                                 // J2 BUS IN, side entry, opens past the J1/J2 edge
+  dbox([107.75, 8], [107.75 + DR_PLUG, 25.5], 5.5, [0.90, 0.90, 0.85]);         // mated plug + cable exit
+  dbox([0.25, 13.25], [13.75, 30.75], 6.1, CREAM);                              // J3 BUS OUT (unused)
+  for (by = [14, 22, 30, 38]) color(BLK) translate([dpos([90, by])[0], dpos([90, by])[1], BRD_Z0 - 5.7]) cylinder(d = 6.3, h = 5.7, $fn = 24);   // 4 x 100 uF
+  for (k = [0 : 3], j = [0, 1]) dbox([16 + 18.5 * k, 15 + j * 10], [21 + 18.5 * k, 18 + j * 10], 1.2, BLK);   // MOSFETs
+  color([0.85, 0.72, 0.30]) for (k = [0 : 3], i = [0 : 4], by = [4, 42]) translate([dpos([13 + 18.5 * k + 3.5 * i, by])[0], dpos([13 + 18.5 * k + 3.5 * i, by])[1], BRD_Z0 - 0.15]) cylinder(d = 2.3, h = 0.15, $fn = 16);
+  color([0.85, 0.72, 0.30]) for (by = [29.5, 35.5]) translate([dpos([102, by])[0], dpos([102, by])[1], BRD_Z0 - 0.15]) cylinder(d = 3.2, h = 0.15, $fn = 16);   // J1 12 V
   fixings([for (h = DR_HOLES) dpos(h)]);
 }
 module brain() {
@@ -359,23 +369,24 @@ module wire(a, b, d = 2.5) { hull() { translate(a) sphere(d = d, $fn = 8); trans
 module wpath(pts, d = 2.5) { for (i = [0 : len(pts) - 2]) wire(pts[i], pts[i + 1], d); }
 module cabling() {
   zc = Z_TOP0 - 4;                 // in the gap between the boards, up at the ceiling
-  gy = (BR_Y0 + 64 + DR_Y0) / 2;   // center of the gap between brain and driver
+  gy = SPLIT ? (BR_Y0 + 64 + DR_Y0) / 2 : 86;   // 48: gap between brain and driver; 24/18: lane behind the brain
   tz = BRD_Z0 - 5;
-  // strip leads: from the bay end of the left run to J4-J7 (wire entries on the driver's front edge)
+  // strip leads: from the bay end of the left run to the J4-J7 solder holes (by = 42)
   r = RUNS[0];
-  for (i = [0 : 3]) color([0.30, 0.30, 0.32])
-    wpath([[r[1] - 3, sy(i), LED_Z + 1], [r[1] + 3, gy - 3 + i * 2, zc], [dpos([25 + i * 19.5, 40])[0], gy - 3 + i * 2, zc],
-           [dpos([25 + i * 19.5, 40])[0], DR_Y0 + 1, tz]], 2.6);
+  for (i = [0 : 3]) let(h = dpos([13 + 18.5 * i + 7, 42])) color([0.30, 0.30, 0.32])
+    if (SPLIT) wpath([[r[1] - 3, sy(i), LED_Z + 1], [r[1] + 3, gy - 3 + i * 2, zc], [h[0], gy - 3 + i * 2, zc], [h[0], h[1], tz]], 2.6);
+    else wpath([[r[1] - 3, sy(i), LED_Z + 1], [h[0] - 2, sy(i), zc], [h[0], h[1], tz]], 2.6);
   // bay jumpers (split hoods), line to line, through the same gap
   if (SPLIT) for (i = [0 : 3]) color([0.85, 0.20, 0.20])
     wpath([[RUNS[0][1] - 2, sy(i), LED_Z + 1], [RUNS[0][1] + 4, gy + 2 + i * 1.6, zc + 1.5], [RUNS[1][0] - 4, gy + 2 + i * 1.6, zc + 1.5],
            [RUNS[1][0] + 2, sy(i), LED_Z + 1]], 1.8);
   // 12 V: PG7 gland -> along the back wall -> driver J1
-  jp = dpos([7, 46]);
-  color([0.85, 0.10, 0.10]) wpath([[POW, W - TA - 10, PZ + 2], [POW, W - 12, PZ + 2], [DR_X0 - 4, W - 12, PZ + 2], [DR_X0 - 4, DR_Y0 - 3, tz], [jp[0], DR_Y0 - 3, tz]], 2.4);
-  color([0.10, 0.10, 0.10]) wpath([[POW, W - TA - 10, PZ - 2], [POW + 1, W - 15, PZ - 2], [DR_X0 - 7, W - 15, PZ - 2], [DR_X0 - 7, DR_Y0 - 6, tz - 1], [jp[0] + 3, DR_Y0 - 6, tz - 1]], 2.4);
+  jp = dpos([102, 29.5]);  jg = dpos([102, 35.5]);
+  color([0.85, 0.10, 0.10]) wpath([[POW, W - TA - 10, PZ + 2], [POW, W - 12, PZ + 2], [jp[0], W - 12, PZ + 2], [jp[0], jp[1], tz]], 2.4);
+  color([0.10, 0.10, 0.10]) wpath([[POW, W - TA - 10, PZ - 2], [POW + 1, W - 15, PZ - 2], [jg[0], W - 15, PZ - 2], [jg[0], jg[1], tz - 1]], 2.4);
   // bus driver J2 <-> brain J4, panel cable brain J5 -> right end along the front wall, above the channel
-  color([0.95, 0.80, 0.20]) wpath([[dpos([22, 3])[0], dpos([22, 3])[1], BRD_Z0 - 10], [dpos([22, 3])[0], gy + 6, tz], [bpos([60, 36])[0], gy + 6, tz], [bpos([60, 36])[0], bpos([60, 36])[1], BRD_Z0 - 10]], 2.0);
+  pe = dpos([107.75 + DR_PLUG, 16.75]);  j3 = bpos([60, 36]);
+  color([0.95, 0.80, 0.20]) wpath([[pe[0], pe[1], BRD_Z0 - 3], [pe[0], gy + 6, tz], [j3[0], gy + 6, tz], [j3[0], j3[1], BRD_Z0 - 10]], 2.0);
   p5 = bpos([41, 53.8]);
   color([0.60, 0.40, 0.90]) wpath([[p5[0], p5[1], BRD_Z0 - 10], [p5[0] - 4, p5[1], 11], [p5[0] - 4, TA + 6, 11], [PCB_FX - PCB_T - 12, TA + 6, 11],
                                    [PCB_FX - PCB_T - 12, PNL_Y0 + PNL_XH, ROW_Z]], 2.0);
@@ -576,7 +587,7 @@ module rear_labels() {
 module elec_labels() {
   z = -6;
   WH = [0.95, 0.95, 0.95];
-  ltb([DR_X0 + 62, DR_Y0 + 22, z], 4.4, "DRIVER 100 x 50");
+  ltb([DR_X0 + DR_FOOT[0] / 2, DR_Y0 + DR_FOOT[1] / 2, z], SPLIT ? 4.4 : 3.4, "DRIVER rev B", c = [0.95, 0.95, 0.95]);
   ltb([BR_X0 + 29, BR_Y0 + 6, z], 3.6, "BRAIN 64 x 58", "center");
   ltb([RF0[0] + RFW[0] + 2, RF0[1] + RFW[1] / 2, z], 3.0, "<- RF window above the antenna", "left");
   ltb([POW + 14, W + 9, z], 3.2, "PG7 gland (12 V in)", "left");
@@ -712,5 +723,7 @@ echo(str("DIMS L=", L_in, " HOOD_H=", f3(HOOD_H / IN), " ALL_H=", f3(ALL_H / IN)
          " STRIPS_Y=", jn([for (i = [0 : 3]) sy(i)]), " TLX=", jn(TLX), " N_TL=", 2 * len(TLX), " PSX=", jn(PSX), " TS=", jn(TS), " HOOKS=", jn(HOOKS),
          " POW=", f3(POW / IN), " VENTS=", jn(VENTS), " PZ=", f3(PZ / IN), " ROW_Z=", f3(ROW_Z / IN),
          " PANEL_BTN=", jn([for (b = PNL_BTN) PNL_Y0 + b]), " PANEL_LED=", jn([for (b = PNL_LED) PNL_Y0 + b]), " PANEL_M3=", jn([for (b = PNL_HOLE) PNL_Y0 + b]),
-         " BRAIN=", [f1(BR_X0), f1(BR_Y0)], " DRIVER=", [f1(DR_X0), f1(DR_Y0)], " ANT=", [f1(ANT[0]), f1(ANT[1])], " RF0=", [f3(RF0[0] / IN), f3(RF0[1] / IN)], "in",
+         " BRAIN=", [f1(BR_X0), f1(BR_Y0)], " DRIVER=", [f1(DR_X0), f1(DR_Y0)], " DRV_FOOT=", DR_FOOT, " DRV_TO_BAY=", [f1(DR_X0 - BAY[0]), f1(BAY[1] - DR_X0 - DR_FOOT[0])],
+         " DRV_BRAIN_GAP=", SPLIT ? f1(DR_Y0 - BR_Y0 - 64) : f1(BR_X0 - DR_X0 - DR_WID), " PLUG_POCKET=", [for (v = PLUG_POCKET) f1(v)],
+         " PLUG_END_Y=", f1(dpos([107.75 + DR_PLUG, 16.75])[1]), " BRAIN_TO_PANEL=", f1(PCB_FX - PCB_T - BR_X0 - 58), " ANT=", [f1(ANT[0]), f1(ANT[1])], " RF0=", [f3(RF0[0] / IN), f3(RF0[1] / IN)], "in",
          " RF_y_mm=", f1(RF0[1]), "-", f1(RF0[1] + RFW[1]), " BOARD_HOLES=", [for (h = BOARD_HOLES) [f3(h[0] / IN), f3(h[1] / IN)]]));

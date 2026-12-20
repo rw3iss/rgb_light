@@ -302,7 +302,7 @@ The membrane makes the bar stand 0.5 mm proud of the L legs. This is not visible
 
 ### 7.6 Boards (above the plate)
 1. Screw M3 × 6 mm standoffs into the inserts under the top.
-2. Driver (rev B, 108 × 46 mm): J1/J2 end toward the back. Brain: its **antenna edge toward the
+2. Driver (rev B, 108 × 46 mm): J1/J2 end to the left (power bay), strip holes J4–J7 on the front edge. Brain: its **antenna edge toward the
    wooden back**.
 3. Wire (see `images/wiring.png`): GX16 pin 1 → rocker → inline ATM fuse (§2) → driver J1 +12V;
    GX16 pin 2 → J1 GND, 16–18 AWG twisted, soldered into the J1 holes. Bus cable driver J2 ↔ brain J3 (6-pin, 1:1).
@@ -481,6 +481,6 @@ openscad -o out/cutsheet_18.dxf -D 'L_in=18' -D 'view="cutdxf"' hood.scad
 ```
 
 Needs OpenSCAD 2021.01+, ImageMagick (`magick`) and `rsvg-convert`. Board outlines: driver
-rev B 108 × 46 mm (M3 at 3.5 / 3 mm in; the rev 2 CAD model still draws the rev A 100 × 50 outline),
+rev B 108 × 46 mm (M3 at 3.5 / 3 mm in; along the hood, J1/J2 end toward the power bay, J2's plug 13 mm past it),
 brain 64 × 58 mm (M3 3.6 mm in, antenna on a 64 mm edge), panel 106 × 14 mm, rev D
 (`hardware/panel/README.md`).

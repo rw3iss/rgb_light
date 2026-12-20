@@ -161,7 +161,7 @@ Hole positions are also on the 1:1 cut sheets.
 | F End L | 2 | 5.75 | 5.75 | 5.75 | **Top leg trimmed to 5/8 in** (one rip cut). #8 4.3 mm countersunk in the top leg, 3/8 in from the outer face, 1/2 in from each end of the hood width (y = 0.5 and 5.5 in). Right end: panel holes (§7) |
 | G U-channel 1/4 × 1/2 × 1/16 in (1/8 in slot) | 2 | 17.75 | 23.75 | 47.75 | No holes. Ends square |
 | H Tube 1/2 in sq., 1/16 wall | 1 | 18.0 | 24.0 | 48.0 | Top wall 3/8 in access + bottom wall 4.3 mm at 48: 2.25, 13.125, 24.75, 34.875, 45.75; 24: 2.25, 12, 21.75; 18: 2.25, 9, 15.75. Side walls: 1/4 in cross holes at 1.5 and L − 1.5. Plastic end plugs |
-| C Plate 1/8 in 6061 | 1 | 16.75 × 4.0 | 22.75 × 4.0 | 46.75 × 4.0 | #6 3.7 mm countersunk at the top-leg x positions, y = 1.125 and 4.875 in; **tap 8-32** at the tube screws (y = 3.0); M3 3.4 mm countersunk at the board screws; **RF window 60 × 34 mm**, R3 corners, at x = BAY start + 0.83 in, y = 1.14–2.48 in (cut sheet) |
+| C Plate 1/8 in 6061 | 1 | 16.75 × 4.0 | 22.75 × 4.0 | 46.75 × 4.0 | #6 3.7 mm countersunk at the top-leg x positions, y = 1.125 and 4.875 in; **tap 8-32** at the tube screws (y = 3.0); M3 3.4 mm countersunk at the board screws; **RF window** R3 corners, y = 1.14–2.48 in: 48 in 60 × 34 mm at x = bay start + 0.83 in; 24/18 in 40 × 34 mm starting 1.5 mm past the driver (x = bay start + 1.95 in); see the cut sheet |
 
 L-angle used: 48 in hood 107.5 in (9 ft), 24 in 59.5 in. Tube 48 / 24 in. Channel 2 × (L − 0.25) in.
 
@@ -175,7 +175,7 @@ move the 24.75 in tube screw to 23.5 in and add one at 24.5 in, so the tube spli
 
 | Part | Qty | Material | 18 in | 24 in | 48 in | Notes |
 |---|---|---|---|---|---|---|
-| A Core | 1 | 1/4 in (6 mm) Baltic birch | 17.75 × 5.75 | 23.75 × 5.75 | 47.75 × 5.75 | Slots 3.5 in wide (y 1.25–4.75) over each run + 1/16 in; bay cut-out (y 0.375–5.625, 1/4 in rims left along the walls); panel pocket at the right end (x ≥ L − 1.25, y 0.875–5.125); 0.9 × 0.6 in notches at the back-wall gland and vents. Holes: #8 4.3 mm, #6 3.7 mm, 1/4 in tee-nut holes at the 4 corners |
+| A Core | 1 | 1/4 in (6 mm) Baltic birch | 17.75 × 5.75 | 23.75 × 5.75 | 47.75 × 5.75 | Slots 3.5 in wide (y 1.25–4.75) over each run + 1/16 in; bay cut-out (y 0.375–5.625, 1/4 in rims left along the walls); panel pocket at the right end (x ≥ L − 1.25, y 0.875–5.125); 0.9 × 0.6 in notches at the back-wall gland and vents; 48 in only: a 17 × 22 mm **plug pocket** for the driver's J2 plug just left of the bay (y 114.5–136 mm, cut sheet). Holes: #8 4.3 mm, #6 3.7 mm, 1/4 in tee-nut holes at the 4 corners |
 | B Window | 1 | 1/8 in clear extruded acrylic | 17.69 × 5.56 | 23.69 × 5.56 | 47.69 × 5.56 | No holes |
 | I RF insert | 1 | 1/8 in acrylic or HDPE | 59.4 × 33.4 mm | same | same | R2.7 corners; flush in the plate |
 | Membrane | 1 | 0.5 mm clear silicone sheet | 3.8 × 0.4 in | same | same | Behind the panel holes |
@@ -365,9 +365,11 @@ flush at 0.875 in).
 | Screws | M3 × 10 flat heads, countersunk from the top (flush), 4 per board |
 | Clear height ceiling → window top | **17.6 mm** |
 | PCB face → window top | **15.2 mm** |
-| Driver | Rev B, 108 × 46 mm, along the hood, at the back (y ≈ 92–138 mm); strip solder holes on both long edges (use the front edge, facing the gap); J1 12 V solder holes and J2 bus (side-entry XH) at one short end |
-| Brain | 64 × 58 mm, at the front-left of the bay (y = 14–78 mm), antenna edge toward the bay center (+x) under the RF window |
-| Gap between the boards | 14 mm, for the strip leads, bay jumpers and bus cable |
+| Driver, 48 in | Rev B, 108 × 46 mm, **along** the hood at the back (y = 96–142 mm), 3.2 mm from each bay end; J1 (12 V solder holes) and J2 (side-entry bus) at the **left** end, toward the gland. J2's plug sticks 13 mm past the bay: the core has a **plug pocket** there (§4). Strip holes J4–J7 on the front edge, facing the gap |
+| Brain, 48 in | 64 × 58 mm, at the front-left of the bay (y = 14–78 mm), antenna edge toward the bay center (+x) under the RF window |
+| Driver, 24/18 in | Rev B **across** the hood at the left of the bay (x = bay start + 2 mm, y = 16–124 mm), J1/J2 at the back, J2's plug ends 6 mm short of the back rim; strip holes J4–J7 on the left edge, facing the run end. (Along the hood it would hit the panel's J1 plug.) |
+| Brain, 24/18 in | At the right of the bay (y = 14–78 mm), turned 180° so the antenna edge faces the bay center (−x); 6.3 mm from the driver, 2.8 mm from the panel PCB |
+| Gap between the boards | 48 in: 18 mm, for the strip leads, bay jumpers and bus cable; 24/18 in: 6.3 mm (bus cable behind the brain) |
 
 Tallest parts (KiCad 3D models of `hardware/driver` and `hardware/brain`, mated plug added):
 
@@ -408,10 +410,10 @@ below the ceiling, so solid metal above it would detune it. In the bay it has:
 
 | Direction | What is there |
 |---|---|
-| Up | **RF window** 60 × 34 mm (flush acrylic/HDPE insert) centered on the antenna: ≥ 27 mm of opening to each side along the hood, ≥ 8 mm across. The 1/2 in tube is 7 mm beyond the window's back edge, the front top leg 4 mm beyond its front edge |
+| Up | **RF window** (flush acrylic/HDPE insert) over the antenna. 48 in: 60 × 34 mm centered, ≥ 27 mm of opening to each side along the hood, ≥ 8 mm across. 24/18 in: 40 × 34 mm, 14 mm of opening on the driver side, 26 mm on the other. The 1/2 in tube is 7 mm beyond the window's back edge, the front top leg 4 mm beyond its front edge |
 | Down | The clear window, 4.75 in opening |
 | Front | Front wall 34 mm away |
-| Sides | Open bay; the driver is ≥ 14 mm behind the brain |
+| Sides | Open bay; 48 in: the driver is 18 mm behind the brain; 24/18 in: the driver is 6 mm beside the antenna edge (its PCB is under the plate, not over the antenna) |
 
 The window cannot be wider across: the front top leg and the tube limit it, so the 10 mm target is
 met along the hood only. The aluminum shell is a closed box at 2.4 GHz apart from the RF window and
