@@ -35,8 +35,8 @@ height **1.0 in** (1.5 in over the tube).
 | Cut files (1:1 SVG with dimensions, DXF outlines, mm) | `cad/out/cutsheet_min48.svg/.dxf`, `cad/out/cutsheet_min24.svg/.dxf` |
 | Button cap (3D print) | `cad/out/button_cap.stl` |
 
-Wiring is the same as rev 2 ([../images/wiring.png](../images/wiring.png)), except: no fuse on the
-driver (F1 is linked) and no switch in the hood. The fuse and the optional switch are inline on the
+Wiring is the same as rev 2 ([../images/wiring.png](../images/wiring.png)), except: the driver (rev B)
+has only a 15 A SMD backup fuse and there is no switch in the hood. The fuse and the optional switch are inline on the
 12 V cable outside the hood (§8.6).
 
 ---
@@ -74,7 +74,7 @@ driver (F1 is linked) and no switch in the hood. The fuse and the optional switc
 | Boards | Above the plate, under the top | Hung from the plywood in the bay | **PCB backs on the aluminum ceiling** in the bay |
 | Antenna | Under wood | Under wood | Under a 60 × 34 mm RF window in the plate |
 | Power in | GX16 + rocker | GX16 + rocker | **PG7 gland**; fuse + switch inline outside |
-| Driver F1 | On the board | On the board | **Linked**; inline ATM fuse |
+| Driver fuse | On the board | On the board | **Rev B: 15 A SMD backup only**; inline ATM fuse |
 | Finish | Stain + 3 coats urethane on the box | Stain + urethane, one part | Urethane on the hidden core only; black top paint |
 
 ---
@@ -345,8 +345,9 @@ are outside the panel (y 0.91–5.09 in).
    right end leg (48 in).
 2. Kapton strap or a dab of neutral-cure silicone every 4–6 in. Strip types, tapes, silicone and coating: [docs/LED_STRIPS.md](../../docs/LED_STRIPS.md).
 3. **One feed per strip, at the bay end.** Solder 20 AWG silicone leads to the bay-end pads of the
-   left run (24/18 in: the only run) and take them through the gap between the boards to driver
-   J4–J7 (CH1 white: +12 V and W only).
+   left run (24/18 in: the only run) and take them through the gap between the boards into the driver's
+   20 AWG strip solder holes, J4–J7 or J8–J11 (rev B has a set on each long edge; CH1 white: +12 V
+   and W only).
 4. **48 in bay jumpers:** from the same pads, one ≤ 5 in wire per line across the bay to the start
    pads of the right run, line to line: +12V→+12V, R→R, G→G, B→B, W→W (5 wires RGBW, 4 RGB, 2
    white). Run them through the gap between the brain and the driver, up at the ceiling. Never join
@@ -364,7 +365,7 @@ flush at 0.875 in).
 | Screws | M3 × 10 flat heads, countersunk from the top (flush), 4 per board |
 | Clear height ceiling → window top | **17.6 mm** |
 | PCB face → window top | **15.2 mm** |
-| Driver | 100 × 50 mm, along the hood, at the back (y = 92–142 mm), strip terminals (J4–J7) on the **front** edge facing the gap; J1 at the left end |
+| Driver | Rev B, 108 × 46 mm, along the hood, at the back (y ≈ 92–138 mm); strip solder holes on both long edges (use the front edge, facing the gap); J1 12 V solder holes and J2 bus (side-entry XH) at one short end |
 | Brain | 64 × 58 mm, at the front-left of the bay (y = 14–78 mm), antenna edge toward the bay center (+x) under the RF window |
 | Gap between the boards | 14 mm, for the strip leads, bay jumpers and bus cable |
 
@@ -372,12 +373,12 @@ Tallest parts (KiCad 3D models of `hardware/driver` and `hardware/brain`, mated 
 
 | Part | Height below the PCB | Margin to the window |
 |---|---|---|
-| JST XH vertical (J2/J3 driver, J3/J4/J5 brain) + mated plug + wire bend | 9.8 + ~3.5 = 13.3 mm | **1.9 mm** (bend the wires sideways at the plug) |
-| C1 470 µF 25 V, **10 × 12.5 mm can** + 0.5 mm | 13.0 mm | 2.2 mm. A 10 × 16 mm can does **not** fit: buy 10 × 12.5 or lay it flat |
-| J1 driver, KF128 / DG128 5.08 mm | 10 mm | 5.2 mm (KiCad's Phoenix MKDS 1,5 model is 13.8 mm: still 1.4 mm) |
-| J4–J7 driver, J1 brain, PT 3.5 mm horizontal | 9.2 mm | 6.0 mm |
+| JST XH vertical (J3/J4/J5 brain) + mated plug + wire bend | 9.8 + ~3.5 = 13.3 mm | **1.9 mm** (bend the wires sideways at the plug) |
+| J2/J3 driver rev B, side-entry XH (plug enters from the board edge) | 6.1 mm | 9.1 mm |
+| 4 × 100 µF SMD caps (driver rev B) | 5.7 mm | 9.5 mm |
+| J1 driver rev B: 16 AWG solder holes (no terminal) | — | — |
+| J1 brain, PT 3.5 mm horizontal | 9.2 mm | 6.0 mm |
 | Brain J6 UART header (unmated) | 8.6 mm | 6.6 mm. Do not leave a Dupont plug on it |
-| **F1 mini-blade holder + fuse** | ~16 mm | **Does not fit.** Do not fit the holder: **link F1** (wire across its pads) and use the inline ATM fuse |
 
 1. Before you mount: trim all THT leads on the PCB back to ≤ 0.5 mm, cover them with Kapton. The pad
    is the insulator; nothing metal may touch the plate.
@@ -509,8 +510,8 @@ must stay reachable (window removal), or lift the hood off to clean the window.
 * **No mains in the hood.** The supply stays outside, dry, above the spill line.
 * **GFCI** outlet or plug-in GFCI adapter.
 * **Drip loops** on the AC cord and the 12 V cable.
-* **Inline fuse** per §2, close to the supply. Never bypass or upsize it. The driver's F1 is linked,
-  so this fuse is the only one.
+* **Inline fuse** per §2, close to the supply. Never bypass or upsize it. The driver's 15 A SMD fuse
+  (rev B) is only a backup.
 * Polarity check with a meter before the first power-on.
 * Unplug before you remove the window. Let it cool before cleaning.
 * The top can reach ~45–55 °C at full power: warm, not burning, but keep it clear.
@@ -527,7 +528,7 @@ must stay reachable (window removal), or lift the hood off to clean the window.
 - [ ] Strips in order at 2.06 / 2.69 / 3.31 / 3.94 in, held every 4–6 in
 - [ ] One feed per strip at the bay end; 48 in jumpers line to line; white = +12 V and W only
 - [ ] THT leads trimmed + Kapton; pads; boards screwed (brain before the tube); antenna under the RF window
-- [ ] Driver F1 linked; C1 ≤ 12.5 mm tall; inline ATM fuse on the cable
+- [ ] Driver rev B (no fuse holder, no tall can); inline ATM fuse on the cable
 - [ ] Tube on, screw tips flush under the plate, plugs in
 - [ ] Panel: membrane, caps, all 4 buttons click, both LEDs visible; cable to J5
 - [ ] PG7 gland → J1; vent plug(s) in

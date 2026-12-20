@@ -31,10 +31,9 @@ Lengths: **48 in** (main size), **24 in** and **18 in** (`L_in`). Width **6.0 in
 | Cut files (1:1 SVG with dimensions, DXF outlines, mm) | `../cad/out/cutsheet_rib{48,24,18}.svg/.dxf` |
 | Top box STLs | `../cad/out/topbox_body.stl`, `topbox_lid.stl`, `topbox_caps.stl` (4 button caps + 2 light pipes) |
 
-> **Provisional:** the driver outline (46 × 100 mm, parts ≤ 7.5 mm, connectors on the back short
-> edge) is a placeholder until the driver revision is final. The panel positions are rev D
-> (`hardware/panel/README.md`). Change `DRV_*` in `hood_rib.scad` and `PN_*` in `topbox.scad`, then
-> re-run `python3 enclosure/cad/render.py rib`.
+Board data: driver rev B (`hardware/driver`), panel rev D (`hardware/panel/README.md`). If a
+board changes, edit `DRV_*` in `hood_rib.scad` or `PN_*` in `topbox.scad` and re-run
+`python3 enclosure/cad/render.py rib`.
 
 ---
 
@@ -47,13 +46,13 @@ Lengths: **48 in** (main size), **24 in** and **18 in** (`L_in`). Width **6.0 in
 | Plate | **2 mm (0.080 in)** 5052 or 6061, **5.73 in** wide, L − 1/4 in long, inside the four L legs, pressed up under all top legs and tabs with **VHB 5952** | Heat sink + strip base + structural diaphragm. Flat black top between the legs |
 | Window | 1/8 in clear acrylic, **full 6 × L in**, under every L bottom edge, flush outside | No channels; held by the standoffs only. 6 mm holes for M4 = room for acrylic growth |
 | Edge bolts | M4 flat head down through the top leg + VHB + plate into an **M4 × 12 hex F-F standoff** (+ 0.8 mm washer); **M4 × 10 button head + nylon washer** up through the window into the same standoff | Top screws hold the frame; bottom screws hold only the window. Window comes off alone |
-| Edge bolt spacing | 0.5 in beside each rib (middle ribs: on the center-third side), then filled so no gap > 8 in | 48 in: 7 per side, max 7.87 in |
+| Edge bolt spacing | 0.5 in beside each rib (middle ribs: on the center-third side), then filled so no gap > 8 in; a bolt that falls in the center gap is split into two just outside it | 48 in: 8 per side, max 7.87 in; the gap stays free front to back for the driver |
 | Ribs | 4 × 1/2 in sq. tube (1/16 wall), **6.0 in**, **not notched**, on the L top legs; ends mitered 45° from the outer top corner of the L | Stiffness across, frame for the beam and an optional top cover. Middle ribs stand 4.3 mm over the plate: spacers on their bolts |
 | Rib positions | End ribs over the end caps (flush with the end face); middle ribs at **L/3 and 2L/3** | Center third stays open for the top box |
 | Beam | 1/2 in sq. tube, full length, on the ribs at the width center | Stiffness along; carries the top box and the 2 eye bolts |
 | Hanging | **M5 eye bolts** at the two middle ribs: beam → rib → spacer → plate → nyloc | The eye bolt is the beam-rib bolt there: load goes straight into the plate and ribs |
 | Strips | 4 × 10 mm on the plate underside, **1.4375 in pitch**, half a pitch from each wall | Even spread across the 5.75 in chamber; 120° beams meet at the window |
-| Driver | Under the plate in a **2.0 in LED-free center gap**, long side front-to-back, PCB back on a 0.5 mm thermal pad, parts down | Feeds both strip halves from the center (parallel) |
+| Driver | Rev B, **108 × 46 mm**, under the plate in the **2.0 in LED-free center gap**, long side front-to-back (front edge 6 mm from the front face), PCB back on a 0.5 mm thermal pad, parts down (≤ 6.1 mm) | Feeds both strip halves from the center (parallel); J1 12 V and J2 bus at the back edge, next to the grommet |
 | Top box | PETG / ASA, 126 × 152 × 28 mm, middle third, beam passes through | Brain antenna under plastic, buttons on a sloped face, user fuse and 12 V input off the light chamber |
 | Power in | **XT60E-M** panel connector in the box back face (§8.3) | Unplug the hood without tools; keyed, 30 A, fits a 28 mm face |
 
@@ -136,13 +135,13 @@ x from the hood's **left** end, y from the **front** face. Every hole is on the 
 
 | Part | Qty | 18 in | 24 in | 48 in | Holes / notes |
 |---|---|---|---|---|---|
-| C Side L 3/4 × 3/4 × 1/8 | 2 | 17.75 | 23.75 | 47.75 | Top leg: M4 4.3 mm, countersunk, 0.40 in from the outer face at the edge-bolt x (§4). Both identical. Wall: no holes |
+| C Side L 3/4 × 3/4 × 1/8 | 2 | 17.75 | 23.75 | 47.75 | Top leg: M4 4.3 mm, countersunk, 0.40 in from the outer face at the edge-bolt x (§4). **Front L only:** 2 × M3 3.4 mm countersunk at x = L/2 ± 20 mm, 9.5 mm from the outer face (driver front screws). Wall: no holes |
 | D End cap 3/4 × 3/4 × 1/8 | 2 | 6.0 | 6.0 | 6.0 | Top leg notched 3/4 × 3/4 in at both ends (tab 4.5 in). 4.3 mm at y = 1.5625, 3.0, 4.4375 in, 5/16 in from the face |
-| A Plate 2 mm 5052/6061 | 1 | 17.75 × 5.73 | 23.75 × 5.73 | 47.75 × 5.73 | Edge, cap, rib, beam and box holes 4.3 mm; eye bolts 5.3 mm; driver M3 3.4 mm; grommet 3/8 in |
+| A Plate 2 mm 5052/6061 | 1 | 17.75 × 5.73 | 23.75 × 5.73 | 47.75 × 5.73 | Edge, cap, rib and end-beam holes 4.3 mm; eye bolts 5.3 mm; driver M3 3.4 mm at x = L/2 ± 20 mm, y = 9.5 and 110.5 mm; grommet 3/8 in at x = L/2 − 12 mm, y = 125.5 mm |
 | E Rib, middle (1/2 sq., 1/16 wall) | 2 | 6.0 | 6.0 | 6.0 | 6.0 in at the bottom, 45° miters to 5.0 in at the top. 4.3 mm at y = 1.5625, 4.4375 and 5.3 mm at 3.0 through both walls, on the rib center |
 | E Rib, end | 2 | 6.0 | 6.0 | 6.0 | Same miters. 3 × 4.3 mm at y = 1.5625, 3.0, 4.4375, **5/16 in from the rib's outer face** (1.6 mm off center) |
 | F Beam (1/2 sq., 1/16 wall) | 1 | 18.0 | 24.0 | 48.0 | 3/8 in access (top wall) + 4.3 mm (bottom wall) at 5/16 in from each end and at L/2 ± 40 mm (box screws); 5.3 mm through both walls at L/3 and 2L/3 (eye bolts). Plastic end plugs, fins trimmed to ≤ 3 mm |
-| B Window 1/8 acrylic | 1 | 18 × 6 | 24 × 6 | 48 × 6 | 6.0 mm holes: 12 (18/24 in), 18 (48 in) |
+| B Window 1/8 acrylic | 1 | 18 × 6 | 24 × 6 | 48 × 6 | 6.0 mm holes: 12 (18/24 in), 20 (48 in) |
 
 Stock: 3/4 L 47.5 in (18), 59.5 in (24), 107.5 in (48: an 8 ft stick gives both sides, 1 ft more for
 the caps). 1/2 in tube: 42 / 48 / 72 in.
@@ -153,17 +152,18 @@ the caps). 1/2 in tube: 42 / 48 / 72 in.
 
 | Bolt set | 18 in | 24 in | 48 in |
 |---|---|---|---|
-| Edge bolts, x (each side, y = 0.40 / 5.60 in) | 1, 6.75, 11.25, 17 | 1, 8.75, 15.25, 23 | 1, 8.875, 16.75, 24, 31.25, 39.125, 47 |
-| Per side / max gap | 4 / 5.75 in | 4 / 7.75 in | 7 / 7.87 in |
+| Edge bolts, x (each side, y = 0.40 / 5.60 in) | 1, 6.75, 11.25, 17 | 1, 8.75, 15.25, 23 | 1, 8.875, 16.75, 22.75, 25.25, 31.25, 39.125, 47 |
+| Per side / max gap | 4 / 5.75 in | 4 / 7.75 in | 8 / 7.87 in |
 | End-cap bolts (window screws) | 4: x = 5/16 in from each end, y = 1.5625, 4.4375 in | 4 | 4 |
-| Window screws + standoffs, total | 12 | 12 | 18 |
+| Window screws + standoffs, total | 12 | 12 | 20 |
 | Rib-plate M4 × 30 (middle ribs, spacers, nyloc) | 4 | 4 | 4 |
 | M5 eye bolts (middle ribs, y = 3.0 in) | 2 | 2 | 2 |
 | Beam → end rib M4 × 30 socket (head inside the beam, nyloc under the plate) | 2 | 2 | 2 |
 | Box → beam M4 × 8 socket (inside the beam, into the box inserts) | 2 | 2 | 2 |
 
-The middle-third edge bolt (48 in, x = 24) is under the top box: its flat head is flush, the box
-floor sits on it. No bolt is in a strip lane: the edge bolts are 0.25 in outside the front/back
+On 48 in the middle-third bolt (x = 24) would sit in the driver gap, so it is split into two at
+22.75 and 25.25 in (0.25 in outside the gap). Both are under the top box: their flat heads are
+flush and the box floor sits on them. No bolt is in a strip lane: the edge bolts are 0.25 in outside the front/back
 strips, the rib bolts are in the gaps between strips 1–2, 2–3 and 3–4.
 
 ---
@@ -185,7 +185,7 @@ strips, the rib bolts are in the gaps between strips 1–2, 2–3 and 3–4.
 | Brain | 64 × 58 mm, **parts down**, on 4 posts, PCB back 2.6 mm under the lid, behind the beam, antenna edge to the back |
 | Fuse | Inline ATM holder (16 AWG pigtails, ≤ 52 × 20 × 14 mm), lying in a cradle in front of the beam, left |
 | 12 V input | **XT60E-M** in the flat back face, left: 16.4 × 8.8 mm cut-out, 2 × M2.5 at 20.5 mm (check against your part) |
-| Cable | 14 mm floor hole over the plate grommet (box x = −16 mm, y = 125 mm) |
+| Cable | 14 mm floor hole over the plate grommet (box x = −12 mm, y = 125.5 mm) |
 
 Layout (from above, front at the bottom):
 
@@ -238,7 +238,7 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 
 | Item | Qty | Cost |
 |---|---|---|
-| M4 × 12 hex F-F standoffs, aluminum or brass (pack of 25) | 12–18 | $9 |
+| M4 × 12 hex F-F standoffs, aluminum or brass (pack of 25) | 12–20 | $9 |
 | Stainless M4: flat heads × 12, button heads × 10 and × 25, socket heads × 30 and × 8, nylocs, washers; M4 nylon washers | 1 assortment | $15 |
 | M4 spacers 1/8 in (nylon or aluminum) + 1 mm nylon washers | 6 | $6 |
 | Stainless M5 eye bolts, ≥ 40 mm thread + M5 nylocs | 2 | $8 |
@@ -322,14 +322,19 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 1. Stick the strips (front → back WHITE, RGB, RGBW front, RGBW back) at the centers in §2, runs per
    §2, feed end at the center gap. Lanes, tape and fixing: [`docs/LED_STRIPS.md`](../../docs/LED_STRIPS.md)
    (bare aluminum lanes, no VHB under the strips).
-2. Driver: Kapton over trimmed THT leads, 0.5 mm thermal pad, PCB back on the plate in the gap;
-   M3 button heads from the top (under the box floor), nylon nuts below.
-3. Feeds: each strip half has its own short feed to the pads on the nearer long edge of the driver
-   (left half ← left edge, right half ← right edge), line to line (+12V, R, G, B, W). The two halves
-   are in parallel. White strip: +12 V and W only.
-4. Grommet in the 3/8 in plate hole behind the driver. 8 wires up through it: 2 × 16 AWG (12 V,
-   0 V) and the 6-wire XH bus, ~8 in long.
-5. Black vinyl on the window top face under the driver (L/2 ± 1 in, y 10–122 mm).
+2. Driver rev B (108 × 46 mm): trim THT leads flush; cut the 0.5 mm thermal pad to the pad area
+   (board x 14–86 mm, y 8–38 mm; keep it off the XH pins, they stand ~1.9 mm proud). Front edge
+   (J3) toward the front, 6 mm from the front face. Front screws: M3 × 12 flat heads down through the
+   front top leg and the plate; back screws: M3 × 8 button heads through the plate (under the box
+   floor). Nylon nuts below.
+3. Feeds: 20 AWG solder holes on both long edges, one group of five (+12V, R, G, B, W) per strip
+   A–D (front → back). Right half of the hood ← J8–J11 (right edge), left half ← J4–J7 (left edge),
+   line to line. The two halves are in parallel. White strip: +12 V and W only.
+4. 12 V: 2 × 16 AWG soldered into J1 (+12V, GND) at the back. Bus: XH 6 plug into J2 (side entry,
+   opens to the back); the plug + cable bend needs ~13 mm behind the board.
+5. Grommet in the 3/8 in plate hole beside J2's plug (x = L/2 − 12 mm, y = 125.5 mm; ≥ 1.8 mm from
+   the back top leg and 2.5 mm from the plug). The 8 wires go up through it, ~8 in long.
+6. Black vinyl on the window top face under the driver (L/2 ± 1 in, y 4–118 mm).
 
 ### 8.4 Ribs, beam, eye bolts
 1. Middle ribs on the L top legs at L/3 and 2L/3: M4 × 30 button heads through the rib, a 4.3 mm
@@ -426,7 +431,8 @@ Top box toward you (buttons on its front face), XT60 at the back.
 ## 12. Safety
 
 * **No mains in the hood.** The supply stays outside, dry, above the spill line. **GFCI** outlet.
-* **Inline fuse** in the top box per §2. Never bypass or upsize it beyond 1.25 × the load.
+* **Inline fuse** in the top box per §2. Never bypass or upsize it beyond 1.25 × the load. The
+  driver's 15 A SMD fuse is only a backup.
 * Drip loops on the AC cord and the 12 V cable. Polarity check with a meter before power-on (the
   XT60 is keyed; check the pigtail anyway).
 * Unplug before you remove the window. The plate top reaches ~40 °C at full power (~45 °C bare).
@@ -455,7 +461,7 @@ Top box toward you (buttons on its front face), XT60 at the back.
 
 | File | Content |
 |---|---|
-| `../cad/hood_rib.scad` | Hood model: `L_in` (18/24/48), `gap_in`, `min_end_in`, `plate_black`, `show_elec`, `show_box`, `view`; driver envelope `DRV_LX/LY/H/Y0/HOLES` (provisional). Includes `topbox.scad` |
+| `../cad/hood_rib.scad` | Hood model: `L_in` (18/24/48), `gap_in`, `min_end_in`, `plate_black`, `show_elec`, `show_box`, `view`; driver rev B `DRV_LX/LY/H/Y0/HOLES/PLUG`. Includes `topbox.scad` |
 | `../cad/topbox.scad` | Top box: `TB_*` (box), `PN_*` (panel rev D positions), `BR_*` (brain), `XT_*` / `FU` (power parts), `tb_view` |
 | `../cad/render.py` | `python3 enclosure/cad/render.py rib` regenerates every image here, the STLs and the cut sheets (`rib-section`, `rib-center`, `rib-box`, `rib-stl`, `rib-cutsheet`, … for single views) |
 | `../cad/out/cutsheet_rib{48,24,18}.svg/.dxf` | 1:1 cut sheets (mm) |

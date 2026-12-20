@@ -32,6 +32,7 @@ the tube).
 | Button cap (3D print) | `cad/out/button_cap.stl` |
 | **Minimal variant** (1.0 in tall, L-angle frame with a flat aluminum top, slide-in window, fewest parts) | [minimal/README.md](minimal/README.md) |
 | **Rib-frame hood** (newest: 3/4 in L frame, 2 mm plate heat sink on VHB, 4 ribs + beam, full flush window screwed from below, driver in a center gap, brain/panel/fuse/12 V in a printed top box) | [rib/README.md](rib/README.md) |
+| Strip mounting (lanes, tape, silicone, coating) for every hood | [../docs/LED_STRIPS.md](../docs/LED_STRIPS.md) |
 
 ---
 
@@ -61,7 +62,7 @@ the tube).
 | Strip runs | 1 × 15 in | 1 × 21 in | 2 × 21 in, 2.5 in center gap |
 | LEDs per channel, all strips 1 / in | 15 | 21 | 42 |
 | Worst-case load (all 100 %) | 14 W, 1.2 A | 20 W, 1.7 A | 40 W, 3.4 A (46 W with 4 × 48 in strips) |
-| Driver fuse F1 (ATM) | 2 A | 3 A | 5 A |
+| Inline ATM fuse (driver rev B has only a 15 A SMD backup) | 2 A | 3 A | 5 A |
 | Supply | 12 V 3 A brick | 12 V 3 A brick | 12 V 5 A (Mean Well GST60A12 or LRS-75-12) |
 | `powerBudgetW` (passive, 25 °C room, §10) | 20 W | 28 W | 55 W |
 | Weight (approx.) | 2.5 lb (1.1 kg) | 3.5 lb (1.6 kg) | 6.5 lb (3.0 kg) |
@@ -301,9 +302,10 @@ The membrane makes the bar stand 0.5 mm proud of the L legs. This is not visible
 
 ### 7.6 Boards (above the plate)
 1. Screw M3 × 6 mm standoffs into the inserts under the top.
-2. Driver: terminals toward the back. Brain: its **antenna edge toward the wooden back**.
-3. Wire (see `images/wiring.png`): GX16 pin 1 → rocker → driver J1 +; GX16 pin 2 → J1 −,
-   18 AWG twisted. Fuse F1 per §2. Bus cable driver J2 ↔ brain J3 (6-pin, 1:1).
+2. Driver (rev B, 108 × 46 mm): J1/J2 end toward the back. Brain: its **antenna edge toward the
+   wooden back**.
+3. Wire (see `images/wiring.png`): GX16 pin 1 → rocker → inline ATM fuse (§2) → driver J1 +12V;
+   GX16 pin 2 → J1 GND, 16–18 AWG twisted, soldered into the J1 holes. Bus cable driver J2 ↔ brain J3 (6-pin, 1:1).
 4. Optional (reef): silicone conformal coat, masking terminals, connectors and USB-C.
 
 ### 7.7 Panel
@@ -326,7 +328,8 @@ washers until every cap clicks with a light press. Cable to brain J5.
    halves (e.g. 2 × 21 in at 1/in = 42).
 4. Solder a JST-SM 5-pin pigtail to the right end of each strip. The lead passes up through
    the 3/16 in slot between the plate end and the right cleat.
-5. Connect the 5-core leads to J4–J7 (CH1 white: +12 V and W only; insulate R, G, B).
+5. Solder the 5-core leads into the driver's 20 AWG strip holes J4–J7 (rev B has a second set,
+   J8–J11, on the other long edge; CH1 white: +12 V and W only; insulate R, G, B).
 6. Lift the plate under the ledgers and fix it with #6 × 5/8 in pan heads (white plate face
    down).
 
@@ -419,7 +422,7 @@ see the chamber temperature; the driver derates only above 70 °C.
 * **GFCI** outlet or plug-in GFCI adapter.
 * **Drip loops** on the AC cord and the 12 V cable: lowest point below the outlet, supply and
   hood.
-* **Fuse** F1 per §2. Never bypass or upsize it.
+* **Inline ATM fuse** per §2. Never bypass or upsize it. The driver's 15 A SMD fuse is only a backup.
 * Polarity check with a meter before the first power-on.
 * Unplug before you remove the window or open anything. Let it cool before cleaning.
 * Do not cover the top or the vents.
@@ -478,5 +481,6 @@ openscad -o out/cutsheet_18.dxf -D 'L_in=18' -D 'view="cutdxf"' hood.scad
 ```
 
 Needs OpenSCAD 2021.01+, ImageMagick (`magick`) and `rsvg-convert`. Board outlines: driver
-100 × 50 mm (M3 3.5 mm in), brain 64 × 58 mm (M3 3.6 mm in, antenna on a 64 mm edge),
-panel 106 × 14 mm, rev C (`hardware/panel/README.md`).
+rev B 108 × 46 mm (M3 at 3.5 / 3 mm in; the rev 2 CAD model still draws the rev A 100 × 50 outline),
+brain 64 × 58 mm (M3 3.6 mm in, antenna on a 64 mm edge), panel 106 × 14 mm, rev D
+(`hardware/panel/README.md`).

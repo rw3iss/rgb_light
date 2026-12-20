@@ -56,7 +56,7 @@ TB_LIDS = [[-TB_LX, TB_LYF], [TB_LX, TB_LYF], [-TB_LX, TB_W - 6], [TB_LX, TB_W -
 // box -> beam (M4 x 8 socket heads inside the beam, into M4 heat-set inserts)
 TB_BB  = [[-40, TB_W / 2], [40, TB_W / 2]];
 // cable hole (floor) over the plate grommet; hood_rib.scad puts the grommet here
-TB_HOLE = [-16, 125];
+TB_HOLE = [-12, 125.5];
 TB_HOLE_D = 14;
 
 /* ---------------- panel PCB rev D (hardware/panel/README.md) ---------------- */
