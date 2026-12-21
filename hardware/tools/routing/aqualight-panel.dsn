@@ -55,8 +55,8 @@
       (place SW1 109150 -116350 front 90 (PN POWER))
     )
     (component Resistor_SMD:R_1206_3216Metric
-      (place R2 146000 -119300 back 180 (PN 1k))
-      (place R1 104000 -119300 back 180 (PN 1k))
+      (place R2 146000 -114600 back 180 (PN 1k))
+      (place R1 104000 -114600 back 180 (PN 1k))
     )
     (component "Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical"
       (place J1 116250 -105025 back 180 (PN "TO BRAIN J5"))
@@ -66,10 +66,10 @@
       (place H1 102998.736 -103000 front 0 (PN M3))
     )
     (component LED_THT:LED_Rectangular_W5.0mm_H2.0mm
-      (place D2 144730 -114600 front 0 (PN "NET (blue)"))
+      (place D2 145230 -118600 front 0 (PN "NET (blue)"))
     )
     (component LED_THT:LED_Rectangular_W5.0mm_H2.0mm::1
-      (place D1 105270 -114600 front 180 (PN "STATUS (green)"))
+      (place D1 104770 -118600 front 180 (PN "STATUS (green)"))
     )
     (component Capacitor_SMD:C_1206_3216Metric
       (place C1 140500 -104500 back 180 (PN 100nF))

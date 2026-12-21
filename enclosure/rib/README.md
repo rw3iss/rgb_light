@@ -190,7 +190,7 @@ strips 2–3.
 | Rear roof | Top + the back-face band above 33 mm, from the beam back face to the back. 1/8 in tabs inside the end walls. **4 × M3 flat heads through 4 roof bosses and the 4 brain holes into the brain posts**: the roof clamps the brain (2 × M3 × 10 at the back holes, 2 × M3 × 12 at the front ones). Printed **top down**, no supports. Engraved AQUALIGHT |
 | Fixing | **The beam clamps the base**: a 1.5 mm foam strip (EPDM / silicone, adhesive) on the bridge is squeezed 0.5 mm when the beam is bolted to the ribs. No bolts through the beam. Plus the hood's **back center edge bolt** goes through the base rear floor (M4 flat head, countersunk in the floor, plain hole in the back L leg) into its window standoff. The front center edge bolt stays in the front leg, in front of the face |
 | Material | **PETG or ASA** (not PLA). 0.2 mm layers, 4 walls, 30 % infill |
-| Front face | Centered: **STATUS LED at the left, NET LED at the right** (42 mm apart), and between them **2 staggered button pairs**: PWR (up) + MODE (down) on the left, − (down) + + (up) on the right; 7.6 mm pitch in a pair, 3 mm step, pairs 12 mm apart. Layout drawing: [images/panel_layout_mock.png](images/panel_layout_mock.png). LED windows are small **rounded diamonds** (3.6 mm across the points); button holes are rounded diamonds (7.6 mm). Corner radius 0.24 × the size: soft, almost a squircle. The LED base line is 2.0 mm above the middle of the 18.2 mm flat face. Small engraved legends 5.0 mm under each button and 3.4 mm under each LED: PWR / MODE / − / +, STATUS / NET |
+| Front face | Centered: **STATUS LED in the lower-left corner, NET LED in the lower-right corner** (43 mm apart, 4 mm below the button base line), and between them **2 staggered button pairs**: PWR (up) + MODE (down) on the left, − (down) + + (up) on the right; 7.6 mm pitch in a pair, 3 mm step, pairs 12 mm apart. Layout drawing: [images/panel_layout_mock.png](images/panel_layout_mock.png). LED windows are small **rounded diamonds** (3.0 mm across the points); button holes are rounded diamonds (7.6 mm). Corner radius 0.24 × the size: soft, almost a squircle. The button base line is 2.0 mm above the middle of the 18.2 mm flat face. Small engraved legends 5.0 mm under each button and 3.0 mm **above** each LED: PWR / MODE / − / +, STATUS / NET |
 | Panel PCB | **Rev G, 50 × 22 mm** (`hardware/panel`), parallel to the face, PCB face 16.4 mm behind the outer face, on 2 front-roof posts at its top corners (M3 × 8 self-tapping). J1 (XH 8, vertical) is on the back **above** the buttons (no extra width). The PCB top edge is 1.3 mm under the roof and 4.4 mm inside the angled walls |
 | Button caps | **Black** (same filament as the module), **rounded diamond**: 7.2 mm across the points, 9.8 mm flange inside, only **1.2 mm proud** of the face, with a beveled top (5.2 mm flat) for a low embossed look. The diamond hole keys them (no rotation). Light pipes: clear diamonds, from 0.3 mm above the LEDs to flush |
 | Brain | 64 × 58 mm, **parts down**, centered, 1.5 mm behind the beam (the roof is higher there). PCB at 38.5–40.1 mm. Bus cable on **J4** (J3 is the same bus, unused) |
@@ -216,8 +216,8 @@ Layout (from above, front at the bottom):
  beam ════╪═╧═════ cable tunnel ════╪═╪═  beam clamps the base bridge (foam pad)
            \ ▪         │ panel cable ▪ /
             \ ▪                    ▪ /  front roof (4 x M3), panel on it      ▪ = roof columns
- front       \◇ST ◆PWR     ◆+ NT◇/    20° face, 1.66 in, 63 mm; sides angle in from the beam
-                  ◆MODE ◆−             ◇ = LED window, ◆ = button
+ front       \ST  ◆PWR     ◆+  NT/    20° face, 1.66 in, 63 mm; sides angle in from the beam
+              \◇    ◆MODE ◆−    ◇/     ◇ = LED window, ◆ = button
 ```
 
 ### Antenna

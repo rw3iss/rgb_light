@@ -24,7 +24,8 @@ CX = W / 2
 ROW_Y = 14.6                                        # LED row / button base line, from the top edge
 # (x, y) per switch: SW1 POWER, SW2 MODE, SW3 UP, SW4 DOWN; up = 1.5 mm above the base line
 BTN = [(CX - 13.6, ROW_Y - 1.5), (CX - 6.0, ROW_Y + 1.5), (CX + 13.6, ROW_Y - 1.5), (CX + 6.0, ROW_Y + 1.5)]
-LED_X = [4.0, W - 4.0]                              # D1 STATUS (left), D2 NET (right)
+LED_X = [3.5, W - 3.5]                              # D1 STATUS (left), D2 NET (right)
+LED_Y = ROW_Y + 4.0                                 # LEDs 4 mm below the base line, in the lower corners
 J1_X, J1_Y = CX, 4.5                                # back, top strip (above the switch legs)
 HOLE_X, HOLE_Y = [3.0, W - 3.0], 3.0                # top corners
 
@@ -45,10 +46,10 @@ def build():
 
     for i, (x, y) in enumerate(BTN):
         fix(f"SW{i + 1}", x, y, 90)
-    fix("D1", LED_X[0], ROW_Y, 180); fix("D2", LED_X[1], ROW_Y)   # cathodes face inward (mirror pair)
+    fix("D1", LED_X[0], LED_Y, 180); fix("D2", LED_X[1], LED_Y)   # cathodes face inward (mirror pair)
     fix("H1", HOLE_X[0], HOLE_Y); fix("H2", HOLE_X[1], HOLE_Y)
     fix("J1", J1_X, J1_Y, 0, back=True)
-    fix("R1", LED_X[0], ROW_Y + 4.7, 0, back=True); fix("R2", LED_X[1], ROW_Y + 4.7, 0, back=True)   # under each LED
+    fix("R1", LED_X[0] + 0.5, ROW_Y, 0, back=True); fix("R2", LED_X[1] - 0.5, ROW_Y, 0, back=True)   # above each LED
     fix("C1", CX + 15.5, J1_Y, 0, back=True)
     b.outline()
     b.zone("GND", pcbnew.B_Cu, b.full_rect())
@@ -57,7 +58,7 @@ def build():
 
 
 def finish():
-    silk = [("STATUS", LED_X[0] + 0.9, ROW_Y + 2.6, 0.6), ("NET", LED_X[1], ROW_Y + 2.6, 0.6),
+    silk = [("STATUS", LED_X[0] + 1.4, LED_Y - 2.6, 0.6), ("NET", LED_X[1], LED_Y - 2.6, 0.6),
              ("AQUALIGHT PANEL rev G - TO BRAIN J5", CX, 21.1, 0.7, pcbnew.B_SilkS)]
     L.finish(b, b.ses, silk)
     L.drc(b)
