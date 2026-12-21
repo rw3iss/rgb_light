@@ -115,7 +115,8 @@ WIN_P  = concat(EDGE_P, CAP_P);                       // every window screw (6 m
 MID_RB = [for (i = [1, 2], y = RB_Y) [RIBX[i], y]];    // rib-plate bolts with spacers
 EYE_P  = [[RIBX[1], W / 2], [RIBX[2], W / 2]];         // M5 eye bolts = beam-rib bolts (middle ribs)
 ENDB_P = [[CAP_X[0], W / 2], [CAP_X[1], W / 2]];       // beam-end rib bolts (M4, head inside the beam)
-BOXB_P = [for (p = TB_BB) [L / 2 + p[0], p[1]]];       // module ridge -> beam (M4 through both walls, nyloc under)
+BOXB_P = [for (p = TB_BB) [L / 2 + p[0], p[1]]];       // (none: the beam clamps the module base)
+MOD_P  = [L / 2 + TB_MB[0], TB_MB[1]];                 // back center edge bolt = module bolt (flat head in the module floor)
 
 /* ---------------- electronics ---------------- */
 DRV_X0 = L / 2 - DRV_LX / 2;
@@ -246,6 +247,7 @@ module edge_hw(p, cap = false) {   // standoff stack at one window screw
   color(C_STEEL) {
     if (cap) translate([x, y, Z_R1]) cylinder(d = 7.6, h = 2.2, $fn = 24);                           // button head on the end rib
     else if (at_rib(x)) translate([x, y, Z_LT + TUBE_T]) cylinder(d = 7.6, h = 2.2, $fn = 24);       // button head inside the mitered rib end
+    else if (p == MOD_P) translate([x, y, TB_FLL - 2.3]) cylinder(d1 = 4.2, d2 = 8.0, h = 2.3, $fn = 24);   // module bolt: flat head in the module floor
     else translate([x, y, Z_LT - 2.3]) cylinder(d1 = 4.2, d2 = 8.0, h = 2.3, $fn = 24);              // M4 flat head, flush
   }
   color(C_BRASS) translate([x, y, Z_W + 0.8]) hexc(7, 12);                                          // M4 x 12 hex F-F standoff
@@ -440,22 +442,22 @@ module center_labels() {
   X = SEC_X + 3;  s = 2.5;
   ltx([X, W / 2 + 10, TB_TOP + 22], 4.2, str("CENTER SECTION  ", L_in, " in, through the control module and the driver (x = ", f2(L / 2 / IN), " in), seen from the right"), "center");
   L0 = -16;
-  co = [[[TB_YF + 8, TB_ZF - 1], 62, str("front edge ", f3(TB_ZF / IN), " in, rounded; top rises ", round(TB_AF), " deg to the ridge")],
-        [[tb_sy(PN_S, 0) - 1, tb_sz(PN_S, 0)], 54, str(TB_SLOPE, " deg face: 4 buttons + 2 LED pipes, centered")],
-        [[tb_sy(PN_S, PN_DEPTH), tb_sz(PN_S, PN_DEPTH)], 46, "panel PCB rev D on 2 posts"],
-        [[TB_YF + 0.5, Z_LT], 38, "face foot on the L top-leg edge, flush (3/4 in in)"],
+  co = [[[TB_YF + 8, TB_ZF - 1], 62, str("front roof: edge ", f3(TB_ZF / IN), " in, rounded, top rises to the beam top")],
+        [[tb_sy(PN_S, 0) - 1, tb_sz(PN_S, 0)], 54, str(TB_SLOPE, " deg face (front roof): 4 buttons + 2 LED pipes, centered")],
+        [[tb_sy(PN_S, PN_DEPTH), tb_sz(PN_S, PN_DEPTH)], 46, "panel PCB rev D on 2 posts of the front roof"],
+        [[tb_e(TB_SSEAM)[0], tb_e(TB_SSEAM)[1]], 38, "seam: base lip ~1/8 in up the face, roof above"],
         [[tb_sy(PN_J1_S[0], PN_J1_D[1]), tb_sz(PN_J1_S[0], PN_J1_D[1])], 30, "panel J1 plug, 0.6 mm over the plate"],
-        [[TB_YF + 1.2, Z_P1 + 1], 22, "shell lip down to the plate; no floor in front"],
+        [[TB_YF + 1.2, Z_P1 + 1], 22, "base lip on the plate at the top-leg edge; no floor in front"],
         [[30, DRV_Z0 - 2], 12, "DRIVER under the plate, PCB back on 0.5 mm pad"],
         [[40, Z_W + 0.1], 2, "black vinyl on the window under the driver"]];
   for (c = co) { ln([X, c[0][0], c[0][1]], [X, L0, c[1]], 0.4); ltx([X, L0 - 2, c[1]], s, c[2], "right"); }
   R0 = W + 16;
-  cr = [[[W / 2, TB_ZT - 1], 62, str("ridge 1/8 in over the beam (top ", f3(TB_ZT / IN), " in); M4 + nyloc under the beam")],
-        [[W / 2 + 2, Z_R1 - 3], 54, "space under the beam stays open (nuts, air)"],
-        [[W - 40, BR_PCB1 - 1], 46, "BRAIN parts down on the tray posts, antenna to the back"],
-        [[W - 3, TB_ZR - 1], 38, str("back slope ", round(TB_AR), " deg to the back face, ", f3(TB_ZR / IN), " in (XT60 in it)")],
-        [[GROM[1], Z_LT + 2], 30, "cable hole + tray bushing through the back L leg"],
-        [[W - 4, Z_LT + 1], 22, "tray: on the plate, steps onto the back L top leg"],
+  cr = [[[W / 2, Z_B1 - 1], 62, "module top flush with the beam top; roofs screw into base columns"],
+        [[W / 2, TB_BRT + 0.5], 54, "beam clamps the base bridge on a 1.5 mm foam pad"],
+        [[W / 2 + 3, (TB_BRB + Z_P1) / 2], 46, str("cable tunnel under the beam, ", round(TB_BRB - TB_ZP), " mm (panel <-> brain)")],
+        [[W - 40, BR_PCB1 - 1], 38, "BRAIN parts down on base posts, antenna to the back"],
+        [[W - 3, TB_ZR - 1], 30, str("back face ", f3(TB_ZR / IN), " in: XT60 in the base wall, roof band above")],
+        [[W - EB_U, TB_FLL - 1], 22, "module bolt: back center edge bolt through the base floor"],
         [[DRV_Y0 + DRV_LY, DRV_Z0 - 4], 10, str("driver face -> window ", f1(DRV_Z0 - Z_W), " mm (parts <= ", DRV_H, " mm)")]];
   for (c = cr) { ln([X, c[0][0], c[0][1]], [X, R0, c[1]], 0.4); ltx([X, R0 + 2, c[1]], s, c[2], "left"); }
   ltx([X, W / 2, -10], 3.0, str("module ", TB_L, " x ", f1(TB_W - TB_YF), " mm (", f2(TB_L / IN), " x ", f2((TB_W - TB_YF) / IN), " in), ", f3(TB_ZF / IN), " in front / ", f3(TB_ZT / IN),
@@ -573,14 +575,13 @@ module cutsheet() {
              str("6.0 mm holes (thermal growth): ", len(WIN_P), " (edge bolts + end caps)"), note2 = "black vinyl on the top face under the driver") window_2d();
   sheet_part([0, Y[2]], L - 2 * TA, 2 * LA, "C  Side L - 3/4 x 3/4 x 1/8 in, 2 pcs (unfolded: wall below the line, top leg above)",
              str("top leg: M4 4.3 mm at x = ", jn([for (x = EDGE_X) x - TA]), " in from the L end, ", f3(EB_U / IN), " in from the outer face; countersink all but the rib ones (",
-                 jn([for (x = RIB_EX) x - TA]), ")"),
+                 jn([for (x = RIB_EX) x - TA]), ") and the BACK center one (module bolt)"),
              note2 = str("BACK L only: 3/8 in cable hole at x = ", f3((GROM[0] - TA) / IN), " in from the L end, ", f3((W - GROM[1]) / IN), " in from the outer face")) sideL_2d();
   sheet_part([0, Y[3]], W, 2 * TUBE + 6, "E  Rib - 1/2 in sq. tube 1/16 wall, 2 middle + 2 end (side view + top face)",
              str("6.0 in at the bottom, 45 deg miters to 5.0 in at the top; middle: 4.3 at y = ", jn(RB_Y), ", 5.3 at 3.0 through both walls"),
              note2 = str("end ribs: 3 x 4.3 mm at 5/16 in from the rib's OUTER face; ALL ribs: 4.3 mm in the bottom wall at y = ", f3(EB_U / IN), " / ", f3((W - EB_U) / IN), " (edge bolts)")) rib_2d(false);
   sheet_part([0, Y[4]], L, TUBE, "F  Beam - 1/2 in sq. tube 1/16 wall, 1 pc (top face)",
-             str("3/8 in access (top) + 4.3 mm (bottom) at ", jn([for (p = ENDB_P) p[0]]), "; 4.3 mm through both walls at ", jn([for (p = BOXB_P) p[0]]),
-                 " (module); 5.3 mm through both walls at ", jn([for (p = EYE_P) p[0]]), " in")) beam_2d();
+             str("3/8 in access (top) + 4.3 mm (bottom) at ", jn([for (p = ENDB_P) p[0]]), "; 5.3 mm through both walls at ", jn([for (p = EYE_P) p[0]]), " in")) beam_2d();
   y6 = Y[5];
   sheet_part([0, y6], W, 2 * LA, "D  End cap - 3/4 x 3/4 x 1/8 in, 6.0 in, 2 pcs (face below, tab above)",
              str("tab notched 3/4 x 3/4 in at both ends; 4.3 mm at y = ", jn(concat(RB_Y, [W / 2])), " in, ", f3(CAP_X[0] / IN), " in from the face")) cap_2d();
