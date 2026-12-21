@@ -115,7 +115,7 @@ WIN_P  = concat(EDGE_P, CAP_P);                       // every window screw (6 m
 MID_RB = [for (i = [1, 2], y = RB_Y) [RIBX[i], y]];    // rib-plate bolts with spacers
 EYE_P  = [[RIBX[1], W / 2], [RIBX[2], W / 2]];         // M5 eye bolts = beam-rib bolts (middle ribs)
 ENDB_P = [[CAP_X[0], W / 2], [CAP_X[1], W / 2]];       // beam-end rib bolts (M4, head inside the beam)
-BOXB_P = [for (p = TB_BB) [L / 2 + p[0], p[1]]];       // box -> beam (M4 into the box inserts)
+BOXB_P = [for (p = TB_BB) [L / 2 + p[0], p[1]]];       // module ridge -> beam (M4 through both walls, nyloc under)
 
 /* ---------------- electronics ---------------- */
 DRV_X0 = L / 2 - DRV_LX / 2;
@@ -433,33 +433,33 @@ module section_labels() {
   ltx([X, W / 2, zz - 12], 2.5, str("strip centers ", jn([for (i = [0 : 3]) sy(i)]), " in from the front face; 120 deg beams (yellow) overlap at the window; outer beam edge (red) ",
       round(th(sy(0) - TA)), " deg to the L foot; direct (Lambertian): outer ", round(direct(sy(0)) * 100), " %, inner ", round(direct(sy(1)) * 100), " %"), "center");
   ltx([X, W / 2, zz - 19], 3.2, str("body 6.0 in wide x ", f3(Z_LT / IN), " in at the L, ", f3(Z_R1 / IN), " in over the ribs, ", f3(Z_B1 / IN),
-      " in over the beam, control module ", f3(TB_TOP / IN), " in at the front"), "center");
+      " in over the beam, control module ", f3(TB_ZF / IN), " / ", f3(TB_ZT / IN), " / ", f3(TB_ZR / IN), " in (front / ridge / back)"), "center");
 }
 
 module center_labels() {
   X = SEC_X + 3;  s = 2.5;
   ltx([X, W / 2 + 10, TB_TOP + 22], 4.2, str("CENTER SECTION  ", L_in, " in, through the control module and the driver (x = ", f2(L / 2 / IN), " in), seen from the right"), "center");
   L0 = -16;
-  co = [[[TB_YF + 14, TB_TOP - 3], 62, str("front top ", f3(TB_ZF / IN), " in, rounded, slopes down to the beam")],
-        [[tb_sy(PN_S, 0) - 1, tb_sz(PN_S, 0)], 54, "30 deg face: 4 buttons + 2 LED pipes, centered"],
+  co = [[[TB_YF + 8, TB_ZF - 1], 62, str("front edge ", f3(TB_ZF / IN), " in, rounded; top rises ", round(TB_AF), " deg to the ridge")],
+        [[tb_sy(PN_S, 0) - 1, tb_sz(PN_S, 0)], 54, str(TB_SLOPE, " deg face: 4 buttons + 2 LED pipes, centered")],
         [[tb_sy(PN_S, PN_DEPTH), tb_sz(PN_S, PN_DEPTH)], 46, "panel PCB rev D on 2 posts"],
         [[TB_YF + 0.5, Z_LT], 38, "face foot on the L top-leg edge, flush (3/4 in in)"],
-        [[TB_POCKET[2] + 4, TB_POCKET_Z + 0.5], 30, "floor pocket under the panel J1 plug"],
-        [[TB_YF + 6, Z_P1 + 2], 22, str("floor on the plate, ", f1(Z_LT - Z_P1), " mm (top flush with the L)")],
+        [[tb_sy(PN_J1_S[0], PN_J1_D[1]), tb_sz(PN_J1_S[0], PN_J1_D[1])], 30, "panel J1 plug, 0.6 mm over the plate"],
+        [[TB_YF + 1.2, Z_P1 + 1], 22, "shell lip down to the plate; no floor in front"],
         [[30, DRV_Z0 - 2], 12, "DRIVER under the plate, PCB back on 0.5 mm pad"],
         [[40, Z_W + 0.1], 2, "black vinyl on the window under the driver"]];
   for (c = co) { ln([X, c[0][0], c[0][1]], [X, L0, c[1]], 0.4); ltx([X, L0 - 2, c[1]], s, c[2], "right"); }
   R0 = W + 16;
-  cr = [[[W / 2, TB_ZT - 1], 62, str("lid 1/8 in over the beam (top ", f3(TB_ZT / IN), " in); M4 + nyloc under the beam")],
+  cr = [[[W / 2, TB_ZT - 1], 62, str("ridge 1/8 in over the beam (top ", f3(TB_ZT / IN), " in); M4 + nyloc under the beam")],
         [[W / 2 + 2, Z_R1 - 3], 54, "space under the beam stays open (nuts, air)"],
-        [[W - 40, BR_PCB1 - 1], 46, "BRAIN parts down on 4 posts, antenna to the back"],
-        [[W - 8, TB_PZ], 38, "XT60E-M 12 V in (behind the cut)"],
-        [[GROM[1], Z_LT + 2], 30, "cable hole + bushing through the back L leg"],
-        [[W - 4, Z_LT + 1], 22, "rear body over the back L top leg"],
+        [[W - 40, BR_PCB1 - 1], 46, "BRAIN parts down on the tray posts, antenna to the back"],
+        [[W - 3, TB_ZR - 1], 38, str("back slope ", round(TB_AR), " deg to the back face, ", f3(TB_ZR / IN), " in (XT60 in it)")],
+        [[GROM[1], Z_LT + 2], 30, "cable hole + tray bushing through the back L leg"],
+        [[W - 4, Z_LT + 1], 22, "tray: on the plate, steps onto the back L top leg"],
         [[DRV_Y0 + DRV_LY, DRV_Z0 - 4], 10, str("driver face -> window ", f1(DRV_Z0 - Z_W), " mm (parts <= ", DRV_H, " mm)")]];
   for (c = cr) { ln([X, c[0][0], c[0][1]], [X, R0, c[1]], 0.4); ltx([X, R0 + 2, c[1]], s, c[2], "left"); }
   ltx([X, W / 2, -10], 3.0, str("module ", TB_L, " x ", f1(TB_W - TB_YF), " mm (", f2(TB_L / IN), " x ", f2((TB_W - TB_YF) / IN), " in), ", f3(TB_ZF / IN), " in front / ", f3(TB_ZT / IN),
-      " in over the beam, PETG / ASA; driver rev B ", DRV_LY, " x ", DRV_LX, " mm"), "center");
+      " in ridge / ", f3(TB_ZR / IN), " in back, PETG / ASA; driver rev B ", DRV_LY, " x ", DRV_LX, " mm"), "center");
 }
 
 module top_labels() {
