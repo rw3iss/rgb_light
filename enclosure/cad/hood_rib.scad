@@ -112,8 +112,8 @@ function maxgap(v, i = 0) = i >= len(v) - 1 ? 0 : max(v[i + 1] - v[i], maxgap(v,
 EDGE_P = [for (x = EDGE_X, y = [EB_U, W - EB_U]) [x, y]];
 CAP_P  = [];                                          // (no extra window screws at the ends: the corner edge bolts do it)
 WIN_P  = EDGE_P;                                      // every window screw (6 mm holes)
-CAPS_X = [(TUBE + LA) / 2, L - (TUBE + LA) / 2];      // end cap -> plate: M3 flat heads in the tab strip beside the end rib
-CAPS_P = [for (x = CAPS_X, y = RB_Y) [x, y]];         // M3 tapped in the plate (2.5 mm drill)
+// end cap: held ONLY by the beam-end bolt (beam + end rib + cap tab + plate, into an M4 rivet nut in the plate)
+RIVNUT_D = 6.0;                                       // M4 flat-head rivet nut: 6.0 mm hole, ~1 mm head in the gap under the tab
 MID_RB = [for (i = [1, 2], y = RB_Y) [RIBX[i], y]];    // rib-plate bolts with spacers
 EYE_P  = [[RIBX[1], W / 2], [RIBX[2], W / 2]];         // M5 eye bolts = beam-rib bolts (middle ribs)
 ENDB_P = [[CAP_X[0], W / 2], [CAP_X[1], W / 2]];       // beam-end rib bolts (M4, head inside the beam)
@@ -171,18 +171,14 @@ module endcap(k) {  // 0 left (x = 0), 1 right
       translate([0, 0, Z_W]) cube([TA, W, LA]);                 // face: covers the side L ends
       translate([0, LA, Z_LU]) cube([LA, W - 2 * LA, TA]);      // tab: top leg notched 3/4 in at each end
     }
-    for (y = RB_Y) translate([(TUBE + LA) / 2, y, Z_LU - 1]) {                 // M3 flat heads into the plate (tapped)
-      cylinder(d = 3.4, h = TA + 2, $fn = 16);
-      translate([0, 0, 1 + TA - 1.7]) cylinder(d1 = 3.4, d2 = 6.2, h = 1.71, $fn = 20);
-    }
-    translate([TA, W / 2 - TUBE / 2, Z_LU - 1]) cube([LA, TUBE, TA + 2]);     // tab notch: the beam-end bolt + spacer pass, the cap slides out
+    hole_v(CAP_X[0], W / 2, Z_LT, TA, 4.3);                                   // beam-end bolt: the only cap fixing
   }
 }
 module plate2d() {
   difference() {
     translate([PL_X0, PL_Y0]) square([PL_X1 - PL_X0, PL_W]);
-    for (p = concat(EDGE_P, MID_RB, ENDB_P)) translate(p) circle(d = 4.3, $fn = 16);
-    for (p = CAPS_P) translate(p) circle(d = 2.5, $fn = 16);   // M3 tap: end caps
+    for (p = concat(EDGE_P, MID_RB)) translate(p) circle(d = 4.3, $fn = 16);
+    for (p = ENDB_P) translate(p) circle(d = RIVNUT_D, $fn = 24);   // M4 rivet nuts: beam-end bolts
     for (p = EYE_P) translate(p) circle(d = 5.3, $fn = 16);
     for (p = DRV_HP) translate(p) circle(d = 2.5, $fn = 16);   // M3 tap
     translate(GROM) circle(d = GROM_D, $fn = 32);
@@ -194,7 +190,7 @@ module plate_under() {   // bare / white underside between the strips
 }
 module vhb() {   // tape under both top legs (NOT under the end-cap tabs: the caps come off)
   color(C_VHB) for (y = [TA + 0.5, W - LA + 1]) translate([TA, y, Z_P1]) cube([L - 2 * TA, LA - TA - 1.5, VHB]);
-  color(C_NYL) for (p = CAPS_P) translate([p[0], p[1], Z_P1]) cylinder(d = 7, h = VHB, $fn = 20);   // 1 mm nylon washers under the tab
+
 }
 
 module rib(i) {
@@ -277,16 +273,18 @@ module rib_hw() {
     }
   }
   for (p = ENDB_P) {
-    color(C_NYL) translate([p[0], p[1], Z_P1]) cylinder(d = 8, h = GAP_R, $fn = 24);                 // spacer stack in the tab notch
     color(C_DARK) translate([p[0], p[1], Z_R1 + TUBE_T]) cylinder(d = 7, h = 4, $fn = 20);           // M4 socket head inside the beam
-    color(C_DARK) translate([p[0], p[1], Z_P0 - 4.8]) hexc(7, 4.8);
-    color(C_STEEL) translate([p[0], p[1], Z_P0 - 6]) cylinder(d = 4, h = Z_R1 + TUBE_T - Z_P0 + 6, $fn = 16);
+    color(C_BRASS) {                                                                                  // M4 rivet nut in the plate
+      translate([p[0], p[1], Z_P1]) cylinder(d = 9, h = 1.0, $fn = 24);                              // head, in the gap under the tab
+      translate([p[0], p[1], Z_P0 - 7]) cylinder(d = 6, h = 7, $fn = 24);                            // body, set (bulged) under the plate
+    }
+    color(C_STEEL) translate([p[0], p[1], Z_P0 - 5]) cylinder(d = 4, h = Z_R1 + TUBE_T - Z_P0 + 5, $fn = 16);
   }
 }
 module fasteners() {
   for (p = EDGE_P) edge_hw(p);
   rib_hw();
-  color(C_STEEL) for (p = CAPS_P) translate([p[0], p[1], Z_LT - 1.8]) cylinder(d1 = 3.0, d2 = 6.0, h = 1.8, $fn = 20);   // end cap M3 flat heads
+
 }
 
 /* ---------------- electronics under the plate ---------------- */
@@ -453,8 +451,8 @@ module center_labels() {
   ltx([X, W / 2 + 10, TB_TOP + 22], 4.2, str("CENTER SECTION  ", L_in, " in, through the control module and the driver (x = ", f2(L / 2 / IN), " in), seen from the right"), "center");
   L0 = -16;
   co = [[[TB_YF + 8, TB_ZF - 1], 62, str("front roof: edge ", f3(TB_ZF / IN), " in, rounded, top rises to the beam top")],
-        [[tb_sy(PN_S, 0) - 1, tb_sz(PN_S, 0)], 54, str(TB_SLOPE, " deg face (front roof): LED column + 4 buttons, centered")],
-        [[tb_sy(PN_S, PN_DEPTH), tb_sz(PN_S, PN_DEPTH)], 46, "panel PCB rev E on 2 posts of the front roof"],
+        [[tb_sy(PN_S, 0) - 1, tb_sz(PN_S, 0)], 54, str(TB_SLOPE, " deg face (front roof): STATUS + 4 diamond buttons + NET")],
+        [[tb_sy(PN_S, PN_DEPTH), tb_sz(PN_S, PN_DEPTH)], 46, "panel PCB rev F on 2 posts of the front roof"],
         [[tb_e(TB_SSEAM)[0], tb_e(TB_SSEAM)[1]], 38, "seam: base lip ~1/8 in up the face, roof above"],
         [[tb_sy(PN_J1_S[0], PN_J1_D[1]), tb_sz(PN_J1_S[0], PN_J1_D[1])], 30, "panel J1 plug (on the back, above the buttons)"],
         [[TB_YF + 1.2, Z_P1 + 1], 22, "base lip on the plate at the top-leg edge; no floor in front"],
@@ -486,7 +484,7 @@ module bottom_labels() {
   ltb([L / 2, W + 40 * f, z], 15 * f, str("BOTTOM VIEW - ", L_in, " in, through the window"));
   for (r = RUNS) ltb([(r[0] + r[1]) / 2, -16, z], 11 * f, str("LED run ", f3((r[1] - r[0]) / IN), " in"));
   ltb([L / 2, -16, z], 9 * f, str("gap ", f3(G / IN)));
-  ltb([L / 2, -34 * f, z], 9 * f, str(len(EDGE_X), " edge bolts per side at ", jn(EDGE_X), " in (max gap ", f2(maxgap(EDGE_X) / IN), " in); end caps: 2 x M3 into the plate each"));
+  ltb([L / 2, -34 * f, z], 9 * f, str(len(EDGE_X), " edge bolts per side at ", jn(EDGE_X), " in (max gap ", f2(maxgap(EDGE_X) / IN), " in); end caps: only the beam-end bolt"));
 }
 
 module elec_labels() {
@@ -504,7 +502,7 @@ module endcap_labels() {
   module lr(p, sz, t) { color(C_TEXT) translate(p) rotate([0, 0, 225]) linear_extrude(0.4) text(t, size = sz, font = FONT, halign = "center", valign = "center"); }
   lr([3.2 * IN, 0.6 * IN, Z_LT + 60], 4.0, "end rib (lifted): 2 M4 + beam bolt");
   lr([-1.2 * IN, -1.2 * IN, -30], 4.0, "end cap 3/4 L, 6.0 in, pulled off");
-  lr([-0.6 * IN, 4.4 * IN, Z_LT + 18], 3.6, "tab notched at the ends + center; 2 x M3 to the plate");
+  lr([-0.6 * IN, 4.4 * IN, Z_LT + 18], 3.6, "tab notched at the ends; held by the beam-end bolt only");
   lr([1.6 * IN, 6.6 * IN, Z_W - 6], 3.6, "window and plate run under the cap");
 }
 
@@ -552,8 +550,7 @@ module sideL_2d() {
 module cap_2d() {
   difference() {
     union() { square([W, LA]); translate([LA, LA]) square([W - 2 * LA, LA]); }
-    for (y = RB_Y) c2([y, LA + (TUBE + LA) / 2], 3.4);                       // M3 countersunk (to the plate)
-    translate([W / 2 - TUBE / 2, LA + TA]) square([TUBE, LA]);              // notch for the beam-end bolt + spacer
+    c2([W / 2, LA + CAP_X[0]], 4.3);                                         // beam-end bolt
   }
   if (ANNOT) translate([0, LA - 0.2]) square([W, 0.4]);
 }
@@ -581,7 +578,7 @@ module cutsheet() {
   Y = [for (i = [0 : len(hs)]) cum(hs, i) + i * Gp];
   sheet_part([0, Y[0]], PL_X1 - PL_X0, PL_W, "A  Plate - 2 mm (0.080 in) 5052 / 6061, 1 pc (from above, front edge down)",
              str("M4 4.3 mm: edge x = ", jn(EDGE_X), " at y = ", f3(EB_U / IN), " / ", f3((W - EB_U) / IN), "; rib bolts y = ", jn(RB_Y), " / 3.0 (eye 5.3 mm)"),
-             note2 = str("end caps: 4 x M3 tap at x = ", jn(CAPS_X), ", y = ", jn(RB_Y), "; driver: 4 x M3 tap (2.5 mm drill); cable hole 3/8 in at x = ", f3(GROM[0] / IN), ", y = ", f3(GROM[1] / IN), " in; all x from the hood's left end")) plate_2d();
+             note2 = str("6.0 mm for M4 rivet nuts at x = ", jn([for (p = ENDB_P) p[0]]), ", y = 3.0 (beam-end bolts); driver: 4 x M3 tap (2.5 mm drill); cable hole 3/8 in at x = ", f3(GROM[0] / IN), ", y = ", f3(GROM[1] / IN), " in; all x from the hood's left end")) plate_2d();
   sheet_part([0, Y[1]], L, W, "B  Window - 1/8 in clear extruded acrylic, 1 pc, full size",
              str("6.0 mm holes (thermal growth): ", len(WIN_P), " (edge bolts only)"), note2 = "black vinyl on the top face under the driver") window_2d();
   sheet_part([0, Y[2]], L - 2 * TA, 2 * LA, "C  Side L - 3/4 x 3/4 x 1/8 in, 2 pcs (unfolded: wall below the line, top leg above)",
@@ -595,7 +592,7 @@ module cutsheet() {
              str("3/8 in access (top) + 4.3 mm (bottom) at ", jn([for (p = ENDB_P) p[0]]), "; 5.3 mm through both walls at ", jn([for (p = EYE_P) p[0]]), " in")) beam_2d();
   y6 = Y[5];
   sheet_part([0, y6], W, 2 * LA, "D  End cap - 3/4 x 3/4 x 1/8 in, 6.0 in, 2 pcs (face below, tab above)",
-             str("tab notched 3/4 x 3/4 in at both ends + 1/2 in wide at the center (y = 3.0); M3 countersunk 3.4 mm at y = ", jn(RB_Y), " in, ", f3((TUBE + LA) / 2 / IN), " in from the face")) cap_2d();
+             str("tab notched 3/4 x 3/4 in at both ends; 4.3 mm at y = 3.0 in, ", f3(CAP_X[0] / IN), " in from the face (beam-end bolt: the only cap fixing)")) cap_2d();
   yt = y6 + 2 * LA + 3.0 * IN;
   if (view == "cutparts" || view == "cuttext")
     for (p = [[-3 * IN, -1.5 * IN], [L + 30 * IN, yt + 0.5 * IN]]) translate(p) square(0.05);
@@ -624,7 +621,7 @@ echo(str("DIMS L=", L_in, " Z: win_top=", f3(Z_W / IN), " L_top=", f3(Z_LT / IN)
          " box_top=", f3(TB_TOP / IN), " RIB_GAP=", f1(GAP_R), "mm STANDOFF_SPACE=", f1(SO_L), "mm DRV_FACE_TO_WIN=", f1(DRV_Z0 - Z_W), "mm",
          " RUN=", f3(RUN / IN), " RUNS=", [for (r = RUNS) [f3(r[0] / IN), f3(r[1] / IN)]], " GAP=", f3(G / IN),
          " RIBX=", jn(RIBX), " EDGE_X=", jn(EDGE_X), " N_EDGE=", 2 * len(EDGE_X), " MAXGAP=", f2(maxgap(EDGE_X) / IN),
-         " N_WIN_SCREWS=", len(WIN_P), " CAP_X=", jn(CAP_X), " CAP_M3=", jn(CAPS_X), " RB_Y=", jn(RB_Y), " EYE=", jn([for (p = EYE_P) p[0]]),
+         " N_WIN_SCREWS=", len(WIN_P), " CAP_X=", jn(CAP_X),  " RB_Y=", jn(RB_Y), " EYE=", jn([for (p = EYE_P) p[0]]),
          " BOXB=", jn([for (p = BOXB_P) p[0]]), " GROM=", [f3(GROM[0] / IN), f3(GROM[1] / IN)], " DRV=", [f1(DRV_X0), DRV_Y0, DRV_LX, DRV_LY], " DRV_BACK=", DRV_Y0 + DRV_LY, " PLUG_END=", DRV_Y0 + DRV_LY + DRV_PLUG,
          " HOLE_TO_PLUG_X=", f1(dp([0, 23 + 2.5])[0] - (GROM[0] + GROM_D / 2)), " DRV_FRONT_TO_STANDOFF=", f1(DRV_Y0 - (EB_U + 7 / cos(30) / 2)),
          " PLUG_TO_BACK_STANDOFF=", f1(W - EB_U - 7 / cos(30) / 2 - (DRV_Y0 + DRV_LY + DRV_PLUG)), " HOLE_TO_RUN=", f1(GROM[0] - GROM_D / 2 - RUNS[0][1]),

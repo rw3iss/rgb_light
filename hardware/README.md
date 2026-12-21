@@ -6,7 +6,7 @@ Three boards, all KiCad 10, generated from Python scripts in [`tools/`](tools/).
 |---|---|---|---|---|
 | **Driver module** | [`driver/`](driver/README.md) | 108 × 46 mm (rev B, flat: 6.1 mm max) | 16 PWM channels = 4 strips × R, G, B, W. PCA9685 + 16 × AO3400A + LM75B. Mounts component side down under the LED plate; strip solder holes on both long edges (left / right hood half, in parallel); 12 V in on 16 AWG holes, 15 A SMD backup fuse (10 A ATM fuse inline in the top box) | JLCPCB SMT + hand-solder fuse, caps, XH, wires |
 | **Brain** | [`brain/`](brain/README.md) | 64 × 58 mm | ESP32-C3 (Wi-Fi + BLE), RTC with coin cell, bus master for up to 4 driver modules, panel connector | JLCPCB SMT + hand-solder connectors |
-| **Front panel** | [`panel/`](panel/README.md) | 59 × 23 mm (rev E) | 2 rectangular LEDs stacked at the left + 4 buttons (POWER, MODE, UP, DOWN), J1 on the back above the buttons; behind the rib-hood control module face. Rev D (106 × 14 mm, git `29228b5`) fits the older wood / minimal hoods | Bare PCB, all hand-soldered |
+| **Front panel** | [`panel/`](panel/README.md) | 62 × 23 mm (rev F) | STATUS LED left, 4 buttons (POWER, MODE, UP, DOWN), NET LED right, one row; J1 on the back above the buttons; behind the rib-hood control module face. Rev D (106 × 14 mm, git `29228b5`) fits the older wood / minimal hoods | Bare PCB, all hand-soldered |
 
 ![driver](images/driver-3d-iso.png)
 

@@ -12,7 +12,7 @@ module** in the middle third: a printed base sits on the plate between the L top
 beam (the beam clamps it), with two screw-on roofs flush with the beam top. Only 12 V DC goes into the hood.
 
 Lengths: **48 in** (main size), **24 in** and **18 in** (`L_in`). Width **6.0 in**, height
-**0.875 in** at the L, **1.875 in** over the beam; the module is **1.75 in** at its front edge,
+**0.875 in** at the L, **1.875 in** over the beam; the module is **1.66 in** at its front edge,
 **1.875 in** at the beam (flush with it) and **1.70 in** at its back face.
 
 ![assembled 48 in](images/rib48_assembled.png)
@@ -31,9 +31,9 @@ Lengths: **48 in** (main size), **24 in** and **18 in** (`L_in`). Width **6.0 in
 | Control module: on the hood / see-through / roofs off / exploded | [images/topbox_assembly.png](images/topbox_assembly.png) · [images/topbox_see.png](images/topbox_see.png) · [images/topbox_inside.png](images/topbox_inside.png) · [images/topbox_exploded.png](images/topbox_exploded.png) |
 | Cut sheets | [images/cutsheet_rib48.png](images/cutsheet_rib48.png) · [images/cutsheet_rib24.png](images/cutsheet_rib24.png) |
 | Cut files (1:1 SVG with dimensions, DXF outlines, mm) | `../cad/out/cutsheet_rib{48,24,18}.svg/.dxf` |
-| Control module STLs | `../cad/out/topbox_base.stl`, `topbox_froof.stl`, `topbox_rroof.stl`, `topbox_caps.stl` (4 button caps + 2 light pipes) |
+| Control module STLs | `../cad/out/topbox_base.stl`, `topbox_froof.stl`, `topbox_rroof.stl`, `topbox_caps.stl` (4 diamond button caps + 2 diamond light pipes) |
 
-Board data: driver rev B (`hardware/driver`), panel rev E (`hardware/panel/README.md`). If a
+Board data: driver rev B (`hardware/driver`), panel rev F (`hardware/panel/README.md`). If a
 board changes, edit `DRV_*` in `hood_rib.scad` or `PN_*` in `topbox.scad` and re-run
 `python3 enclosure/cad/render.py rib`.
 
@@ -44,7 +44,7 @@ board changes, edit `DRV_*` in `hood_rib.scad` or `PN_*` in `topbox.scad` and re
 | Item | Choice | Why |
 |---|---|---|
 | Sides | 3/4 × 3/4 × 1/8 L, **L − 1/4 in** long, vertical leg outside down to the window, top leg inward | Smallest stock that gives a 0.75 in light chamber and a bolting flange |
-| Ends | 3/4 L, **6.0 in**, face covers the side L ends; top leg notched 3/4 × 3/4 in at both ends so the side top legs fit and 1/2 in at the center (beam-end bolt); the tab sits at the side top-leg level, under the end rib, **2 × M3 flat heads into the plate** (no VHB) | One part closes the corner, no miters on the frame. A cap comes off from above without the window |
+| Ends | 3/4 L, **6.0 in**, face covers the side L ends; top leg notched 3/4 × 3/4 in at both ends so the side top legs fit; the tab is full in the middle and sits at the side top-leg level, under the end rib (no VHB). **Only fixing: the beam-end bolt** (beam → end rib → cap tab → plate → M4 rivet nut) | One part closes the corner, no miters on the frame. A cap comes off with one screw, without the window |
 | Plate | **2 mm (0.080 in)** 5052 or 6061, **5.73 in** wide, L − 1/4 in long, inside the four L legs, pressed up under both side top legs with **VHB 5952** (not under the end-cap tabs) | Heat sink + strip base + structural diaphragm. Flat black top between the legs |
 | Window | 1/8 in clear acrylic, **full 6 × L in**, under every L bottom edge, flush outside | No channels; held by the standoffs only. 6 mm holes for M4 = room for acrylic growth |
 | Edge bolts | At a rib: **M4 × 12 button head** inside the open mitered rib end, down through the rib bottom wall + top leg + VHB + plate; elsewhere: M4 × 10 flat head through the top leg + VHB + plate. Both into an **M4 × 12 hex F-F standoff** (+ 0.8 mm washer); **M4 × 10 button head + nylon washer** up through the window into the same standoff | Top screws hold the frame and clamp the rib ends to the L; bottom screws hold only the window. Window comes off alone |
@@ -141,7 +141,7 @@ x from the hood's **left** end, y from the **front** face. Every hole is on the 
 | Part | Qty | 18 in | 24 in | 48 in | Holes / notes |
 |---|---|---|---|---|---|
 | C Side L 3/4 × 3/4 × 1/8 | 2 | 17.75 | 23.75 | 47.75 | Top leg: M4 4.3 mm, 0.40 in from the outer face at the edge-bolt x (§4); countersink all but the 4 under the ribs. **Back L only:** 3/8 in cable hole at x = L/2 − 18 mm, 12.4 mm from the outer face. Wall: no holes |
-| D End cap 3/4 × 3/4 × 1/8 | 2 | 6.0 | 6.0 | 6.0 | Top leg notched 3/4 × 3/4 in at both ends (tab 4.5 in) and 1/2 in wide at the center (y = 3.0 in). 2 × M3 countersunk 3.4 mm at y = 1.5625, 4.4375 in, 0.625 in from the face |
+| D End cap 3/4 × 3/4 × 1/8 | 2 | 6.0 | 6.0 | 6.0 | Top leg notched 3/4 × 3/4 in at both ends (tab 4.5 in, full). 4.3 mm at y = 3.0 in, 5/16 in from the face (beam-end bolt) |
 | A Plate 2 mm 5052/6061 | 1 | 17.75 × 5.73 | 23.75 × 5.73 | 47.75 × 5.73 | Edge, cap, rib and end-beam holes 4.3 mm; eye bolts 5.3 mm; driver: 4 × M3 **tapped** (2.5 mm drill) at x = L/2 ± 20 mm, y = 18.5 and 119.5 mm; cable hole 3/8 in at x = L/2 − 18 mm, y = 140 mm (under the back top leg, drill leg + plate together) |
 | E Rib, middle (1/2 sq., 1/16 wall) | 2 | 6.0 | 6.0 | 6.0 | 6.0 in at the bottom, 45° miters to 5.0 in at the top. 4.3 mm at y = 1.5625, 4.4375 and 5.3 mm at 3.0 through both walls, on the rib center. Edge bolts: 4.3 mm in the **bottom wall only** at y = 0.40 and 5.60 in, on the rib center |
 | E Rib, end | 2 | 6.0 | 6.0 | 6.0 | Same miters. 3 × 4.3 mm at y = 1.5625, 3.0, 4.4375, **5/16 in from the rib's outer face** (1.6 mm off center); edge bolts: 4.3 mm in the bottom wall only at y = 0.40 and 5.60 in, same x |
@@ -159,11 +159,10 @@ the caps). 1/2 in tube: 42 / 48 / 72 in.
 |---|---|---|---|
 | Edge bolts, x (each side, y = 0.40 / 5.60 in) | **0.31**, **6**, 9, **12**, **17.69** | **0.31**, **8**, 12, **16**, **23.69** | **0.31**, 8.16, **16**, 24, **32**, 39.84, **47.69** |
 | Per side / max gap | 5 / 5.69 in | 5 / 7.69 in | 7 / 8.0 in |
-| End caps → plate (M3 × 8 flat head, 1 mm nylon washer under the tab, plate tapped M3) | 4: x = 0.625 in from each end, y = 1.5625, 4.4375 in | 4 | 4 |
 | Window screws + standoffs, total (edge bolts only) | 10 | 10 | 14 |
 | Rib-plate M4 × 30 (middle ribs, spacers, nyloc) | 4 | 4 | 4 |
 | M5 eye bolts (middle ribs, y = 3.0 in) | 2 | 2 | 2 |
-| Beam → end rib M4 × 30 socket (head inside the beam, nyloc under the plate) | 2 | 2 | 2 |
+| Beam → end rib → end-cap tab → plate: M4 × 30 socket (head inside the beam) into an **M4 rivet nut** in the plate (6.0 mm hole). The only end-cap fixing | 2 | 2 | 2 |
 | Module: back center edge bolt is an M4 × 12 flat head through the module floor (instead of the leg countersink) | 1 | 1 | 1 |
 
 **Bold** x = through a rib end (M4 × 12 button head inside the open miter, no countersink in the
@@ -183,23 +182,24 @@ strips 1–2, 2–3 and 3–4.
 
 | Item | Value |
 |---|---|
-| Size | **76 mm (3.0 in)** along the hood at the plate, 68 mm at the top (the sides lean in 8°); from the inner edge of the front L top leg (3/4 in in) to the back face (5.25 in). Heights: **1.75 in** at the front edge, **1.875 in at the beam (flush with the beam top)**, **1.70 in** at the back face |
-| Why 3.0 in | The brain (64 mm) is the widest part: the inner walls clear it by 0.5 mm at the PCB. The panel is now narrower than the brain (rev E, 59 mm) |
+| Size | **76 mm (3.0 in)** along the hood at the plate, 68 mm at the top (the sides lean in 8°); from the inner edge of the front L top leg (3/4 in in) to the back face (5.25 in). Heights: **1.66 in** at the front edge, **1.875 in at the beam (flush with the beam top)**, **1.70 in** at the back face |
+| Why 3.0 in | The brain (64 mm) is the widest part: the inner walls clear it by 0.5 mm at the PCB. The panel is narrower than the brain (rev F, 62 mm) |
 | Shape | Low **20° face** (from vertical), rounded front edge (R 5 mm), flat top rising ~4° to the beam top; the beam runs across the module; behind it a flat top falling ~4° to a low vertical back face (R 3 mm edge), flush with the back L. **Side walls lean in 8°**; the top-side edges are rounded R 4 mm, the vertical corners R 3 mm |
 | Parts | **Base** (stays on the hood), **front roof**, **rear roof** (both detachable), caps + light pipes |
 | Base | Printed floor down, in place. Front lip on the plate at the top-leg edge, up to 3 mm (~1/8 in) along the face; tapered end walls with a slot for the beam; **bridge under the beam** (top 1.0 mm under the rib top, for the 1.5 mm pad) on 2 posts; **cable tunnel** under the bridge (14 mm, panel ↔ brain); rear floor on the plate, stepping up onto the back L top leg; 4 brain posts, cable bushing, low back wall (to 33 mm) with the 12 V lead hole and a cable-tie bar; 4 front roof columns. No floor in front (the plate is the floor) |
-| Front roof | Face + top, from the lip seam up and back to the beam front face. Carries the panel PCB (2 posts), button holes, the LED column windows, legends. 1/8 in tabs drop inside the end walls. **4 × M3 × 8 flat heads** into heat-set inserts in the base columns. Printed **top down** (the top is a plane); support only under the 2 panel posts |
+| Front roof | Face + top, from the lip seam up and back to the beam front face. Carries the panel PCB (2 posts at its top corners), 4 diamond button holes, 2 diamond LED windows, legends. 1/8 in tabs drop inside the end walls. **4 × M3 × 8 flat heads** into heat-set inserts in the base columns. Printed **top down** (the top is a plane); support only under the 2 panel posts |
 | Rear roof | Top + the back-face band above 33 mm, from the beam back face to the back. 1/8 in tabs inside the end walls. **4 × M3 flat heads through 4 roof bosses and the 4 brain holes into the brain posts**: the roof clamps the brain (2 × M3 × 10 at the back holes, 2 × M3 × 12 at the front ones). Printed **top down**, no supports. Engraved AQUALIGHT |
 | Fixing | **The beam clamps the base**: a 1.5 mm foam strip (EPDM / silicone, adhesive) on the bridge is squeezed 0.5 mm when the beam is bolted to the ribs. No bolts through the beam. Plus the hood's **back center edge bolt** goes through the base rear floor (M4 flat head, countersunk in the floor, plain hole in the back L leg) into its window standoff. The front center edge bolt stays in the front leg, in front of the face |
 | Material | **PETG or ASA** (not PLA). 0.2 mm layers, 4 walls, 30 % infill |
-| Front face | **LED column at the left** (STATUS above NET, 6 × 3 mm windows 6 mm apart), then **4 × 6.4 mm button holes** (9 mm pitch); the group is centered on the module, the row is centered on the flat face (10.2 mm up the 20.4 mm face); engraved legends PWR / MODE / + / − under the buttons, STATUS / NET left of the LEDs |
-| Panel PCB | **Rev E, 59 × 23 mm** (`hardware/panel`), parallel to the face, PCB face 16.4 mm behind the outer face, on 2 front-roof posts (M3 × 8 self-tapping). J1 (XH 8, vertical) is on the back **above** the buttons (no extra width). Caps (6 mm, 8 mm flange) on the 13 mm plungers, 1 mm proud. Light pipes from 0.3 mm above the LEDs to flush. The PCB top edge is 2 mm under the roof |
+| Front face | Centered, one row: **STATUS LED at the left, 4 buttons, NET LED at the right** (LEDs 52 mm apart, buttons on a 10 mm pitch). LED windows are small **diamonds** (3.6 mm across the points); button holes are diamonds (7.6 mm). The row is 0.6 mm above the middle of the 18.2 mm flat face. Small engraved legends under each item: PWR / MODE / + / −, STATUS / NET |
+| Panel PCB | **Rev F, 62 × 23 mm** (`hardware/panel`), parallel to the face, PCB face 16.4 mm behind the outer face, on 2 front-roof posts at its top corners (M3 × 8 self-tapping). J1 (XH 8, vertical) is on the back **above** the buttons (no extra width). The PCB top edge is 1.3 mm under the roof |
+| Button caps | **Black** (same filament as the module), **diamond**: 7.2 mm across the points, 9.8 mm flange inside, only **1.2 mm proud** of the face, with a beveled top (5.2 mm flat) for a low embossed look. The diamond hole keys them (no rotation). Light pipes: clear diamonds, from 0.3 mm above the LEDs to flush |
 | Brain | 64 × 58 mm, **parts down**, centered, 1.5 mm behind the beam (the roof is higher there). PCB at 38.5–40.1 mm. Bus cable on **J4** (J3 is the same bus, unused) |
 | 12 V input | **2-core 16 AWG lead** (~6 mm OD) through a 6.5 mm hole in the base back wall, tied to the tie bar inside, then straight down the bushing to the driver J1. Outside, on the lead: the **inline ATM fuse holder** and an **XT60** (male on the hood lead, female on the supply cable). No panel connector and no fuse inside: this is what makes the module 3 in wide |
 | Cables | Driver (12 V lead + bus XH 6) through the **3/8 in hole in the back L top leg and plate** (x = −18 mm, y = 140 mm), in the base bushing (under the brain's back corner). Panel cable (brain J5 → panel J1, 8 × 28 AWG, ~8 in) **under the beam, through the base tunnel**; leave slack to lift the front roof |
 
-Why the heights: the front edge (1.75 in) is the lowest that keeps the button row in the middle of
-the face. The top cannot go over the beam top (the beam is the top at the middle). The back face
+Why the heights: the front edge (1.66 in) is the lowest that keeps the button row (and the panel
+behind it) in the middle of the face. The top cannot go over the beam top (the beam is the top at the middle). The back face
 (1.70 in) is set by the brain: its antenna is 15 mm over the back L leg; lower would cost WiFi range.
 
 Service: take off a roof (4 screws); the beam and the base stay. The rear roof screws also hold the
@@ -217,8 +217,7 @@ Layout (from above, front at the bottom):
  beam ════╪═╧═════ cable tunnel ════╪═╪═  beam clamps the base bridge (foam pad)
           │ ▪          │ panel cable ▪ │
           │ ▪                        ▪ │  front roof (4 x M3), panel on it      ▪ = roof columns
- front    └─[ST][PWR][MODE][+][−]─────┘  20° face, 1.75 in; [ST] = STATUS over NET
-              [NT]
+ front    └─◇ST  ◆PWR ◆MODE ◆+  ◆−  NT◇─┘  20° face, 1.66 in; ◇ = LED window, ◆ = button
 ```
 
 ### Antenna
@@ -261,12 +260,13 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 |---|---|---|
 | M4 × 12 hex F-F standoffs, aluminum or brass (pack of 25) | 10–14 | $9 |
 | Stainless M4: flat heads × 10 and × 12, button heads × 10, × 12 and × 25, socket heads × 30, nylocs, washers; M4 nylon washers | 1 assortment | $15 |
-| M4 spacers 1/8 in (nylon or aluminum) + 1 mm nylon washers (middle ribs, eye bolts, beam ends) | 8 | $6 |
+| M4 spacers 1/8 in (nylon or aluminum) + 1 mm nylon washers (middle ribs, eye bolts) | 6 | $6 |
+| M4 rivet nuts (steel or brass, flat head, for 1.5–3 mm sheet; 6.0 mm hole) | 2 | $3 |
 | Stainless M5 eye bolts, ≥ 40 mm thread + M5 nylocs | 2 | $8 |
 | XT60 male + female pair (16 AWG pigtails) | 1 | $6 |
 | Inline ATM fuse holder (16 AWG) + fuses | 1 | $6 |
 | Heat-set inserts: M3 × 8 (+ spares) | 1 kit | $10 |
-| M3 kit: flat heads × 8 / × 10 / × 12 (roofs, end caps), self-tapping × 8 (panel), M3 × 4 pan heads + 0.5 mm nylon washers (driver), 1 mm nylon washers (end caps); M3 tap | 1 | $10 |
+| M3 kit: flat heads × 8 / × 10 / × 12 (roofs), self-tapping × 8 (panel), M3 × 4 pan heads + 0.5 mm nylon washers (driver); M3 tap | 1 | $10 |
 | Silicone thermal pad 0.5 mm, 100 × 100 mm | 1 | $8 |
 | PETG/ASA (~150 g) + clear PETG (pipes) | 1 | $4 |
 | Wire: 16 AWG 2-core lead (~6 mm OD, module → XT60), 20 AWG strip feeds, JST XH 6 and 8 cables | 1 set | $14 |
@@ -319,12 +319,13 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 1. Cut both side L to **L − 1/4 in**, both end caps to **6.0 in**, the beam to L, the ribs to
    6.0 in with **45° miters**: the long (6.0 in) edge is the rib bottom, the miter rises inward to
    5.0 in at the top.
-2. End caps: notch the top leg **3/4 × 3/4 in** at both ends and **1/2 in wide** at the center
-   (saw along the root, then across). Countersink the 2 M3 holes.
+2. End caps: notch the top leg **3/4 × 3/4 in** at both ends (saw along the root, then across).
+   The tab stays full in the middle; drill 4.3 mm for the beam-end bolt.
 3. Print the cut sheet at 100 % (check the scale), tape on, center-punch, drill. Countersink the
    top-leg edge holes so the M4 flat heads sit flush (not the ones under the rib ends, not the back
    center one: its head is in the module floor). Ribs: drill the two edge-bolt holes in the bottom
-   wall only. Tap the 4 driver holes and the 4 end-cap holes in the plate M3.
+   wall only. Tap the 4 driver holes in the plate M3. Set the 2 **M4 rivet nuts** in the 6.0 mm beam-end
+   holes (head on the top face; rivet-nut tool, or an M4 bolt + nut + washer).
 4. Plate: drill all holes, deburr both faces. Mask the **VHB bands** (0.125–0.75 in from each long
    edge), then paint the top **flat black high heat**.
    Leave the underside bare (strip lanes, driver area).
@@ -365,15 +366,15 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 1. Middle ribs on the L top legs at L/3 and 2L/3: M4 × 30 button heads through the rib, a 4.3 mm
    spacer stack (1/8 in spacer + 1 mm washer) and the plate, nyloc below. Snug only: do not crush
    the tube.
-2. End caps: 1 mm nylon washer on each M3 hole between the tab and the plate, 2 × M3 × 8 flat heads
-   down into the tapped plate. End ribs on the tabs, flush with the end face (held by the rib-end
-   edge bolts, step 3, and the beam-end bolt, step 4). To take a cap off later: remove its 2 M3,
-   loosen the 2 rib-end bolts one turn, slide the cap out.
+2. End caps: slide each cap on, the tab over the rivet-nut head. End ribs on the tabs, flush with
+   the end face (held by the rib-end edge bolts, step 3, and the beam-end bolt, step 4). The
+   beam-end bolt is the only cap fixing. To take a cap off later: remove the beam-end bolt (hex key
+   through the beam access hole), loosen the 2 rib-end bolts one turn, pull the cap out.
 3. Rib-end edge bolts (all 4 ribs, both ends): M4 × 12 button head dropped into the open miter,
    down through the rib bottom wall, the top leg and the plate into an M4 × 12 standoff below. A
    2.5 mm hex key goes straight down through the miter.
 4. Set the control module base first (§8.5 step 2): the beam goes over it. Beam on the ribs: at each end an M4 × 30 socket head down through the beam (3/8 in access hole),
-   the end rib, a spacer stack in the tab notch and the plate, nyloc below. At the middle ribs the **M5 eye bolts** go
+   the end rib, the end-cap tab and the plate into the M4 rivet nut. At the middle ribs the **M5 eye bolts** go
    through the beam, rib, a spacer stack and the plate, nyloc below. Plug the beam ends.
 
 ### 8.5 Control module
@@ -475,12 +476,12 @@ Module front toward you (buttons on its face), 12 V lead at the back.
 
 - [ ] Side L at L − 1/4 in, caps 6.0 in notched 3/4 × 3/4 in, ribs 6.0 in with 45° miters, beam L
 - [ ] All holes per the cut sheet; edge holes countersunk (not under the ribs); driver holes tapped M3; plate top black, VHB bands bare
-- [ ] VHB on the top legs (not the cap tabs), plate pressed; end caps on 2 × M3 each; edge flat heads + standoffs on; cable hole through the back leg + plate
+- [ ] VHB on the top legs (not the cap tabs), plate pressed; M4 rivet nuts set at both beam ends; edge flat heads + standoffs on; cable hole through the back leg + plate
 - [ ] Strips at 0.844 / 2.281 / 3.719 / 5.156 in, runs per §2, fixed per `docs/LED_STRIPS.md`
 - [ ] Driver on the pad, 4 × M3 × 4 from below, tips below the plate top; feeds line to line, halves in parallel
 - [ ] 8 wires up through the cable hole; vinyl patch on the window
 - [ ] Middle ribs with spacers, rib-end edge bolts in, end ribs flush, beam bolts and eye bolts in, beam ends plugged
-- [ ] Module printed in PETG/ASA, inserts in, panel caps click, LEDs visible through the pipes
+- [ ] Module printed in PETG/ASA, inserts in, panel caps click (1.2 mm proud), LEDs visible through the diamond pipes
 - [ ] Module base clamped by the beam (pad squeezed) + back center bolt, roofs screwed on, inline fuse 5 / 2 / 2 A (48 / 24 / 18 in) in the 12 V lead, XT60 polarity checked
 - [ ] Brain flashed before mounting, parts down, antenna edge to the back
 - [ ] Window on, all bottom screws snug
@@ -494,7 +495,7 @@ Module front toward you (buttons on its face), 12 V lead at the back.
 | File | Content |
 |---|---|
 | `../cad/hood_rib.scad` | Hood model: `L_in` (18/24/48), `gap_in`, `min_end_in`, `plate_black`, `show_elec`, `show_box`, `view`; driver rev B `DRV_LX/LY/H/Y0/HOLES/PLUG`. Includes `topbox.scad` |
-| `../cad/topbox.scad` | Control module: `TB_*` (base, roofs, profile: `TB_ZR` back height, `TB_SLOPE` face angle, `TB_TILT` side lean, `TB_RS`/`TB_RV` edge rounds, `TB_SSEAM`/`TB_ZSEAM` roof seams, `TB_PAD` beam pad, `TB_COLS` roof columns, `TB_LEAD` 12 V lead; width and front height follow from the brain and the panel), `PN_*` (panel rev E positions), `BR_*` (brain), `tb_view` |
+| `../cad/topbox.scad` | Control module: `TB_*` (base, roofs, profile: `TB_ZR` back height, `TB_SLOPE` face angle, `TB_TILT` side lean, `TB_RS`/`TB_RV` edge rounds, `TB_SSEAM`/`TB_ZSEAM` roof seams, `TB_PAD` beam pad, `TB_COLS` roof columns, `TB_LEAD` 12 V lead; width and front height follow from the brain and the panel), `PN_*` (panel rev F positions), `TB_CAP_*` (diamond caps), `BR_*` (brain), `tb_view` |
 | `../cad/render.py` | `python3 enclosure/cad/render.py rib` regenerates every image here, the STLs and the cut sheets (`rib-section`, `rib-center`, `rib-box`, `rib-stl`, `rib-cutsheet`, … for single views) |
 | `../cad/out/cutsheet_rib{48,24,18}.svg/.dxf` | 1:1 cut sheets (mm) |
 | `../cad/out/topbox_{base,froof,rroof,caps}.stl` | Control module parts, print orientation |
