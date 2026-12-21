@@ -49,10 +49,10 @@ board changes, edit `DRV_*` in `hood_rib.scad` or `PN_*` in `topbox.scad` and re
 | Window | 1/8 in clear acrylic, **full 6 × L in**, under every L bottom edge, flush outside | No channels; held by the standoffs only. 6 mm holes for M4 = room for acrylic growth |
 | Edge bolts | At a rib: **M4 × 12 button head** inside the open mitered rib end, down through the rib bottom wall + top leg + VHB + plate; elsewhere: M4 × 10 flat head through the top leg + VHB + plate. Both into an **M4 × 12 hex F-F standoff** (+ 0.8 mm washer); **M4 × 10 button head + nylon washer** up through the window into the same standoff | Top screws hold the frame and clamp the rib ends to the L; bottom screws hold only the window. Window comes off alone |
 | Edge bolt spacing | **One row per side**, lined up with the ribs: end ribs (5/16 in from the ends), middle ribs, **one at the hood center** (across the driver gap), then filled so no gap > 8 in | 48 in: 7 per side at 0.31, 8.16, 16, 24, 32, 39.84, 47.69 in |
-| Ribs | 4 × 1/2 in sq. tube (1/16 wall), **6.0 in**, **not notched**, on the L top legs; ends mitered 45° from the outer top corner of the L | Stiffness across, frame for the beam and an optional top cover. Middle ribs stand 4.3 mm over the plate: spacers on their bolts |
+| Ribs | 4 × 1/2 in sq. tube (1/16 wall), **6.0 in**, **not notched**, on the L top legs; ends mitered 45° from the outer top corner of the L | Stiffness across, frame for the beam and an optional top cover. Middle ribs stand 4.3 mm over the plate: a spacer on the eye bolt |
 | Rib positions | End ribs over the end caps (flush with the end face); middle ribs at **L/3 and 2L/3** | Center third stays open for the control module |
 | Beam | 1/2 in sq. tube, full length, on the ribs at the width center | Stiffness along; holds the control module down and carries the 2 eye bolts |
-| Hanging | **M5 eye bolts** at the two middle ribs: beam → rib → spacer → plate → nyloc | The eye bolt is the beam-rib bolt there: load goes straight into the plate and ribs |
+| Hanging | **M5 eye bolts** at the two middle ribs: beam → rib → spacer → plate → nyloc | The eye bolt is the only bolt in the middle of a middle rib (no separate rib-plate bolts): it holds the beam, the rib and the plate center together, and the load goes straight into the plate and ribs |
 | Strips | 4 × 10 mm on the plate underside, **1.4375 in pitch**, half a pitch from each wall | Even spread across the 5.75 in chamber; 120° beams meet at the window |
 | Driver | Rev B, **108 × 46 mm**, under the plate in the **2.0 in LED-free center gap**, long side front-to-back (front edge 15 mm from the front face, between the front and back center edge-bolt standoffs), PCB back on a 0.5 mm thermal pad, parts down (≤ 6.1 mm), **4 × M3 × 4 pan heads from below into tapped plate holes** | Feeds both strip halves from the center (parallel); J1 12 V and J2 bus at the back edge. Nothing of the driver shows on the plate top |
 | Control module | PETG / ASA, **3.0 in (76 mm)** along the hood, sides lean in; base on the plate under the beam (the beam clamps it), front + rear screw-on roofs flush with the beam top (§5) | Brain antenna under plastic, buttons centered on a sloped face; beam stays straight and open below |
@@ -114,7 +114,7 @@ to an ATM value; the holder takes up to 20 A blades.
 | Eye bolt top (M5, 15 mm eye) | ~2.9 | ~73 |
 
 The VHB (1.1 mm) puts the plate 0.043 in lower than the nominal 0.75 / 0.67 in, so the middle ribs
-stand **4.3 mm** over the plate (spacer stack: 1/8 in spacer + 1 mm washer) and the standoff space
+stand **4.3 mm** over the plate (spacer stack on the eye bolt: 1/8 in spacer + 1 mm washer) and the standoff space
 is **12.8 mm** (12 mm standoff + 0.8 mm washer).
 
 ### Strips and light
@@ -160,8 +160,7 @@ the caps). 1/2 in tube: 42 / 48 / 72 in.
 | Edge bolts, x (each side, y = 0.40 / 5.60 in) | **0.31**, **6**, 9, **12**, **17.69** | **0.31**, **8**, 12, **16**, **23.69** | **0.31**, 8.16, **16**, 24, **32**, 39.84, **47.69** |
 | Per side / max gap | 5 / 5.69 in | 5 / 7.69 in | 7 / 8.0 in |
 | Window screws + standoffs, total (edge bolts only) | 10 | 10 | 14 |
-| Rib-plate M4 × 30 (middle ribs, spacers, nyloc) | 4 | 4 | 4 |
-| M5 eye bolts (middle ribs, y = 3.0 in) | 2 | 2 | 2 |
+| M5 eye bolts (middle ribs, y = 3.0 in): beam → rib → spacer → plate → nyloc. The only center bolt in a middle rib | 2 | 2 | 2 |
 | Beam → end rib → end-cap tab → plate: M4 × 30 socket (head inside the beam) into an **M4 rivet nut** in the plate (6.0 mm hole). The only end-cap fixing | 2 | 2 | 2 |
 | Module: back center edge bolt is an M4 × 12 flat head through the module floor (instead of the leg countersink) | 1 | 1 | 1 |
 
@@ -169,8 +168,8 @@ the caps). 1/2 in tube: 42 / 48 / 72 in.
 L). The center bolt pair (x = L/2) is one column across the driver gap: the driver sits between its
 two standoffs (front standoff ends 0.8 mm in front of the driver, back standoff 2.2 mm behind the
 J2 plug). The back center flat head goes through the module base floor. No bolt is in a strip lane: the
-edge bolts are 0.25 in outside the front/back strips, the rib bolts are in the gaps between
-strips 1–2, 2–3 and 3–4.
+edge bolts are 0.25 in outside the front/back strips, the eye bolts are in the gap between
+strips 2–3.
 
 ---
 
@@ -260,8 +259,8 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 | Item | Qty | Cost |
 |---|---|---|
 | M4 × 12 hex F-F standoffs, aluminum or brass (pack of 25) | 10–14 | $9 |
-| Stainless M4: flat heads × 10 and × 12, button heads × 10, × 12 and × 25, socket heads × 30, nylocs, washers; M4 nylon washers | 1 assortment | $15 |
-| M4 spacers 1/8 in (nylon or aluminum) + 1 mm nylon washers (middle ribs, eye bolts) | 6 | $6 |
+| Stainless M4: flat heads × 10 and × 12, button heads × 10, × 12 and × 25, socket heads × 30 (2), nylocs, washers; M4 nylon washers | 1 assortment | $15 |
+| M5 spacers 1/8 in (nylon or aluminum) + 1 mm nylon washers (eye bolts) | 2 | $3 |
 | M4 rivet nuts (steel or brass, flat head, for 1.5–3 mm sheet; 6.0 mm hole) | 2 | $3 |
 | Stainless M5 eye bolts, ≥ 40 mm thread + M5 nylocs | 2 | $8 |
 | XT60 male + female pair (16 AWG pigtails) | 1 | $6 |
@@ -364,9 +363,9 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 6. Black vinyl on the window top face under the driver (L/2 ± 1 in, y 13–127 mm).
 
 ### 8.4 Ribs, beam, eye bolts
-1. Middle ribs on the L top legs at L/3 and 2L/3: M4 × 30 button heads through the rib, a 4.3 mm
-   spacer stack (1/8 in spacer + 1 mm washer) and the plate, nyloc below. Snug only: do not crush
-   the tube.
+1. Middle ribs on the L top legs at L/3 and 2L/3. Each has only 3 bolts: the 2 rib-end edge bolts
+   (step 3) and the eye bolt at the center (step 4). Put a 4.3 mm spacer stack (1/8 in spacer +
+   1 mm washer) on the plate under each rib center, over the 5.3 mm hole.
 2. End caps: slide each cap on, the tab over the rivet-nut head. End ribs on the tabs, flush with
    the end face (held by the rib-end edge bolts, step 3, and the beam-end bolt, step 4). The
    beam-end bolt is the only cap fixing. To take a cap off later: remove the beam-end bolt (hex key
@@ -376,7 +375,8 @@ roughly +2–4 °C (§9, estimate); paint its top black.
    2.5 mm hex key goes straight down through the miter.
 4. Set the control module base first (§8.5 step 2): the beam goes over it. Beam on the ribs: at each end an M4 × 30 socket head down through the beam (3/8 in access hole),
    the end rib, the end-cap tab and the plate into the M4 rivet nut. At the middle ribs the **M5 eye bolts** go
-   through the beam, rib, a spacer stack and the plate, nyloc below. Plug the beam ends.
+   through the beam, rib, the spacer stack and the plate, nyloc below. Snug only: do not crush
+   the tubes. Plug the beam ends.
 
 ### 8.5 Control module
 1. Print the base, the two roofs and the caps (§5). Press in the heat-set inserts: 4 × M3 (brain
@@ -483,7 +483,7 @@ Module front toward you (buttons on its face), 12 V lead at the back.
 - [ ] Strips at 0.844 / 2.281 / 3.719 / 5.156 in, runs per §2, fixed per `docs/LED_STRIPS.md`
 - [ ] Driver on the pad, 4 × M3 × 4 from below, tips below the plate top; feeds line to line, halves in parallel
 - [ ] 8 wires up through the cable hole; vinyl patch on the window
-- [ ] Middle ribs with spacers, rib-end edge bolts in, end ribs flush, beam bolts and eye bolts in, beam ends plugged
+- [ ] Middle ribs (3 bolts each: 2 rib-end + eye bolt), spacers under the eye bolts, rib-end edge bolts in, end ribs flush, beam bolts and eye bolts in, beam ends plugged
 - [ ] Module printed in PETG/ASA, inserts in, panel caps click (1.2 mm proud), LEDs visible through the diamond pipes
 - [ ] Module base clamped by the beam (pad squeezed) + back center bolt, roofs screwed on, inline fuse 5 / 2 / 2 A (48 / 24 / 18 in) in the 12 V lead, XT60 polarity checked
 - [ ] Brain flashed before mounting, parts down, antenna edge to the back
