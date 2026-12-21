@@ -251,7 +251,7 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 | 3/4 × 3/4 × 1/8 aluminum angle (4 ft; 24: 6 ft; 48: 8 ft + 2 ft) | $13 | $17 | $31 |
 | 1/8 in clear acrylic (12 × 24 in; 48: 24 × 48 in, makes 4) | $15 | $15 | $50 |
 | 3M VHB 5952, 1/2 in × 15 ft (one roll: one 48 in or two small hoods) | $18 | $18 | $18 |
-| 1/2 in square tube, 1/16 wall (ribs 24 in + beam 6.5 / 8.5 / 16.5 in: one 4 ft piece covers any size; e.g. Orange Aluminum 48 in \$10.87, MyAluminumSupply \$1.17/ft cut to size) | \$0 if you have it, else ~\$11 | same | same |
+| 1/2 in square tube, 1/16 wall (ribs 24 in + beam 6.5 / 8.5 / 16.5 in: one 4 ft piece covers any size; e.g. Orange Aluminum 48 in $10.87, MyAluminumSupply $1.17/ft cut to size) | $0 if you have it, else ~$11 | same | same |
 | **Subtotal** | **$70** | **$74** | **$141** |
 
 ### 6.2 Per-hood hardware
