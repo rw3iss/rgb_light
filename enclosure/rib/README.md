@@ -44,7 +44,7 @@ board changes, edit `DRV_*` in `hood_rib.scad` or `PN_*` in `topbox.scad` and re
 | Item | Choice | Why |
 |---|---|---|
 | Sides | 3/4 × 3/4 × 1/8 L, **L − 1/4 in** long, vertical leg outside down to the window, top leg inward | Smallest stock that gives a 0.75 in light chamber and a bolting flange |
-| Ends | 3/4 L, **6.0 in**, face covers the side L ends; top leg notched 3/4 × 3/4 in at both ends so the side top legs fit; the tab is full in the middle and sits at the side top-leg level, under the end rib (no VHB). **Only fixing: the end-rib center bolt** (end rib → cap tab → plate → M4 rivet nut). The cap's 1/8 in face leg shows as a 1/8 in band in front of the end rib | One part closes the corner, no miters on the frame. A cap comes off with one screw, without the window |
+| Ends | 3/4 L, **6.0 in**, face covers the side L ends; top leg notched 3/4 × 3/4 in at both ends so the side top legs fit; the tab is full in the middle and sits at the side top-leg level, under the end rib (no VHB). **Only fixing: the end-rib center bolt** (M4 button head on the end-rib top → both rib walls → cap tab → 1 mm shim → plate → nyloc). The cap's 1/8 in face leg shows as a 1/8 in band in front of the end rib | One part closes the corner, no miters on the frame. A cap comes off with one bolt (window off to reach the nut) |
 | Plate | **2 mm (0.080 in)** 5052 or 6061, **5.73 in** wide, L − 1/4 in long, inside the four L legs, pressed up under both side top legs with **VHB 5952** (not under the end-cap tabs) | Heat sink + strip base + structural diaphragm. Flat black top between the legs |
 | Window | 1/8 in clear acrylic, **full 6 × L in**, under every L bottom edge, flush outside | No channels; held by the standoffs only. 6 mm holes for M4 = room for acrylic growth |
 | Edge bolts | At a rib: **M4 × 12 button head** inside the open mitered rib end, down through the rib bottom wall + top leg + VHB + plate; elsewhere: M4 × 10 flat head through the top leg + VHB + plate. Both into an **M4 × 12 hex F-F standoff** (+ 0.8 mm washer); **M4 × 10 button head + nylon washer** up through the window into the same standoff | Top screws hold the frame and clamp the rib ends to the L; bottom screws hold only the window. Window comes off alone |
@@ -142,9 +142,9 @@ x from the hood's **left** end, y from the **front** face. Every hole is on the 
 |---|---|---|---|---|---|
 | C Side L 3/4 × 3/4 × 1/8 | 2 | 17.75 | 23.75 | 47.75 | Top leg: M4 4.3 mm, 0.40 in from the outer face at the edge-bolt x (§4); countersink all but the 4 under the ribs. **Back L only:** 3/8 in cable hole at x = L/2 − 18 mm, 12.4 mm from the outer face. Wall: no holes |
 | D End cap 3/4 × 3/4 × 1/8 | 2 | 6.0 | 6.0 | 6.0 | Top leg notched 3/4 × 3/4 in at both ends (tab 4.5 in, full). 4.3 mm at y = 3.0 in, 3/8 in from the face (end-rib center bolt) |
-| A Plate 2 mm 5052/6061 | 1 | 17.75 × 5.73 | 23.75 × 5.73 | 47.75 × 5.73 | Edge holes 4.3 mm; end-rib center bolts: 6.0 mm for the rivet nuts at x = 3/8 in and L − 3/8 in, y = 3.0 in; eye bolts 5.3 mm; driver: 4 × M3 **tapped** (2.5 mm drill) at x = L/2 ± 20 mm, y = 18.5 and 119.5 mm; cable hole 3/8 in at x = L/2 − 18 mm, y = 140 mm (under the back top leg, drill leg + plate together) |
+| A Plate 2 mm 5052/6061 | 1 | 17.75 × 5.73 | 23.75 × 5.73 | 47.75 × 5.73 | Edge holes 4.3 mm; end-rib center bolts 4.3 mm at x = 3/8 in and L − 3/8 in, y = 3.0 in; eye bolts 5.3 mm; driver: 4 × M3 **tapped** (2.5 mm drill) at x = L/2 ± 20 mm, y = 18.5 and 119.5 mm; cable hole 3/8 in at x = L/2 − 18 mm, y = 140 mm (under the back top leg, drill leg + plate together) |
 | E Rib, middle (1/2 sq., 1/16 wall) | 2 | 6.0 | 6.0 | 6.0 | 6.0 in at the bottom, 45° miters to 5.0 in at the top. 4.3 mm at y = 1.5625, 4.4375 and 5.3 mm at 3.0 through both walls, on the rib center. Edge bolts: 4.3 mm in the **bottom wall only** at y = 0.40 and 5.60 in, on the rib center |
-| E Rib, end | 2 | 6.0 | 6.0 | 6.0 | Same miters. Center bolt at y = 3.0 in, **centered**: 4.3 mm in the bottom wall + 3/8 in access hole in the top wall; edge bolts: 4.3 mm in the bottom wall only at y = 0.40 and 5.60 in. Set 1/8 in in from the end face |
+| E Rib, end | 2 | 6.0 | 6.0 | 6.0 | Same miters. Center bolt at y = 3.0 in, **centered**: 4.3 mm through both walls; edge bolts: 4.3 mm in the bottom wall only at y = 0.40 and 5.60 in. Set 1/8 in in from the end face |
 | F Beam (1/2 sq., 1/16 wall) | 1 | 6.5 | 8.5 | 16.5 | On the middle ribs, outer face to outer face. 5.3 mm through both walls 1/4 in from each end (eye bolts). Plastic end plugs, fins trimmed to ≤ 3 mm |
 | B Window 1/8 acrylic | 1 | 18 × 6 | 24 × 6 | 48 × 6 | 6.0 mm holes: 14 (18/24 in), 18 (48 in) |
 
@@ -161,7 +161,7 @@ the caps). 1/2 in tube: 42 / 48 / 72 in.
 | Per side / max gap | 5 / 5.63 in | 5 / 7.63 in | 7 / 8.0 in |
 | Window screws + standoffs, total (edge bolts only) | 10 | 10 | 14 |
 | M5 eye bolts (middle ribs, y = 3.0 in): beam → rib → spacer → plate → nyloc. The only center bolt in a middle rib | 2 | 2 | 2 |
-| End-rib center bolt: end rib → end-cap tab → plate, **M4 × 16 socket** (head inside the rib, 3/8 in access hole on top) into an **M4 rivet nut** in the plate (6.0 mm hole). The only end-cap fixing | 2 | 2 | 2 |
+| End-rib center bolt: **M4 × 25 button head** on the rib top, through both rib walls, the end-cap tab, a 1 mm shim washer and the plate (all 4.3 mm), **M4 nyloc** under the plate. The only end-cap fixing | 2 | 2 | 2 |
 | Module: back center edge bolt is an M4 × 12 flat head through the module floor (instead of the leg countersink) | 1 | 1 | 1 |
 
 **Bold** x = through a rib end (M4 × 12 button head inside the open miter, no countersink in the
@@ -259,9 +259,8 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 | Item | Qty | Cost |
 |---|---|---|
 | M4 × 12 hex F-F standoffs, aluminum or brass (pack of 25) | 10–14 | $9 |
-| Stainless M4: flat heads × 10 and × 12, button heads × 10, × 12 and × 25, socket heads × 30 (2), nylocs, washers; M4 nylon washers | 1 assortment | $15 |
+| Stainless M4: flat heads × 10 and × 12, button heads × 10, × 12 and × 25 (end-rib center bolts), nylocs, washers; M4 nylon washers | 1 assortment | $15 |
 | M5 spacers 1/8 in (nylon or aluminum) + 1 mm nylon washers (eye bolts) | 2 | $3 |
-| M4 rivet nuts (steel or brass, flat head, for 1.5–3 mm sheet; 6.0 mm hole) | 2 | $3 |
 | Stainless M5 eye bolts, ≥ 40 mm thread + M5 nylocs | 2 | $8 |
 | XT60 male + female pair (16 AWG pigtails) | 1 | $6 |
 | Inline ATM fuse holder (16 AWG) + fuses | 1 | $6 |
@@ -273,7 +272,7 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 | 1/2 in square tube end plugs | 2 | $4 |
 | Black vinyl (window patch under the driver) | 1 | $3 |
 | 18 AWG 2-core cable, 10 ft (supply → hood, XT60 female) | 1 | $10 |
-| **Subtotal** | | **$120** |
+| **Subtotal** | | **$110** |
 | Optional: adjustable steel-cable hanging kit | 1 | $12 |
 
 ### 6.3 Shared consumables (first hood only)
@@ -293,11 +292,11 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 | | 18 in | 24 in | 48 in |
 |---|---|---|---|
 | Size-specific | $70 | $74 | $141 |
-| Hardware | $120 | $120 | $120 |
+| Hardware | $110 | $110 | $110 |
 | Supply + cord | $12 | $12 | $25 |
-| **Each additional hood** | **$202** | **$206** | **$286** |
+| **Each additional hood** | **$192** | **$196** | **$276** |
 | + shared consumables (first hood) | $44 | $44 | $44 |
-| **First hood** | **$246** | **$250** | **$330** |
+| **First hood** | **$236** | **$240** | **$320** |
 
 ---
 
@@ -324,8 +323,7 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 3. Print the cut sheet at 100 % (check the scale), tape on, center-punch, drill. Countersink the
    top-leg edge holes so the M4 flat heads sit flush (not the ones under the rib ends, not the back
    center one: its head is in the module floor). Ribs: drill the two edge-bolt holes in the bottom
-   wall only. Tap the 4 driver holes in the plate M3. Set the 2 **M4 rivet nuts** in the 6.0 mm end-rib
-   center holes (head on the top face; rivet-nut tool, or an M4 bolt + nut + washer).
+   wall only. Tap the 4 driver holes in the plate M3.
 4. Plate: drill all holes, deburr both faces. Mask the **VHB bands** (0.125–0.75 in from each long
    edge), then paint the top **flat black high heat**.
    Leave the underside bare (strip lanes, driver area).
@@ -366,12 +364,12 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 1. Middle ribs on the L top legs at L/3 and 2L/3. Each has only 3 bolts: the 2 rib-end edge bolts
    (step 3) and the eye bolt at the center (step 4). Put a 4.3 mm spacer stack (1/8 in spacer +
    1 mm washer) on the plate under each rib center, over the 5.3 mm hole.
-2. End caps: slide each cap on, the tab over the rivet-nut head. End ribs on the tabs, flush with
-   the inner face of the cap leg (1/8 in in from the end face). Center bolt: M4 × 16 socket head
-   down through the rib (3/8 in access hole), the cap tab and the plate into the rivet nut. Then the
-   rib-end edge bolts (step 3). The center bolt is the only cap fixing. To take a cap off later:
-   remove the center bolt (hex key through the rib access hole), loosen the 2 rib-end bolts one
-   turn, pull the cap out.
+2. End caps: put a 1 mm washer on the plate hole (it fills the VHB gap under the tab), slide each
+   cap on. End ribs on the tabs, flush with the inner face of the cap leg (1/8 in in from the end
+   face). Center bolt: M4 × 25 button head down through the whole rib (head on the rib top), the
+   cap tab, the washer and the plate; M4 nyloc under the plate (before the window goes on). Then
+   the rib-end edge bolts (step 3). The center bolt is the only cap fixing. To take a cap off
+   later: window off, remove the center bolt, loosen the 2 rib-end bolts one turn, pull the cap out.
 3. Rib-end edge bolts (all 4 ribs, both ends): M4 × 12 button head dropped into the open miter,
    down through the rib bottom wall, the top leg and the plate into an M4 × 12 standoff below. A
    2.5 mm hex key goes straight down through the miter.
@@ -480,7 +478,7 @@ Module front toward you (buttons on its face), 12 V lead at the back.
 
 - [ ] Side L at L − 1/4 in, caps 6.0 in notched 3/4 × 3/4 in, ribs 6.0 in with 45° miters, beam 6.5 / 8.5 / 16.5 in
 - [ ] All holes per the cut sheet; edge holes countersunk (not under the ribs); driver holes tapped M3; plate top black, VHB bands bare
-- [ ] VHB on the top legs (not the cap tabs), plate pressed; M4 rivet nuts set under both end-rib centers; edge flat heads + standoffs on; cable hole through the back leg + plate
+- [ ] VHB on the top legs (not the cap tabs), plate pressed; end-rib center holes 4.3 mm; edge flat heads + standoffs on; cable hole through the back leg + plate
 - [ ] Strips at 0.844 / 2.281 / 3.719 / 5.156 in, runs per §2, fixed per `docs/LED_STRIPS.md`
 - [ ] Driver on the pad, 4 × M3 × 4 from below, tips below the plate top; feeds line to line, halves in parallel
 - [ ] 8 wires up through the cable hole; vinyl patch on the window
