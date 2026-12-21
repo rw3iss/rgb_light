@@ -451,8 +451,8 @@ module center_labels() {
   ltx([X, W / 2 + 10, TB_TOP + 22], 4.2, str("CENTER SECTION  ", L_in, " in, through the control module and the driver (x = ", f2(L / 2 / IN), " in), seen from the right"), "center");
   L0 = -16;
   co = [[[TB_YF + 8, TB_ZF - 1], 62, str("front roof: edge ", f3(TB_ZF / IN), " in, rounded, top rises to the beam top")],
-        [[tb_sy(PN_S, 0) - 1, tb_sz(PN_S, 0)], 54, str(TB_SLOPE, " deg face (front roof): STATUS + 4 diamond buttons + NET")],
-        [[tb_sy(PN_S, PN_DEPTH), tb_sz(PN_S, PN_DEPTH)], 46, "panel PCB rev F on 2 posts of the front roof"],
+        [[tb_sy(PN_S, 0) - 1, tb_sz(PN_S, 0)], 54, str(TB_SLOPE, " deg face (front roof): STATUS + 4 staggered diamond buttons + NET")],
+        [[tb_sy(PN_S, PN_DEPTH), tb_sz(PN_S, PN_DEPTH)], 46, "panel PCB rev G on 2 posts of the front roof"],
         [[tb_e(TB_SSEAM)[0], tb_e(TB_SSEAM)[1]], 38, "seam: base lip ~1/8 in up the face, roof above"],
         [[tb_sy(PN_J1_S[0], PN_J1_D[1]), tb_sz(PN_J1_S[0], PN_J1_D[1])], 30, "panel J1 plug (on the back, above the buttons)"],
         [[TB_YF + 1.2, Z_P1 + 1], 22, "base lip on the plate at the top-leg edge; no floor in front"],

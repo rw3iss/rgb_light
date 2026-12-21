@@ -9,7 +9,7 @@ Usage:  python3 render.py              # everything (rev 2 hood + rib-frame hood
 Writes PNGs to ../images/ (rib-frame: ../rib/images/), SVG/DXF cut sheets and STLs to ./out/.
 Needs: openscad (2021.01+), ImageMagick `magick` (trim, captions), rsvg-convert (SVG -> PNG).
 """
-import os, re, shutil, subprocess, sys
+import os, re, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(HERE, "..", "images")
@@ -40,7 +40,11 @@ def run(out, view, L, camera, size=(1600, 1000), ortho=False, fit=False, extra=(
     if ortho:
         cmd.append("--projection=o")
     cmd.append(scad)
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    for _ in range(3):   # the GL context sometimes fails (X BadAlloc): retry
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode == 0 and os.path.exists(out):
+            break
+        time.sleep(2)
     if r.returncode != 0 or not os.path.exists(out):
         print(r.stdout, r.stderr)
         raise SystemExit(f"render failed: {out}")
