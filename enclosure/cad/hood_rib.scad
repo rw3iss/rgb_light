@@ -11,8 +11,10 @@
 //    strips   4 x 10 mm on the plate underside, 1.4375 in pitch, half a
 //             pitch from each wall
 //    ribs     4 x 1/2 in square tube, full 6 in, ON the L top legs, ends
-//             mitered 45 deg from the outer top corner of the L
-//    beam     1/2 in square tube lengthwise on the ribs (top 1.875 in)
+//             mitered 45 deg from the outer top corner of the L; end ribs
+//             1/8 in in from the end face (on the cap tab, behind the cap leg)
+//    beam     1/2 in square tube lengthwise on the MIDDLE ribs only (outer face
+//             to outer face; top 1.875 in): eye bolts + module clamp
 //    caps     3/4 x 3/4 x 1/8 in L, 6.0 in, top leg notched 3/4 in at each
 //             end; the tab sits under the end rib, over the plate
 //  Edge bolts: one row per side, lined up with the ribs (end ribs, middle
@@ -98,9 +100,9 @@ RUN   = floor((L / 2 - G / 2 - min_end_in * IN) / CUT + 1e-6) * CUT;
 RUNS  = [[L / 2 - G / 2 - RUN, L / 2 - G / 2], [L / 2 + G / 2, L / 2 + G / 2 + RUN]];
 
 /* ---------------- ribs and bolts ---------------- */
-RIBX   = [TUBE / 2, L / 3, 2 * L / 3, L - TUBE / 2];   // rib centers: ends + thirds
+RIBX   = [TA + TUBE / 2, L / 3, 2 * L / 3, L - TA - TUBE / 2];   // rib centers: ends (behind the 1/8 in cap leg) + thirds
 EB_U   = 0.40 * IN;                                   // edge bolts from the outer face
-CAP_X  = [5 / 16 * IN, L - 5 / 16 * IN];              // end-cap / end-rib bolts (clear of the cap leg)
+CAP_X  = [RIBX[0], RIBX[3]];                          // end-rib bolts: centered in the end rib, 3/8 in from the end face
 // edge bolts: ONE row per side. Anchors: end ribs, middle ribs, hood center (one column across the gap); fill so no gap > 8 in
 RIB_EX = [CAP_X[0], RIBX[1], RIBX[2], CAP_X[1]];      // these go through the rib ends
 ANCH   = [CAP_X[0], RIBX[1], L / 2, RIBX[2], CAP_X[1]];
@@ -111,10 +113,11 @@ function maxgap(v, i = 0) = i >= len(v) - 1 ? 0 : max(v[i + 1] - v[i], maxgap(v,
 EDGE_P = [for (x = EDGE_X, y = [EB_U, W - EB_U]) [x, y]];
 CAP_P  = [];                                          // (no extra window screws at the ends: the corner edge bolts do it)
 WIN_P  = EDGE_P;                                      // every window screw (6 mm holes)
-// end cap: held ONLY by the beam-end bolt (beam + end rib + cap tab + plate, into an M4 rivet nut in the plate)
+// end cap: held ONLY by the end-rib center bolt (end rib + cap tab + plate, into an M4 rivet nut in the plate)
+BM_X   = [RIBX[1] - TUBE / 2, RIBX[2] + TUBE / 2];    // beam: middle ribs only, outer face to outer face
 RIVNUT_D = 6.0;                                       // M4 flat-head rivet nut: 6.0 mm hole, ~1 mm head in the gap under the tab
 EYE_P  = [[RIBX[1], W / 2], [RIBX[2], W / 2]];         // M5 eye bolts = the ONLY middle-rib bolt: beam + rib + spacer + plate, nyloc under
-ENDB_P = [[CAP_X[0], W / 2], [CAP_X[1], W / 2]];       // beam-end rib bolts (M4, head inside the beam)
+ENDB_P = [[CAP_X[0], W / 2], [CAP_X[1], W / 2]];       // end-rib center bolts (M4 x 12 socket, head inside the rib, 3/8 in access hole on top)
 BOXB_P = [for (p = TB_BB) [L / 2 + p[0], p[1]]];       // (none: the beam clamps the module base)
 MOD_P  = [L / 2 + TB_MB[0], TB_MB[1]];                 // back center edge bolt = module bolt (flat head in the module floor)
 
@@ -169,14 +172,14 @@ module endcap(k) {  // 0 left (x = 0), 1 right
       translate([0, 0, Z_W]) cube([TA, W, LA]);                 // face: covers the side L ends
       translate([0, LA, Z_LU]) cube([LA, W - 2 * LA, TA]);      // tab: top leg notched 3/4 in at each end
     }
-    hole_v(CAP_X[0], W / 2, Z_LT, TA, 4.3);                                   // beam-end bolt: the only cap fixing
+    hole_v(CAP_X[0], W / 2, Z_LT, TA, 4.3);                                   // end-rib center bolt: the only cap fixing
   }
 }
 module plate2d() {
   difference() {
     translate([PL_X0, PL_Y0]) square([PL_X1 - PL_X0, PL_W]);
     for (p = EDGE_P) translate(p) circle(d = 4.3, $fn = 16);
-    for (p = ENDB_P) translate(p) circle(d = RIVNUT_D, $fn = 24);   // M4 rivet nuts: beam-end bolts
+    for (p = ENDB_P) translate(p) circle(d = RIVNUT_D, $fn = 24);   // M4 rivet nuts: end-rib center bolts
     for (p = EYE_P) translate(p) circle(d = 5.3, $fn = 16);
     for (p = DRV_HP) translate(p) circle(d = 2.5, $fn = 16);   // M3 tap
     translate(GROM) circle(d = GROM_D, $fn = 32);
@@ -203,6 +206,7 @@ module rib(i) {
       along(xc - TUBE, xc + TUBE) polygon([[0, Z_LT], [W, Z_LT], [W - TUBE, Z_R1], [TUBE, Z_R1]]);
     }
     translate([hx, W / 2, Z_LT - 1]) cylinder(d = endr ? 4.3 : 5.3, h = TUBE + 2, $fn = 16);
+    if (endr) translate([hx, W / 2, Z_R1 - TUBE_T - 0.5]) cylinder(d = 0.375 * IN, h = TUBE_T + 2, $fn = 24);   // access hole: end-rib center bolt
     for (y = [EB_U, W - EB_U]) translate([hx, y, Z_LT - 1]) cylinder(d = 4.3, h = TUBE_T + 2, $fn = 16);   // edge bolts: bottom wall only (open miter above)
   }
 }
@@ -210,17 +214,13 @@ module ribs() { for (i = [0 : 3]) rib(i); }
 
 module beam() {
   difference() {
-    translate([0, W / 2 - TUBE / 2, Z_R1]) cube([L, TUBE, TUBE]);
-    translate([-1, W / 2 - TUBE / 2 + TUBE_T, Z_R1 + TUBE_T]) cube([L + 2, TUBE - 2 * TUBE_T, TUBE - 2 * TUBE_T]);
-    for (p = ENDB_P) translate([p[0], p[1], Z_R1 - 1]) {
-      cylinder(d = 4.3, h = TUBE, $fn = 16);
-      translate([0, 0, TUBE - TUBE_T - 0.5]) cylinder(d = 0.375 * IN, h = TUBE_T + 2, $fn = 24);   // access hole
-    }
+    translate([BM_X[0], W / 2 - TUBE / 2, Z_R1]) cube([BM_X[1] - BM_X[0], TUBE, TUBE]);
+    translate([BM_X[0] - 1, W / 2 - TUBE / 2 + TUBE_T, Z_R1 + TUBE_T]) cube([BM_X[1] - BM_X[0] + 2, TUBE - 2 * TUBE_T, TUBE - 2 * TUBE_T]);
     for (p = BOXB_P) translate([p[0], p[1], Z_R1 - 1]) cylinder(d = 4.3, h = TUBE + 2, $fn = 16);   // module bolts: through both walls
     for (p = EYE_P) translate([p[0], p[1], Z_R1 - 1]) cylinder(d = 5.3, h = TUBE + 2, $fn = 16);
   }
 }
-module beam_plugs() { color([0.08, 0.08, 0.09]) for (x = [-1.0, L]) translate([x, W / 2 - TUBE / 2, Z_R1]) cube([1.0, TUBE, TUBE]); }
+module beam_plugs() { color([0.08, 0.08, 0.09]) for (x = [BM_X[0] - 1.0, BM_X[1]]) translate([x, W / 2 - TUBE / 2, Z_R1]) cube([1.0, TUBE, TUBE]); }
 
 module window() {
   color(C_WIN) difference() {
@@ -264,12 +264,12 @@ module rib_hw() {
     }
   }
   for (p = ENDB_P) {
-    color(C_DARK) translate([p[0], p[1], Z_R1 + TUBE_T]) cylinder(d = 7, h = 4, $fn = 20);           // M4 socket head inside the beam
+    color(C_DARK) translate([p[0], p[1], Z_LT + TUBE_T]) cylinder(d = 7, h = 4, $fn = 20);           // M4 socket head inside the end rib
     color(C_BRASS) {                                                                                  // M4 rivet nut in the plate
       translate([p[0], p[1], Z_P1]) cylinder(d = 9, h = 1.0, $fn = 24);                              // head, in the gap under the tab
       translate([p[0], p[1], Z_P0 - 7]) cylinder(d = 6, h = 7, $fn = 24);                            // body, set (bulged) under the plate
     }
-    color(C_STEEL) translate([p[0], p[1], Z_P0 - 5]) cylinder(d = 4, h = Z_R1 + TUBE_T - Z_P0 + 5, $fn = 16);
+    color(C_STEEL) translate([p[0], p[1], Z_P0 - 5]) cylinder(d = 4, h = Z_LT + TUBE_T - Z_P0 + 5, $fn = 16);
   }
 }
 module fasteners() {
@@ -475,7 +475,7 @@ module bottom_labels() {
   ltb([L / 2, W + 40 * f, z], 15 * f, str("BOTTOM VIEW - ", L_in, " in, through the window"));
   for (r = RUNS) ltb([(r[0] + r[1]) / 2, -16, z], 11 * f, str("LED run ", f3((r[1] - r[0]) / IN), " in"));
   ltb([L / 2, -16, z], 9 * f, str("gap ", f3(G / IN)));
-  ltb([L / 2, -34 * f, z], 9 * f, str(len(EDGE_X), " edge bolts per side at ", jn(EDGE_X), " in (max gap ", f2(maxgap(EDGE_X) / IN), " in); end caps: only the beam-end bolt"));
+  ltb([L / 2, -34 * f, z], 9 * f, str(len(EDGE_X), " edge bolts per side at ", jn(EDGE_X), " in (max gap ", f2(maxgap(EDGE_X) / IN), " in); end caps: only the end-rib center bolt"));
 }
 
 module elec_labels() {
@@ -491,9 +491,9 @@ module elec_labels() {
 
 module endcap_labels() {
   module lr(p, sz, t) { color(C_TEXT) translate(p) rotate([0, 0, 225]) linear_extrude(0.4) text(t, size = sz, font = FONT, halign = "center", valign = "center"); }
-  lr([3.2 * IN, 0.6 * IN, Z_LT + 60], 4.0, "end rib (lifted): 2 M4 + beam bolt");
+  lr([3.2 * IN, 0.6 * IN, Z_LT + 60], 4.0, "end rib (lifted): 2 M4 + center bolt");
   lr([-1.2 * IN, -1.2 * IN, -30], 4.0, "end cap 3/4 L, 6.0 in, pulled off");
-  lr([-0.6 * IN, 4.4 * IN, Z_LT + 18], 3.6, "tab notched at the ends; held by the beam-end bolt only");
+  lr([-0.6 * IN, 4.4 * IN, Z_LT + 18], 3.6, "tab notched at the ends; held by the end-rib center bolt only");
   lr([1.6 * IN, 6.6 * IN, Z_W - 6], 3.6, "window and plate run under the cap");
 }
 
@@ -541,7 +541,7 @@ module sideL_2d() {
 module cap_2d() {
   difference() {
     union() { square([W, LA]); translate([LA, LA]) square([W - 2 * LA, LA]); }
-    c2([W / 2, LA + CAP_X[0]], 4.3);                                         // beam-end bolt
+    c2([W / 2, LA + CAP_X[0]], 4.3);                                         // end-rib center bolt
   }
   if (ANNOT) translate([0, LA - 0.2]) square([W, 0.4]);
 }
@@ -550,15 +550,13 @@ module rib_2d(endr) {
   polygon([[0, 0], [W, 0], [W - TUBE, TUBE], [TUBE, TUBE]]);
   translate([0, TUBE + 6]) difference() {
     translate([TUBE, 0]) square([W - 2 * TUBE, TUBE]);
-    c2([W / 2, TUBE / 2 + (endr ? CAP_X[0] - TUBE / 2 : 0)], endr ? 4.3 : 5.3);
+    c2([W / 2, TUBE / 2], endr ? 4.3 : 5.3);
   }
 }
 module beam_2d() {   // top face
   difference() {
-    square([L, TUBE]);
-    for (p = ENDB_P) c2([p[0], TUBE / 2], 0.375 * IN);
-    for (p = BOXB_P) c2([p[0], TUBE / 2], 4.3);
-    for (p = EYE_P) c2([p[0], TUBE / 2], 5.3);
+    square([BM_X[1] - BM_X[0], TUBE]);
+    for (p = EYE_P) c2([p[0] - BM_X[0], TUBE / 2], 5.3);
   }
 }
 function cum(v, i) = i <= 0 ? 0 : cum(v, i - 1) + v[i - 1];
@@ -568,7 +566,7 @@ module cutsheet() {
   Y = [for (i = [0 : len(hs)]) cum(hs, i) + i * Gp];
   sheet_part([0, Y[0]], PL_X1 - PL_X0, PL_W, "A  Plate - 2 mm (0.080 in) 5052 / 6061, 1 pc (from above, front edge down)",
              str("M4 4.3 mm: edge x = ", jn(EDGE_X), " at y = ", f3(EB_U / IN), " / ", f3((W - EB_U) / IN), "; eye bolts 5.3 mm at x = ", jn([for (p = EYE_P) p[0]]), ", y = 3.0"),
-             note2 = str("6.0 mm for M4 rivet nuts at x = ", jn([for (p = ENDB_P) p[0]]), ", y = 3.0 (beam-end bolts); driver: 4 x M3 tap (2.5 mm drill); cable hole 3/8 in at x = ", f3(GROM[0] / IN), ", y = ", f3(GROM[1] / IN), " in; all x from the hood's left end")) plate_2d();
+             note2 = str("6.0 mm for M4 rivet nuts at x = ", jn([for (p = ENDB_P) p[0]]), ", y = 3.0 (end-rib center bolts); driver: 4 x M3 tap (2.5 mm drill); cable hole 3/8 in at x = ", f3(GROM[0] / IN), ", y = ", f3(GROM[1] / IN), " in; all x from the hood's left end")) plate_2d();
   sheet_part([0, Y[1]], L, W, "B  Window - 1/8 in clear extruded acrylic, 1 pc, full size",
              str("6.0 mm holes (thermal growth): ", len(WIN_P), " (edge bolts only)"), note2 = "black vinyl on the top face under the driver") window_2d();
   sheet_part([0, Y[2]], L - 2 * TA, 2 * LA, "C  Side L - 3/4 x 3/4 x 1/8 in, 2 pcs (unfolded: wall below the line, top leg above)",
@@ -577,12 +575,12 @@ module cutsheet() {
              note2 = str("BACK L only: 3/8 in cable hole at x = ", f3((GROM[0] - TA) / IN), " in from the L end, ", f3((W - GROM[1]) / IN), " in from the outer face")) sideL_2d();
   sheet_part([0, Y[3]], W, 2 * TUBE + 6, "E  Rib - 1/2 in sq. tube 1/16 wall, 2 middle + 2 end (side view + top face)",
              str("6.0 in at the bottom, 45 deg miters to 5.0 in at the top; middle: 5.3 at y = 3.0 through both walls (eye bolt only)"),
-             note2 = str("end ribs: 1 x 4.3 mm at y = 3.0, 5/16 in from the rib's OUTER face (beam bolt); ALL ribs: 4.3 mm in the bottom wall at y = ", f3(EB_U / IN), " / ", f3((W - EB_U) / IN), " (edge bolts)")) rib_2d(false);
-  sheet_part([0, Y[4]], L, TUBE, "F  Beam - 1/2 in sq. tube 1/16 wall, 1 pc (top face)",
-             str("3/8 in access (top) + 4.3 mm (bottom) at ", jn([for (p = ENDB_P) p[0]]), "; 5.3 mm through both walls at ", jn([for (p = EYE_P) p[0]]), " in")) beam_2d();
+             note2 = str("end ribs: 4.3 mm (bottom) + 3/8 in access (top) at y = 3.0, centered (center bolt); ALL ribs: 4.3 mm in the bottom wall at y = ", f3(EB_U / IN), " / ", f3((W - EB_U) / IN), " (edge bolts)")) rib_2d(false);
+  sheet_part([0, Y[4]], BM_X[1] - BM_X[0], TUBE, "F  Beam - 1/2 in sq. tube 1/16 wall, 1 pc (top face)",
+             str(f3((BM_X[1] - BM_X[0]) / IN), " in long, x = ", jn(BM_X), " in from the hood's left end (middle ribs, outer face to outer face); 5.3 mm through both walls at ", jn([for (p = EYE_P) p[0] - BM_X[0]]), " in from the beam end; plug both ends")) beam_2d();
   y6 = Y[5];
   sheet_part([0, y6], W, 2 * LA, "D  End cap - 3/4 x 3/4 x 1/8 in, 6.0 in, 2 pcs (face below, tab above)",
-             str("tab notched 3/4 x 3/4 in at both ends; 4.3 mm at y = 3.0 in, ", f3(CAP_X[0] / IN), " in from the face (beam-end bolt: the only cap fixing)")) cap_2d();
+             str("tab notched 3/4 x 3/4 in at both ends; 4.3 mm at y = 3.0 in, ", f3(CAP_X[0] / IN), " in from the face (end-rib center bolt: the only cap fixing)")) cap_2d();
   yt = y6 + 2 * LA + 3.0 * IN;
   if (view == "cutparts" || view == "cuttext")
     for (p = [[-3 * IN, -1.5 * IN], [L + 30 * IN, yt + 0.5 * IN]]) translate(p) square(0.05);
@@ -611,7 +609,7 @@ echo(str("DIMS L=", L_in, " Z: win_top=", f3(Z_W / IN), " L_top=", f3(Z_LT / IN)
          " box_top=", f3(TB_TOP / IN), " RIB_GAP=", f1(GAP_R), "mm STANDOFF_SPACE=", f1(SO_L), "mm DRV_FACE_TO_WIN=", f1(DRV_Z0 - Z_W), "mm",
          " RUN=", f3(RUN / IN), " RUNS=", [for (r = RUNS) [f3(r[0] / IN), f3(r[1] / IN)]], " GAP=", f3(G / IN),
          " RIBX=", jn(RIBX), " EDGE_X=", jn(EDGE_X), " N_EDGE=", 2 * len(EDGE_X), " MAXGAP=", f2(maxgap(EDGE_X) / IN),
-         " N_WIN_SCREWS=", len(WIN_P), " CAP_X=", jn(CAP_X),  " EYE=", jn([for (p = EYE_P) p[0]]),
+         " N_WIN_SCREWS=", len(WIN_P), " CAP_X=", jn(CAP_X), " BEAM=", jn(BM_X), " ENDBOLT_LEN=", f1(Z_LT + TUBE_T - Z_P0 + 4),  " EYE=", jn([for (p = EYE_P) p[0]]),
          " BOXB=", jn([for (p = BOXB_P) p[0]]), " GROM=", [f3(GROM[0] / IN), f3(GROM[1] / IN)], " DRV=", [f1(DRV_X0), DRV_Y0, DRV_LX, DRV_LY], " DRV_BACK=", DRV_Y0 + DRV_LY, " PLUG_END=", DRV_Y0 + DRV_LY + DRV_PLUG,
          " HOLE_TO_PLUG_X=", f1(dp([0, 23 + 2.5])[0] - (GROM[0] + GROM_D / 2)), " DRV_FRONT_TO_STANDOFF=", f1(DRV_Y0 - (EB_U + 7 / cos(30) / 2)),
          " PLUG_TO_BACK_STANDOFF=", f1(W - EB_U - 7 / cos(30) / 2 - (DRV_Y0 + DRV_LY + DRV_PLUG)), " HOLE_TO_RUN=", f1(GROM[0] - GROM_D / 2 - RUNS[0][1]),

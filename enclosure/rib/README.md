@@ -4,7 +4,7 @@ The newest AquaLight hood. Two **3/4 × 3/4 × 1/8 in aluminum L-angles** form t
 short L-angles close the ends. A **2 mm aluminum plate** sits inside the L legs, pressed up under
 their top legs with **3M VHB 5952** tape and M4 bolts; the LED strips are on its underside. Four
 **1/2 in square-tube ribs** (45° mitered ends) sit across the top on the L top legs, and one
-**1/2 in square-tube beam** runs lengthwise on the ribs (two eye bolts = hang points). The full-size
+short **1/2 in square-tube beam** runs lengthwise on the two middle ribs only (two eye bolts = hang points; it clamps the control module). The full-size
 **1/8 in acrylic window** is under every L bottom edge, flush with the outside, held only by M4
 screws from below into hex standoffs: it comes off alone. The **driver** is under the plate in an
 LED-free center gap; the **brain and front panel** are in a 3D-printed, 3 in wide **control
@@ -12,7 +12,7 @@ module** in the middle third: a printed base sits on the plate between the L top
 beam (the beam clamps it), with two screw-on roofs flush with the beam top. Only 12 V DC goes into the hood.
 
 Lengths: **48 in** (main size), **24 in** and **18 in** (`L_in`). Width **6.0 in**, height
-**0.875 in** at the L, **1.875 in** over the beam; the module is **1.66 in** at its front edge,
+**0.875 in** at the L, **1.375 in** over the ribs, **1.875 in** over the beam (middle third only); the module is **1.66 in** at its front edge,
 **1.875 in** at the beam (flush with it) and **1.70 in** at its back face.
 
 ![assembled 48 in](images/rib48_assembled.png)
@@ -44,14 +44,14 @@ board changes, edit `DRV_*` in `hood_rib.scad` or `PN_*` in `topbox.scad` and re
 | Item | Choice | Why |
 |---|---|---|
 | Sides | 3/4 × 3/4 × 1/8 L, **L − 1/4 in** long, vertical leg outside down to the window, top leg inward | Smallest stock that gives a 0.75 in light chamber and a bolting flange |
-| Ends | 3/4 L, **6.0 in**, face covers the side L ends; top leg notched 3/4 × 3/4 in at both ends so the side top legs fit; the tab is full in the middle and sits at the side top-leg level, under the end rib (no VHB). **Only fixing: the beam-end bolt** (beam → end rib → cap tab → plate → M4 rivet nut) | One part closes the corner, no miters on the frame. A cap comes off with one screw, without the window |
+| Ends | 3/4 L, **6.0 in**, face covers the side L ends; top leg notched 3/4 × 3/4 in at both ends so the side top legs fit; the tab is full in the middle and sits at the side top-leg level, under the end rib (no VHB). **Only fixing: the end-rib center bolt** (end rib → cap tab → plate → M4 rivet nut). The cap's 1/8 in face leg shows as a 1/8 in band in front of the end rib | One part closes the corner, no miters on the frame. A cap comes off with one screw, without the window |
 | Plate | **2 mm (0.080 in)** 5052 or 6061, **5.73 in** wide, L − 1/4 in long, inside the four L legs, pressed up under both side top legs with **VHB 5952** (not under the end-cap tabs) | Heat sink + strip base + structural diaphragm. Flat black top between the legs |
 | Window | 1/8 in clear acrylic, **full 6 × L in**, under every L bottom edge, flush outside | No channels; held by the standoffs only. 6 mm holes for M4 = room for acrylic growth |
 | Edge bolts | At a rib: **M4 × 12 button head** inside the open mitered rib end, down through the rib bottom wall + top leg + VHB + plate; elsewhere: M4 × 10 flat head through the top leg + VHB + plate. Both into an **M4 × 12 hex F-F standoff** (+ 0.8 mm washer); **M4 × 10 button head + nylon washer** up through the window into the same standoff | Top screws hold the frame and clamp the rib ends to the L; bottom screws hold only the window. Window comes off alone |
-| Edge bolt spacing | **One row per side**, lined up with the ribs: end ribs (5/16 in from the ends), middle ribs, **one at the hood center** (across the driver gap), then filled so no gap > 8 in | 48 in: 7 per side at 0.31, 8.16, 16, 24, 32, 39.84, 47.69 in |
-| Ribs | 4 × 1/2 in sq. tube (1/16 wall), **6.0 in**, **not notched**, on the L top legs; ends mitered 45° from the outer top corner of the L | Stiffness across, frame for the beam and an optional top cover. Middle ribs stand 4.3 mm over the plate: a spacer on the eye bolt |
+| Edge bolt spacing | **One row per side**, lined up with the ribs: end ribs (3/8 in from the ends, centered in the rib), middle ribs, **one at the hood center** (across the driver gap), then filled so no gap > 8 in | 48 in: 7 per side at 0.375, 8.19, 16, 24, 32, 39.81, 47.625 in |
+| Ribs | 4 × 1/2 in sq. tube (1/16 wall), **6.0 in**, **not notched**, on the L top legs; ends mitered 45° from the outer top corner of the L. **End ribs 1/8 in in from the end face**: their outer face meets the inner face of the cap's 1/8 in leg, so all end bolts are centered in the tube (3/8 in from the end) and the standoffs clear the cap leg by 2.3 mm | Stiffness across, frame for the beam and an optional top cover. Middle ribs stand 4.3 mm over the plate: a spacer on the eye bolt |
 | Rib positions | End ribs over the end caps (flush with the end face); middle ribs at **L/3 and 2L/3** | Center third stays open for the control module |
-| Beam | 1/2 in sq. tube, full length, on the ribs at the width center | Stiffness along; holds the control module down and carries the 2 eye bolts |
+| Beam | 1/2 in sq. tube on the **two middle ribs only**, outer face to outer face (48 in: 16.5 in, x = 15.75–32.25 in), at the width center; plugged ends | Holds the control module down and carries the 2 eye bolts. Stiffness along the hood comes from the L + plate + window box (end sag when hung < 0.05 mm), so a full-length beam adds almost nothing. The ends stay 1.375 in high |
 | Hanging | **M5 eye bolts** at the two middle ribs: beam → rib → spacer → plate → nyloc | The eye bolt is the only bolt in the middle of a middle rib (no separate rib-plate bolts): it holds the beam, the rib and the plate center together, and the load goes straight into the plate and ribs |
 | Strips | 4 × 10 mm on the plate underside, **1.4375 in pitch**, half a pitch from each wall | Even spread across the 5.75 in chamber; 120° beams meet at the window |
 | Driver | Rev B, **108 × 46 mm**, under the plate in the **2.0 in LED-free center gap**, long side front-to-back (front edge 15 mm from the front face, between the front and back center edge-bolt standoffs), PCB back on a 0.5 mm thermal pad, parts down (≤ 6.1 mm), **4 × M3 × 4 pan heads from below into tapped plate holes** | Feeds both strip halves from the center (parallel); J1 12 V and J2 bus at the back edge. Nothing of the driver shows on the plate top |
@@ -64,12 +64,12 @@ board changes, edit `DRV_*` in `hood_rib.scad` or `PN_*` in `topbox.scad` and re
 |---|---|---|
 | Frame | 1 × 1 × 1/8 L, plywood core | **3/4 × 3/4 × 1/8 L**, no wood |
 | Heat sink | 1/8 in plate, 4.0 in wide, flush between the top legs | **2 mm plate, 5.73 in wide**, under the top legs (VHB + bolts) |
-| Top | Flat, one tube | **4 ribs + beam** (open frame), black plate between |
+| Top | Flat, one tube | **4 ribs + short center beam** (open frame), black plate between |
 | Window | Slides in U-channels, 1/16 in recessed, 4.75 in opening | **Full 6 in, flush**, screwed from below; opening 5.75 in |
 | Strip pitch / height over the window | 0.625 in / 0.62 in | **1.4375 in / 0.42 in** |
 | Electronics | Driver + brain in a 4.5 in bay, RF window in the plate | **Driver in a 2 in gap; brain and panel in the control module; fuse inline in the 12 V lead** |
 | Antenna | Under a 60 × 34 mm RF window | **Under the plastic roof, 14 mm over the nearest metal** |
-| Height | 1.0 in (1.5 over the tube) | **0.875 in at the L, 1.875 over the beam, module 1.75 / 1.875 / 1.70 in (front / beam / back)** |
+| Height | 1.0 in (1.5 over the tube) | **0.875 in at the L, 1.375 over the ribs, 1.875 over the center beam, module 1.66 / 1.875 / 1.70 in (front / beam / back)** |
 
 ---
 
@@ -78,7 +78,7 @@ board changes, edit `DRV_*` in `hood_rib.scad` or `PN_*` in `topbox.scad` and re
 | | 18 in | 24 in | 48 in |
 |---|---|---|---|
 | Overall L × W | 18 × 6 in | 24 × 6 in | 48 × 6 in |
-| Height at the L / beam / module (front, beam, back) | 0.875 / 1.875 / 1.75, 1.875, 1.70 in | same | same |
+| Height at the L / ribs / center beam / module (front, beam, back) | 0.875 / 1.375 / 1.875 / 1.66, 1.875, 1.70 in | same | same |
 | Ribs (centers) | 0.25, 6, 12, 17.75 in | 0.25, 8, 16, 23.75 in | 0.25, 16, 32, 47.75 in |
 | Center gap (driver) | 2.0 in, 8–10 in | 2.0 in, 11–13 in | 2.0 in, 23–25 in |
 | Strip runs (fed in parallel from the center) | 2 × 6 in: 2–8, 10–16 | 2 × 9 in: 2–11, 13–22 | 2 × 21 in: 2–23, 25–46 |
@@ -141,11 +141,11 @@ x from the hood's **left** end, y from the **front** face. Every hole is on the 
 | Part | Qty | 18 in | 24 in | 48 in | Holes / notes |
 |---|---|---|---|---|---|
 | C Side L 3/4 × 3/4 × 1/8 | 2 | 17.75 | 23.75 | 47.75 | Top leg: M4 4.3 mm, 0.40 in from the outer face at the edge-bolt x (§4); countersink all but the 4 under the ribs. **Back L only:** 3/8 in cable hole at x = L/2 − 18 mm, 12.4 mm from the outer face. Wall: no holes |
-| D End cap 3/4 × 3/4 × 1/8 | 2 | 6.0 | 6.0 | 6.0 | Top leg notched 3/4 × 3/4 in at both ends (tab 4.5 in, full). 4.3 mm at y = 3.0 in, 5/16 in from the face (beam-end bolt) |
-| A Plate 2 mm 5052/6061 | 1 | 17.75 × 5.73 | 23.75 × 5.73 | 47.75 × 5.73 | Edge, cap, rib and end-beam holes 4.3 mm; eye bolts 5.3 mm; driver: 4 × M3 **tapped** (2.5 mm drill) at x = L/2 ± 20 mm, y = 18.5 and 119.5 mm; cable hole 3/8 in at x = L/2 − 18 mm, y = 140 mm (under the back top leg, drill leg + plate together) |
+| D End cap 3/4 × 3/4 × 1/8 | 2 | 6.0 | 6.0 | 6.0 | Top leg notched 3/4 × 3/4 in at both ends (tab 4.5 in, full). 4.3 mm at y = 3.0 in, 3/8 in from the face (end-rib center bolt) |
+| A Plate 2 mm 5052/6061 | 1 | 17.75 × 5.73 | 23.75 × 5.73 | 47.75 × 5.73 | Edge holes 4.3 mm; end-rib center bolts: 6.0 mm for the rivet nuts at x = 3/8 in and L − 3/8 in, y = 3.0 in; eye bolts 5.3 mm; driver: 4 × M3 **tapped** (2.5 mm drill) at x = L/2 ± 20 mm, y = 18.5 and 119.5 mm; cable hole 3/8 in at x = L/2 − 18 mm, y = 140 mm (under the back top leg, drill leg + plate together) |
 | E Rib, middle (1/2 sq., 1/16 wall) | 2 | 6.0 | 6.0 | 6.0 | 6.0 in at the bottom, 45° miters to 5.0 in at the top. 4.3 mm at y = 1.5625, 4.4375 and 5.3 mm at 3.0 through both walls, on the rib center. Edge bolts: 4.3 mm in the **bottom wall only** at y = 0.40 and 5.60 in, on the rib center |
-| E Rib, end | 2 | 6.0 | 6.0 | 6.0 | Same miters. 3 × 4.3 mm at y = 1.5625, 3.0, 4.4375, **5/16 in from the rib's outer face** (1.6 mm off center); edge bolts: 4.3 mm in the bottom wall only at y = 0.40 and 5.60 in, same x |
-| F Beam (1/2 sq., 1/16 wall) | 1 | 18.0 | 24.0 | 48.0 | 3/8 in access (top wall) + 4.3 mm (bottom wall) at 5/16 in from each end; 4.3 mm through both walls at L/2 ± 53 mm (module bolts); 5.3 mm through both walls at L/3 and 2L/3 (eye bolts). Plastic end plugs, fins trimmed to ≤ 3 mm |
+| E Rib, end | 2 | 6.0 | 6.0 | 6.0 | Same miters. Center bolt at y = 3.0 in, **centered**: 4.3 mm in the bottom wall + 3/8 in access hole in the top wall; edge bolts: 4.3 mm in the bottom wall only at y = 0.40 and 5.60 in. Set 1/8 in in from the end face |
+| F Beam (1/2 sq., 1/16 wall) | 1 | 6.5 | 8.5 | 16.5 | On the middle ribs, outer face to outer face. 5.3 mm through both walls 1/4 in from each end (eye bolts). Plastic end plugs, fins trimmed to ≤ 3 mm |
 | B Window 1/8 acrylic | 1 | 18 × 6 | 24 × 6 | 48 × 6 | 6.0 mm holes: 14 (18/24 in), 18 (48 in) |
 
 Stock: 3/4 L 47.5 in (18), 59.5 in (24), 107.5 in (48: an 8 ft stick gives both sides, 1 ft more for
@@ -157,11 +157,11 @@ the caps). 1/2 in tube: 42 / 48 / 72 in.
 
 | Bolt set | 18 in | 24 in | 48 in |
 |---|---|---|---|
-| Edge bolts, x (each side, y = 0.40 / 5.60 in) | **0.31**, **6**, 9, **12**, **17.69** | **0.31**, **8**, 12, **16**, **23.69** | **0.31**, 8.16, **16**, 24, **32**, 39.84, **47.69** |
-| Per side / max gap | 5 / 5.69 in | 5 / 7.69 in | 7 / 8.0 in |
+| Edge bolts, x (each side, y = 0.40 / 5.60 in) | **0.375**, **6**, 9, **12**, **17.625** | **0.375**, **8**, 12, **16**, **23.625** | **0.375**, 8.19, **16**, 24, **32**, 39.81, **47.625** |
+| Per side / max gap | 5 / 5.63 in | 5 / 7.63 in | 7 / 8.0 in |
 | Window screws + standoffs, total (edge bolts only) | 10 | 10 | 14 |
 | M5 eye bolts (middle ribs, y = 3.0 in): beam → rib → spacer → plate → nyloc. The only center bolt in a middle rib | 2 | 2 | 2 |
-| Beam → end rib → end-cap tab → plate: M4 × 30 socket (head inside the beam) into an **M4 rivet nut** in the plate (6.0 mm hole). The only end-cap fixing | 2 | 2 | 2 |
+| End-rib center bolt: end rib → end-cap tab → plate, **M4 × 16 socket** (head inside the rib, 3/8 in access hole on top) into an **M4 rivet nut** in the plate (6.0 mm hole). The only end-cap fixing | 2 | 2 | 2 |
 | Module: back center edge bolt is an M4 × 12 flat head through the module floor (instead of the leg countersink) | 1 | 1 | 1 |
 
 **Bold** x = through a rib end (M4 × 12 button head inside the open miter, no countersink in the
@@ -251,7 +251,7 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 | 3/4 × 3/4 × 1/8 aluminum angle (4 ft; 24: 6 ft; 48: 8 ft + 2 ft) | $13 | $17 | $31 |
 | 1/8 in clear acrylic (12 × 24 in; 48: 24 × 48 in, makes 4) | $15 | $15 | $50 |
 | 3M VHB 5952, 1/2 in × 15 ft (one roll: one 48 in or two small hoods) | $18 | $18 | $18 |
-| 1/2 in square tube (you have it) | $0 | $0 | $0 |
+| 1/2 in square tube, 1/16 wall (ribs 24 in + beam 6.5 / 8.5 / 16.5 in: one 4 ft piece covers any size; e.g. Orange Aluminum 48 in \$10.87, MyAluminumSupply \$1.17/ft cut to size) | \$0 if you have it, else ~\$11 | same | same |
 | **Subtotal** | **$70** | **$74** | **$141** |
 
 ### 6.2 Per-hood hardware
@@ -316,16 +316,16 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 ## 8. Build steps
 
 ### 8.1 Metal
-1. Cut both side L to **L − 1/4 in**, both end caps to **6.0 in**, the beam to L, the ribs to
+1. Cut both side L to **L − 1/4 in**, both end caps to **6.0 in**, the beam to the middle-rib span (L/3 + 1/2 in: 6.5 / 8.5 / 16.5 in), the ribs to
    6.0 in with **45° miters**: the long (6.0 in) edge is the rib bottom, the miter rises inward to
    5.0 in at the top.
 2. End caps: notch the top leg **3/4 × 3/4 in** at both ends (saw along the root, then across).
-   The tab stays full in the middle; drill 4.3 mm for the beam-end bolt.
+   The tab stays full in the middle; drill 4.3 mm for the end-rib center bolt (3/8 in from the face).
 3. Print the cut sheet at 100 % (check the scale), tape on, center-punch, drill. Countersink the
    top-leg edge holes so the M4 flat heads sit flush (not the ones under the rib ends, not the back
    center one: its head is in the module floor). Ribs: drill the two edge-bolt holes in the bottom
-   wall only. Tap the 4 driver holes in the plate M3. Set the 2 **M4 rivet nuts** in the 6.0 mm beam-end
-   holes (head on the top face; rivet-nut tool, or an M4 bolt + nut + washer).
+   wall only. Tap the 4 driver holes in the plate M3. Set the 2 **M4 rivet nuts** in the 6.0 mm end-rib
+   center holes (head on the top face; rivet-nut tool, or an M4 bolt + nut + washer).
 4. Plate: drill all holes, deburr both faces. Mask the **VHB bands** (0.125–0.75 in from each long
    edge), then paint the top **flat black high heat**.
    Leave the underside bare (strip lanes, driver area).
@@ -367,14 +367,15 @@ roughly +2–4 °C (§9, estimate); paint its top black.
    (step 3) and the eye bolt at the center (step 4). Put a 4.3 mm spacer stack (1/8 in spacer +
    1 mm washer) on the plate under each rib center, over the 5.3 mm hole.
 2. End caps: slide each cap on, the tab over the rivet-nut head. End ribs on the tabs, flush with
-   the end face (held by the rib-end edge bolts, step 3, and the beam-end bolt, step 4). The
-   beam-end bolt is the only cap fixing. To take a cap off later: remove the beam-end bolt (hex key
-   through the beam access hole), loosen the 2 rib-end bolts one turn, pull the cap out.
+   the inner face of the cap leg (1/8 in in from the end face). Center bolt: M4 × 16 socket head
+   down through the rib (3/8 in access hole), the cap tab and the plate into the rivet nut. Then the
+   rib-end edge bolts (step 3). The center bolt is the only cap fixing. To take a cap off later:
+   remove the center bolt (hex key through the rib access hole), loosen the 2 rib-end bolts one
+   turn, pull the cap out.
 3. Rib-end edge bolts (all 4 ribs, both ends): M4 × 12 button head dropped into the open miter,
    down through the rib bottom wall, the top leg and the plate into an M4 × 12 standoff below. A
    2.5 mm hex key goes straight down through the miter.
-4. Set the control module base first (§8.5 step 2): the beam goes over it. Beam on the ribs: at each end an M4 × 30 socket head down through the beam (3/8 in access hole),
-   the end rib, the end-cap tab and the plate into the M4 rivet nut. At the middle ribs the **M5 eye bolts** go
+4. Set the control module base first (§8.5 step 2): the beam goes over it. Beam on the middle ribs: the **M5 eye bolts** go
    through the beam, rib, the spacer stack and the plate, nyloc below. Snug only: do not crush
    the tubes. Plug the beam ends.
 
@@ -477,13 +478,13 @@ Module front toward you (buttons on its face), 12 V lead at the back.
 
 ## 13. Checklist
 
-- [ ] Side L at L − 1/4 in, caps 6.0 in notched 3/4 × 3/4 in, ribs 6.0 in with 45° miters, beam L
+- [ ] Side L at L − 1/4 in, caps 6.0 in notched 3/4 × 3/4 in, ribs 6.0 in with 45° miters, beam 6.5 / 8.5 / 16.5 in
 - [ ] All holes per the cut sheet; edge holes countersunk (not under the ribs); driver holes tapped M3; plate top black, VHB bands bare
-- [ ] VHB on the top legs (not the cap tabs), plate pressed; M4 rivet nuts set at both beam ends; edge flat heads + standoffs on; cable hole through the back leg + plate
+- [ ] VHB on the top legs (not the cap tabs), plate pressed; M4 rivet nuts set under both end-rib centers; edge flat heads + standoffs on; cable hole through the back leg + plate
 - [ ] Strips at 0.844 / 2.281 / 3.719 / 5.156 in, runs per §2, fixed per `docs/LED_STRIPS.md`
 - [ ] Driver on the pad, 4 × M3 × 4 from below, tips below the plate top; feeds line to line, halves in parallel
 - [ ] 8 wires up through the cable hole; vinyl patch on the window
-- [ ] Middle ribs (3 bolts each: 2 rib-end + eye bolt), spacers under the eye bolts, rib-end edge bolts in, end ribs flush, beam bolts and eye bolts in, beam ends plugged
+- [ ] Middle ribs (3 bolts each: 2 rib-end + eye bolt), spacers under the eye bolts, rib-end edge bolts in, end ribs against the cap legs + center bolts, eye bolts in, beam ends plugged
 - [ ] Module printed in PETG/ASA, inserts in, panel caps click (1.2 mm proud), LEDs visible through the diamond pipes
 - [ ] Module base clamped by the beam (pad squeezed) + back center bolt, roofs screwed on, inline fuse 5 / 2 / 2 A (48 / 24 / 18 in) in the 12 V lead, XT60 polarity checked
 - [ ] Brain flashed before mounting, parts down, antenna edge to the back
