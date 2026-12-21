@@ -1,25 +1,29 @@
 // =====================================================================
-//  AquaLight rib-frame hood: 3D-printed CONTROL MODULE (rev 4)
+//  AquaLight rib-frame hood: 3D-printed CONTROL MODULE (rev 5, narrow)
 //  Units: mm. Print in PETG or ASA (NOT PLA: the hood top runs ~50 C).
 //
-//  The module sits ON THE PLATE between the two side L top legs, in the
-//  middle third of the hood (hood_rib.scad). The beam goes OVER the base
-//  and through the module; the module top is flush with the beam top.
-//    base        one print, floor down. Front lip (to 1/8 in over the L
-//                top), end walls, a bridge UNDER the beam (the beam clamps
-//                it down on a foam pad), a cable tunnel under the bridge,
-//                rear floor on the plate + back L top leg with the brain
-//                posts, fuse cradle, cable bushing, XT60E-M in the low back
-//                wall. Corner columns with M3 inserts for the roofs. One M4
-//                flat head through the rear floor + back L leg + plate (the
-//                hood's back center edge bolt).
-//    front roof  face (20 deg, panel PCB rev D on it, buttons centered) +
-//                top, front edge -> beam front face. Printed top down.
-//    rear roof   top + upper band of the back face, beam back face ->
-//                back. Printed top down.
-//  Both roofs have 1/8 in tabs inside the end walls and 2 x M3 flat heads
-//  each side into the columns. Take a roof off without touching the beam.
-//  Cables (panel <-> brain) go under the beam, inside the base tunnel.
+//  The module sits ON THE PLATE between the two side L top legs, at the
+//  hood center (hood_rib.scad). The beam goes OVER the base and through
+//  the module; the module top is flush with the beam top. As narrow as the
+//  brain (64 mm) allows: the side walls lean in 8 deg, the top-side and
+//  the vertical edges are rounded.
+//    base        one print, floor down. Front lip (~1/8 in up the face),
+//                tapered end walls with a slot for the beam, a bridge UNDER
+//                the beam (the beam clamps it on a foam pad), a cable tunnel
+//                under the bridge, rear floor on the plate + back L top leg
+//                with the brain posts and the cable bushing, low back wall
+//                with the 12 V lead strain relief, 4 front roof columns.
+//                One M4 flat head through the rear floor + back L leg + plate
+//                (the hood's back center edge bolt).
+//    front roof  face (20 deg, panel PCB rev E on it: LED column + 4
+//                buttons, centered) + top, to the beam front face. 4 x M3
+//                into the base columns. Printed top down.
+//    rear roof   top + upper band of the back face, beam back face -> back.
+//                4 x M3 through roof bosses and the brain holes into the
+//                brain posts (the roof clamps the brain). Printed top down.
+//  Both roofs have 1/8 in tabs inside the end walls. Cables (panel <->
+//  brain) go under the beam, inside the base tunnel. 12 V: a 2-core lead
+//  through the back wall (inline ATM fuse + XT60 outside, on the lead).
 //
 //  Coordinates (same as the hood): x = along the hood, 0 = module center
 //  (hood x = L/2); y = from the hood FRONT face; z = up from the window
@@ -48,58 +52,59 @@ TB_BY1 = TB_W / 2 + TB_IN / 4;
 TB_TUBE_T = TB_IN / 16;
 TB_EB_U = 0.40 * TB_IN;        // hood edge bolts from the outer face (hood_rib.scad EB_U)
 
-/* ---------------- module ---------------- */
-TB_L     = 126;              // along the hood (fits the 18 in middle third: 5.5 in between rib faces)
+/* ---------------- module profile ---------------- */
 TB_T     = 2.4;              // walls
 TB_ZT    = TB_BZ1;           // top at the beam = beam top (1.875 in)
 TB_ZR    = 1.70 * TB_IN;     // back top edge (1.70 in)
 TB_YF    = TB_LEG;           // face foot y (inner edge of the front L top leg)
 TB_SLOPE = 20;               // front face, degrees from vertical, top edge set back
+TB_TILT  = 8;                // side walls lean in, degrees from vertical
 TB_R     = 5;                // front top edge radius
 TB_RB    = 3;                // back top edge radius
+TB_RS    = 4;                // top-side edge radius
+TB_RV    = 3;                // vertical edge radius (face-side, back-side)
 TB_CLR   = 0.4;              // module -> beam clearance
 TB_NY0   = TB_BY0 - TB_CLR;  // beam slot
 TB_NY1   = TB_BY1 + TB_CLR;
 TB_YLB   = TB_W - TB_LEG;    // inner edge of the back L top leg
-TB_SN = sin(TB_SLOPE);  TB_CS = cos(TB_SLOPE);
+TB_SN = sin(TB_SLOPE);  TB_CS = cos(TB_SLOPE);  TB_TT = tan(TB_TILT);
 function tb_fy(z) = TB_YF + (z - TB_Z0) * tan(TB_SLOPE);   // outer front face y at height z
 // bridge under the beam: the beam clamps it on a foam pad (1.5 mm EPDM / silicone foam, 0.5 mm squeeze)
 TB_PAD  = 1.5;
 TB_BRT  = TB_BZ0 - TB_PAD + 0.5;   // bridge top
 TB_BRB  = TB_BRT - 2.4;            // bridge underside = tunnel ceiling
-TB_BRP  = [-40, 40];               // bridge posts (x) down to the plate
+TB_BRP  = [-22, 22];               // bridge posts (x) down to the plate
 // roof split
-TB_SSEAM = 3.0;                    // front: the base lip goes 3 mm up the face (to ~1/8 in over the L top)
-TB_ZSEAM = 37.0;                   // back: the base wall goes to here (XT60 in it), the rear roof band above
+TB_SSEAM = 3.0;                    // front: the base lip goes 3 mm up the face (~1/8 in over the L top)
+TB_ZSEAM = 33.0;                   // back: the base wall goes to here (12 V lead in it), the rear roof band above
 TB_TAB   = 0.125 * TB_IN;          // roof tabs: 1/8 in down inside the end walls
 TB_TABT  = 1.6;
-TB_COLS  = [for (sx = [-1, 1], y = [40, 64, 88, 140]) [sx * (TB_L / 2 - TB_T - 3.0), y]];   // roof screw columns (M3 inserts)
-/* ---------------- panel PCB rev D (hardware/panel/README.md) ---------------- */
-// positions in mm from the panel's left edge seen from the front; row center 7 mm from the top edge
-PN_W = 106;  PN_H = 14;  PN_T = 1.6;
-PN_BTN = [39.5, 48.5, 57.5, 66.5];
+
+/* ---------------- panel PCB rev E (hardware/panel/README.md) ---------------- */
+// positions in mm from the panel's left edge (x) and TOP edge (y), seen from the front; button row y = 16
+PN_W = 59;  PN_H = 23;  PN_T = 1.6;  PN_ROW = 16;
+PN_BTN = [21, 30, 39, 48];
 PN_BTN_NAME = ["PWR", "MODE", "+", "\u2212"];
-PN_LED = [10, 96];
+PN_LEDX = 10;  PN_LED_UP = [3, -3];           // LED column: STATUS 3 mm above the row, NET 3 mm below
 PN_LED_NAME = ["STATUS", "NET"];
-PN_HOLE = [3, 103];
-PN_XH = [70.6, 93.0];                       // J1 body on the back, pin row center (81.8, 7.5)
+PN_HOLE = [3, 56];
+PN_XH = [17.8, 40.2];  PN_XH_UP = PN_ROW - 4.5;   // J1 on the back, above the buttons (pin row 11.5 mm above the button row)
 PN_XH_ENV = 14;                             // J1 header + mated plug + wire bend behind the PCB (28 AWG, bent at the plug)
 PN_SW = 13.0;                               // switch height incl. plunger above the PCB face
 PN_LED_H = 7.0;                             // 2 x 5 x 7 mm flat-top LED
+PN_CX = 29;                                 // panel x of the module center line (middle of the LED column + buttons)
 TB_CAP_D = 6.0;  TB_CAP_HOLE = 6.4;  TB_CAP_FL = 8.0;  TB_CAP_FT = 1.0;  TB_CAP_PROUD = 1.0;
 PN_DEPTH = TB_T + TB_CAP_FT + PN_SW;        // outer face -> PCB face (16.4 mm)
-// Row position up the face (s): as low as the parts behind it allow (no floor: 0.6 mm over the plate)
-//   J1 plug bottom-back corner, PCB bottom edge, legends under the buttons
-PN_S_J1  = 2.9 + (TB_ZP + 0.6 - TB_Z0 + (PN_DEPTH + PN_T + PN_XH_ENV) * TB_SN) / TB_CS;
-PN_S_PCB = PN_H / 2 + (TB_ZP + 0.6 - TB_Z0 + (PN_DEPTH + PN_T) * TB_SN) / TB_CS;
-PN_S = ceil(max(PN_S_J1, PN_S_PCB, 9.5) * 10) / 10;
+// Row position up the face (s): as low as the parts allow (no floor: 0.6 mm over the plate) and the legends
+PN_S_J1  = 2.9 - PN_XH_UP + (TB_ZP + 0.6 - TB_Z0 + (PN_DEPTH + PN_T + PN_XH_ENV) * TB_SN) / TB_CS;
+PN_S_PCB = (PN_H - PN_ROW) + (TB_ZP + 0.6 - TB_Z0 + (PN_DEPTH + PN_T) * TB_SN) / TB_CS;
+PN_S = ceil(max(PN_S_J1, PN_S_PCB, TB_SSEAM + 7.2) * 10) / 10;
 TB_SFLAT = 2 * PN_S;                        // flat face: the row is in its middle (vertical center)
-function pnx(px) = px - PN_W / 2;           // panel x -> module x (buttons and LEDs are symmetric: horizontal center)
-PN_J1_S = [PN_S - 2.9, PN_S + 2.9];
+function pnx(px) = px - PN_CX;              // panel x -> module x
+PN_J1_S = [PN_S + PN_XH_UP - 2.9, PN_S + PN_XH_UP + 2.9];
 PN_J1_D = [PN_DEPTH + PN_T, PN_DEPTH + PN_T + PN_XH_ENV];
 function tb_sy(s, d) = TB_YF + s * TB_SN + d * TB_CS;   // point s up the face, d behind it
 function tb_sz(s, d) = TB_Z0 + s * TB_CS - d * TB_SN;
-
 
 /* ---------------- profile (y, z): face, front top, (beam), rear top, back face ---------------- */
 function tb_e(s) = [TB_YF + s * TB_SN, TB_Z0 + s * TB_CS];
@@ -136,9 +141,7 @@ TB_BB   = [];                         // no bolts through the beam (the beam cla
 TB_MB   = [0, TB_W - TB_EB_U];        // module bolt = the hood's back center edge bolt, through the rear floor
 
 /* ---------------- rear floor (part of the base) ---------------- */
-TB_TX  = TB_L / 2 - TB_T;         // floor half length (to the end walls)
 TB_TY0 = TB_NY1;                  // front edge, behind the beam
-TB_TY1 = TB_W - TB_T;             // back edge (back wall)
 TB_TF  = 2.0;                     // floor
 TB_FLP = TB_ZP + TB_TF;           // floor top on the plate
 TB_FLL = TB_Z0 + TB_TF;           // floor top on the back leg
@@ -147,18 +150,29 @@ function tb_fl(y) = y >= TB_TS - TB_T ? TB_FLL : TB_FLP;
 
 /* ---------------- brain (hardware/brain), parts DOWN, on the base posts ---------------- */
 BR_KX = 64;  BR_KY = 58;
-BR_X0 = 50.5;  BR_Y0 = TB_NY1 + 1.5 + BR_KY;   // as far forward as the beam allows: the roof is higher there
-BR_PCB1 = floor((tb_under(BR_Y0) - 1.8 - 0.4) * 10) / 10;   // PCB back: M3 pan heads 0.4 mm under the roof at the back edge
-BR_PCB0 = BR_PCB1 - 1.6;                   // component face (down)
+BR_X0 = BR_KX / 2;  BR_Y0 = TB_NY1 + 1.5 + BR_KY;   // centered; as far forward as the beam allows (the roof is higher there)
 BR_HOLES = [[3.6, 3.6], [60.4, 3.6], [60.4, 54.4], [3.6, 25.0]];
 function bp(k) = [BR_X0 - k[0], BR_Y0 - k[1]];
+TB_BOSS = 1.5;                             // rear roof boss under the roof, down to the PCB back (min)
+BR_PCB1 = floor(min(tb_under(BR_Y0) - 0.5, tb_under(BR_Y0 - 3.6) - TB_BOSS) * 10) / 10;   // PCB back (up)
+BR_PCB0 = BR_PCB1 - 1.6;                   // component face (down)
 BR_ENV = 12.5;                             // design envelope below the PCB (10 x 12.5 can class); real tallest: XH 9.8 + plug
 BR_XH = 9.8;                               // XH header + mated plug
 
-/* ---------------- power parts ---------------- */
-TB_PX = -40;  TB_PZ = TB_FLL + 5.0;        // XT60E-M in the base back wall (body 0.9 mm over the leg floor)
-XT_CUT = [16.4, 8.8];  XT_PITCH = 20.5;  XT_FL = [27.1, 12.1];
-FU = [-38, 86, 20, 44, 14];                // ATM inline fuse holder along y, on the plate floor: x0, y0, width (x), length (y), height
+/* ---------------- width: side walls lean in TB_TILT ---------------- */
+// outer half-width at the plate: the brain edge (32 mm) + 0.5 mm clears the inner wall at the PCB back
+TB_XB = ceil((BR_KX / 2 + 0.5 + (BR_PCB1 - TB_ZP) * TB_TT + TB_T / cos(TB_TILT)) * 10) / 10;
+TB_L  = 2 * TB_XB;                         // module length along the hood, at the plate
+function tb_xout(z) = TB_XB - (z - TB_ZP) * TB_TT;
+function tb_xin(z) = tb_xout(z) - TB_T / cos(TB_TILT);
+// front roof columns (M3 inserts), against the end walls
+TB_COLS = [for (sx = [-1, 1], y = [50, 64]) [sx * (tb_xin(tb_under(y)) - 1.3), y]];
+// rear roof screws: through the brain holes into the brain posts
+TB_RSCR = [for (h = BR_HOLES) bp(h)];
+
+/* ---------------- 12 V lead ---------------- */
+TB_LEAD = [-27, TB_FLL + 4.5];             // 2-core lead (~6 mm OD) through the back wall: x, z
+TB_LEAD_D = 6.5;
 
 /* ---------------- colors ---------------- */
 TBC_BODY = [0.16, 0.17, 0.19];
@@ -170,6 +184,7 @@ TBC_PIPE = [0.85, 0.95, 1.0, 0.7];
    helpers
    ===================================================================== */
 module tb_along(x0, x1) { translate([x0, 0, 0]) rotate([90, 0, 90]) linear_extrude(x1 - x0, convexity = 8) children(); }
+module tb_alongy(y0, y1) { translate([0, y1, 0]) rotate([90, 0, 0]) linear_extrude(y1 - y0, convexity = 8) children(); }   // 2D (x, z) along y
 // local frame on the outer sloped face: X = hood x, Y = up the slope, Z = outward normal; s = slope distance from the foot
 module tb_slope(x, s, d = 0) {
   multmatrix([[1, 0, 0, x], [0, TB_SN, -TB_CS, TB_YF + s * TB_SN - d * TB_CS], [0, TB_CS, TB_SN, TB_Z0 + s * TB_CS + d * TB_SN], [0, 0, 0, 1]]) children();
@@ -177,7 +192,7 @@ module tb_slope(x, s, d = 0) {
 module tb_text(t, s, h = "center") { text(t, size = s, font = "Liberation Sans:style=Bold", halign = h, valign = "center"); }
 
 /* =====================================================================
-   2D regions (y, z)
+   2D regions (y, z) and the 3D envelope
    ===================================================================== */
 module tb_slot2d() { translate([TB_NY0, TB_BRT]) square([TB_NY1 - TB_NY0, 60]); }          // beam + pad
 module tb_inner2d() { offset(delta = -TB_T) polygon(TB_OUT_TALL); }
@@ -185,20 +200,61 @@ module tb_band2d() { difference() { polygon(TB_OUT); tb_inner2d(); tb_slot2d(); 
 module tb_fmask2d() {   // front roof: up the face from the seam, in front of the beam
   intersection() {
     translate(tb_e(TB_SSEAM)) rotate(-TB_SLOPE) translate([-300, 0]) square([600, 300]);
-    translate([-10, 0]) square([TB_NY0 + 10, 200]);
+    translate([-10, 0]) square([TB_NY0 + 11, 200]);   // 1 mm into the beam slot (no zero-width sliver at the slot)
   }
 }
-module tb_rmask2d() { translate([TB_NY1, TB_ZSEAM]) square([200, 200]); }
+module tb_rmask2d() { translate([TB_NY1 - 1, TB_ZSEAM]) square([200, 200]); }
 module tb_froof2d() { intersection() { tb_band2d(); tb_fmask2d(); } }
 module tb_rroof2d() { intersection() { tb_band2d(); tb_rmask2d(); } }
 module tb_tab2d(front) {   // strip under a roof band, TB_TAB deep
   intersection() {
-    difference() { tb_inner2d(); offset(delta = -TB_T - TB_TAB) polygon(TB_OUT_TALL); tb_slot2d(); }
+    difference() { offset(delta = -TB_T + 0.4) polygon(TB_OUT_TALL); offset(delta = -TB_T - TB_TAB) polygon(TB_OUT_TALL); tb_slot2d(); }   // 0.4 mm into the roof band (one solid)
     if (front) intersection() { tb_fmask2d(); translate([0, TB_Z0 + 6]) square([300, 300]); }
     else translate([TB_NY1, TB_ZSEAM - TB_TAB]) square([200, 200]);
   }
 }
-module tb_endwall2d() { difference() { polygon(TB_OUT); tb_slot2d(); tb_froof2d(); tb_rroof2d(); } }
+// side taper: |x| <= xb - (z - zp) tan(tilt)
+module tb_taper(xb) {
+  z0 = TB_ZP - 30;  z1 = TB_ZP + 60;
+  tb_alongy(-10, TB_W + 10) polygon([[-xb - 30 * TB_TT, z0], [xb + 30 * TB_TT, z0], [xb - 60 * TB_TT, z1], [-xb + 60 * TB_TT, z1]]);
+}
+// rounded-edge cuts: 2D sliver outside a fillet at a corner (corner at the origin, solid toward -x and -y)
+module tb_sliver(r, side_dir) { polygon(concat(tb_fillet([-10, 0], [0, 0], 10 * side_dir, r), [[3, 3]])); }
+module tb_edge_cuts() {
+  sd = [TB_TT, -1] / norm([TB_TT, -1]);   // side wall, going down (outward) from the top corner
+  for (m = [0, 1]) mirror([m, 0, 0]) {
+    // top-side edges: front roof and rear roof (frame: x, along the top, normal up)
+    zf = (TB_E[1] + TB_ZT) / 2;
+    translate([tb_xout(zf), TB_E[0], TB_E[1]]) rotate([TB_AF, 0, 0]) translate([0, -20, 0]) rotate([-90, 0, 0])
+      linear_extrude((TB_NY0 - TB_E[0]) / cos(TB_AF) + 26, convexity = 4) mirror([0, 1]) tb_sliver(TB_RS, sd);
+    zr = (TB_ZR + TB_ZT) / 2;
+    translate([tb_xout(zr), TB_NY1, TB_ZT]) rotate([-TB_AR, 0, 0]) translate([0, -6, 0]) rotate([-90, 0, 0])
+      linear_extrude((TB_W - TB_NY1) / cos(TB_AR) + 26, convexity = 4) mirror([0, 1]) tb_sliver(TB_RS, sd);
+    // face-side vertical edge: along the face, sheared to follow the leaning side
+    o = [tb_xout(TB_Z0 + 0.3 * TB_CS), TB_YF + 0.3 * TB_SN, TB_Z0 + 0.3 * TB_CS];   // from just above the foot (the lip below stays square)
+    e = [-TB_TT * TB_CS, TB_SN, TB_CS];
+    n = [0, -TB_CS, TB_SN];
+    multmatrix([[1, n[0], e[0], o[0]], [0, n[1], e[1], o[1]], [0, n[2], e[2], o[2]], [0, 0, 0, 1]])
+      linear_extrude(TB_SE + 15, convexity = 4) tb_sliver(TB_RV, [0, -1]);
+    // back-side vertical edge
+    ob = [tb_xout(TB_Z0 - 6), TB_W, TB_Z0 - 6];
+    eb = [-TB_TT, 0, 1];
+    multmatrix([[1, 0, eb[0], ob[0]], [0, 1, eb[1], ob[1]], [0, 0, eb[2], ob[2]], [0, 0, 0, 1]])
+      linear_extrude(TB_ZR - TB_Z0 + 12, convexity = 4) tb_sliver(TB_RV, [0, -1]);
+  }
+}
+module tb_outer() {
+  difference() {
+    intersection() { tb_along(-TB_XB - 20, TB_XB + 20) polygon(TB_OUT); tb_taper(TB_XB); }
+    tb_edge_cuts();
+  }
+}
+module tb_inner() { intersection() { tb_along(-TB_XB - 20, TB_XB + 20) tb_inner2d(); tb_taper(TB_XB - TB_T / cos(TB_TILT)); } }
+// 0.5 mm inside the outer surface, open at the bottom: internal parts overlap the walls but never reach the outside
+module tb_env_in() { intersection() { tb_along(-TB_XB - 20, TB_XB + 20) offset(delta = -0.5) polygon(TB_OUT_TALL); tb_taper(TB_XB - 0.6); } }
+module tb_slot3d() { translate([-TB_XB - 30, TB_NY0, TB_BRT]) cube([2 * TB_XB + 60, TB_NY1 - TB_NY0, 60]); }
+module tb_shell() { difference() { tb_outer(); tb_inner(); tb_slot3d(); } }
+module tb_wide() { tb_along(-TB_XB - 30, TB_XB + 30) children(); }
 
 /* =====================================================================
    printed parts
@@ -207,25 +263,32 @@ module tb_col(p, z0) { translate([p[0], p[1], z0 - 0.1]) cylinder(d = 7, h = tb_
 module tb_base() {
   difference() {
     union() {
-      // lip + low back wall (the outer band below the roof seams)
-      tb_along(-TB_L / 2, TB_L / 2) difference() { tb_band2d(); tb_froof2d(); tb_rroof2d(); }
-      // end walls
-      for (sx = [-1, 1]) tb_along(sx < 0 ? -TB_L / 2 : TB_L / 2 - TB_T, sx < 0 ? -TB_L / 2 + TB_T : TB_L / 2) tb_endwall2d();
-      // bridge under the beam + posts to the plate (the cable tunnel is below it)
-      translate([-TB_L / 2, TB_NY0, TB_BRB]) cube([TB_L, TB_NY1 - TB_NY0, TB_BRT - TB_BRB]);
-      for (x = TB_BRP) translate([x, (TB_NY0 + TB_NY1) / 2, TB_ZP]) cylinder(d = 6, h = TB_BRB - TB_ZP + 0.1, $fn = 24);
-      // rear floor: on the plate, step wall, on the back leg
-      translate([-TB_TX, TB_TY0, TB_ZP]) cube([2 * TB_TX, TB_TS - TB_TY0, TB_TF]);
-      translate([-TB_TX, TB_TS - TB_T, TB_ZP]) cube([2 * TB_TX, TB_T, TB_FLL - TB_ZP]);
-      translate([-TB_TX, TB_TS - TB_T, TB_Z0]) cube([2 * TB_TX, TB_TY1 - TB_TS + TB_T + 0.1, TB_TF]);
-      // brain posts
-      for (h = BR_HOLES) let(q = bp(h)) translate([q[0], q[1], tb_fl(q[1]) - 0.1]) cylinder(d = 6, h = BR_PCB0 - tb_fl(q[1]) + 0.1, $fn = 32);
-      // cable bushing: down through the back L top leg + VHB + plate
+      // lip, low back wall and the end walls: the shell below the roof seams
+      difference() { tb_shell(); tb_wide() tb_froof2d(); tb_wide() tb_rroof2d(); }
+      // cable bushing: down through the back L top leg + VHB + plate (below the module envelope)
       translate([TB_HOLE[0], TB_HOLE[1], TB_ZPU + 0.2]) cylinder(d = TB_HOLE_D - 0.4, h = TB_FLL - TB_ZPU + 1.3, $fn = 48);
-      // fuse holder cradle rails
-      for (dx = [-1.2, FU[2] + 1.2]) translate([FU[0] + dx - 1.2, FU[1] + 6, TB_FLP - 0.1]) cube([2.4, FU[3] - 12, 4]);
-      // roof columns
-      for (p = TB_COLS) tb_col(p, p[1] < TB_NY0 ? TB_ZP : tb_fl(p[1]));
+      intersection() {
+        tb_env_in();
+        union() {
+          // bridge under the beam + posts to the plate (the cable tunnel is below it)
+          translate([-TB_XB, TB_NY0, TB_BRB]) cube([2 * TB_XB, TB_NY1 - TB_NY0, TB_BRT - TB_BRB]);
+          for (x = TB_BRP) translate([x, (TB_NY0 + TB_NY1) / 2, TB_ZP]) cylinder(d = 6, h = TB_BRB - TB_ZP + 0.1, $fn = 24);
+          // rear floor: on the plate, step wall, on the back leg
+          translate([-TB_XB, TB_TY0, TB_ZP]) cube([2 * TB_XB, TB_TS - TB_TY0, TB_TF]);
+          translate([-TB_XB, TB_TS - TB_T, TB_ZP]) cube([2 * TB_XB, TB_T, TB_FLL - TB_ZP]);
+          translate([-TB_XB, TB_TS - TB_T, TB_Z0]) cube([2 * TB_XB, TB_YLB - TB_TS + TB_T + 0.3, TB_TF]);
+          translate([-TB_XB, TB_YLB, TB_Z0]) cube([2 * TB_XB, TB_W - TB_YLB, TB_TF]);
+          // brain posts (the rear roof screws go through the brain into these)
+          for (h = BR_HOLES) let(q = bp(h)) translate([q[0], q[1], tb_fl(q[1]) - 0.1]) cylinder(d = 6, h = BR_PCB0 - tb_fl(q[1]) + 0.1, $fn = 32);
+          // 12 V lead tie bar (cable tie under it)
+          translate([TB_LEAD[0] - 3.5, TB_W - TB_T - 7, TB_FLL - 0.1]) difference() {
+            cube([7, 4, 5.1]);
+            translate([1.6, -1, -1]) cube([3.8, 6, 3.6]);   // the tie goes under the bar, around the lead
+          }
+          // front roof columns
+          for (p = TB_COLS) tb_col(p, TB_ZP);
+        }
+      }
     }
     translate([TB_HOLE[0], TB_HOLE[1], TB_ZPU - 1]) cylinder(d = 7.0, h = 40, $fn = 32);
     for (h = BR_HOLES) translate([bp(h)[0], bp(h)[1], BR_PCB0 - 6]) cylinder(d = 4.0, h = 7, $fn = 24);     // M3 heat-set inserts
@@ -235,49 +298,57 @@ module tb_base() {
       cylinder(d = 4.4, h = 10, $fn = 20);
       translate([0, 0, TB_FLL - TB_ZP - 2.4]) cylinder(d1 = 4.4, d2 = 8.8, h = 2.41, $fn = 24);
     }
-    // back wall: XT60E-M cut-out + 2 x M2.5 holes + label
-    translate([TB_PX - XT_CUT[0] / 2, TB_W - TB_T - 1, TB_PZ - XT_CUT[1] / 2]) cube([XT_CUT[0], TB_T + 2, XT_CUT[1]]);
-    for (sx = [-1, 1]) translate([TB_PX + sx * XT_PITCH / 2, TB_W - TB_T - 1, TB_PZ]) rotate([-90, 0, 0]) cylinder(d = 2.7, h = TB_T + 2, $fn = 20);
-    translate([TB_PX + 18, TB_W + 0.01, TB_PZ]) rotate([90, 0, 180]) linear_extrude(0.6) tb_text("12V IN", 3.0, "right");
+    // 12 V lead hole + label
+    translate([TB_LEAD[0], TB_W - TB_T - 1, TB_LEAD[1]]) rotate([-90, 0, 0]) cylinder(d = TB_LEAD_D, h = TB_T + 2, $fn = 32);
+    translate([TB_LEAD[0] + 6, TB_W + 0.01, TB_LEAD[1]]) rotate([90, 0, 180]) linear_extrude(0.6, convexity = 10) tb_text("12V", 2.6, "right");
   }
 }
 
 module tb_roof_tabs(front) {
+  xi = TB_XB - TB_T / cos(TB_TILT) - 0.3;
   difference() {
-    for (sx = [-1, 1]) let(xo = TB_L / 2 - TB_T - 0.3) tb_along(sx < 0 ? -xo : xo - TB_TABT, sx < 0 ? -xo + TB_TABT : xo) tb_tab2d(front);
+    intersection() {
+      difference() { tb_taper(xi); tb_taper(xi - TB_TABT); }
+      tb_wide() tb_tab2d(front);
+    }
     for (p = TB_COLS) translate([p[0], p[1], 0]) cylinder(d = 7.8, h = 100, $fn = 32);
   }
 }
-module tb_roof_screws() {   // M3 x 8 flat heads, countersunk in the roof top
-  for (p = TB_COLS) translate([p[0], p[1], tb_under(p[1]) - 1]) {
-    cylinder(d = 3.4, h = 20, $fn = 20);
-    translate([0, 0, tb_top(p[1]) - tb_under(p[1]) + 1 - 1.75]) cylinder(d1 = 3.4, d2 = 6.8, h = 1.76, $fn = 24);
-    translate([0, 0, tb_top(p[1]) - tb_under(p[1]) + 1]) cylinder(d = 6.8, h = 10, $fn = 24);
+module tb_csk(p, d = 3.4, dk = 6.8, hk = 1.75) {   // countersunk screw hole from the roof top
+  translate([p[0], p[1], tb_under(p[1]) - 30]) {
+    cylinder(d = d, h = 60, $fn = 20);
+    translate([0, 0, 30 + tb_top(p[1]) - tb_under(p[1]) - hk]) cylinder(d1 = d, d2 = dk, h = hk + 0.01, $fn = 24);
+    translate([0, 0, 30 + tb_top(p[1]) - tb_under(p[1])]) cylinder(d = dk, h = 10, $fn = 24);
   }
 }
 module tb_froof() {
   difference() {
     union() {
-      tb_along(-TB_L / 2, TB_L / 2) tb_froof2d();
+      intersection() { tb_shell(); tb_wide() tb_froof2d(); }
       tb_roof_tabs(true);
       // panel posts (along the face normal, from the inner face to the PCB face)
       for (px = PN_HOLE) tb_slope(pnx(px), PN_S, -PN_DEPTH) cylinder(d = 5, h = PN_DEPTH - TB_T + 0.5, $fn = 32);
     }
-    tb_roof_screws();
+    for (p = TB_COLS) tb_csk(p);
     for (px = PN_HOLE) tb_slope(pnx(px), PN_S, -PN_DEPTH - 0.5) cylinder(d = 2.5, h = 8.5, $fn = 16);   // M3 self-tapping pilot
-    // face: button holes, LED slots, legends (engraved 0.5 mm)
+    // face: button holes, LED windows (one column), legends (engraved 0.5 mm)
     for (b = PN_BTN) tb_slope(pnx(b), PN_S, 1) translate([0, 0, -TB_T - 2]) cylinder(d = TB_CAP_HOLE, h = TB_T + 3, $fn = 40);
-    for (l = PN_LED) tb_slope(pnx(l), PN_S, 1) translate([-3.0, -1.5, -TB_T - 2]) cube([6.0, 3.0, TB_T + 3]);   // 6 x 3 mm LED window
+    for (u = PN_LED_UP) tb_slope(pnx(PN_LEDX), PN_S + u, 1) translate([-3.0, -1.5, -TB_T - 2]) cube([6.0, 3.0, TB_T + 3]);   // 6 x 3 mm LED window
     for (i = [0 : 3]) tb_slope(pnx(PN_BTN[i]), PN_S - 5.6, -0.5) linear_extrude(1, convexity = 10) tb_text(PN_BTN_NAME[i], i < 2 ? 1.6 : 2.6);
-    for (i = [0 : 1]) tb_slope(pnx(PN_LED[i]), PN_S - 4.8, -0.5) linear_extrude(1, convexity = 10) tb_text(PN_LED_NAME[i], 1.8);
+    for (i = [0 : 1]) tb_slope(pnx(PN_LEDX) - 4.2, PN_S + PN_LED_UP[i], -0.5) linear_extrude(1, convexity = 10) tb_text(PN_LED_NAME[i], 1.5, "right");
   }
 }
 module tb_rroof() {
   difference() {
-    union() { tb_along(-TB_L / 2, TB_L / 2) tb_rroof2d(); tb_roof_tabs(false); }
-    tb_roof_screws();
-    yn = (TB_NY1 + TB_W) / 2;
-    translate([0, yn, tb_top(yn) - 0.5]) rotate([-TB_AR, 0, 0]) linear_extrude(2, convexity = 10) tb_text("AQUALIGHT", 7);
+    union() {
+      intersection() { tb_shell(); tb_wide() tb_rroof2d(); }
+      tb_roof_tabs(false);
+      // bosses down to the brain PCB back (the roof clamps the brain onto its posts)
+      for (p = TB_RSCR) translate([p[0], p[1], BR_PCB1]) cylinder(d = 6.5, h = tb_under(p[1]) - BR_PCB1 + 0.5, $fn = 32);
+    }
+    for (p = TB_RSCR) tb_csk(p);
+    yn = (TB_NY1 + TB_W) / 2 + 6;
+    translate([0, yn, tb_top(yn) - 0.5]) rotate([-TB_AR, 0, 0]) linear_extrude(2, convexity = 10) tb_text("AQUALIGHT", 5.5);
   }
 }
 module tb_cap() {
@@ -295,26 +366,30 @@ module tb_pipe() {
 /* =====================================================================
    electronics and hardware (for the images)
    ===================================================================== */
+
+/* =====================================================================
+   electronics and hardware (for the images)
+   ===================================================================== */
 module tb_panel() {
   tb_slope(0, PN_S, -PN_DEPTH) {
-    color([0.20, 0.28, 0.14]) translate([-PN_W / 2, -PN_H / 2, -PN_T]) difference() {
+    // board: panel (x, y-from-top) -> local (x - PN_CX, PN_ROW - y)
+    color([0.20, 0.28, 0.14]) translate([-PN_CX, PN_ROW - PN_H, -PN_T]) difference() {
       cube([PN_W, PN_H, PN_T]);
-      for (px = PN_HOLE) translate([px, PN_H / 2, -1]) cylinder(d = 3.2, h = 4, $fn = 16);
+      for (px = PN_HOLE) translate([px, PN_H - PN_ROW, -1]) cylinder(d = 3.2, h = 4, $fn = 16);
     }
     for (b = PN_BTN) {
       color([0.80, 0.80, 0.80]) translate([pnx(b) - 3, -3, 0]) cube([6, 6, 3.5]);
       color([0.12, 0.12, 0.12]) translate([pnx(b), 0, 3.5]) cylinder(d = 3.5, h = PN_SW - 3.5, $fn = 16);
     }
-    for (k = [0 : 1]) color(k == 0 ? [0.2, 1.0, 0.35] : [0.25, 0.55, 1.0]) translate([pnx(PN_LED[k]) - 2.5, -1, 0]) cube([5, 2, PN_LED_H]);
-    color([0.95, 0.95, 0.90]) translate([pnx(PN_XH[0]), -2.9, -PN_T - PN_XH_ENV]) cube([PN_XH[1] - PN_XH[0], 5.8, PN_XH_ENV]);   // J1 XH 8 vertical + plug + bend
+    for (k = [0 : 1]) color(k == 0 ? [0.2, 1.0, 0.35] : [0.25, 0.55, 1.0]) translate([pnx(PN_LEDX) - 2.5, PN_LED_UP[k] - 1, 0]) cube([5, 2, PN_LED_H]);
+    color([0.95, 0.95, 0.90]) translate([pnx(PN_XH[0]), PN_XH_UP - 2.9, -PN_T - PN_XH_ENV]) cube([PN_XH[1] - PN_XH[0], 5.8, PN_XH_ENV]);   // J1 XH 8 vertical + plug + bend
     color([0.70, 0.70, 0.72]) for (px = PN_HOLE) translate([pnx(px), 0, -PN_T - 2.4]) cylinder(d = 5.5, h = 2.4, $fn = 6);  // M3 screw heads
   }
 }
 module tb_caps_fitted() {
   for (b = PN_BTN) color(TBC_CAP) tb_slope(pnx(b), PN_S, -TB_T - TB_CAP_FT) tb_cap();
-  for (l = PN_LED) color(TBC_PIPE) tb_slope(pnx(l), PN_S, -TB_T - TB_PIPE_IN) tb_pipe();
+  for (u = PN_LED_UP) color(TBC_PIPE) tb_slope(pnx(PN_LEDX), PN_S + u, -TB_T - TB_PIPE_IN) tb_pipe();
 }
-
 module tb_bbox(k0, k1, h, c) {   // brain part box hanging below the component face
   a = bp(k0); b = bp(k1);
   color(c) translate([min(a[0], b[0]), min(a[1], b[1]), BR_PCB0 - h]) cube([abs(b[0] - a[0]), abs(b[1] - a[1]), h]);
@@ -333,55 +408,38 @@ module tb_brain() {
   tb_bbox([15, 50], [24, 58], 3.3, [0.70, 0.70, 0.72]);         // USB-C
   tb_bbox([6, 32], [25, 48], 3.4, BK);                          // BT1
   tb_bbox([49, 43], [53.6, 49], 3.0, BK);                       // L1
-  color([0.70, 0.70, 0.72]) for (h = BR_HOLES) translate([bp(h)[0], bp(h)[1], BR_PCB1]) cylinder(d = 5.5, h = 1.8, $fn = 20);   // M3 x 6 pan heads
 }
 // antenna keep-out zone (for the inside view)
 module tb_antenna_zone() { a = bp([23, 0]); b = bp([41, 12]); color([0.2, 0.6, 1.0, 0.25]) translate([b[0], b[1], TB_FLL]) cube([a[0] - b[0], a[1] - b[1] - 0.2, TB_ZR - TB_FLL]); }
-module tb_xt60() {
-  color([0.95, 0.80, 0.15]) {
-    translate([TB_PX - XT_FL[0] / 2, TB_W, TB_PZ - XT_FL[1] / 2]) cube([XT_FL[0], 2.0, XT_FL[1]]);           // flange outside
-    translate([TB_PX - 7.8, TB_W - 16.7 + 2, TB_PZ - 4.1]) cube([15.6, 16.7 - 2, 8.2]);                      // body through the wall
-  }
-  color([0.8, 0.65, 0.2]) for (dx = [-3.6, 3.6]) translate([TB_PX + dx, TB_W - 22, TB_PZ]) rotate([-90, 0, 0]) cylinder(d = 4.5, h = 7.5, $fn = 16);   // solder cups
-}
-module tb_fuse() {
-  color([0.85, 0.10, 0.10]) translate([FU[0], FU[1], TB_FLP]) {
-    hull() for (y = [FU[2] / 2, FU[3] - FU[2] / 2]) translate([FU[2] / 2, y, 0]) cylinder(d = FU[2], h = FU[4], $fn = 32);
-  }
-  color([0.95, 0.80, 0.10]) translate([FU[0] + FU[2] / 2 - 2.5, FU[1] + FU[3] / 2 - 9.5, TB_FLP + FU[4]]) cube([5, 19, 1.5]);
-}
 module tb_wire(a, b, d = 2.5) { hull() { translate(a) sphere(d = d, $fn = 8); translate(b) sphere(d = d, $fn = 8); } }
 module tb_wpath(pts, d = 2.5) { for (i = [0 : len(pts) - 2]) tb_wire(pts[i], pts[i + 1], d); }
 function tb_slope_pt(x, s, d) = [x, TB_YF + s * TB_SN - d * TB_CS, TB_Z0 + s * TB_CS + d * TB_SN];
 module tb_wiring() {
   h = TB_HOLE;
-  fx = FU[0] + FU[2] / 2;
-  zf = TB_FLP + FU[4] / 2;
-  zl = TB_FLL + 2;
-  // 12 V +: XT60 -> fuse (back end) ... fuse (front end) -> hole; 12 V -: XT60 -> hole (16 AWG)
-  color([0.85, 0.10, 0.10]) {
-    tb_wpath([[TB_PX + 3.6, TB_W - 21, TB_PZ], [TB_PX + 3.6, TB_W - 26, zl], [fx, FU[1] + FU[3] + 2, zf]], 2.8);
-    tb_wpath([[fx, FU[1] - 2, zf], [fx + 12, FU[1] - 3, TB_FLP + 2], [h[0] - 2, FU[1] + 10, TB_FLP + 2], [h[0] - 2, h[1] - 8, TB_FLP + 2], [h[0] - 2, h[1], zl], [h[0] - 2, h[1], TB_ZPU - 3]], 2.8);
-  }
-  color([0.10, 0.10, 0.10]) tb_wpath([[TB_PX - 3.6, TB_W - 21, TB_PZ], [TB_PX - 3.6, TB_W - 26, zl], [h[0] + 2, h[1] + 2, zl], [h[0] + 2, h[1], TB_ZPU - 3]], 2.8);
+  zl = TB_FLL + 2.5;
+  // 12 V lead (2 x 16 AWG): back wall -> under the tie bar -> down the bushing to the driver J1
+  for (k = [0, 1]) color(k == 0 ? [0.85, 0.10, 0.10] : [0.10, 0.10, 0.10])
+    tb_wpath([[TB_LEAD[0] + (k - 0.5) * 2.6, TB_W + 8, TB_LEAD[1]], [TB_LEAD[0] + (k - 0.5) * 2.6, TB_W - 6, TB_FLL + 1.4],
+              [h[0] - 1.5 + k * 3, h[1] + 3, zl], [h[0] - 1.5 + k * 3, h[1] + 1, TB_ZPU - 3]], 2.6);
   // bus: hole -> brain J4 (6-wire XH)
   j4 = bp([60, 35.6]);
   color([0.95, 0.80, 0.20]) tb_wpath([[h[0], h[1] - 2, TB_ZPU - 3], [h[0], h[1] - 2, zl + 1], [j4[0], j4[1] + 4, TB_FLP + 4], [j4[0], j4[1], BR_PCB0 - BR_XH - 1]], 2.4);
   // panel: brain J5 -> down -> forward through the tunnel under the beam -> up to panel J1 (8 x 28 AWG)
   j5 = bp([41.5, 53.8]);
-  pj = tb_slope_pt(pnx((PN_XH[0] + PN_XH[1]) / 2), PN_S, -PN_J1_D[1]);
+  pj = tb_slope_pt(pnx((PN_XH[0] + PN_XH[1]) / 2), PN_S + PN_XH_UP, -PN_J1_D[1]);
   zt = TB_ZP + 4;
-  color([0.60, 0.40, 0.90]) tb_wpath([[j5[0], j5[1], BR_PCB0 - BR_XH - 1], [j5[0], j5[1], TB_FLP + 3], [j5[0], TB_NY1 - 2, zt], [pj[0] - 6, TB_NY0 - 4, zt], [pj[0], pj[1] + 4, zt], [pj[0], pj[1], pj[2]]], 2.0);
+  color([0.60, 0.40, 0.90]) tb_wpath([[j5[0], j5[1], BR_PCB0 - BR_XH - 1], [j5[0], j5[1], TB_FLP + 3], [j5[0], TB_NY1 - 2, zt], [pj[0], TB_NY0 - 4, zt], [pj[0], pj[1] + 4, pj[2] - 4], [pj[0], pj[1], pj[2]]], 2.0);
 }
 module tb_screws() {
   // module bolt: M4 flat head flush in the rear floor, through the back L leg + plate into the window standoff
   color([0.30, 0.30, 0.32]) translate([TB_MB[0], TB_MB[1], TB_FLL - 2.3]) cylinder(d1 = 4.2, d2 = 8.0, h = 2.3, $fn = 24);
   color([0.66, 0.67, 0.70]) translate([TB_MB[0], TB_MB[1], TB_ZPU - 6]) cylinder(d = 4, h = TB_FLL - TB_ZPU + 4, $fn = 16);
 }
-module tb_roof_heads(front) {
-  color([0.30, 0.30, 0.32]) for (p = TB_COLS) if ((p[1] < TB_NY0) == front) translate([p[0], p[1], tb_top(p[1]) - 1.7]) cylinder(d1 = 3.2, d2 = 6.0, h = 1.7, $fn = 20);
+module tb_roof_heads(pts) { color([0.30, 0.30, 0.32]) for (p = pts) translate([p[0], p[1], tb_top(p[1]) - 1.7]) cylinder(d1 = 3.2, d2 = 6.0, h = 1.7, $fn = 20); }
+module tb_pad() { color([0.08, 0.08, 0.08]) translate([-TB_XB + 3, TB_BY0 + 0.3, TB_BRT]) cube([2 * TB_XB - 6, TB_BY1 - TB_BY0 - 0.6, TB_BZ0 - TB_BRT - 0.05]); }
+module tb_lead() {   // outside: the lead goes on to an inline ATM fuse holder and an XT60
+  color([0.12, 0.12, 0.12]) translate([TB_LEAD[0], TB_W, TB_LEAD[1]]) rotate([-90, 0, 0]) cylinder(d = 6, h = 25, $fn = 24);
 }
-module tb_pad() { color([0.08, 0.08, 0.08]) translate([-TB_L / 2, TB_BY0, TB_BRT]) cube([TB_L, TB_BY1 - TB_BY0, TB_BZ0 - TB_BRT]); }
 module tb_ghost() {   // beam segment + legs + plate for standalone views
   color([0.80, 0.81, 0.83]) difference() {
     translate([-TB_L / 2 - 30, TB_BY0, TB_BZ0]) cube([TB_L + 60, TB_BY1 - TB_BY0, TB_BZ1 - TB_BZ0]);
@@ -395,21 +453,22 @@ module tb_ghost() {   // beam segment + legs + plate for standalone views
 }
 
 
+// standalone views: CGAL-render the printed parts (clean preview); in hood_rib.scad (tb_view = "none") plain preview
+module tb_r() { if (tb_view != "none") render(convexity = 6) children(); else children(); }
 // whole module, as fitted; ex = explode distance (0 = assembled), roof_alpha < 1 = see-through roofs, 0 = roofs off
 module tb_assembled(ex = 0, roof_alpha = 1, parts = true) {
-  color(TBC_BASE) tb_base();
+  color(TBC_BASE) tb_r() tb_base();
   tb_pad();
   if (parts) {
     translate([0, -0.4 * ex, 2.4 * ex]) tb_panel();
     translate([0, 0, 1.2 * ex]) tb_brain();
-    tb_xt60();
-    translate([0, 0, 0.4 * ex]) tb_fuse();
+    tb_lead();
     if (ex == 0) { tb_wiring(); tb_screws(); }
   }
   // roofs last: a see-through roof must not hide what is drawn after it
   if (roof_alpha > 0) {
-    translate([0, -0.4 * ex, 3.2 * ex]) { tb_caps_fitted(); tb_roof_heads(true); color([TBC_BODY[0], TBC_BODY[1], TBC_BODY[2], roof_alpha]) tb_froof(); }
-    translate([0, 0.4 * ex, 3.2 * ex]) { tb_roof_heads(false); color([TBC_BODY[0], TBC_BODY[1], TBC_BODY[2], roof_alpha]) tb_rroof(); }
+    translate([0, -0.4 * ex, 3.2 * ex]) { tb_caps_fitted(); tb_roof_heads(TB_COLS); color([TBC_BODY[0], TBC_BODY[1], TBC_BODY[2], roof_alpha]) tb_r() tb_froof(); }
+    translate([0, 0.4 * ex, 3.2 * ex]) { tb_roof_heads(TB_RSCR); color([TBC_BODY[0], TBC_BODY[1], TBC_BODY[2], roof_alpha]) tb_r() tb_rroof(); }
   }
 }
 
@@ -428,16 +487,16 @@ else if (tb_view == "exploded") { if (tb_ghost) tb_ghost(); tb_assembled(30, 1, 
 else if (tb_view == "inside") {           // from above, roofs off
   if (tb_ghost) tb_ghost(); tb_assembled(0, 0, tb_parts); tb_antenna_zone();
   z = TB_TOP + 5;
-  tb_label([0, TB_W + 12, z], 4.2, "CONTROL MODULE - roofs off, from above (front at the bottom)");
-  tb_label([BR_X0 - 32, BR_Y0 - 30, z], 4, "BRAIN (parts down)", c = [1, 1, 1]);
-  tb_label([bp([32, 3])[0], TB_W + 4, z], 3, str("antenna end (", round(BR_PCB0 - 1 - TB_Z0), " mm over the leg)"));
-  tb_label([TB_PX - 15, TB_W + 4, z], 3, "XT60E-M 12 V in", "right");
-  tb_label([FU[0] + FU[2] / 2, FU[1] + FU[3] / 2 + 8, z], 2.6, "ATM fuse", c = [1, 1, 1]);
-  tb_label([0, TB_YF - 6, z], 3.2, "panel PCB rev D behind the 20 deg face (front roof)");
-  tb_label([TB_HOLE[0], TB_HOLE[1] - 9, z], 2.6, "cable hole", c = [1, 1, 1]);
-  tb_label([-25, TB_W / 2, z], 2.6, "beam on the bridge (pad)", c = [0.1, 0.1, 0.12]);
-  tb_label([TB_L / 2 + 4, 52, z], 3, "<- roof columns (M3)", "left");
-  tb_label([TB_L / 2 + 4, TB_W / 2, z], 3, "<- cable tunnel under the beam", "left");
+  tb_label([0, TB_W + 34, z], 3.6, "CONTROL MODULE - roofs off, from above (front at the bottom)");
+  tb_label([0, BR_Y0 - 30, z], 3.4, "BRAIN (parts down)", c = [1, 1, 1]);
+  tb_label([10, TB_W + 8, z], 2.8, str("antenna end (", round(BR_PCB0 - 1 - TB_Z0), " mm over the leg)"));
+  tb_label([TB_LEAD[0] - 5, TB_W + 16, z], 2.6, "12 V lead", "right");
+  tb_label([0, TB_YF - 6, z], 3.0, "panel PCB rev E behind the 20 deg face (front roof)");
+  tb_label([-TB_XB - 3, TB_HOLE[1], z], 2.6, "cable hole (under the brain) ->", "right");
+  tb_label([0, TB_W / 2, z], 2.6, "beam on the bridge (pad)", c = [0.1, 0.1, 0.12]);
+  tb_label([TB_XB + 4, 57, z], 2.8, "<- roof columns (M3)", "left");
+  tb_label([TB_XB + 4, TB_W / 2, z], 2.8, "<- cable tunnel under the beam", "left");
+  tb_label([TB_XB + 4, 115, z], 2.8, "<- rear roof screws go through the brain holes", "left");
 }
 else if (tb_view == "front") { if (tb_ghost) tb_ghost(); tb_assembled(0, 1, false); }
 else if (tb_view == "base") tb_base_print();
@@ -449,19 +508,21 @@ else if (tb_view == "caps") {
 }
 else if (tb_view == "print") {
   tb_base_print();
-  translate([0, -70, 0]) tb_froof_print();
-  translate([0, 230, 0]) tb_rroof_print();
+  translate([0, -60, 0]) tb_froof_print();
+  translate([0, 210, 0]) tb_rroof_print();
 }
 
 function tb_r1(v) = round(v * 10) / 10;
 function tb_r3(v) = round(v / TB_IN * 1000) / 1000;
-echo(str("MODULE L=", TB_L, " Y=[", TB_YF, ", ", TB_W, "] front edge=", tb_r3(TB_ZF), " in, top at the beam=", tb_r3(TB_ZT), " in, back=", tb_r3(TB_ZR), " in",
-         " FACE=", TB_SLOPE, "deg FLAT=", tb_r1(TB_SFLAT), " PANEL_S=", PN_S, " (J1 ", tb_r1(PN_S_J1), ", PCB ", tb_r1(PN_S_PCB), ") SEAM_S=", TB_SSEAM, " SEAM_Z=", tb_r1(tb_e(TB_SSEAM)[1]),
+echo(str("MODULE L=", TB_L, " (", tb_r3(TB_L), " in) at the plate, top width at the beam=", tb_r1(2 * tb_xout(TB_ZT)), " Y=[", TB_YF, ", ", TB_W, "] front edge=", tb_r3(TB_ZF), " in, top at the beam=", tb_r3(TB_ZT), " in, back=", tb_r3(TB_ZR), " in",
+         " FACE=", TB_SLOPE, "deg TILT=", TB_TILT, "deg FLAT=", tb_r1(TB_SFLAT), " PANEL_S=", PN_S, " (J1 ", tb_r1(PN_S_J1), ", PCB ", tb_r1(PN_S_PCB), ") SEAM_Z=", tb_r1(tb_e(TB_SSEAM)[1]),
          " SLOPES front=", tb_r1(TB_AF), "deg back=", tb_r1(TB_AR), "deg BRIDGE=[", tb_r1(TB_BRB), ",", tb_r1(TB_BRT), "] TUNNEL_H=", tb_r1(TB_BRB - TB_ZP),
-         " J1_LOW_Z=", tb_r1(tb_sz(PN_J1_S[0], PN_J1_D[1])), " PCB_LOW_Z=", tb_r1(tb_sz(PN_S - PN_H / 2, PN_DEPTH + PN_T)), " PLATE=", TB_ZP,
-         " BRAIN_X=", [BR_X0 - BR_KX, BR_X0], " BRAIN_Y=", [BR_Y0 - BR_KY, BR_Y0], " PCB=", [tb_r1(BR_PCB0), tb_r1(BR_PCB1)],
-         " HEADS_UNDER_ROOF(back)=", tb_r1(tb_under(BR_Y0) - BR_PCB1 - 1.8),
+         " J1_LOW_Z=", tb_r1(tb_sz(PN_J1_S[0], PN_J1_D[1])), " PCB_LOW_Z=", tb_r1(tb_sz(PN_S - (PN_H - PN_ROW), PN_DEPTH + PN_T)), " PLATE=", TB_ZP,
+         " PCB_TOP_EDGE_UNDER_ROOF=", tb_r1(tb_under(tb_sy(PN_S + PN_ROW, PN_DEPTH + PN_T)) - tb_sz(PN_S + PN_ROW, PN_DEPTH)),
+         " PANEL_X=", [pnx(0), pnx(PN_W)], " PANEL_IN_AT_TOP_EDGE=", tb_r1(tb_xin(tb_sz(PN_S + PN_ROW, PN_DEPTH))),
+         " BRAIN_X=", [BR_X0 - BR_KX, BR_X0], " BRAIN_Y=", [BR_Y0 - BR_KY, BR_Y0], " PCB=", [tb_r1(BR_PCB0), tb_r1(BR_PCB1)], " IN_AT_PCB1=", tb_r1(tb_xin(BR_PCB1)),
+         " ROOF_OVER_PCB(back edge)=", tb_r1(tb_under(BR_Y0) - BR_PCB1), " BOSS(back holes)=", tb_r1(tb_under(BR_Y0 - 3.6) - BR_PCB1),
+         " RSCREW_LEN=", tb_r1(tb_top(BR_Y0 - 3.6) - BR_PCB0 + 5), "/", tb_r1(tb_top(BR_Y0 - 54.4) - BR_PCB0 + 5),
          " XH_OVER_PLATE_FLOOR=", tb_r1(BR_PCB0 - BR_XH - TB_FLP), " ENV_OVER_LEG_FLOOR=", tb_r1(BR_PCB0 - BR_ENV - TB_FLL),
-         " ANT_Z_ABOVE_LEG=", tb_r1(BR_PCB0 - 1 - TB_Z0), " ANT_Z_ABOVE_PLATE=", tb_r1(BR_PCB0 - 1 - TB_ZP), " ANT_Y=", [tb_r1(BR_Y0 - 12), tb_r1(BR_Y0 - 5.7)],
-         " XT60_Z=", TB_PZ, " XT60_FLANGE_TOP=", TB_PZ + XT_FL[1] / 2, " SEAM_BACK=", TB_ZSEAM,
-         " FUSE=", FU, " HOLE=", TB_HOLE, " MB=", TB_MB, " COLS=", TB_COLS, " PIPE_IN=", TB_PIPE_IN));
+         " ANT_Z_ABOVE_LEG=", tb_r1(BR_PCB0 - 1 - TB_Z0), " ANT_Z_ABOVE_PLATE=", tb_r1(BR_PCB0 - 1 - TB_ZP),
+         " HOLE=", TB_HOLE, " MB=", TB_MB, " COLS=", TB_COLS, " LEAD=", TB_LEAD, " PIPE_IN=", TB_PIPE_IN));

@@ -149,7 +149,7 @@ def rib(want):
         title(p("rib_endcap.png"), "Left end: end cap pulled off, end rib lifted (window, plate and side L stay)")
     if w("box"):
         run(p("topbox_assembly.png"), "assembly", 0, [0, 76, 30, 55, 0, 30, 1], size=(2000, 1400), fit=True, scad=B)
-        title(p("topbox_assembly.png"), "Control module - base under the beam (the beam clamps it), front + rear roofs flush with the beam top")
+        title(p("topbox_assembly.png"), "Control module - 3.0 in wide, sides lean in, roofs flush with the beam top (the beam clamps the base)")
         run(p("topbox_see.png"), "see", 0, [0, 76, 30, 60, 0, 215, 1], size=(2000, 1400), fit=True, scad=B)
         title(p("topbox_see.png"), "Control module from the back-left, roofs see-through: brain (parts down), XT60 + fuse in the base, panel on the front roof")
         run(p("topbox_inside.png"), "inside", 0, [6, 80, 40, 0, 0, 0, 560], size=(2000, 1800), ortho=True, scad=B)

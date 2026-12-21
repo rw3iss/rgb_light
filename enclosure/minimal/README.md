@@ -262,7 +262,7 @@ parts and build time (§12).
 
 ## 7. Control panel (right end)
 
-The panel PCB rev D (106 × 14 mm, `hardware/panel`) stands upright behind the right end L leg,
+The panel PCB rev D (106 × 14 mm, `hardware/panel` at git `29228b5`; rev E is 23 mm tall and does not fit here) stands upright behind the right end L leg,
 component side toward the leg, **top edge against the plate underside**. Its button/LED row is 7 mm
 below the top edge = **0.599 in (15.2 mm) above the L bottom edge**. The PCB bottom edge is at
 8.2 mm, above the window (4.6 mm).

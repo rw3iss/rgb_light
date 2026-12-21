@@ -67,7 +67,7 @@ $20–30 per unit in parts + assembly at small quantity, no UL listing, and main
 | Supply voltage | 12 V nominal, 10.8–14 V (TVS clamps above ~16.7 V) | SMBJ15A, AMS1117 15 V max |
 | Per channel | **2 A continuous**, 3 A short peak | AO3400A in SOT-23 (≈ 0.16–0.2 W at 2 A), 1.0 mm B.Cu column + 2 vias [1.5 mm drain track] |
 | Per strip group | 3 A on each pin-1 hole (+12 V, one per hood half), 6 A per long-edge band [6 A on terminal pin 1] | 20 AWG wire + band pour [3.5 mm terminal] |
-| Per driver module | **10 A** (inline ATM fuse in the control module; F1 15 A SMD backup) [F1 10 A ATM on board] | Board copper (1 oz pours), 16 AWG on J1 |
+| Per driver module | **10 A** (inline ATM fuse in the 12 V lead, rib hood: on the lead; F1 15 A SMD backup) [F1 10 A ATM on board] | Board copper (1 oz pours), 16 AWG on J1 |
 | Driver temperature | Outputs derate from 70 °C, off at 85 °C | LM75B + `thermalDerateC` |
 | PWM | 12-bit, ~1.5 kHz | PCA9685 (max 1526 Hz) |
 | Modules per brain | 4 (addresses 0x40–0x43) | 2 address jumpers |

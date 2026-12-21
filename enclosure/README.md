@@ -227,7 +227,7 @@ The end is reachable from the side of the tank. The L-angles cover the bottom 1 
 top 1 in of each end, and leave exactly a **1/2 in band** (1.0–1.5 in above the bottom). The
 band holds one row of buttons and LEDs. A **1/8 × 1/2 in aluminum face bar** fills it flush
 with the L legs, so the whole end looks like one machined metal cap, and the L's need no
-cuts. The panel PCB (rev D, 106 × 14 mm) sits behind the wood and the L legs. The brain is next to
+cuts. The panel PCB (rev D, 106 × 14 mm, git `29228b5`; the current rev E is for the rib hood) sits behind the wood and the L legs. The brain is next to
 it, so the 8-pin cable is short.
 
 ![panel](images/hood_panel.png)

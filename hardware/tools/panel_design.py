@@ -1,6 +1,6 @@
 """
 AquaLight front PANEL (rev A): 4 buttons + 2 LEDs for the top of the light hood.
-Compact 106 x 14 mm strip (rev D), symmetric: LEDs at the ends, 4 buttons centered; sits behind the sloped face of the control box. Bare 2-layer board, hand-soldered: buttons and LEDs on the front, JST XH 8 + resistors on the back.
+Compact 59 x 23 mm board (rev E): LEDs stacked in a column at the left, 4 buttons, J1 above the buttons on the back; sits behind the sloped face of the control module. Bare 2-layer board, hand-soldered: buttons and LEDs on the front, JST XH 8 + resistors on the back.
 Cable 1:1 to brain J5. Pull-ups / debounce caps are on the brain.
 
 Run:  python3 panel_design.py   (writes ../panel/*.kicad_sch)
@@ -14,7 +14,7 @@ OUT = os.path.join(HERE, "..", "panel")
 SW6 = "Button_Switch_THT:SW_PUSH_6mm_H13mm"
 LED3 = "LED_THT:LED_Rectangular_W5.0mm_H2.0mm"
 
-d = Design("AquaLight Front Panel", "D", "2026-12-20", "AquaLight aquarium lighting", project="aqualight-panel")
+d = Design("AquaLight Front Panel", "E", "2026-12-21", "AquaLight aquarium lighting", project="aqualight-panel")
 s = d.sheet("Panel", "panel.kicad_sch", "4 buttons, 2 LEDs, cable to the brain (J5)", paper="A4")
 s.block("Connector to the brain J5 (JST XH 8, pin 1 to pin 1)", [
     conn("J1", "TO BRAIN J5", ["+3V3", "GND", "BTN1", "BTN2", "BTN3", "BTN4", "LED_STATUS", "LED_NET"], XH.format(n=8),
