@@ -8,7 +8,7 @@ the rib-frame hood, in the LED-free center gap, with the long side across the ho
 
 | Block | Parts | Notes |
 |---|---|---|
-| 12 V input | J1: 2 solder holes for **16 AWG** (1.9 mm drill, 6 mm pitch) → F1 **15 A SMD fuse** (Littelfuse 0451015.MRL, 2410) | F1 is only a backup, sized for the 10 A board limit. The user-replaceable **ATM fuse is inline, in the top box** (1.25 × load: **5 A** for the default hood, 10 A max); that one blows first. |
+| 12 V input | J1: 2 solder holes for **16 AWG** (1.9 mm drill, 6 mm pitch) → F1 **15 A SMD fuse** (Littelfuse 0451015.MRL, 2410) | F1 is only a backup, sized for the 10 A board limit. The user-replaceable **ATM fuse is inline, in the control module** (1.25 × load: **5 A** for the default hood, 10 A max); that one blows first. |
 | Protection | D1 SMBJ15A TVS across +12 V | Clamps spikes. Reverse polarity: D1 conducts and blows the inline fuse. |
 | Bulk | C1, C9, C10, C11: 4 × 100 µF 35 V SMD electrolytic, 6.3 × 5.4 mm (400 µF), C2/C3 10 µF 50 V | Low profile, replaces the 470 µF can of rev A. |
 | Logic supply | D2 SS14 → U2 AMS1117-3.3 (~15 mA) | Local 3.3 V; the module does not need 3.3 V from the brain. |
@@ -39,8 +39,9 @@ top-left corner of the top view; the fab origin is the bottom-left corner.)
 | J2 BUS IN (S6B-XH-A) | pins x = 98.5, y = 23.0 (pin 1) … 10.5 (pin 6); opening faces the back edge, body face 0.25 mm inside it | back |
 | J3 BUS OUT (S6B-XH-A) | pins x = 9.5, y = 15.75 (pin 1) … 28.25 (pin 6); opening faces the front edge | front |
 
-With the board centered 76 mm from the hood front face, board x = 0 is 22 mm from the front face, so the strip
-groups sit 42, 60.5, 79 and 97.5 mm from the front face.
+In the rib-frame hood board x = 0 is 15 mm from the hood front face (between the two center edge-bolt
+standoffs), so the strip groups sit 35, 53.5, 72 and 90.5 mm from the front face. The 4 M3 holes take
+M3 × 4 pan heads from below into tapped holes in the plate (0.5 mm nylon washer between board and plate).
 
 - **Thermal pad:** 0.5 mm, on the center area x ≈ 14–86, y ≈ 8–38 (MOSFETs, logic, GND spine). Keep it off
   the strip holes, J1 and the bus connector pins.
@@ -102,11 +103,11 @@ Wires (16 AWG, ≈ 3 mm OD) lie flat on the component side.
 | F1 | Littelfuse 0451015.MRL, 15 A fast, 2410 SMD (extended) | C44480 |
 | C1, C9, C10, C11 | 100 µF 35 V SMD electrolytic 6.3 × 5.4 mm, VT100UF35V34RV0158 (extended) | C2887272 |
 | J2, J3 | JST S6B-XH-A(LF)(SN), XH 6-pin side entry (extended) | C157919 |
-| J1 | 16 AWG red/black pair from the top box (inline ATM fuse holder there: 5 A fuse for the default hood) | – |
+| J1 | 16 AWG red/black pair from the control module (inline ATM fuse holder there: 5 A fuse for the default hood) | – |
 | J4–J11 | 20 AWG strip leads, 5 per strip half | – |
 
 F1 sits in the +12 V pour: use a hot iron (≥ 350 °C, wide tip) or hot air. If you do not want the backup fuse,
-bridge F1's pads with 1.0 mm tinned copper wire; the inline ATM fuse in the top box still protects the module.
+bridge F1's pads with 1.0 mm tinned copper wire; the inline ATM fuse in the control module still protects the module.
 
 ## Files
 

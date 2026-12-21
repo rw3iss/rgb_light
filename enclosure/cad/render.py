@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Render every AquaLight hood image, cut sheet and the button cap with the OpenSCAD CLI.
 
-Usage:  python3 render.py              # everything (rev 2 hood + rib-frame hood + top box)
+Usage:  python3 render.py              # everything (rev 2 hood + rib-frame hood + control module)
         python3 render.py section end  # only some views
-        python3 render.py rib          # only the rib-frame hood and the top box (rib-* views)
+        python3 render.py rib          # only the rib-frame hood and the control module (rib-* views)
         python3 render.py rib-section  # one rib-frame view
 
 Writes PNGs to ../images/ (rib-frame: ../rib/images/), SVG/DXF cut sheets and STLs to ./out/.
@@ -119,7 +119,7 @@ def main(want):
 
 
 def rib(want):
-    """Rib-frame hood (hood_rib.scad) and its top box (topbox.scad)."""
+    """Rib-frame hood (hood_rib.scad) and its control module (topbox.scad)."""
     os.makedirs(RIB_IMG, exist_ok=True)
     p = lambda n: os.path.join(RIB_IMG, n)
     w = lambda v: "rib" in want or f"rib-{v}" in want
@@ -149,12 +149,12 @@ def rib(want):
         title(p("rib_endcap.png"), "Left end: end cap pulled off, end rib lifted (window, plate and side L stay)")
     if w("box"):
         run(p("topbox_assembly.png"), "assembly", 0, [0, 76, 30, 55, 0, 30, 1], size=(2000, 1400), fit=True, scad=B)
-        title(p("topbox_assembly.png"), "Top box - on the hood, beam through, sloped panel face")
+        title(p("topbox_assembly.png"), "Control module - on the plate, lid over the beam, panel centered on the 30 deg face")
         run(p("topbox_see.png"), "see", 0, [0, 76, 30, 60, 0, 215, 1], size=(2000, 1400), fit=True, scad=B)
-        title(p("topbox_see.png"), "Top box from the back-left, lid see-through: brain (parts down), XT60, fuse, panel")
+        title(p("topbox_see.png"), "Control module from the back-left, lid see-through: brain (parts down), XT60, fuse, panel")
         run(p("topbox_inside.png"), "inside", 0, [0, 80, 40, 0, 0, 0, 360], size=(2000, 1800), ortho=True, scad=B)
         run(p("topbox_exploded.png"), "exploded", 0, [0, 76, 40, 60, 0, 30, 1], size=(2000, 1600), fit=True, scad=B)
-        title(p("topbox_exploded.png"), "Top box - exploded (lid, brain, panel, caps, fuse, XT60)")
+        title(p("topbox_exploded.png"), "Control module - exploded (lid, front body + panel, rear body + brain, fuse, XT60)")
     if w("stl"):
         for v in ("body", "lid", "caps"):
             run(os.path.join(OUT, f"topbox_{v}.stl"), v, 0, [0, 0, 0, 0, 0, 0, 1], scad=B)
