@@ -23,6 +23,7 @@ const char *const HOTSPOT_MODE_NAMES[] = {"auto", "onDemand"};
 const char *const WIFI_STATE_NAMES[] = {"off", "connecting", "station", "hotspot", "host"};
 const char *const WAKE_REASON_NAMES[] = {"none", "always", "boot", "app", "panel", "sync", "peers"};
 const char *const RADIO_OP_NAMES[] = {"wake", "hotspot", "sleep"};
+const char *const PANEL_LED_MODE_NAMES[] = {"on", "idle", "night", "off"};
 
 template <typename E, size_t N> bool parseEnum(const char *s, const char *const (&names)[N], E &out) {
 	if (!s) return false;
@@ -48,6 +49,7 @@ const char *toString(NetworkMode m) { return NETWORK_MODE_NAMES[(int)m]; }
 const char *toString(HotspotMode m) { return HOTSPOT_MODE_NAMES[(int)m]; }
 const char *toString(WifiState s) { return WIFI_STATE_NAMES[(int)s]; }
 const char *toString(WakeReason r) { return WAKE_REASON_NAMES[(int)r]; }
+const char *toString(PanelLedMode m) { return PANEL_LED_MODE_NAMES[(int)m]; }
 bool parseMode(const char *s, Mode &out) { return parseEnum(s, MODE_NAMES, out); }
 bool parseStripType(const char *s, StripType &out) { return parseEnum(s, STRIP_TYPE_NAMES, out); }
 bool parseEase(const char *s, Ease &out) { return parseEnum(s, EASE_NAMES, out); }
@@ -122,6 +124,15 @@ void writeConfig(JsonObject o, const DeviceConfig &cfg) {
 	o["tz"] = cfg.tz;
 	o["ntpServer"] = cfg.ntpServer;
 	writeRadioConfig(o["radio"].to<JsonObject>(), cfg.radio);
+	writePanelLedConfig(o["panelLeds"].to<JsonObject>(), cfg.panelLeds);
+}
+
+void writePanelLedConfig(JsonObject o, const PanelLedConfig &p) {
+	o["mode"] = toString(p.mode);
+	o["idleS"] = p.idleS;
+	o["nightPct"] = p.nightPct;
+	o["nightFrom"] = p.nightFrom;
+	o["nightTo"] = p.nightTo;
 }
 
 void writeRadioConfig(JsonObject o, const RadioConfig &r) {
@@ -456,6 +467,7 @@ bool readConfig(JsonVariantConst v, DeviceConfig &out, ParseError &err) {
 	}
 	normalizePositions(c.strips);
 	if (!o["radio"].isNull() && !readRadioConfig(o["radio"], c.radio, err, "radio")) return false;
+	if (!o["panelLeds"].isNull() && !readPanelLedConfig(o["panelLeds"], c.panelLeds, err, "panelLeds")) return false;
 	out = c;
 	return true;
 }
@@ -500,6 +512,23 @@ bool readRadioConfig(JsonVariantConst v, RadioConfig &out, ParseError &err, cons
 	if (c.network == NetworkMode::Shared && c.sharedPass.empty())
 		return r.fail(Reader::join(path, "sharedPass"),
 		              "network shared needs a password of 8..63 printable ASCII characters");
+	out = c;
+	return true;
+}
+
+bool readPanelLedConfig(JsonVariantConst v, PanelLedConfig &out, ParseError &err, const char *path) {
+	Reader r(err);
+	if (!r.object(v, path)) return false;
+	JsonObjectConst o = v.as<JsonObjectConst>();
+	PanelLedConfig c = out;
+	JsonVariantConst mode = o["mode"];
+	if (!mode.isNull() &&
+	    (!mode.is<const char *>() || !parseEnum(mode.as<const char *>(), PANEL_LED_MODE_NAMES, c.mode)))
+		return r.fail(Reader::join(path, "mode"), "expected on | idle | night | off");
+	if (!r.integer(o, "idleS", path, MIN_LED_IDLE_S, MAX_LED_IDLE_S, c.idleS) ||
+	    !r.integer(o, "nightPct", path, 1, 100, c.nightPct) || !r.integer(o, "nightFrom", path, 0, 23, c.nightFrom) ||
+	    !r.integer(o, "nightTo", path, 0, 23, c.nightTo))
+		return false;
 	out = c;
 	return true;
 }

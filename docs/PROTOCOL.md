@@ -125,6 +125,23 @@ server PC must join that network too, so `home` is the default.
 
 **Status:** `DeviceInfo.radio` (`RadioStatus`) and `GET /api/radio`. LED_NET is off while Wi-Fi sleeps.
 
+## Panel LEDs
+
+Brightness of the front-panel STATUS and NET indicator LEDs (their on / blink patterns are unchanged).
+`DeviceConfig.panelLeds` (`PanelLedConfig`, defaults in `PANEL_LED_DEFAULTS`). Optional on input
+(absent = keep the stored value, or the defaults); the device always returns it in `GET /api/config`.
+
+| Field | Values (default) | Meaning |
+|---|---|---|
+| `mode` | `on` \| `idle` \| `night` \| `off` (`on`) | `on`: always on. `idle`: lit after any panel button press (and at boot), dark `idleS` seconds after the last press. `night`: always on, dimmed to `nightPct` between `nightFrom` and `nightTo`. `off`: always dark. |
+| `idleS` | 2..60 (10) | Mode `idle`: seconds the LEDs stay lit after the last button press. |
+| `nightPct` | 1..100 (50) | Mode `night`: perceived brightness during the night hours. PWM duty = (`nightPct` / 100)^2.2 (50 % → about 22 % duty). |
+| `nightFrom`, `nightTo` | 0..23 (18, 6) | Mode `night`: local hours (`tz`) of the dim period, `[nightFrom, nightTo)`, wrapping midnight. `nightFrom == nightTo` = dim all day. While the clock is not set, the LEDs use full brightness. |
+
+LED output = pattern level (on / blink) × the mode level, as LEDC PWM (5 kHz, 12 bit). Identify (UP + DOWN 3 s,
+`identify` command) always blinks LED_STATUS at full brightness, whatever the mode. Numbers are clamped to
+their ranges (rounded to integers); a bad `mode` or a non-number returns 400 with the field path (`panelLeds.mode`).
+
 ## Engine semantics (summary — see engine.ts)
 
 - **tick** every `tickMs` (1 s): target per strip = black (power off / mode off), static color × i

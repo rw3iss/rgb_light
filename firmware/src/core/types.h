@@ -106,6 +106,18 @@ struct RadioRequest {
 	int min = 0; // 0 = config awakeMin
 };
 
+// ---------------------------------------------------------------- panel LEDs (docs/PROTOCOL.md "Panel LEDs")
+/** on = always on; idle = on after activity, dark idleS later; night = dimmed between nightFrom..nightTo; off. */
+enum class PanelLedMode : uint8_t { On, Idle, Night, Off };
+
+struct PanelLedConfig {
+	PanelLedMode mode = PanelLedMode::On;
+	int idleS = 10;    // 2..60, mode idle
+	int nightPct = 50; // 1..100 perceived brightness, mode night
+	int nightFrom = 18; // local hour 0..23, dim from (inclusive)
+	int nightTo = 6;    // local hour 0..23, dim until (exclusive); wraps midnight; from == to = all day
+};
+
 struct DeviceConfig {
 	std::string name = "AquaLight";
 	std::vector<StripConfig> strips;
@@ -120,6 +132,7 @@ struct DeviceConfig {
 	std::string tz = "UTC0";
 	std::string ntpServer = "pool.ntp.org";
 	RadioConfig radio;
+	PanelLedConfig panelLeds;
 };
 
 // ---------------------------------------------------------------- schedule

@@ -1,12 +1,12 @@
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
-import { RADIO_DEFAULTS, type DeviceInfo, type DeviceState, type KnownDevice } from '@aqualight/shared';
+import { PANEL_LED_DEFAULTS, RADIO_DEFAULTS, type DeviceInfo, type DeviceState, type KnownDevice } from '@aqualight/shared';
 import { bleNameForMac, isAquaLightName, mergeCompactState, parseCompactState } from '../src/ble/gatt';
 import { aggregateViews, parseViewMsg, subscriptionFor, NO_VIEW } from '../src/devices/view';
 import { startServer, type AquaServer } from '../src/server';
 import { SimDevice, profileFor } from '../src/sim';
-import { ValidationError, validateConfig, validateRadio, validateRadioRequest, validateSubscribe } from '../src/sim/validate';
+import { ValidationError, validateConfig, validatePanelLeds, validateRadio, validateRadioRequest, validateSubscribe } from '../src/sim/validate';
 import { collectWs, req, sleep, tempDir } from './helpers';
 
 const FAST_REGISTRY = { healthMs: 300, slowHealthMs: 600, wakeWaitMs: 3000, wakePollMs: 100, autoWakeMs: 300 };
@@ -119,6 +119,25 @@ describe('radio validation', () => {
 		expect(() => validateConfig({ ...base, radio: { sharedSsid: '' } }, prev)).toThrow(/radio\.sharedSsid/);
 	});
 
+	it('panelLeds: defaults, clamping, bad values, absent keeps the previous one', () => {
+		expect(validatePanelLeds({})).toEqual(PANEL_LED_DEFAULTS);
+		expect(PANEL_LED_DEFAULTS).toEqual({ mode: 'on', idleS: 10, nightPct: 50, nightFrom: 18, nightTo: 6 });
+		for (const mode of ['on', 'idle', 'night', 'off'] as const) expect(validatePanelLeds({ mode }).mode).toBe(mode);
+		expect(validatePanelLeds({ idleS: 0, nightPct: 0, nightFrom: -1, nightTo: -9 })).toMatchObject({ idleS: 2, nightPct: 1, nightFrom: 0, nightTo: 0 });
+		expect(validatePanelLeds({ idleS: 600, nightPct: 250, nightFrom: 24, nightTo: 99 })).toMatchObject({ idleS: 60, nightPct: 100, nightFrom: 23, nightTo: 23 });
+		expect(validatePanelLeds({ idleS: 4.6 }).idleS).toBe(5);
+		const bad = [5, null, { mode: 'dim' }, { mode: 1 }, { idleS: '10' }, { nightPct: true }, { nightFrom: '18' }];
+		for (const b of bad) expect(() => validatePanelLeds(b), JSON.stringify(b)).toThrow(ValidationError);
+		expect(() => validatePanelLeds({ mode: 'dim' })).toThrow(/panelLeds\.mode/);
+
+		const base = profileFor(0).config('UTC0');
+		const prev = { ...PANEL_LED_DEFAULTS, mode: 'night' as const, nightPct: 20 };
+		expect(validateConfig(base, undefined, prev).panelLeds).toEqual(prev);
+		expect(validateConfig(base).panelLeds).toBeUndefined();
+		expect(validateConfig({ ...base, panelLeds: { mode: 'idle' } }, undefined, prev).panelLeds).toEqual({ ...prev, mode: 'idle' });
+		expect(() => validateConfig({ ...base, panelLeds: { mode: 'blink' } }, undefined, prev)).toThrow(/panelLeds\.mode/);
+	});
+
 	it('radio requests and subscriptions', () => {
 		expect(validateRadioRequest({ op: 'wake' })).toEqual({ op: 'wake' });
 		expect(validateRadioRequest({ op: 'hotspot', min: 3 })).toEqual({ op: 'hotspot', min: 3 });
@@ -172,6 +191,18 @@ describe('simulator radio', () => {
 		expect((await req(sim.url, '/api/radio', { method: 'POST', body: { op: 'sleep' } })).json.mode).toBe('wifi');
 		await sleep(50);
 		expect(await reachable(sim)).toBe(true); // mode 'wifi' never sleeps
+	});
+
+	it('sim stores panelLeds: returned by default, absent on PUT keeps it, partial merges', async () => {
+		const sim = await make();
+		const cfg = (await req(sim.url, '/api/config')).json;
+		expect(cfg.panelLeds).toEqual(PANEL_LED_DEFAULTS);
+		const { panelLeds: _drop, ...noLeds } = cfg;
+		let put = await req(sim.url, '/api/config', { method: 'PUT', body: { ...noLeds, panelLeds: { mode: 'night', nightPct: 30 } } });
+		expect(put.json.panelLeds).toEqual({ ...PANEL_LED_DEFAULTS, mode: 'night', nightPct: 30 });
+		put = await req(sim.url, '/api/config', { method: 'PUT', body: { ...noLeds, name: 'LED test' } });
+		expect(put.json.panelLeds).toMatchObject({ mode: 'night', nightPct: 30 });
+		expect((await req(sim.url, '/api/config', { method: 'PUT', body: { ...noLeds, panelLeds: { mode: 'dim' } } })).status).toBe(400);
 	});
 
 	it("mode 'ble': sleeps after the awake window; only a radio wake brings Wi-Fi back", async () => {

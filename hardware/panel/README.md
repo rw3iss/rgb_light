@@ -43,6 +43,8 @@ The enclosure guide ([`../../enclosure/README.md`](../../enclosure/README.md)) s
 
 STATUS LED: on = running, slow blink = clock not set, fast blink = thermal limit or no driver module.
 NET LED: on = Wi-Fi connected, blink = setup access point, off = no Wi-Fi.
+LED brightness is a setting (app: tank page → Hardware → Panel LEDs; `DeviceConfig.panelLeds`): always on (default),
+on only for a few seconds after a button press, dimmed at night, or off. See `docs/PROTOCOL.md` "Panel LEDs".
 
 The app always wins when you use it: any change sent from the app or a published schedule overrides the panel
 (the latest action wins).

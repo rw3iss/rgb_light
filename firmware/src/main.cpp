@@ -4,6 +4,7 @@
 #include "core/buttons.h"
 #include "core/pca9685_regs.h"
 #include "core/controller.h"
+#include "core/panel_leds.h"
 #include "core/status_led.h"
 #include "esp_platform.h"
 #include "hal/i2c_bus.h"
@@ -53,6 +54,7 @@ uint64_t g_nextSensorMs = 0;
 uint64_t g_nextScanMs = 0;
 uint64_t g_nextLedMs = 0;
 uint64_t g_nextRadioMs = 0;
+uint64_t g_lastActivityMs = 0; // last panel button press (0 = boot): panel LED mode idle
 WifiState g_lastWifiState = WifiState::Off;
 bool g_writeFailed = false;
 std::string g_consoleLine;
@@ -270,9 +272,15 @@ void runFrame(uint64_t us) {
 
 void updateLeds(uint64_t now) {
 	const LedPattern status = statusPattern(g_ctl->thermalLimited(), g_ctl->anyModule(), g_ctl->time.valid);
+	const TimeInfo &t = g_ctl->time;
+	float duty = panelLedDuty(g_ctl->cfg.panelLeds, now - g_lastActivityMs, (int)(t.tod / 3600) % 24, t.valid);
 	bool statusOn = ledLevel(status, now);
-	if (g_ctl->identifyActive(now)) statusOn = (now / 100) % 2 == 0;
-	panel::setLeds(statusOn, ledLevel(netPattern(g_wifi.mode()), now)); // LED_NET off while Wi-Fi sleeps
+	if (g_ctl->identifyActive(now)) {
+		statusOn = (now / 100) % 2 == 0;
+		duty = 1.0f; // identify always shows, whatever the LED mode
+	}
+	const bool netOn = ledLevel(netPattern(g_wifi.mode()), now); // LED_NET off while Wi-Fi sleeps
+	panel::setLeds(statusOn ? duty : 0.0f, netOn ? duty : 0.0f);
 }
 
 } // namespace
@@ -334,7 +342,9 @@ void loop() {
 		if (now >= g_nextButtonMs) {
 			g_nextButtonMs = now + BUTTON_POLL_MS;
 			PanelAction actions[ButtonPanel::MAX_ACTIONS];
-			const int n = g_buttons.update(panel::readButtons(), (uint32_t)now, actions, ButtonPanel::MAX_ACTIONS);
+			const uint8_t pressed = panel::readButtons();
+			if (pressed) g_lastActivityMs = now; // wakes the panel LEDs (mode idle)
+			const int n = g_buttons.update(pressed, (uint32_t)now, actions, ButtonPanel::MAX_ACTIONS);
 			for (int i = 0; i < n; i++) {
 				Serial.printf("[btn] %s\n", toString(actions[i]));
 				g_ctl->panel(actions[i], now);

@@ -11,6 +11,8 @@ import {
 	MAX_STRIPS,
 	STRIP_CHANNELS,
 	RADIO_DEFAULTS,
+	PANEL_LED_DEFAULTS,
+	type PanelLedConfig,
 	type Color,
 	type DeviceConfig,
 	type RadioConfig,
@@ -134,8 +136,11 @@ export function validateSchedule(v: unknown): Schedule {
 	};
 }
 
-/** `radio` absent = keep `prevRadio` (or leave unset); given = merged over `prevRadio` / defaults, then validated. */
-export function validateConfig(v: unknown, prevRadio?: RadioConfig): DeviceConfig {
+/**
+ * `radio` absent = keep `prevRadio` (or leave unset); given = merged over `prevRadio` / defaults, then validated.
+ * `panelLeds` works the same way with `prevPanelLeds`.
+ */
+export function validateConfig(v: unknown, prevRadio?: RadioConfig, prevPanelLeds?: PanelLedConfig): DeviceConfig {
 	const o = obj(v, 'config');
 	const ids = new Set<number>();
 	const strips = arr(o.strips, 'strips', MAX_STRIPS).map((s, i) => {
@@ -179,6 +184,7 @@ export function validateConfig(v: unknown, prevRadio?: RadioConfig): DeviceConfi
 		tz: str(o.tz, 'tz', 64),
 		ntpServer: str(o.ntpServer, 'ntpServer', 64),
 		...(o.radio !== undefined ? { radio: validateRadio(o.radio, prevRadio) } : prevRadio ? { radio: prevRadio } : {}),
+		...(o.panelLeds !== undefined ? { panelLeds: validatePanelLeds(o.panelLeds, prevPanelLeds) } : prevPanelLeds ? { panelLeds: prevPanelLeds } : {}),
 	};
 }
 
@@ -207,6 +213,18 @@ export function validateRadio(v: unknown, base: RadioConfig = RADIO_DEFAULTS): R
 		sharedPass,
 		lowTx: bool(o.lowTx, 'radio.lowTx'),
 		bleIntervalS: clampInt(o.bleIntervalS, 'radio.bleIntervalS', 1, 10),
+	};
+}
+
+/** PanelLedConfig (PROTOCOL.md "Panel LEDs"). Missing fields come from `base`; numbers are clamped. */
+export function validatePanelLeds(v: unknown, base: PanelLedConfig = PANEL_LED_DEFAULTS): PanelLedConfig {
+	const o = { ...base, ...obj(v, 'panelLeds') };
+	return {
+		mode: oneOf(o.mode, 'panelLeds.mode', ['on', 'idle', 'night', 'off'] as const),
+		idleS: clampInt(o.idleS, 'panelLeds.idleS', 2, 60),
+		nightPct: clampInt(o.nightPct, 'panelLeds.nightPct', 1, 100),
+		nightFrom: clampInt(o.nightFrom, 'panelLeds.nightFrom', 0, 23),
+		nightTo: clampInt(o.nightTo, 'panelLeds.nightTo', 0, 23),
 	};
 }
 

@@ -80,6 +80,8 @@ applied to any tank from Live controls or the library.
   (open its page, change something, or hold POWER + MODE 3 s on the hood). Choose per tank on the tank page
   (Hardware → Radio): Bluetooth (default), Wi-Fi always on, or Off; home Wi-Fi or one shared AquaLight network;
   hotspot automatic or on request (POWER + DOWN 3 s). iPhone Safari has no Web Bluetooth: use Wi-Fi or the hotspot.
+- **Panel LEDs**: the STATUS / NET lights on the hood can be always on (default), on only after a button press,
+  dimmed at night, or off (tank page → Hardware → Panel LEDs).
 
 ## Status
 

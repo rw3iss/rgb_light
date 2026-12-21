@@ -18,6 +18,7 @@ import {
 	CHANNELS_PER_MODULE,
 	Engine,
 	MAX_MODULES,
+	PANEL_LED_DEFAULTS,
 	PROTOCOL_VERSION,
 	RADIO_DEFAULTS,
 	type ClientMsg,
@@ -28,6 +29,7 @@ import {
 	type EngineState,
 	type ModuleInfo,
 	type OutputResult,
+	type PanelLedConfig,
 	type RadioConfig,
 	type RadioMode,
 	type RadioRequest,
@@ -240,12 +242,12 @@ export class SimDevice {
 		let scenes: Scene[];
 		try {
 			config = saved ? validateConfig(saved.config) : this.opts.profile.config(localPosixTz());
-			config = { ...config, radio: { ...(config.radio ?? SIM_RADIO_DEFAULTS), ...(this.opts.radioMode ? { mode: this.opts.radioMode } : {}) } };
+			config = { ...config, radio: { ...(config.radio ?? SIM_RADIO_DEFAULTS), ...(this.opts.radioMode ? { mode: this.opts.radioMode } : {}) }, panelLeds: config.panelLeds ?? PANEL_LED_DEFAULTS };
 			schedule = saved ? validateSchedule(saved.schedule) : this.opts.profile.schedule();
 			scenes = saved?.scenes ? validateScenes(saved.scenes) : defaultScenes(config);
 		} catch (err) {
 			this.log.warn(`saved state invalid (${(err as Error).message}); using defaults`);
-			config = { ...this.opts.profile.config(localPosixTz()), radio: { ...SIM_RADIO_DEFAULTS, ...(this.opts.radioMode ? { mode: this.opts.radioMode } : {}) } };
+			config = { ...this.opts.profile.config(localPosixTz()), radio: { ...SIM_RADIO_DEFAULTS, ...(this.opts.radioMode ? { mode: this.opts.radioMode } : {}) }, panelLeds: PANEL_LED_DEFAULTS };
 			schedule = this.opts.profile.schedule();
 			scenes = defaultScenes(config);
 			saved = undefined;
@@ -507,7 +509,7 @@ export class SimDevice {
 	setConfig(c: DeviceConfig): void {
 		const hzChanged = c.frameHz !== this.engine.cfg.frameHz;
 		const prevMode = this.radioCfg.mode;
-		this.engine.setConfig({ ...c, radio: c.radio ?? this.radioCfg });
+		this.engine.setConfig({ ...c, radio: c.radio ?? this.radioCfg, panelLeds: c.panelLeds ?? this.panelLedsCfg });
 		if (hzChanged) this.startFrames();
 		this.engine.tick(this.todNow(), performance.now());
 		this.scheduleSave();
@@ -541,6 +543,11 @@ export class SimDevice {
 	// ------------------------------------------------------------ radio
 	get radioCfg(): RadioConfig {
 		return this.engine.cfg.radio ?? SIM_RADIO_DEFAULTS;
+	}
+
+	/** Panel LED config (the sim has no LEDs; stored and returned like the firmware). */
+	get panelLedsCfg(): PanelLedConfig {
+		return this.engine.cfg.panelLeds ?? PANEL_LED_DEFAULTS;
 	}
 
 	private windowMs(min?: number): number {
@@ -776,7 +783,7 @@ export class SimDevice {
 				case 'GET /api/config':
 					return json(200, this.engine.cfg);
 				case 'PUT /api/config':
-					this.setConfig(validateConfig(await readBody(req), this.radioCfg));
+					this.setConfig(validateConfig(await readBody(req), this.radioCfg, this.panelLedsCfg));
 					return json(200, this.engine.cfg);
 				case 'GET /api/schedule':
 					return json(200, this.engine.schedule);

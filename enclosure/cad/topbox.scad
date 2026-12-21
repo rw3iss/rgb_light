@@ -168,8 +168,8 @@ TB_XB = ceil((BR_KX / 2 + 0.5 + (BR_PCB1 - TB_ZP) * TB_TT + TB_T / cos(TB_TILT))
 TB_L  = 2 * TB_XB;                         // module length along the hood, at the plate
 function tb_xout(z) = TB_XB - (z - TB_ZP) * TB_TT;
 function tb_xin(z) = tb_xout(z) - TB_T / cos(TB_TILT);
-// front roof columns (M3 inserts), against the end walls
-TB_COLS = [for (sx = [-1, 1], y = [50, 64]) [sx * (tb_xin(tb_under(y)) - 1.3), y]];
+// front roof columns (M3 inserts), near the end walls; 4.5 mm in so the flat heads stay clear of the R 4 side round
+TB_COLS = [for (sx = [-1, 1], y = [51.5, 64]) [sx * (tb_xin(tb_under(y)) - 4.5), y]];
 // rear roof screws: through the brain holes into the brain posts
 TB_RSCR = [for (h = BR_HOLES) bp(h)];
 
@@ -358,7 +358,8 @@ module tb_rroof() {
     translate([0, yn, tb_top(yn) - 0.5]) rotate([-TB_AR, 0, 0]) linear_extrude(2, convexity = 10) tb_text("AQUALIGHT", 5.5);
   }
 }
-module tb_diamond(d) { rotate(45) square(d / sqrt(2), center = true); }
+TB_DR = 0.24;   // diamond corner round, as a part of the diagonal: soft, almost a squircle
+module tb_diamond(d) { r = TB_DR * d; offset(r = r, $fn = 32) offset(delta = -r) rotate(45) square(d / sqrt(2), center = true); }
 // button cap: diamond, black, 1.2 mm proud with beveled sides and a flat top; flange inside the face (the plunger pushes it)
 module tb_cap() {
   linear_extrude(TB_CAP_FT) tb_diamond(TB_CAP_FL);

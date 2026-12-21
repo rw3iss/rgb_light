@@ -50,6 +50,7 @@ src/
     pca9685_regs.*    register map, prescale math, frame encoding, changed-span detection
     timeutil.*        calendar math for the RTC, time of day, POSIX TZ offsets
     status_led.h      LED patterns
+    panel_leds.h      panel LED mode (on / idle / night / off) -> PWM duty multiplier
   hal/                ESP32 hardware: I2C bus, PCA9685, LM75 + PCF8563, panel I/O, LittleFS
   net/                Wi-Fi (off / station / shared host / hotspot) + mDNS + UDP discovery, AsyncWebServer REST + /ws,
                       NimBLE GATT + advertising, setup page
@@ -124,7 +125,17 @@ Each press sends a WebSocket `{"type":"event","event":"button","detail":"power"|
 | LED_STATUS | Running | Time not set (schedule uses 12:00) | Thermal limit, or no driver module | — |
 | LED_NET | Connected in station mode | Hotspot or shared-network host is on | — | Wi-Fi asleep, or not connected yet |
 
-During identify, LED_STATUS blinks at 5 Hz.
+During identify, LED_STATUS blinks at 5 Hz at full brightness.
+
+Both LEDs are driven with LEDC PWM (5 kHz, 12 bit). Their brightness follows `config.panelLeds`
+(see `docs/PROTOCOL.md` "Panel LEDs"):
+
+| `mode` | LEDs |
+|---|---|
+| `on` (default) | Always at full brightness |
+| `idle` | Lit at boot and after any button press, dark `idleS` (2..60, default 10) seconds after the last press |
+| `night` | Dimmed to `nightPct` % perceived brightness (duty = pct^2.2) from `nightFrom` to `nightTo` local hours (default 18 → 6, wraps midnight; equal = all day); full brightness while the clock is not set |
+| `off` | Always dark (identify still blinks) |
 
 ## API
 
@@ -194,6 +205,7 @@ All of these are in `DeviceConfig` (`PUT /api/config`, saved to `/config.json`):
 | `gamma` | Perceptual → PWM curve (default 2.2). |
 | `tz`, `ntpServer` | POSIX TZ string (e.g. `EST5EDT,M3.2.0,M11.1.0`) and SNTP server. |
 | `radio` | Radio policy (see [Radio](#radio)). `awakeMin` 1..120, `syncH` 0..168 and `bleIntervalS` 1..10 are clamped; `sharedSsid` 1..32 bytes (UTF-8); `sharedPass` `''` or 8..63 printable ASCII characters (required for `network: "shared"`). |
+| `panelLeds` | Panel LED mode (see [LEDs](#leds)). `idleS` 2..60, `nightPct` 1..100, `nightFrom` / `nightTo` 0..23 are clamped; `mode` = `on` / `idle` / `night` / `off`. |
 
 To add a driver module, set its address jumpers (JP1/JP2 → 0x40–0x43 / LM75 0x48–0x4B) and connect it to the bus.
 The firmware finds the module in 5 s or less. Then add strips that use its channels.
@@ -209,12 +221,13 @@ The `native` env builds only `src/core` and runs these suites:
 | Suite | Covers |
 |---|---|
 | `test_vectors` | Replays `app/shared/test/vectors.json` (from `engine.ts`, see `app/shared/scripts/gen-vectors.ts`): hash, rand, timeline sampling, window weights, all effects, applyMod, channel mapping, outputs (PWM ±1), full engine runs |
-| `test_json` | Round trips, type errors with field paths, limits, clamping, key sorting, preview null / absent, time / Wi-Fi bodies, radio config (incl. `bleIntervalS`, UTF-8 SSID bytes, printable-ASCII password) / request / status |
+| `test_json` | Round trips, type errors with field paths, limits, clamping, key sorting, preview null / absent, time / Wi-Fi bodies, radio config (incl. `bleIntervalS`, UTF-8 SSID bytes, printable-ASCII password) / request / status, panel LED config (round trip, clamping, errors) |
 | `test_buttons` | Debounce, short / long, MODE long on release, MODE + UP/DOWN, hold repeat, UP+DOWN, POWER+MODE and POWER+DOWN combos, BOOT hold |
 | `test_pca9685` | Prescale math and clamping, register encoding (full on / off, phase wrap), changed-span detection |
 | `test_time` | Civil ↔ epoch, weekday, time of day with offsets, POSIX TZ offset parsing, BCD |
 | `test_controller` | HTTP routes and status codes, client messages, chunked uploads, scenes + `sceneIndex` / `lastChange`, panel actions, identify, noon fallback, modules / thermal events, compact state size, persistence, `/api/radio` + `radio` messages, radio activity, subscribe `hz` 0 / `awake`, change counter, compact state without `tod` |
 | `test_radio` | Radio policy: boot window (+ clock wait, 30 min cap), wake / extend / sleep, awake-holding clients, hotspot auto vs onDemand, shared network, peers, sync check-in, modes `wifi` / `off` |
+| `test_leds` | Panel LED modes: on / off, idle timeout, night window (wrap, equal hours), gamma dim level, no valid time = full |
 
 The vectors path comes from the build flag `-DVECTORS_PATH="$PROJECT_DIR/../app/shared/test/vectors.json"`.
 If you change `engine.ts`, regenerate the vectors (`npx tsx app/shared/scripts/gen-vectors.ts`), then make the same change in

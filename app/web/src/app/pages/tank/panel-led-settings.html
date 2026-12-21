@@ -1,0 +1,77 @@
+@let c = p();
+@let e = errors();
+<section class="panel">
+	<div class="panel-title">
+		Panel LEDs
+		<span class="spacer"></span>
+		@if (dirty()) {
+			<span class="chip warn">Unsaved</span>
+			<button class="btn small ghost" type="button" (click)="revert()">Revert</button>
+		}
+		<button class="btn small primary" type="button" [disabled]="!dirty() || !valid() || busy()" (click)="submit()">{{ busy() ? 'Saving…' : 'Save panel LEDs' }}</button>
+	</div>
+
+	<p class="faint tiny intro">The STATUS and NET lights on the front panel. Make them quieter if they are too bright in a dark room.</p>
+
+	<div class="groups">
+		<fieldset>
+			<legend>Mode</legend>
+			@for (o of modes; track o.id) {
+				<label class="opt" [class.on]="c.mode === o.id">
+					<input type="radio" [name]="'leds-' + uid" [checked]="c.mode === o.id" (change)="set('mode', o.id)" />
+					<span><strong>{{ o.label }}</strong><span class="faint tiny">{{ o.help }}</span></span>
+				</label>
+			}
+		</fieldset>
+
+		@if (c.mode === 'idle') {
+			<fieldset>
+				<legend>After a button press</legend>
+				<label class="field"
+					>Stay on for (seconds)
+					<input type="number" min="2" max="60" step="1" [value]="c.idleS" (change)="set('idleS', num($event))" [class.bad]="!!e.idleS" />
+					<span class="faint tiny">2 to 60 seconds after the last button press.</span>
+					@if (e.idleS) {
+						<span class="danger-text tiny">{{ e.idleS }}</span>
+					}
+				</label>
+			</fieldset>
+		}
+
+		@if (c.mode === 'night') {
+			<fieldset>
+				<legend>Night dimming</legend>
+				<label class="field"
+					>Night brightness (%)
+					<input type="number" min="1" max="100" step="1" [value]="c.nightPct" (change)="set('nightPct', num($event))" [class.bad]="!!e.nightPct" />
+					<span class="faint tiny">Brightness as you see it (1 to 100 %).</span>
+					@if (e.nightPct) {
+						<span class="danger-text tiny">{{ e.nightPct }}</span>
+					}
+				</label>
+				<div class="hours">
+					<label class="field"
+						>From
+						<select [value]="c.nightFrom" (change)="set('nightFrom', num($event))" [class.bad]="!!e.nightFrom">
+							@for (h of hours; track h) {
+								<option [value]="h" [selected]="h === c.nightFrom">{{ fmtHour(h) }}</option>
+							}
+						</select>
+					</label>
+					<label class="field"
+						>To
+						<select [value]="c.nightTo" (change)="set('nightTo', num($event))" [class.bad]="!!e.nightTo">
+							@for (h of hours; track h) {
+								<option [value]="h" [selected]="h === c.nightTo">{{ fmtHour(h) }}</option>
+							}
+						</select>
+					</label>
+				</div>
+				<span class="faint tiny">Dim {{ window() }}, tank local time. The same hour in both = dim all day.</span>
+				@if (e.nightFrom || e.nightTo) {
+					<span class="danger-text tiny">{{ e.nightFrom || e.nightTo }}</span>
+				}
+			</fieldset>
+		}
+	</div>
+</section>

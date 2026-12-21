@@ -802,6 +802,85 @@ static void test_radio_request_and_status() {
 	TEST_ASSERT_EQUAL_STRING("sync", toString(WakeReason::Sync));
 }
 
+// ---------------------------------------------------------------- panel LEDs
+static void test_panel_led_config() {
+	DeviceConfig def = defaultConfig();
+	TEST_ASSERT_TRUE(def.panelLeds.mode == PanelLedMode::On);
+	JsonDocument d0;
+	writeConfig(d0.to<JsonObject>(), def);
+	TEST_ASSERT_EQUAL_STRING("on", d0["panelLeds"]["mode"].as<const char *>());
+	TEST_ASSERT_EQUAL_INT(10, d0["panelLeds"]["idleS"].as<int>());
+	TEST_ASSERT_EQUAL_INT(50, d0["panelLeds"]["nightPct"].as<int>());
+	TEST_ASSERT_EQUAL_INT(18, d0["panelLeds"]["nightFrom"].as<int>());
+	TEST_ASSERT_EQUAL_INT(6, d0["panelLeds"]["nightTo"].as<int>());
+
+	// round trip
+	DeviceConfig src = defaultConfig();
+	src.panelLeds.mode = PanelLedMode::Night;
+	src.panelLeds.idleS = 30;
+	src.panelLeds.nightPct = 20;
+	src.panelLeds.nightFrom = 21;
+	src.panelLeds.nightTo = 7;
+	JsonDocument doc;
+	writeConfig(doc.to<JsonObject>(), src);
+	DeviceConfig dst = defaultConfig();
+	std::string err;
+	TEST_ASSERT_TRUE_MESSAGE(cfgRead(ser(doc), dst, err), err.c_str());
+	TEST_ASSERT_TRUE(dst.panelLeds.mode == PanelLedMode::Night);
+	TEST_ASSERT_EQUAL_INT(30, dst.panelLeds.idleS);
+	TEST_ASSERT_EQUAL_INT(20, dst.panelLeds.nightPct);
+	TEST_ASSERT_EQUAL_INT(21, dst.panelLeds.nightFrom);
+	TEST_ASSERT_EQUAL_INT(7, dst.panelLeds.nightTo);
+	for (const char *m : {"on", "idle", "night", "off"}) {
+		DeviceConfig x = defaultConfig();
+		TEST_ASSERT_TRUE(cfgRead(std::string("{\"panelLeds\":{\"mode\":\"") + m + "\"}}", x, err));
+		TEST_ASSERT_EQUAL_STRING(m, toString(x.panelLeds.mode));
+	}
+
+	// absent keeps the current values; partial object keeps the other fields
+	DeviceConfig keep = dst;
+	TEST_ASSERT_TRUE(cfgRead("{\"name\":\"x\"}", keep, err));
+	TEST_ASSERT_EQUAL_INT(20, keep.panelLeds.nightPct);
+	TEST_ASSERT_TRUE(cfgRead("{\"panelLeds\":{\"mode\":\"idle\"}}", keep, err));
+	TEST_ASSERT_TRUE(keep.panelLeds.mode == PanelLedMode::Idle);
+	TEST_ASSERT_EQUAL_INT(30, keep.panelLeds.idleS);
+	TEST_ASSERT_EQUAL_INT(21, keep.panelLeds.nightFrom);
+
+	// clamping
+	DeviceConfig c = defaultConfig();
+	TEST_ASSERT_TRUE(cfgRead("{\"panelLeds\":{\"idleS\":0,\"nightPct\":0,\"nightFrom\":-5,\"nightTo\":-1}}", c, err));
+	TEST_ASSERT_EQUAL_INT(2, c.panelLeds.idleS);
+	TEST_ASSERT_EQUAL_INT(1, c.panelLeds.nightPct);
+	TEST_ASSERT_EQUAL_INT(0, c.panelLeds.nightFrom);
+	TEST_ASSERT_EQUAL_INT(0, c.panelLeds.nightTo);
+	TEST_ASSERT_TRUE(cfgRead("{\"panelLeds\":{\"idleS\":600,\"nightPct\":250,\"nightFrom\":24,\"nightTo\":99}}", c, err));
+	TEST_ASSERT_EQUAL_INT(60, c.panelLeds.idleS);
+	TEST_ASSERT_EQUAL_INT(100, c.panelLeds.nightPct);
+	TEST_ASSERT_EQUAL_INT(23, c.panelLeds.nightFrom);
+	TEST_ASSERT_EQUAL_INT(23, c.panelLeds.nightTo);
+	TEST_ASSERT_TRUE(cfgRead("{\"panelLeds\":{\"idleS\":4.6}}", c, err));
+	TEST_ASSERT_EQUAL_INT(5, c.panelLeds.idleS);
+
+	// errors with field paths; a failed read leaves the config unchanged
+	struct Bad {
+		const char *json, *path;
+	} bad[] = {
+	    {"{\"panelLeds\":5}", "panelLeds"},
+	    {"{\"panelLeds\":{\"mode\":\"dim\"}}", "panelLeds.mode"},
+	    {"{\"panelLeds\":{\"mode\":1}}", "panelLeds.mode"},
+	    {"{\"panelLeds\":{\"idleS\":\"10\"}}", "panelLeds.idleS"},
+	    {"{\"panelLeds\":{\"nightPct\":true}}", "panelLeds.nightPct"},
+	    {"{\"panelLeds\":{\"nightFrom\":\"18\"}}", "panelLeds.nightFrom"},
+	    {"{\"panelLeds\":{\"nightTo\":[6]}}", "panelLeds.nightTo"},
+	};
+	for (const Bad &b : bad) {
+		DeviceConfig x = defaultConfig();
+		TEST_ASSERT_FALSE_MESSAGE(cfgRead(b.json, x, err), b.json);
+		TEST_ASSERT_TRUE_MESSAGE(err.rfind(std::string(b.path) + ":", 0) == 0, (std::string(b.json) + " -> " + err).c_str());
+		TEST_ASSERT_TRUE(x.panelLeds.mode == PanelLedMode::On);
+	}
+}
+
 int main(int, char **) {
 	UNITY_BEGIN();
 	RUN_TEST(test_strip_positions);
@@ -827,6 +906,7 @@ int main(int, char **) {
 	RUN_TEST(test_json_number_precision);
 	RUN_TEST(test_enum_strings);
 	RUN_TEST(test_radio_config);
+	RUN_TEST(test_panel_led_config);
 	RUN_TEST(test_radio_request_and_status);
 	return UNITY_END();
 }

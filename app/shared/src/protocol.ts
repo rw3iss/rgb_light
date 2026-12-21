@@ -96,7 +96,39 @@ export interface DeviceConfig {
 	ntpServer: string;
 	/** Radio policy (docs/PROTOCOL.md "Radio"). Optional on input (absent = keep / defaults); the device always returns it. */
 	radio?: RadioConfig;
+	/** Front-panel indicator LEDs (docs/PROTOCOL.md "Panel LEDs"). Optional on input (absent = keep / defaults); the device always returns it. */
+	panelLeds?: PanelLedConfig;
 }
+
+// ---------------------------------------------------------------- panel LEDs
+/**
+ * Front-panel STATUS / NET indicator LEDs.
+ * on    = always on (default).
+ * idle  = light after a panel button press (and at boot), dark `idleS` seconds later.
+ * night = always on, dimmed to `nightPct` % between `nightFrom` and `nightTo` local hours (full brightness while the clock is not set).
+ * off   = always off.
+ */
+export type PanelLedMode = 'on' | 'idle' | 'night' | 'off';
+
+export interface PanelLedConfig {
+	mode: PanelLedMode;
+	/** Mode idle: seconds the LEDs stay lit after the last button press. 2..60. */
+	idleS: number;
+	/** Mode night: perceived brightness % during the night hours (PWM duty = pct^2.2). 1..100. */
+	nightPct: number;
+	/** Mode night: local hour the dim period starts (inclusive). 0..23. */
+	nightFrom: number;
+	/** Mode night: local hour the dim period ends (exclusive); wraps midnight. 0..23. nightFrom == nightTo = dim all day. */
+	nightTo: number;
+}
+
+export const PANEL_LED_DEFAULTS: PanelLedConfig = {
+	mode: 'on',
+	idleS: 10,
+	nightPct: 50,
+	nightFrom: 18,
+	nightTo: 6,
+};
 
 // ---------------------------------------------------------------- radio
 /**

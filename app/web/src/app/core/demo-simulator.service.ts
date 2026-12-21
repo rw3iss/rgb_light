@@ -9,6 +9,7 @@ import {
 	type KnownDevice,
 	type Keyframe,
 	PROTOCOL_VERSION,
+	PANEL_LED_DEFAULTS,
 	RADIO_DEFAULTS,
 	type RadioRequest,
 	type RadioStatus,
@@ -156,6 +157,7 @@ export class DemoSimulator implements DeviceTransport {
 			const s = saved[id];
 			const config = s?.config ?? cfg;
 			config.radio = { ...DEMO_RADIO, ...(config.radio ?? {}) };
+			config.panelLeds = { ...PANEL_LED_DEFAULTS, ...(config.panelLeds ?? {}) };
 			const engine = new Engine(config, s?.schedule ?? sched, { mode: 'schedule' });
 			this.tanks.set(id, {
 				info: {
@@ -309,8 +311,12 @@ export class DemoSimulator implements DeviceTransport {
 	async putConfig(id: string, cfg: DeviceConfig): Promise<DeviceConfig> {
 		const t = this.tank(id);
 		const prevMode = t.engine.cfg.radio?.mode;
-		// radio is optional on input: absent = keep the stored policy
-		cfg = { ...structuredClone(cfg), radio: { ...DEMO_RADIO, ...(t.engine.cfg.radio ?? {}), ...(cfg.radio ?? {}) } };
+		// radio / panelLeds are optional on input: absent = keep the stored values
+		cfg = {
+			...structuredClone(cfg),
+			radio: { ...DEMO_RADIO, ...(t.engine.cfg.radio ?? {}), ...(cfg.radio ?? {}) },
+			panelLeds: { ...PANEL_LED_DEFAULTS, ...(t.engine.cfg.panelLeds ?? {}), ...(cfg.panelLeds ?? {}) },
+		};
 		t.engine.setConfig(cfg);
 		if (cfg.radio!.mode !== prevMode && !t.radio.until) t.radio = idleRadio(cfg.radio!.mode);
 		t.tz = cfg.tz || t.tz;

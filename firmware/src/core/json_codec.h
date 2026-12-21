@@ -22,6 +22,7 @@ const char *toString(NetworkMode m);
 const char *toString(HotspotMode m);
 const char *toString(WifiState s);
 const char *toString(WakeReason r);
+const char *toString(PanelLedMode m);
 bool parseMode(const char *s, Mode &out);
 bool parseStripType(const char *s, StripType &out);
 bool parseEase(const char *s, Ease &out);
@@ -43,6 +44,7 @@ void writeEffect(JsonObject o, const EffectParams &e);
 void writeConfig(JsonObject o, const DeviceConfig &cfg);
 void writeRadioConfig(JsonObject o, const RadioConfig &r);
 void writeRadioStatus(JsonObject o, const RadioStatus &s);
+void writePanelLedConfig(JsonObject o, const PanelLedConfig &p);
 void writeSchedule(JsonObject o, const Schedule &s);
 void writeTimeInfo(JsonObject o, const TimeInfo &t);
 void writeModule(JsonObject o, const ModuleInfo &m);
@@ -69,6 +71,8 @@ bool readColor(JsonVariantConst v, Color &out, ParseError &err, const char *path
 bool readTimeSet(JsonVariantConst v, int64_t &epoch, bool &hasTz, std::string &tz, ParseError &err);
 /** RadioConfig object (partial: missing fields keep `out`). path = "radio". */
 bool readRadioConfig(JsonVariantConst v, RadioConfig &out, ParseError &err, const char *path = "radio");
+/** PanelLedConfig object (partial: missing fields keep `out`). path = "panelLeds". */
+bool readPanelLedConfig(JsonVariantConst v, PanelLedConfig &out, ParseError &err, const char *path = "panelLeds");
 /** RadioRequest {op, min?}; min clamped to 1..120, 0 when absent. */
 bool readRadioRequest(JsonVariantConst v, RadioRequest &out, ParseError &err);
 bool readWifiSet(JsonVariantConst v, std::string &ssid, std::string &pass, ParseError &err);
@@ -86,6 +90,8 @@ constexpr size_t MAX_PASS_LEN = 64;
 constexpr int MAX_AWAKE_MIN = 120;
 constexpr int MAX_SYNC_H = 168;
 constexpr int MAX_BLE_INTERVAL_S = 10;
+constexpr int MIN_LED_IDLE_S = 2;
+constexpr int MAX_LED_IDLE_S = 60;
 constexpr size_t MAX_BODY_BYTES = 32 * 1024;
 
 } // namespace aq
