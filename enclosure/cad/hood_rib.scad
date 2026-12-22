@@ -32,6 +32,7 @@
 //    assembled exploded breakout section center endcap top bottom elec
 //    cutsheet (2D, dimensioned SVG)  cutparts / cuttext (SVG layers)
 //    cutdxf   (2D outlines only, DXF)   drvcover (driver cover STL, print orientation)
+//    ribcap   (rib-end cap STL, print orientation; print 8)   ribcapd (rib-end cap close-up)
 // =====================================================================
 
 include <topbox.scad>
@@ -172,6 +173,7 @@ C_NYL   = [0.93, 0.93, 0.88];
 C_BRASS = [0.80, 0.65, 0.25];
 C_VHB   = [0.55, 0.60, 0.70];
 C_TEXT  = [0.10, 0.10, 0.12];
+C_CAP   = [0.09, 0.09, 0.10];   // printed rib-end caps (matte black ASA)
 C_RED   = [0.85, 0.15, 0.10];
 C_BEAM  = [1.00, 0.85, 0.20, 0.30];
 
@@ -239,6 +241,61 @@ module rib(i) {
   }
 }
 module ribs() { for (i = [0 : 3]) rib(i); }
+
+/* ---------------- printed rib-end caps (8, all the same) ----------------
+   Local frame at the FRONT end of a rib: u = along the hood (from the rib center), v = into the rib (from the outer
+   face of the L), w = up from the rib bottom. The miter is the plane w = v. A 1.2 mm face covers the whole 45 deg cut
+   (the tube walls and the open end); it is cut flush with the L outer face (v = 0) and the rib top (w = TUBE).
+   A plug goes into the tube over the edge-bolt button head (top of the head + 0.5 mm), 2 crush ribs on each side.
+   Push in along the tube; pull out with a thin blade under the top edge to reach the bolt.                          */
+RC_T   = 1.2;                         // face thickness (normal to the miter)
+RC_F   = RC_T * sqrt(2);              // the same, along v or w
+RC_IN  = TUBE - 2 * TUBE_T;           // tube inside (9.525)
+RC_ZB  = TUBE_T + 2.2 + 0.5;          // plug underside: 0.5 mm over the M4 button head
+RC_ZT  = TUBE - TUBE_T - 0.15;        // plug top: 0.15 mm under the top wall
+RC_L   = 22;                          // plug end (v) in the tube
+RC_PW  = RC_IN - 0.3;                 // plug width (0.15 mm each side)
+RC_CR  = 0.30;                        // crush rib height each side (0.15 mm interference)
+RC_CH  = 0.8;                         // plug lead-in / corner chamfers
+module rc_prof_face() { polygon([[0, 0], [0, RC_F], [TUBE - RC_F, TUBE], [TUBE, TUBE]]); }
+module rc_prof_plug() { polygon([[RC_ZB - 0.6, RC_ZB], [RC_L - RC_CH, RC_ZB], [RC_L, RC_ZB + RC_CH], [RC_L, RC_ZT - RC_CH],
+                                 [RC_L - RC_CH, RC_ZT], [RC_ZT - 0.6, RC_ZT]]); }
+module rc_x(w) { rotate([90, 0, 90]) linear_extrude(w, center = true, convexity = 4) children(); }   // 2D (v, w) -> 3D, width w along u
+module rib_cap_local() {
+  rc_x(TUBE - 0.2) rc_prof_face();                                                    // face: 0.1 mm inside the tube sides
+  intersection() {                                                                    // plug, top corners chamfered for the tube's inside radius
+    rc_x(RC_PW) rc_prof_plug();
+    translate([0, 30, 0]) rotate([90, 0, 0]) linear_extrude(40, convexity = 4)
+      polygon([[-RC_PW / 2, RC_ZB], [RC_PW / 2, RC_ZB], [RC_PW / 2, RC_ZT - RC_CH], [RC_PW / 2 - RC_CH, RC_ZT], [-RC_PW / 2 + RC_CH, RC_ZT], [-RC_PW / 2, RC_ZT - RC_CH]]);
+  }
+  intersection() {                                                                    // crush ribs: 2 per side, along the tube
+    rc_x(RC_PW + 2 * RC_CR) offset(delta = -0.01) polygon([[RC_ZB + 2.5, RC_ZB], [RC_L - 2, RC_ZB], [RC_L - 2, RC_ZT], [RC_ZT + 2.5, RC_ZT]]);
+    for (z = [RC_ZB + 1.6, RC_ZT - 2.0]) translate([-10, 0, z]) cube([20, 40, 0.9]);
+  }
+}
+module rib_caps(i) {   // both ends of rib i, in place
+  xc = RIBX[i];
+  translate([xc, 0, Z_LT]) rib_cap_local();
+  translate([xc, W, Z_LT]) mirror([0, 1, 0]) rib_cap_local();
+}
+module ribcap_detail() {   // rib-end cap close-up: in place, pulled out, and cut through the middle
+  xc = RIBX[1];
+  module scene(cap = true) {
+    color(C_AL) sideL(0); color(C_AL) rib(1); color(C_TOP) plate(); color(C_VHB) vhb();
+    for (p = EDGE_P) if (abs(p[0] - xc) < 1 && p[1] < W / 2) edge_hw(p);
+    if (cap) color(C_CAP) translate([xc, 0, Z_LT]) rib_cap_local();
+  }
+  module clip(x0, x1) { intersection() { children(); translate([x0, -20, -10]) cube([x1 - x0, 60, 60]); } }
+  translate([-xc, 0, 0]) {
+    clip(xc - 30, xc + 22) scene();                                                         // in place
+    translate([0, 0, 0]) translate([75, 0, 0]) { clip(xc - 30, xc + 22) scene(false);       // pulled out along the tube
+      color(C_CAP) translate([xc, -26, Z_LT]) rib_cap_local(); }
+    translate([xc + 150, 10, 0]) rotate([0, 0, -65]) translate([-xc, -10, 0]) clip(xc - 30, xc) scene();   // cut at the rib center, turned to show the cut
+  }
+  module lf(x, t) { color(C_TEXT) translate([x, -8, -6]) rotate([90, 0, 0]) linear_extrude(0.4) text(t, size = 3.4, font = FONT, halign = "center", valign = "center"); }
+  lf(-4, "in place"); lf(71, "pulled out: M4 head inside"); lf(146, "cut at the rib center");
+}
+module rib_cap_print() { translate([0, 0, RC_T]) rotate([135, 0, 0]) rib_cap_local(); }   // face down on the bed, plug up at 45 deg, no supports
 
 module beam() {
   difference() {
@@ -442,6 +499,12 @@ module assembly() {
     if (!SEC) { if (part == "all") P(undef, [0, 0, 30]) plate_under(); S("vhb_tape") P(undef, [0, 0, 45]) vhb(); }
     if (SEC) P(undef, sc = C_VHB) vhb();
     for (i = [0 : 3]) S(str("rib_", i)) translate(ECAP && i == 0 ? [0, 0, 30] : [0, 0, 0]) P(C_AL, [0, 0, 75]) rib(i);
+    if (!SEC) for (i = [0 : 3]) S("rib_caps") translate(ECAP && i == 0 ? [0, 0, 30] : [0, 0, 0]) {
+      xc = RIBX[i];
+      P(C_CAP, [0, -28, 75]) translate([xc, 0, Z_LT]) rib_cap_local();
+      P(C_CAP, [0, 28, 75]) translate([xc, W, Z_LT]) mirror([0, 1, 0]) rib_cap_local();
+    }
+    if (SEC) color(C_CAP) intersection() { for (i = [0 : 3]) rib_caps(i); keep(); }
     S("beam") P(C_AL, [0, 0, 115]) beam();
     if (!SEC) S("beam_plugs") P(undef, [0, 0, 115]) beam_plugs();
     if (show_box && !ECAP && view != "section") {
@@ -694,6 +757,8 @@ else if (view == "top")     { assembly(); top_labels(); }
 else if (view == "bottom")  { assembly(); bottom_labels(); }
 else if (view == "elec")    { assembly(); elec_labels(); }
 else if (view == "drvcover") driver_cover_print();
+else if (view == "ribcap")   rib_cap_print();
+else if (view == "ribcapd")  ribcap_detail();
 else if (view == "cutsheet" || view == "cutparts" || view == "cuttext" || view == "cutdxf") cutsheet();
 
 echo(str("DRVCOVER y=", DC_Y, " x=+-", DC_XO, " bottom_z=", f1(DC_ZB), " edge_z=", f1(DC_ZE), " depth=", f1(Z_P0 - DC_ZB), " side_wall=", f1(Z_P0 - DC_ZE),

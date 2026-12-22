@@ -25,7 +25,7 @@ reference size (also 24 in and 18 in). Width **6.0 in**, height
 
 `python3 enclosure/cad/render.py --length "46 3/8"` (also `46.375`, `46-3/8`, `1178mm`) writes one folder,
 `enclosure/rib/build/<length>in/`: all views (assembled, exploded, breakout, top, bottom, section, center,
-electronics, end cap, from below), the 1:1 cut sheet (PNG / SVG / DXF), the driver cover STL, the 3D files
+electronics, end cap, from below), the 1:1 cut sheet (PNG / SVG / DXF), the driver cover and rib-end cap STLs, the 3D files
 broken out and assembled (`breakout.blend` / `.glb` / `breakout/*.stl`, `assembled.blend` / `.glb` / `assembled/*.stl`) and a `README.md` with every cut length and hole position (inches to
 1/16 and mm, from the left end face).
 
@@ -58,12 +58,14 @@ strip, or a fill edge bolt under the module.
 | Center section (control module, driver, cable) | [images/rib_center.png](images/rib_center.png) |
 | Center gap from below, window off (driver, feeds, cable hole) | [images/rib_electronics.png](images/rib_electronics.png) |
 | Left end: end cap and end rib off | [images/rib_endcap.png](images/rib_endcap.png) |
+| Printed rib-end cap: in place, pulled out, cut | [images/rib_cap.png](images/rib_cap.png) |
 | Top / bottom 48 in, bottom 24 in | [images/rib48_top.png](images/rib48_top.png) · [images/rib48_bottom.png](images/rib48_bottom.png) · [images/rib24_bottom.png](images/rib24_bottom.png) |
 | Control module: on the hood / see-through / roofs off / exploded | [images/topbox_assembly.png](images/topbox_assembly.png) · [images/topbox_see.png](images/topbox_see.png) · [images/topbox_inside.png](images/topbox_inside.png) · [images/topbox_exploded.png](images/topbox_exploded.png) |
 | Cut sheets | [images/cutsheet_rib48.png](images/cutsheet_rib48.png) · [images/cutsheet_rib24.png](images/cutsheet_rib24.png) |
 | Cut files (1:1 SVG with dimensions, DXF outlines, mm) | `../cad/out/cutsheet_rib{48,24,18}.svg/.dxf` |
 | Control module STLs | `../cad/out/topbox_base.stl`, `topbox_froof.stl`, `topbox_rroof.stl`, `topbox_caps.stl` (4 diamond button caps + 2 diamond light pipes) |
 | Driver cover STL | `../cad/out/driver_cover.stl` (same at every length; also in each `build/<L>in/`) |
+| Rib-end cap STL (print 8) | `../cad/out/rib_cap.stl` (same at every length; also in each `build/<L>in/`) |
 
 Board data: driver rev B (`hardware/driver`), panel rev H (`hardware/panel/README.md`). If a
 board changes, edit `DRV_*` in `hood_rib.scad` or `PN_*` in `topbox.scad` and re-run
@@ -82,6 +84,7 @@ board changes, edit `DRV_*` in `hood_rib.scad` or `PN_*` in `topbox.scad` and re
 | Edge bolts | At a rib: **M4 × 12 button head** inside the open mitered rib end, down through the rib bottom wall + top leg + VHB + plate; elsewhere: M4 × 10 flat head through the top leg + VHB + plate. Both into an **M4 × 12 hex F-F standoff** (+ 0.8 mm washer); **M4 × 10 button head + nylon washer** up through the window into the same standoff | Top screws hold the frame and clamp the rib ends to the L; bottom screws hold only the window. Window comes off alone |
 | Edge bolt spacing | **One row per side**, lined up with the ribs: end ribs (3/8 in from the ends, centered in the rib), middle ribs, **one at the hood center** (across the driver gap), then filled so no gap > 8 in | 48 in: 7 per side at 0.375, 8.19, 16, 24, 32, 39.81, 47.625 in |
 | Ribs | 4 × 1/2 in sq. tube (1/16 wall), **6.0 in**, **not notched**, on the L top legs; ends mitered 45° from the outer top corner of the L. **End ribs 1/8 in in from the end face**: their outer face meets the inner face of the cap's 1/8 in leg, so all end bolts are centered in the tube (3/8 in from the end) and the standoffs clear the cap leg by 2.3 mm | Stiffness across, frame for the beam and an optional top cover. Middle ribs stand 4.3 mm over the plate: a spacer on the eye bolt |
+| Rib-end caps | **8 printed caps** (black ASA / PETG, all the same). A 1.2 mm face covers the whole 45° miter (tube walls and opening), cut flush with the L outer face and the rib top. A plug (9.2 × 6.7 mm, 22 mm long) goes into the tube **0.5 mm over the edge-bolt button head**; 2 crush ribs per side (0.15 mm interference) hold it. No glue | Hides the raw cut and the bolt head; pulls out (thin blade under the top edge) to reach the rib-end bolt |
 | Rib positions | End ribs over the end caps (flush with the end face); middle ribs at **L/3 and 2L/3** | Center third stays open for the control module |
 | Beam | 1/2 in sq. tube on the **two middle ribs only**, outer face to outer face (48 in: 16.5 in, x = 15.75–32.25 in), at the width center; plugged ends | Holds the control module down and carries the 2 eye bolts. Stiffness along the hood comes from the L + plate + window box (end sag when hung < 0.05 mm), so a full-length beam adds almost nothing. The ends stay 1.375 in high |
 | Hanging | **M5 eye bolts** at the two middle ribs: beam → rib → spacer → plate → nyloc | The eye bolt is the only bolt in the middle of a middle rib (no separate rib-plate bolts): it holds the beam, the rib and the plate center together, and the load goes straight into the plate and ribs |
@@ -299,7 +302,7 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 | Heat-set inserts: M3 × 8 (+ spares) | 1 kit | $10 |
 | M3 kit: flat heads × 8 / × 10 / × 12 (roofs), self-tapping × 8 (panel), M3 × 10 pan heads + 0.5 mm nylon washers (driver + cover); M3 tap | 1 | $10 |
 | Silicone thermal pad 0.5 mm, 100 × 100 mm | 1 | $8 |
-| PETG/ASA (~165 g: module + driver cover) + clear PETG (pipes) | 1 | $4 |
+| PETG/ASA (~175 g: module + driver cover + 8 rib-end caps) + clear PETG (pipes) | 1 | $4 |
 | Wire: 16 AWG 2-core lead (~6 mm OD, module → XT60), 20 AWG strip feeds, JST XH 6 and 8 cables | 1 set | $14 |
 | 1/2 in square tube end plugs | 2 | $4 |
 | 18 AWG 2-core cable, 10 ft (supply → hood, XT60 female) | 1 | $10 |
@@ -407,13 +410,17 @@ roughly +2–4 °C (§9, estimate); paint its top black.
    face). Center bolt: M4 × 25 button head down through the whole rib (head on the rib top), the
    cap tab, the washer and the plate; M4 nyloc under the plate (before the window goes on). Then
    the rib-end edge bolts (step 3). The center bolt is the only cap fixing. To take a cap off
-   later: window off, remove the center bolt, loosen the 2 rib-end bolts one turn, pull the cap out.
+   later: window off, remove the center bolt, pull the 2 end-rib caps, loosen the 2 rib-end bolts one turn, pull the cap out.
 3. Rib-end edge bolts (all 4 ribs, both ends): M4 × 12 button head dropped into the open miter,
    down through the rib bottom wall, the top leg and the plate into an M4 × 12 standoff below. A
    2.5 mm hex key goes straight down through the miter.
 4. Set the control module base first (§8.5 step 2): the beam goes over it. Beam on the middle ribs: the **M5 eye bolts** go
    through the beam, rib, the spacer stack and the plate, nyloc below. Snug only: do not crush
    the tubes. Plug the beam ends.
+5. Rib-end caps (`enclosure/cad/out/rib_cap.stl`, 8 off, black ASA / PETG, **face down, no supports**,
+   0.12–0.16 mm layers; a textured sheet gives a matte face): push each plug into a mitered rib end
+   until the face sits on the miter. If a cap is loose, warm the crush ribs and press again; if tight,
+   scrape the crush ribs. To reach a rib-end bolt: a thin blade under the top edge, pull the cap out.
 
 ### 8.5 Control module
 1. Print the base, the two roofs and the caps (§5). Press in the heat-set inserts: 4 × M3 (brain
@@ -520,7 +527,7 @@ Module front toward you (buttons on its face), 12 V lead at the back.
 - [ ] Strips at 0.844 / 2.281 / 3.719 / 5.156 in, runs per §2, fixed per `docs/LED_STRIPS.md`
 - [ ] Driver coated, on the pad, cover + 4 × M3 × 10 from below, tips below the plate top; feeds line to line through the cover slots, halves in parallel
 - [ ] 8 wires up through the cable hole, inside the cover
-- [ ] Middle ribs (3 bolts each: 2 rib-end + eye bolt), spacers under the eye bolts, rib-end edge bolts in, end ribs against the cap legs + center bolts, eye bolts in, beam ends plugged
+- [ ] Middle ribs (3 bolts each: 2 rib-end + eye bolt), spacers under the eye bolts, rib-end edge bolts in, end ribs against the cap legs + center bolts, eye bolts in, beam ends plugged, 8 rib-end caps in
 - [ ] Module printed in PETG/ASA, inserts in, panel caps click (1.2 mm proud), LEDs visible through the diamond pipes
 - [ ] Module base clamped by the beam (pad squeezed) + back center bolt, roofs screwed on, inline fuse 5 / 2 / 2 A (48 / 24 / 18 in) in the 12 V lead, XT60 polarity checked
 - [ ] Brain flashed before mounting, parts down, antenna edge to the back
@@ -536,7 +543,7 @@ Module front toward you (buttons on its face), 12 V lead at the back.
 |---|---|
 | `../cad/hood_rib.scad` | Hood model: `L_in` (any length >= 12 in, e.g. 46.375), `gap_in` (min center gap), `min_end_in`, `max_end_in`, `plate_black`, `show_elec`, `show_box`, `view`; driver rev B `DRV_LX/LY/H/Y0/HOLES/PLUG`. Includes `topbox.scad` |
 | `../cad/topbox.scad` | Control module: `TB_*` (base, roofs, profile: `TB_ZR` back height, `TB_SLOPE` face angle, `TB_TILT` side lean, `TB_RS`/`TB_RV` edge rounds, `TB_SSEAM`/`TB_ZSEAM` roof seams, `TB_PAD` beam pad, `TB_COLS` roof columns, `TB_LEAD` 12 V lead; width and front height follow from the brain and the panel), `PN_*` (panel rev H positions), `TB_XF`/`TB_PK` (plan taper in front of the beam), `TB_CAP_*` (diamond caps), `BR_*` (brain), `tb_view` |
-| `../cad/render.py` | `python3 enclosure/cad/render.py rib` regenerates every image here, the STLs and the cut sheets (`rib-section`, `rib-center`, `rib-box`, `rib-stl`, `rib-cutsheet`, … for single views). `--length <L>`: the full set for one length in `build/<L>in/` |
+| `../cad/render.py` | `python3 enclosure/cad/render.py rib` regenerates every image here, the STLs and the cut sheets (`rib-section`, `rib-center`, `rib-box`, `rib-stl`, `rib-cutsheet`, `rib-ribcap`, … for single views). `--length <L>`: the full set for one length in `build/<L>in/` |
 | `../cad/breakout_export.py` | `python3 breakout_export.py [L_in] [OUT_DIR] [--assembled]`: STLs per part + Blender file + GLB, broken out or assembled |
 | `../cad/out/cutsheet_rib{48,24,18}.svg/.dxf` | 1:1 cut sheets (mm) |
 | `../cad/out/topbox_{base,froof,rroof,caps}.stl` | Control module parts, print orientation |
