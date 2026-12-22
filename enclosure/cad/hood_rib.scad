@@ -248,7 +248,8 @@ module edge_hw(p, cap = false) {   // standoff stack at one window screw
   color(C_BRASS) translate([x, y, Z_W + 0.8]) hexc(7, 12);                                          // M4 x 12 hex F-F standoff
   color(C_STEEL) translate([x, y, Z_W]) cylinder(d = 9, h = 0.8, $fn = 24);                         // shim washer (fill to 12.8 mm)
   color(C_NYL) translate([x, y, -1.0]) cylinder(d = 9, h = 1.0, $fn = 24);                           // nylon washer
-  color(C_DARK) translate([x, y, -3.2]) cylinder(d = 7.6, h = 2.2, $fn = 24);                        // M4 x 10 button head
+  color(C_DARK) { translate([x, y, -3.2]) cylinder(d = 7.6, h = 2.2, $fn = 24);                     // M4 x 10 button head, under the window
+                 translate([x, y, -1.0]) cylinder(d = 4, h = 10, $fn = 16); }                       // its shank, up through the window into the standoff
 }
 module rib_hw() {
   for (p = EYE_P) {
@@ -283,7 +284,7 @@ module fasteners_brk() {
     S("standoffs") color(C_BRASS) translate([x, p[1] + sy, Z_W - 40]) hexc(7, 12);                                  // standoff, under its L leg
     S("washers") color(C_STEEL) translate([x, p[1] + sy, Z_W - 46]) cylinder(d = 9, h = 0.8, $fn = 24);          // shim washer
     S("washers") color(C_NYL) translate([x, p[1], -55 * f - 22]) cylinder(d = 9, h = 1.0, $fn = 24);              // nylon washer, under the window hole
-    S("window_screws") color(C_DARK) translate([x, p[1], -55 * f - 34]) bolt(4, 7.6, 2.2, 10);                         // bottom button head (drawn head up)
+    S("window_screws") color(C_DARK) translate([x, p[1], -55 * f - 42]) rotate([180, 0, 0]) bolt(4, 7.6, 2.2, 10);   // bottom M4 x 10 button head: head down, shank up into the standoff
   }
   for (p = EYE_P) {
     S("eye_bolts") color(C_STEEL) translate([p[0], p[1], Z_B1 + 115 * f + 45]) {
