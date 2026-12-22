@@ -28,7 +28,7 @@ PARTS = {
     "rib_0": ("Frame", (*AL, 1)), "rib_1": ("Frame", (*AL, 1)), "rib_2": ("Frame", (*AL, 1)), "rib_3": ("Frame", (*AL, 1)),
     "beam": ("Frame", (*AL, 1)), "beam_plugs": ("Frame", (0.08, 0.08, 0.09, 1)),
     "plate": ("Plate and window", (0.13, 0.13, 0.14, 1)), "vhb_tape": ("Plate and window", (0.55, 0.60, 0.70, 1)),
-    "window": ("Plate and window", (0.70, 0.88, 1.00, 0.35)), "vinyl": ("Plate and window", (0.05, 0.05, 0.05, 1)),
+    "window": ("Plate and window", (0.70, 0.88, 1.00, 0.35)), "driver_cover": ("Electronics", (0.10, 0.10, 0.11, 1)),
     "led_strips": ("Electronics", (0.96, 0.96, 0.94, 1)), "driver_pcb": ("Electronics", (0.08, 0.38, 0.16, 1)),
     "brain_pcb": ("Electronics", (0.10, 0.20, 0.55, 1)), "panel_pcb": ("Electronics", (0.15, 0.40, 0.20, 1)),
     "lead_12v": ("Electronics", (0.10, 0.10, 0.10, 1)),

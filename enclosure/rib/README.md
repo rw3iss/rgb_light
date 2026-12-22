@@ -61,6 +61,7 @@ strip, or a fill edge bolt under the module.
 | Cut sheets | [images/cutsheet_rib48.png](images/cutsheet_rib48.png) · [images/cutsheet_rib24.png](images/cutsheet_rib24.png) |
 | Cut files (1:1 SVG with dimensions, DXF outlines, mm) | `../cad/out/cutsheet_rib{48,24,18}.svg/.dxf` |
 | Control module STLs | `../cad/out/topbox_base.stl`, `topbox_froof.stl`, `topbox_rroof.stl`, `topbox_caps.stl` (4 diamond button caps + 2 diamond light pipes) |
+| Driver cover STL | `../cad/out/driver_cover.stl` (same at every length; also in each `build/<L>in/`) |
 
 Board data: driver rev B (`hardware/driver`), panel rev H (`hardware/panel/README.md`). If a
 board changes, edit `DRV_*` in `hood_rib.scad` or `PN_*` in `topbox.scad` and re-run
@@ -83,7 +84,7 @@ board changes, edit `DRV_*` in `hood_rib.scad` or `PN_*` in `topbox.scad` and re
 | Beam | 1/2 in sq. tube on the **two middle ribs only**, outer face to outer face (48 in: 16.5 in, x = 15.75–32.25 in), at the width center; plugged ends | Holds the control module down and carries the 2 eye bolts. Stiffness along the hood comes from the L + plate + window box (end sag when hung < 0.05 mm), so a full-length beam adds almost nothing. The ends stay 1.375 in high |
 | Hanging | **M5 eye bolts** at the two middle ribs: beam → rib → spacer → plate → nyloc | The eye bolt is the only bolt in the middle of a middle rib (no separate rib-plate bolts): it holds the beam, the rib and the plate center together, and the load goes straight into the plate and ribs |
 | Strips | 4 × 10 mm on the plate underside, **1.4375 in pitch**, half a pitch from each wall | Even spread across the 5.75 in chamber; 120° beams meet at the window |
-| Driver | Rev B, **108 × 46 mm**, under the plate in the **2.0 in LED-free center gap**, long side front-to-back (front edge 15 mm from the front face, between the front and back center edge-bolt standoffs), PCB back on a 0.5 mm thermal pad, parts down (≤ 6.1 mm), **4 × M3 × 4 pan heads from below into tapped plate holes** | Feeds both strip halves from the center (parallel); J1 12 V and J2 bus at the back edge. Nothing of the driver shows on the plate top |
+| Driver | Rev B, **108 × 46 mm**, under the plate in the **2.0 in LED-free center gap**, long side front-to-back (front edge 15 mm from the front face, between the front and back center edge-bolt standoffs), PCB back on a 0.5 mm thermal pad, parts down (≤ 6.1 mm), **4 × M3 × 10 pan heads from below through the printed driver cover and the board into tapped plate holes** | Feeds both strip halves from the center (parallel); J1 12 V and J2 bus at the back edge. Nothing of the driver shows on the plate top |
 | Control module | PETG / ASA, **3.0 in (76 mm)** along the hood, sides lean in; base on the plate under the beam (the beam clamps it), front + rear screw-on roofs flush with the beam top (§5) | Brain antenna under plastic, buttons centered on a sloped face; beam stays straight and open below |
 | Power in | 16 AWG lead out of the module back wall with an **inline ATM fuse** and an **XT60** on it (§5) | Unplug the hood without tools; keyed, 30 A; fuse reachable behind the tank |
 
@@ -294,14 +295,13 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 | XT60 male + female pair (16 AWG pigtails) | 1 | $6 |
 | Inline ATM fuse holder (16 AWG) + fuses | 1 | $6 |
 | Heat-set inserts: M3 × 8 (+ spares) | 1 kit | $10 |
-| M3 kit: flat heads × 8 / × 10 / × 12 (roofs), self-tapping × 8 (panel), M3 × 4 pan heads + 0.5 mm nylon washers (driver); M3 tap | 1 | $10 |
+| M3 kit: flat heads × 8 / × 10 / × 12 (roofs), self-tapping × 8 (panel), M3 × 10 pan heads + 0.5 mm nylon washers (driver + cover); M3 tap | 1 | $10 |
 | Silicone thermal pad 0.5 mm, 100 × 100 mm | 1 | $8 |
-| PETG/ASA (~150 g) + clear PETG (pipes) | 1 | $4 |
+| PETG/ASA (~165 g: module + driver cover) + clear PETG (pipes) | 1 | $4 |
 | Wire: 16 AWG 2-core lead (~6 mm OD, module → XT60), 20 AWG strip feeds, JST XH 6 and 8 cables | 1 set | $14 |
 | 1/2 in square tube end plugs | 2 | $4 |
-| Black vinyl (window patch under the driver) | 1 | $3 |
 | 18 AWG 2-core cable, 10 ft (supply → hood, XT60 female) | 1 | $10 |
-| **Subtotal** | | **$110** |
+| **Subtotal** | | **$107** |
 | Optional: adjustable steel-cable hanging kit | 1 | $12 |
 
 ### 6.3 Shared consumables (first hood only)
@@ -321,11 +321,11 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 | | 18 in | 24 in | 48 in |
 |---|---|---|---|
 | Size-specific | $70 | $74 | $141 |
-| Hardware | $110 | $110 | $110 |
+| Hardware | $107 | $107 | $107 |
 | Supply + cord | $12 | $12 | $25 |
-| **Each additional hood** | **$192** | **$196** | **$276** |
+| **Each additional hood** | **$189** | **$193** | **$273** |
 | + shared consumables (first hood) | $44 | $44 | $44 |
-| **First hood** | **$236** | **$240** | **$320** |
+| **First hood** | **$233** | **$237** | **$317** |
 
 ---
 
@@ -377,9 +377,10 @@ roughly +2–4 °C (§9, estimate); paint its top black.
    (bare aluminum lanes, no VHB under the strips).
 2. Driver rev B (108 × 46 mm): trim THT leads flush; cut the 0.5 mm thermal pad to the pad area
    (board x 14–86 mm, y 8–38 mm; keep it off the XH pins, they stand ~1.9 mm proud). Front edge
-   (J3) toward the front, 15 mm from the front face (between the two center standoffs). 4 × M3 × 4
-   pan heads from below through the board and a 0.5 mm nylon washer into the tapped plate holes
-   (the tip must not pass the plate top). Nothing shows on the plate top.
+   (J3) toward the front, 15 mm from the front face (between the two center standoffs). The driver
+   cover (step 6) and the board go on together: 4 × M3 × 10 pan heads from below through the cover
+   posts, the board and a 0.5 mm nylon washer into the tapped plate holes (the tip stays 0.4 mm under
+   the plate top: check it, the module floor is on the plate). Nothing shows on the plate top.
 3. Feeds: 20 AWG solder holes on both long edges, one group of five (+12V, R, G, B, W) per strip
    A–D (front → back). Right half of the hood ← J8–J11 (right edge), left half ← J4–J7 (left edge),
    line to line. The two halves are in parallel. White strip: +12 V and W only.
@@ -387,7 +388,13 @@ roughly +2–4 °C (§9, estimate); paint its top black.
    opens to the back); the plug + cable bend needs ~13 mm behind the board.
 5. The 8 wires run along the driver's back edge (in front of the back center standoff) to the
    3/8 in cable hole in the plate (x = L/2 − 18 mm, y = 128 mm, just in front of the back top leg) and up, ~8 in long.
-6. Black vinyl on the window top face under the driver (L/2 ± 1 in, y 13–127 mm).
+6. Driver cover (`enclosure/cad/out/driver_cover.stl`, black PETG / ASA, flat bottom down, no supports):
+   a 49 × 123 mm tray under the driver, the J2 plug, the 12 V wires and the cable hole, in the center
+   gap (0.9 mm from each strip end). Flat 1.2 mm bottom 2.9 mm over the window, 45° chamfers up to
+   low side walls (7.3 mm), 9.9 mm deep. Each strip's 5-wire lead runs inside along the long side and
+   out through a U slot in the side wall at its strip row, straight onto the strip-end pads. The 4
+   driver screws hold both (posts up to the board; heads in 1.5 mm recesses). Coat the driver with
+   acrylic conformal coating first (MG Chemicals 419D; mask the solder holes, J2 and the pad area).
 
 ### 8.4 Ribs, beam, eye bolts
 1. Middle ribs on the L top legs at L/3 and 2L/3. Each has only 3 bolts: the 2 rib-end edge bolts
@@ -509,8 +516,8 @@ Module front toward you (buttons on its face), 12 V lead at the back.
 - [ ] All holes per the cut sheet; edge holes countersunk (not under the ribs); driver holes tapped M3; plate top black, VHB bands bare
 - [ ] VHB on the top legs (not the cap tabs), plate pressed; end-rib center holes 4.3 mm; edge flat heads + standoffs on; cable hole in the plate (none in the L)
 - [ ] Strips at 0.844 / 2.281 / 3.719 / 5.156 in, runs per §2, fixed per `docs/LED_STRIPS.md`
-- [ ] Driver on the pad, 4 × M3 × 4 from below, tips below the plate top; feeds line to line, halves in parallel
-- [ ] 8 wires up through the cable hole; vinyl patch on the window
+- [ ] Driver coated, on the pad, cover + 4 × M3 × 10 from below, tips below the plate top; feeds line to line through the cover slots, halves in parallel
+- [ ] 8 wires up through the cable hole, inside the cover
 - [ ] Middle ribs (3 bolts each: 2 rib-end + eye bolt), spacers under the eye bolts, rib-end edge bolts in, end ribs against the cap legs + center bolts, eye bolts in, beam ends plugged
 - [ ] Module printed in PETG/ASA, inserts in, panel caps click (1.2 mm proud), LEDs visible through the diamond pipes
 - [ ] Module base clamped by the beam (pad squeezed) + back center bolt, roofs screwed on, inline fuse 5 / 2 / 2 A (48 / 24 / 18 in) in the 12 V lead, XT60 polarity checked

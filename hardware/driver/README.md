@@ -41,7 +41,7 @@ top-left corner of the top view; the fab origin is the bottom-left corner.)
 
 In the rib-frame hood board x = 0 is 15 mm from the hood front face (between the two center edge-bolt
 standoffs), so the strip groups sit 35, 53.5, 72 and 90.5 mm from the front face. The 4 M3 holes take
-M3 × 4 pan heads from below into tapped holes in the plate (0.5 mm nylon washer between board and plate).
+M3 × 10 pan heads from below through the printed driver cover posts into tapped holes in the plate (0.5 mm nylon washer between board and plate); the cover hides the board (`enclosure/rib/README.md` §8.3).
 
 - **Thermal pad:** 0.5 mm, on the center area x ≈ 14–86, y ≈ 8–38 (MOSFETs, logic, GND spine). Keep it off
   the strip holes, J1 and the bus connector pins.
