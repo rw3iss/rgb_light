@@ -160,7 +160,7 @@ module sideL(k) {   // 0 front, 1 back (mirror)
   module m() { if (k == 0) children(); else translate([0, W, 0]) mirror([0, 1, 0]) children(); }
   difference() {
     m() along(TA, L - TA) polygon([[0, Z_W], [TA, Z_W], [TA, Z_LU], [LA, Z_LU], [LA, Z_LT], [0, Z_LT]]);
-    for (x = EDGE_X) m() hole_v(x, EB_U, Z_LT, TA, 4.3, at_rib(x) ? 0 : 8.6);
+    for (x = EDGE_X) m() hole_v(x, EB_U, Z_LT, TA, 4.3, at_rib(x) || (k == 1 && abs(x - MOD_P[0]) < 0.1) ? 0 : 8.6);   // no countersink under a rib end or under the module (its flat head is in the module floor)
     if (k == 1) translate([GROM[0], GROM[1], Z_LU - 1]) cylinder(d = GROM_D, h = TA + 2, $fn = 32);
   }
 }
@@ -280,7 +280,11 @@ module fasteners_brk() {
   f = EXF;
   for (p = EDGE_P) {
     x = p[0];  sy = p[1] < W / 2 ? -70 * f : 70 * f;
-    S("edge_top_bolts") color(C_STEEL) translate([x, p[1] + sy, Z_LT + 45]) bolt(4, at_rib(x) ? 7.6 : 8.0, 2.2, 12);   // top bolt, above its L leg
+    S("edge_top_bolts") color(C_STEEL) translate([x, p[1] + sy, Z_LT + 45]) {   // top bolt, above its L leg
+      if (at_rib(x)) bolt(4, 7.6, 2.2, 12);                                          // button head (in the rib miter)
+      else { translate([0, 0, -2.3]) cylinder(d1 = 4.2, d2 = 8.0, h = 2.3, $fn = 24);   // flat head (countersunk leg, or the module floor at the back center)
+             translate([0, 0, -2.3 - 10]) cylinder(d = 4, h = 10, $fn = 16); }
+    }
     S("standoffs") color(C_BRASS) translate([x, p[1] + sy, Z_W - 40]) hexc(7, 12);                                  // standoff, under its L leg
     S("washers") color(C_STEEL) translate([x, p[1] + sy, Z_W - 46]) cylinder(d = 9, h = 0.8, $fn = 24);          // shim washer
     S("washers") color(C_NYL) translate([x, p[1], -55 * f - 22]) cylinder(d = 9, h = 1.0, $fn = 24);              // nylon washer, under the window hole
