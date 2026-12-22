@@ -25,8 +25,8 @@ reference size (also 24 in and 18 in). Width **6.0 in**, height
 
 `python3 enclosure/cad/render.py --length "46 3/8"` (also `46.375`, `46-3/8`, `1178mm`) writes one folder,
 `enclosure/rib/build/<length>in/`: all views (assembled, exploded, breakout, top, bottom, section, center,
-electronics, end cap), the 1:1 cut sheet (PNG / SVG / DXF), the broken-out 3D files (`breakout.blend`,
-`breakout.glb`, `breakout/*.stl`) and a `README.md` with every cut length and hole position (inches to
+electronics, end cap, from below), the 1:1 cut sheet (PNG / SVG / DXF), the driver cover STL, the 3D files
+broken out and assembled (`breakout.blend` / `.glb` / `breakout/*.stl`, `assembled.blend` / `.glb` / `assembled/*.stl`) and a `README.md` with every cut length and hole position (inches to
 1/16 and mm, from the left end face).
 
 What changes with the length (everything else, the 6.0 in width, heights, ribs, end caps, control module
@@ -51,7 +51,9 @@ strip, or a fill edge bolt under the module.
 | Assembled 24 in / 18 in | [images/rib24_assembled.png](images/rib24_assembled.png) · [images/rib18_assembled.png](images/rib18_assembled.png) |
 | Exploded 48 in | [images/rib48_exploded.png](images/rib48_exploded.png) |
 | Broken out 48 in (every part and fastener apart, on its axis; module opened) | [images/rib48_breakout.png](images/rib48_breakout.png) |
-| Broken out 48 in, 3D (one object per part, colored, in collections: Frame, Plate and window, Electronics, Control module, Fasteners) | `../cad/out/rib48_breakout.blend` (Blender) · `../cad/out/rib48_breakout.glb` (any 3D viewer) · `../cad/out/breakout/*.stl` (one STL per part). Rebuild: `python3 ../cad/breakout_export.py [48\|24\|18]` |
+| Broken out 48 in, 3D (one object per part, colored, in collections: Frame, Plate and window, Electronics, Control module, Fasteners) | `../cad/out/rib48_breakout.blend` (Blender) · `../cad/out/rib48_breakout.glb` (any 3D viewer) · `../cad/out/breakout/*.stl` (one STL per part). Rebuild: `python3 ../cad/breakout_export.py [L_in]` |
+| Assembled 48 in, 3D (every part in place, same collections; wiring and the driver cover under the plate) | `../cad/out/rib48_assembled.blend` · `../cad/out/rib48_assembled.glb` · `../cad/out/assembled/*.stl`. Rebuild: `python3 ../cad/breakout_export.py [L_in] --assembled`. Per length: `build/<L>in/assembled.blend` |
+| From below, assembled (driver cover in the center gap, strip leads onto the strip ends) | [images/rib48_bottom_center.png](images/rib48_bottom_center.png) |
 | Section through a middle rib (heights, bolts, beams) | [images/rib_section.png](images/rib_section.png) |
 | Center section (control module, driver, cable) | [images/rib_center.png](images/rib_center.png) |
 | Center gap from below, window off (driver, feeds, cable hole) | [images/rib_electronics.png](images/rib_electronics.png) |
@@ -535,7 +537,7 @@ Module front toward you (buttons on its face), 12 V lead at the back.
 | `../cad/hood_rib.scad` | Hood model: `L_in` (any length >= 12 in, e.g. 46.375), `gap_in` (min center gap), `min_end_in`, `max_end_in`, `plate_black`, `show_elec`, `show_box`, `view`; driver rev B `DRV_LX/LY/H/Y0/HOLES/PLUG`. Includes `topbox.scad` |
 | `../cad/topbox.scad` | Control module: `TB_*` (base, roofs, profile: `TB_ZR` back height, `TB_SLOPE` face angle, `TB_TILT` side lean, `TB_RS`/`TB_RV` edge rounds, `TB_SSEAM`/`TB_ZSEAM` roof seams, `TB_PAD` beam pad, `TB_COLS` roof columns, `TB_LEAD` 12 V lead; width and front height follow from the brain and the panel), `PN_*` (panel rev H positions), `TB_XF`/`TB_PK` (plan taper in front of the beam), `TB_CAP_*` (diamond caps), `BR_*` (brain), `tb_view` |
 | `../cad/render.py` | `python3 enclosure/cad/render.py rib` regenerates every image here, the STLs and the cut sheets (`rib-section`, `rib-center`, `rib-box`, `rib-stl`, `rib-cutsheet`, … for single views). `--length <L>`: the full set for one length in `build/<L>in/` |
-| `../cad/breakout_export.py` | `python3 breakout_export.py [L_in] [OUT_DIR]`: broken-out STLs per part + Blender file + GLB |
+| `../cad/breakout_export.py` | `python3 breakout_export.py [L_in] [OUT_DIR] [--assembled]`: STLs per part + Blender file + GLB, broken out or assembled |
 | `../cad/out/cutsheet_rib{48,24,18}.svg/.dxf` | 1:1 cut sheets (mm) |
 | `../cad/out/topbox_{base,froof,rroof,caps}.stl` | Control module parts, print orientation |
 

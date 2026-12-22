@@ -451,12 +451,14 @@ module assembly() {
   }
   if (!SEC) S("led_strips") P(undef, [0, 0, 18]) strips();
   else intersection() { strips(); keep(); }
-  if (view != "elec") P(undef, [0, 0, -55], sc = [0.55, 0.75, 0.95]) S("window") window();
-  if (!EXP) P(undef, sc = [0.6, 0.55, 0.4]) fasteners();
-  if (show_elec && !EXP && !ECAP && view != "section") P(undef, sc = [0.1, 0.4, 0.2]) { driver(); grommet(); under_wiring(); driver_cover(view == "elec" ? 0.22 : 1); }
+  if (!EXP) S("fasteners") P(undef, sc = [0.6, 0.55, 0.4]) fasteners();
+  if (show_elec && !EXP && !ECAP && view != "section") P(undef, sc = [0.1, 0.4, 0.2]) {
+    S("driver_pcb") driver(); S("module_base") grommet(); S("wiring") under_wiring(); S("driver_cover") driver_cover(view == "elec" ? 0.22 : 1); }
   if (show_elec && EXP) translate([0, 0, BRK ? -150 : -22]) { S("driver_pcb") driver(); S("module_base") grommet(); }
   if (show_elec && EXP) translate([0, 0, BRK ? -190 : -40]) S("driver_cover") driver_cover();
+  // the see-through window last: OpenCSG hides what is drawn after a transparent part
   if (BRK) fasteners_brk();
+  if (view != "elec") P(undef, [0, 0, -55], sc = [0.55, 0.75, 0.95]) S("window") window();
 }
 
 /* =====================================================================
