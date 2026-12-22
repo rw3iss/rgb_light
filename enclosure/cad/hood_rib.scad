@@ -494,7 +494,7 @@ module center_labels() {
         [[tb_sy(PN_S, PN_DEPTH), tb_sz(PN_S, PN_DEPTH)], 46, "panel PCB rev H on 2 posts of the front roof"],
         [[tb_e(TB_SSEAM)[0], tb_e(TB_SSEAM)[1]], 38, "seam: base lip 2.6 mm up the face, roof above"],
         [[tb_sy(PN_J1_S[0], PN_J1_D[1]), tb_sz(PN_J1_S[0], PN_J1_D[1])], 30, "panel J1 plug (on the back, above the buttons)"],
-        [[TB_YF + 1.2, Z_P1 + 1], 22, "base lip on the plate at the top-leg edge; no floor in front"],
+        [[TB_YF + 1.2, Z_P1 + 1], 22, "closed base: 1.2 mm floor on the plate"],
         [[30, DRV_Z0 - 2], 12, "DRIVER under the plate, PCB back on 0.5 mm pad"],
         [[40, Z_W + 0.1], 2, "black vinyl on the window under the driver"]];
   for (c = co) { ln([X, c[0][0], c[0][1]], [X, L0, c[1]], 0.4); ltx([X, L0 - 2, c[1]], s, c[2], "right"); }

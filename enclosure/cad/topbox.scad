@@ -91,7 +91,8 @@ PN_BTN = [[6.8, 0.1], [17.5, -2.1], [32.5, -2.1], [43.2, 0.1]];
 PN_BTN_LEG = [5.0, 4.3, 4.3, 5.0];          // legend distance under each button center
 PN_BTN_NAME = ["PWR", "MODE", "\u2212", "+"];
 PN_LEDX = [13.5, 36.5];                     // STATUS left, NET right, between the buttons of each pair (LEDs on the PCB)
-PN_LEDW = [13.0, 37.0];                     // face windows, light pipes, legends: 0.5 mm out from the LEDs (the 3 mm window stays on the 5 mm LED face; the PCB LEDs cannot move out: SW1 / SW3 courtyards)
+PN_LEDW = [13.25, 36.75];                   // face windows, light pipes, legends: 0.25 mm out from the LEDs (the PCB LEDs cannot move: SW1 / SW3 / SW2 / SW4 courtyards)
+PN_LEDWDN = 0.5;                            // ... and 0.5 mm lower than the LEDs (toward the buttons); the 3 mm window stays over the 5 x 2 mm LED face
 PN_LEDUP = 4.1;                             // LEDs 4.1 mm above the base line (legends 2.3 mm above them)
 PN_LED_NAME = ["STATUS", "NET"];
 PN_HOLE = [[3, 3], [47, 3]];                // top corners (x, y from the top edge)
@@ -100,14 +101,15 @@ PN_XH_ENV = 14;                             // J1 header + mated plug + wire ben
 PN_SW = 13.0;                               // switch height incl. plunger above the PCB face
 PN_LED_H = 7.0;                             // 2 x 5 x 7 mm flat-top LED
 PN_CX = PN_W / 2;                           // the panel is symmetric: centered on the module
-PN_BIAS = 1.0;                              // the base line sits 1.0 mm above the middle of the flat face
+PN_BIAS = 2.0;                              // the base line sits 2.0 mm above the middle of the flat face (over the front floor)
 // diamond button caps (black PETG, keyed by the diamond hole): diagonal sizes
 TB_CAP_D = 7.2;  TB_CAP_HOLE = 7.6;  TB_CAP_FL = 9.8;  TB_CAP_FT = 1.0;  TB_CAP_PROUD = 1.2;
 TB_LED_HOLE = 3.0;                          // diamond LED windows (diagonal), clear diamond light pipes
 PN_DEPTH = TB_T + TB_CAP_FT + PN_SW;        // outer face -> PCB face (16.4 mm)
-// Row position up the face (s): as low as the parts allow (no floor: 0.6 mm over the plate) and the legends
-PN_S_J1  = 2.9 - PN_XH_UP + (TB_ZP + 0.6 - TB_Z0 + (PN_DEPTH + PN_T + PN_XH_ENV) * TB_SN) / TB_CS;
-PN_S_PCB = (PN_H - PN_ROW) + (TB_ZP + 0.6 - TB_Z0 + (PN_DEPTH + PN_T) * TB_SN) / TB_CS;
+// Row position up the face (s): as low as the parts allow (0.3 mm over the front floor) and the legends
+TB_FF = 1.2;                                // front floor (base, in front of the rear floor: the base is closed under the panel and the tunnel)
+PN_S_J1  = 2.9 - PN_XH_UP + (TB_ZP + TB_FF + 0.3 - TB_Z0 + (PN_DEPTH + PN_T + PN_XH_ENV) * TB_SN) / TB_CS;
+PN_S_PCB = (PN_H - PN_ROW) + (TB_ZP + TB_FF + 0.3 - TB_Z0 + (PN_DEPTH + PN_T) * TB_SN) / TB_CS;
 TB_SFLAT = 18.2;                            // flat face (front edge 1.66 in)
 PN_S = TB_SFLAT / 2 + PN_BIAS;              // base line up the face
 assert(PN_S >= max(PN_S_J1, PN_S_PCB, TB_SSEAM + 6.5), "panel too low");
@@ -303,6 +305,8 @@ module tb_base() {
           // bridge under the beam + posts to the plate (the cable tunnel is below it)
           translate([-TB_XB, TB_NY0, TB_BRB]) cube([2 * TB_XB, TB_NY1 - TB_NY0, TB_BRT - TB_BRB]);
           for (x = TB_BRP) translate([x, (TB_NY0 + TB_NY1) / 2, TB_ZP]) cylinder(d = 6, h = TB_BRB - TB_ZP + 0.1, $fn = 24);
+          // front floor: on the plate from the face lip back to the rear floor (under the panel and the cable tunnel)
+          translate([-TB_XB, TB_YF - 1, TB_ZP]) cube([2 * TB_XB, TB_TY0 - TB_YF + 1.1, TB_FF]);
           // rear floor: on the plate, step wall, on the back leg
           translate([-TB_XB, TB_TY0, TB_ZP]) cube([2 * TB_XB, TB_TS - TB_TY0, TB_TF]);
           translate([-TB_XB, TB_TS - TB_T, TB_ZP]) cube([2 * TB_XB, TB_T, TB_FLL - TB_ZP]);
@@ -370,9 +374,9 @@ module tb_froof() {
     for (h = PN_HOLE) tb_slope(pnx(h[0]), PN_S + PN_ROW - h[1], -PN_DEPTH - 0.5) cylinder(d = 2.5, h = 8.5, $fn = 16);   // M3 self-tapping pilot
     // face: button holes, LED windows (one column), legends (engraved 0.5 mm)
     for (b = PN_BTN) tb_slope(pnx(b[0]), PN_S + b[1], 1) translate([0, 0, -TB_T - 2]) linear_extrude(TB_T + 3) tb_diamond(TB_CAP_HOLE);
-    for (x = PN_LEDW) tb_slope(pnx(x), PN_S + PN_LEDUP, 1) translate([0, 0, -TB_T - 2]) linear_extrude(TB_T + 3) tb_diamond(TB_LED_HOLE);
+    for (x = PN_LEDW) tb_slope(pnx(x), PN_S + PN_LEDUP - PN_LEDWDN, 1) translate([0, 0, -TB_T - 2]) linear_extrude(TB_T + 3) tb_diamond(TB_LED_HOLE);
     for (i = [0 : 3]) tb_slope(pnx(PN_BTN[i][0]), PN_S + PN_BTN[i][1] - PN_BTN_LEG[i], -0.4) linear_extrude(1, convexity = 10) tb_text(PN_BTN_NAME[i], i < 2 ? 1.3 : 2.0);
-    for (i = [0 : 1]) tb_slope(pnx(PN_LEDW[i]), PN_S + PN_LEDUP + 2.3, -0.4) linear_extrude(1, convexity = 10) tb_text(PN_LED_NAME[i], 1.05);
+    for (i = [0 : 1]) tb_slope(pnx(PN_LEDW[i]), PN_S + PN_LEDUP - PN_LEDWDN + 2.3, -0.4) linear_extrude(1, convexity = 10) tb_text(PN_LED_NAME[i], 1.05);
   }
 }
 module tb_rroof() {
@@ -431,7 +435,7 @@ module tb_panel() {
 }
 module tb_caps_fitted() {
   for (b = PN_BTN) color(TBC_CAP) tb_slope(pnx(b[0]), PN_S + b[1], -TB_T - TB_CAP_FT) tb_cap();
-  for (x = PN_LEDW) color(TBC_PIPE) tb_slope(pnx(x), PN_S + PN_LEDUP, -TB_T - TB_PIPE_IN) tb_pipe();
+  for (x = PN_LEDW) color(TBC_PIPE) tb_slope(pnx(x), PN_S + PN_LEDUP - PN_LEDWDN, -TB_T - TB_PIPE_IN) tb_pipe();
 }
 module tb_bbox(k0, k1, h, c) {   // brain part box hanging below the component face
   a = bp(k0); b = bp(k1);
@@ -560,7 +564,7 @@ function tb_r3(v) = round(v / TB_IN * 1000) / 1000;
 echo(str("MODULE L=", TB_L, " (", tb_r3(TB_L), " in) at the plate, top width at the beam=", tb_r1(2 * tb_xout(TB_ZT)), " Y=[", TB_YF, ", ", TB_W, "] front edge=", tb_r3(TB_ZF), " in, top at the beam=", tb_r3(TB_ZT), " in, back=", tb_r3(TB_ZR), " in",
          " FACE=", TB_SLOPE, "deg TILT=", TB_TILT, "deg FLAT=", tb_r1(TB_SFLAT), " PANEL_S=", PN_S, " (J1 ", tb_r1(PN_S_J1), ", PCB ", tb_r1(PN_S_PCB), ") SEAM_Z=", tb_r1(tb_e(TB_SSEAM)[1]),
          " SLOPES front=", tb_r1(TB_AF), "deg back=", tb_r1(TB_AR), "deg BRIDGE=[", tb_r1(TB_BRB), ",", tb_r1(TB_BRT), "] TUNNEL_H=", tb_r1(TB_BRB - TB_ZP),
-         " J1_LOW_Z=", tb_r1(tb_sz(PN_J1_S[0], PN_J1_D[1])), " PCB_LOW_Z=", tb_r1(tb_sz(PN_S - (PN_H - PN_ROW), PN_DEPTH + PN_T)), " PLATE=", TB_ZP,
+         " J1_LOW_Z=", tb_r1(tb_sz(PN_J1_S[0], PN_J1_D[1])), " PCB_LOW_Z=", tb_r1(tb_sz(PN_S - (PN_H - PN_ROW), PN_DEPTH + PN_T)), " PLATE=", TB_ZP, " FRONT_FLOOR_TOP=", TB_ZP + TB_FF,
          " PCB_TOP_EDGE_UNDER_ROOF=", tb_r1(tb_under(tb_sy(PN_S + PN_ROW, PN_DEPTH + PN_T)) - tb_sz(PN_S + PN_ROW, PN_DEPTH)),
          " PANEL_X=", [pnx(0), pnx(PN_W)], " PANEL_IN_AT_TOP_EDGE=", tb_r1(tb_xin(tb_sz(PN_S + PN_ROW, PN_DEPTH), tb_sy(PN_S + PN_ROW, PN_DEPTH))),
          " BRAIN_X=", [BR_X0 - BR_KX, BR_X0], " BRAIN_Y=", [BR_Y0 - BR_KY, BR_Y0], " PCB=", [tb_r1(BR_PCB0), tb_r1(BR_PCB1)], " IN_AT_PCB1=", tb_r1(tb_xin(BR_PCB1)),
