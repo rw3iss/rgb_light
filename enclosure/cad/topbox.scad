@@ -187,7 +187,8 @@ TB_COLS = [for (sx = [-1, 1], y = [51.5, 64]) [sx * (tb_xin(tb_under(y), y) - 4.
 TB_RSCR = [for (h = BR_HOLES) bp(h)];
 
 /* ---------------- 12 V lead ---------------- */
-TB_LEAD = [-27, TB_FLL + 4.5];             // 2-core lead (~6 mm OD) through the back wall: x, z
+TB_LEAD = [0, TB_FLL + 4.5];               // 2-core lead (~6 mm OD) through the back wall: x (centered), z (as high as the base wall allows under the roof seam)
+TB_TIE_X = -9.0;                           // cable-tie bar: off center, clear of the module bolt head in the floor
 TB_LEAD_D = 6.5;
 
 /* ---------------- colors ---------------- */
@@ -309,7 +310,7 @@ module tb_base() {
           // brain posts (the rear roof screws go through the brain into these)
           for (h = BR_HOLES) let(q = bp(h)) translate([q[0], q[1], tb_fl(q[1]) - 0.1]) cylinder(d = 6, h = BR_PCB0 - tb_fl(q[1]) + 0.1, $fn = 32);
           // 12 V lead tie bar (cable tie under it)
-          translate([TB_LEAD[0] - 3.5, TB_W - TB_T - 7, TB_FLL - 0.1]) difference() {
+          translate([TB_TIE_X - 3.5, TB_W - TB_T - 7, TB_FLL - 0.1]) difference() {
             cube([7, 4, 5.1]);
             translate([1.6, -1, -1]) cube([3.8, 6, 3.6]);   // the tie goes under the bar, around the lead
           }
@@ -460,7 +461,7 @@ module tb_wiring() {
   zl = TB_FLL + 2.5;
   // 12 V lead (2 x 16 AWG): back wall -> under the tie bar -> down the bushing to the driver J1
   for (k = [0, 1]) color(k == 0 ? [0.85, 0.10, 0.10] : [0.10, 0.10, 0.10])
-    tb_wpath([[TB_LEAD[0] + (k - 0.5) * 2.6, TB_W + 8, TB_LEAD[1]], [TB_LEAD[0] + (k - 0.5) * 2.6, TB_W - 6, TB_FLL + 1.4],
+    tb_wpath([[TB_LEAD[0] + (k - 0.5) * 2.6, TB_W + 8, TB_LEAD[1]], [TB_LEAD[0] + (k - 0.5) * 2.6, TB_W - TB_T - 1, TB_LEAD[1]], [TB_TIE_X + (k - 0.5) * 2.6, TB_W - 6, TB_FLL + 1.4],
               [h[0] - 1.5 + k * 3, h[1] + 3, zl], [h[0] - 1.5 + k * 3, h[1] + 1, TB_ZPU - 3]], 2.6);
   // bus: hole -> brain J4 (6-wire XH)
   j4 = bp([60, 35.6]);
