@@ -90,7 +90,8 @@ PN_W = 50;  PN_H = 22;  PN_T = 1.6;  PN_ROW = 14.6;
 PN_BTN = [[6.8, 0.1], [17.5, -2.1], [32.5, -2.1], [43.2, 0.1]];
 PN_BTN_LEG = [5.0, 4.3, 4.3, 5.0];          // legend distance under each button center
 PN_BTN_NAME = ["PWR", "MODE", "\u2212", "+"];
-PN_LEDX = [13.5, 36.5];                     // STATUS left, NET right, between the buttons of each pair
+PN_LEDX = [13.5, 36.5];                     // STATUS left, NET right, between the buttons of each pair (LEDs on the PCB)
+PN_LEDW = [13.0, 37.0];                     // face windows, light pipes, legends: 0.5 mm out from the LEDs (the 3 mm window stays on the 5 mm LED face; the PCB LEDs cannot move out: SW1 / SW3 courtyards)
 PN_LEDUP = 4.1;                             // LEDs 4.1 mm above the base line (legends 2.3 mm above them)
 PN_LED_NAME = ["STATUS", "NET"];
 PN_HOLE = [[3, 3], [47, 3]];                // top corners (x, y from the top edge)
@@ -369,9 +370,9 @@ module tb_froof() {
     for (h = PN_HOLE) tb_slope(pnx(h[0]), PN_S + PN_ROW - h[1], -PN_DEPTH - 0.5) cylinder(d = 2.5, h = 8.5, $fn = 16);   // M3 self-tapping pilot
     // face: button holes, LED windows (one column), legends (engraved 0.5 mm)
     for (b = PN_BTN) tb_slope(pnx(b[0]), PN_S + b[1], 1) translate([0, 0, -TB_T - 2]) linear_extrude(TB_T + 3) tb_diamond(TB_CAP_HOLE);
-    for (x = PN_LEDX) tb_slope(pnx(x), PN_S + PN_LEDUP, 1) translate([0, 0, -TB_T - 2]) linear_extrude(TB_T + 3) tb_diamond(TB_LED_HOLE);
+    for (x = PN_LEDW) tb_slope(pnx(x), PN_S + PN_LEDUP, 1) translate([0, 0, -TB_T - 2]) linear_extrude(TB_T + 3) tb_diamond(TB_LED_HOLE);
     for (i = [0 : 3]) tb_slope(pnx(PN_BTN[i][0]), PN_S + PN_BTN[i][1] - PN_BTN_LEG[i], -0.4) linear_extrude(1, convexity = 10) tb_text(PN_BTN_NAME[i], i < 2 ? 1.3 : 2.0);
-    for (i = [0 : 1]) tb_slope(pnx(PN_LEDX[i]), PN_S + PN_LEDUP + 2.3, -0.4) linear_extrude(1, convexity = 10) tb_text(PN_LED_NAME[i], 1.05);
+    for (i = [0 : 1]) tb_slope(pnx(PN_LEDW[i]), PN_S + PN_LEDUP + 2.3, -0.4) linear_extrude(1, convexity = 10) tb_text(PN_LED_NAME[i], 1.05);
   }
 }
 module tb_rroof() {
@@ -430,7 +431,7 @@ module tb_panel() {
 }
 module tb_caps_fitted() {
   for (b = PN_BTN) color(TBC_CAP) tb_slope(pnx(b[0]), PN_S + b[1], -TB_T - TB_CAP_FT) tb_cap();
-  for (x = PN_LEDX) color(TBC_PIPE) tb_slope(pnx(x), PN_S + PN_LEDUP, -TB_T - TB_PIPE_IN) tb_pipe();
+  for (x = PN_LEDW) color(TBC_PIPE) tb_slope(pnx(x), PN_S + PN_LEDUP, -TB_T - TB_PIPE_IN) tb_pipe();
 }
 module tb_bbox(k0, k1, h, c) {   // brain part box hanging below the component face
   a = bp(k0); b = bp(k1);

@@ -37,9 +37,10 @@
 include <topbox.scad>
 
 /* ---------------- user parameters ---------------- */
-L_in        = 48;      // overall length: 18, 24 or 48
-gap_in      = 2.0;     // LED-free center gap (driver)
+L_in        = 48;      // overall length, outer end-cap face to outer end-cap face (any length >= 12 in; 1/16 in steps, e.g. 46.375)
+gap_in      = 2.0;     // LED-free center gap (driver), at least
 min_end_in  = 1.0;     // strip end to the outer end face, at least
+max_end_in  = 2.0;     // more than this at the ends: the strips move out (the center gap gets wider)
 plate_black = true;    // plate top painted flat black (thermal, see README)
 view        = "assembled";
 show_elec   = true;
@@ -94,9 +95,14 @@ STRIPS = [["WHITE",      [1.00, 0.95, 0.80], 1],     // all strips 1 LED/in (RGB
           ["RGBW front", [0.55, 0.75, 1.00], 1],
           ["RGBW back",  [0.65, 1.00, 0.65], 1]];
 
-G     = gap_in * IN;
+// strips: whole 3 in cut segments per side, with the narrowest center gap (gap_in). If the strip ends are then
+// more than max_end_in from the end faces, the strips move out by the same amount and the center gap gets wider.
 CUT   = 3 * IN;
-RUN   = floor((L / 2 - G / 2 - min_end_in * IN) / CUT + 1e-6) * CUT;
+G0    = gap_in * IN;
+RUN   = floor((L / 2 - G0 / 2 - min_end_in * IN) / CUT + 1e-6) * CUT;
+END0  = L / 2 - G0 / 2 - RUN;
+G     = END0 > max_end_in * IN + 0.01 ? L - 2 * RUN - 2 * max_end_in * IN : G0;
+END   = L / 2 - G / 2 - RUN;                 // strip end -> outer end face
 RUNS  = [[L / 2 - G / 2 - RUN, L / 2 - G / 2], [L / 2 + G / 2, L / 2 + G / 2 + RUN]];
 
 /* ---------------- ribs and bolts ---------------- */
@@ -127,6 +133,17 @@ function dp(b) = [L / 2 + DRV_LX / 2 - b[1], DRV_Y0 + b[0]];   // driver board (
 DRV_HP = [for (h = DRV_HOLES) dp(h)];                         // M3 tapped in the plate (2.5 mm drill), M3 x 4 pan head + 0.5 mm washer from below
 GROM   = [L / 2 + TB_HOLE[0], TB_HOLE[1]];             // cable hole 3/8 in through the plate only, just in front of the back L leg, behind the driver (module bushing)
 GROM_D = 0.375 * IN;
+
+/* ---------------- length checks ---------------- */
+assert(L_in >= 12, "L_in: 12 in minimum (one 3 in strip segment per side, the control module between the middle ribs)");
+assert(RUN >= CUT, "no room for one 3 in strip segment per side");
+assert(G >= DRV_LX + 4, "center gap too narrow for the driver");
+assert(RIBX[2] - RIBX[1] - TUBE >= TB_L + 10, "middle ribs too close for the control module");
+assert(GROM[0] - GROM_D / 2 - RUNS[0][1] >= 2, "cable hole on the left strip run");
+assert(len([for (x = EDGE_X) if (abs(x - L / 2) > 0.1 && abs(x - L / 2) < TB_L / 2 + 6) 1]) == 0, "a fill edge bolt lands under the control module");
+function gcd(a, b) = b == 0 ? a : gcd(b, a % b);
+function frac16(x) = let(t = round(x * 16), w = floor(t / 16), n = t - w * 16, g = gcd(n, 16)) n == 0 ? str(w) : str(w, " ", n / g, "/", 16 / g);
+LTXT = str(frac16(L_in), " in");                      // length for the labels, e.g. "46 3/8 in"
 VINYL  = [L / 2 - G / 2, DRV_Y0 - 2, G, DRV_LY + 4];  // black vinyl on the window top under the driver
 
 /* ---------------- colors ---------------- */
@@ -430,7 +447,7 @@ module beams() {
 
 module section_labels() {
   X = SEC_X + 3;  s = 2.5;
-  ltx([X, W / 2 + 10, Z_B1 + 40], 4.2, str("CROSS-SECTION  ", L_in, " in rib-frame hood, through the middle rib at ", f2(SEC_X / IN), " in, seen from the right"), "center");
+  ltx([X, W / 2 + 10, Z_B1 + 40], 4.2, str("CROSS-SECTION  ", LTXT, " rib-frame hood, through the middle rib at ", f2(SEC_X / IN), " in, seen from the right"), "center");
   ltx([X, W / 2 + 10, Z_B1 + 33], 2.9, "(edge bolts in the cut: through the mitered rib ends; control module and driver not drawn)", "center");
   L0 = -16;
   co = [[[W / 2 - 4, Z_B1 + 16], 66, "M5 eye bolt = beam-rib bolt (hang point)"],
@@ -470,7 +487,7 @@ module section_labels() {
 
 module center_labels() {
   X = SEC_X + 3;  s = 2.5;
-  ltx([X, W / 2 + 10, TB_TOP + 22], 4.2, str("CENTER SECTION  ", L_in, " in, through the control module and the driver (x = ", f2(L / 2 / IN), " in), seen from the right"), "center");
+  ltx([X, W / 2 + 10, TB_TOP + 22], 4.2, str("CENTER SECTION  ", LTXT, ", through the control module and the driver (x = ", f2(L / 2 / IN), " in), seen from the right"), "center");
   L0 = -16;
   co = [[[TB_YF + 8, TB_ZF - 1], 62, str("front roof: edge ", f3(TB_ZF / IN), " in, rounded, top rises to the beam top")],
         [[tb_sy(PN_S, 0) - 1, tb_sz(PN_S, 0)], 54, str(TB_SLOPE, " deg face (front roof): STATUS + 4 staggered diamond buttons + NET")],
@@ -496,16 +513,17 @@ module center_labels() {
 
 module top_labels() {
   z = TB_TOP + 30;
-  ltz([L / 2, W + 34, z], L_in > 30 ? 18 : 11, str("TOP VIEW - ", L_in, " in rib-frame hood (front edge at the bottom)"));
+  ltz([L / 2, W + 34, z], L_in > 30 ? 18 : 11, str("TOP VIEW - ", LTXT, " rib-frame hood (front edge at the bottom)"));
   for (p = EYE_P) ltz([p[0], W + 12, z], L_in > 30 ? 9 : 7, "eye bolt");
   ltz([L / 2, -14, z], L_in > 30 ? 10 : 7, str("ribs at ", jn(RIBX), " in; control module in the middle third"));
 }
 
 module bottom_labels() {
   z = -12;  f = L_in < 30 ? 0.6 : 1;
-  ltb([L / 2, W + 40 * f, z], 15 * f, str("BOTTOM VIEW - ", L_in, " in, through the window"));
+  ltb([L / 2, W + 40 * f, z], 15 * f, str("BOTTOM VIEW - ", LTXT, ", through the window"));
   for (r = RUNS) ltb([(r[0] + r[1]) / 2, -16, z], 11 * f, str("LED run ", f3((r[1] - r[0]) / IN), " in"));
   ltb([L / 2, -16, z], 9 * f, str("gap ", f3(G / IN)));
+  for (k = [0, 1]) ltb([k == 0 ? END / 2 : L - END / 2, -16, z], 6 * f, str(f3(END / IN)));
   ltb([L / 2, -34 * f, z], 9 * f, str(len(EDGE_X), " edge bolts per side at ", jn(EDGE_X), " in (max gap ", f2(maxgap(EDGE_X) / IN), " in); end caps: only the end-rib center bolt"));
 }
 
@@ -615,8 +633,8 @@ module cutsheet() {
   if (view == "cutparts" || view == "cuttext")
     for (p = [[-3 * IN, -1.5 * IN], [L + 30 * IN, yt + 0.5 * IN]]) translate(p) square(0.05);
   if (ANNOT) {
-    t2([0, yt - 0.6 * IN], str("AquaLight rib-frame hood ", L_in, " in - cut sheet (1:1, mm units). Overall ", f3(L / IN), " x 6.0 x ", f3(Z_LT / IN),
-       " in at the L (", f3(Z_B1 / IN), " in over the beam). Strip runs 2 x ", f3(RUN / IN), " in, center gap ", f3(G / IN), " in."), TXT * 1.3);
+    t2([0, yt - 0.6 * IN], str("AquaLight rib-frame hood ", LTXT, " - cut sheet (1:1, mm units). Overall ", f3(L / IN), " x 6.0 x ", f3(Z_LT / IN),
+       " in at the L (", f3(Z_B1 / IN), " in over the beam). Strip runs 2 x ", f3(RUN / IN), " in (", RUN / CUT, " x 3 in segments), center gap ", f3(G / IN), " in, strip ends ", f3(END / IN), " in from the end faces."), TXT * 1.3);
     t2([0, yt - 1.7 * IN], str("x from the LEFT end, y from the FRONT face. Clearance M4 4.3 mm, M5 5.3 mm, window 6.0 mm. Ribs at ", jn(RIBX), " in. Strip centers ",
        jn([for (i = [0 : 3]) sy(i)]), " in."), TXT);
   }
@@ -634,10 +652,10 @@ else if (view == "bottom")  { assembly(); bottom_labels(); }
 else if (view == "elec")    { assembly(); elec_labels(); }
 else if (view == "cutsheet" || view == "cutparts" || view == "cuttext" || view == "cutdxf") cutsheet();
 
-echo(str("DIMS L=", L_in, " Z: win_top=", f3(Z_W / IN), " L_top=", f3(Z_LT / IN), " legU=", f3(Z_LU / IN), " plate=", f3(Z_P0 / IN), "-", f3(Z_P1 / IN),
+echo(str("DIMS L=", L_in, " LTXT=", LTXT, " Z: win_top=", f3(Z_W / IN), " L_top=", f3(Z_LT / IN), " legU=", f3(Z_LU / IN), " plate=", f3(Z_P0 / IN), "-", f3(Z_P1 / IN),
          " LED=", f3(LED_Z / IN), " LED_above_win=", f3((LED_Z - Z_W) / IN), "in/", f1(LED_Z - Z_W), "mm rib_top=", f3(Z_R1 / IN), " beam_top=", f3(Z_B1 / IN),
          " box_top=", f3(TB_TOP / IN), " RIB_GAP=", f1(GAP_R), "mm STANDOFF_SPACE=", f1(SO_L), "mm DRV_FACE_TO_WIN=", f1(DRV_Z0 - Z_W), "mm",
-         " RUN=", f3(RUN / IN), " RUNS=", [for (r = RUNS) [f3(r[0] / IN), f3(r[1] / IN)]], " GAP=", f3(G / IN),
+         " RUN=", f3(RUN / IN), " SEGS=", RUN / CUT, " END=", f3(END / IN), " RUNS=", [for (r = RUNS) [f3(r[0] / IN), f3(r[1] / IN)]], " GAP=", f3(G / IN),
          " RIBX=", jn(RIBX), " EDGE_X=", jn(EDGE_X), " N_EDGE=", 2 * len(EDGE_X), " MAXGAP=", f2(maxgap(EDGE_X) / IN),
          " N_WIN_SCREWS=", len(WIN_P), " CAP_X=", jn(CAP_X), " BEAM=", jn(BM_X), " ENDBOLT_LEN=", f1(Z_R1 - Z_P0 + 6),  " EYE=", jn([for (p = EYE_P) p[0]]),
          " BOXB=", jn([for (p = BOXB_P) p[0]]), " GROM=", [f3(GROM[0] / IN), f3(GROM[1] / IN)], " DRV=", [f1(DRV_X0), DRV_Y0, DRV_LX, DRV_LY], " DRV_BACK=", DRV_Y0 + DRV_LY, " PLUG_END=", DRV_Y0 + DRV_LY + DRV_PLUG,
@@ -646,3 +664,10 @@ echo(str("DIMS L=", L_in, " Z: win_top=", f3(Z_W / IN), " L_top=", f3(Z_LT / IN)
          " STRIPS_Y=", jn([for (i = [0 : 3]) sy(i)]), " LIP_ANGLE=", f1(th(sy(0) - TA)), " DIRECT=", [for (i = [0 : 3]) round(direct(sy(i)) * 1000) / 10],
          " BEAM_FOOT=", f3(2 * (LED_Z - Z_W) * tan(60) / IN), " PLATE=", f3((PL_X1 - PL_X0) / IN), "x", f3(PL_W / IN),
          " BOX_X=", [f2((L / 2 - TB_L / 2) / IN), f2((L / 2 + TB_L / 2) / IN)], " RIB_FACES_MID=", [f2((RIBX[1] + TUBE / 2) / IN), f2((RIBX[2] - TUBE / 2) / IN)]));
+// machine-readable summary for render.py --length (key=value; lists in inches from the LEFT end face)
+echo(str("BUILD|L_in=", L_in, "|LTXT=", LTXT, "|L_mm=", f1(L), "|side_L_in=", f3((L - 2 * TA) / IN), "|plate_in=", f3((PL_X1 - PL_X0) / IN), " x ", f3(PL_W / IN),
+         "|window_in=", f3(L / IN), " x ", f3(W / IN), "|beam_in=", f3((BM_X[1] - BM_X[0]) / IN), "|beam_x=", jn(BM_X), "|ribs_x=", jn(RIBX),
+         "|eye_x=", jn([for (p = EYE_P) p[0]]), "|endbolt_x=", jn(CAP_X), "|edge_x=", jn(EDGE_X), "|edge_n=", len(EDGE_X), "|edge_maxgap=", f3(maxgap(EDGE_X) / IN),
+         "|side_L_holes=", jn([for (x = EDGE_X) x - TA]), "|segs=", RUN / CUT, "|run_in=", f3(RUN / IN), "|runs_x=", jn([RUNS[0][0], RUNS[0][1], RUNS[1][0], RUNS[1][1]]),
+         "|gap_in=", f3(G / IN), "|end_in=", f3(END / IN), "|driver_x=", jn([DRV_X0, DRV_X0 + DRV_LX]), "|grom_x=", f3(GROM[0] / IN), "|grom_y=", f3(GROM[1] / IN),
+         "|module_x=", jn([L / 2 - TB_L / 2, L / 2 + TB_L / 2]), "|center_x=", f3(L / 2 / IN)));

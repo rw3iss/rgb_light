@@ -20,7 +20,7 @@ reference) y = 14.6. Layout drawing: [`../../enclosure/rib/images/panel_layout_m
 | Ref | Part | Position (x, y) | Side |
 |---|---|---|---|
 | SW1–SW4 | 6 × 6 mm THT tactile switch, 13 mm tall Ø3.5 mm round plunger, turned 90° | SW1 POWER (6.8, 14.5), SW2 MODE (17.5, 16.7), SW4 DOWN (32.5, 16.7), SW3 UP (43.2, 14.5) | Front |
-| D1, D2 | 2 × 5 × 7 mm rectangular flat-top LED (5 mm wide, 2 mm tall face), green (STATUS) and blue (NET) | (13.5, 10.5) and (36.5, 10.5): between the buttons of each pair, 4.1 mm above the base line | Front |
+| D1, D2 | 2 × 5 × 7 mm rectangular flat-top LED (5 mm wide, 2 mm tall face), green (STATUS) and blue (NET) | (13.5, 10.5) and (36.5, 10.5): between the buttons of each pair, 4.1 mm above the base line (the module's face windows and light pipes are 0.5 mm further out, at ±12.0 from the center; the windows stay on the LED face) | Front |
 | R1, R2 | 1 kΩ 1206 | (9.5, 7.4) and (40.5, 7.4), outside each LED | Back |
 | C1 | 100 nF 1206 | (41.3, 3.4) | Back |
 | J1 | JST XH 8-pin vertical header (B8B-XH-A), pin row center | (25, 4.5), body x ≈ 13.8–36.2 | Back |

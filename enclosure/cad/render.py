@@ -5,6 +5,9 @@ Usage:  python3 render.py              # everything (rev 2 hood + rib-frame hood
         python3 render.py section end  # only some views
         python3 render.py rib          # only the rib-frame hood and the control module (rib-* views)
         python3 render.py rib-section  # one rib-frame view
+        python3 render.py --length "46 3/8"   # one rib-frame hood at any length (outer end face to outer end face):
+                                              # images, cut sheet, breakout STL/Blender/GLB and a dimension sheet in
+                                              # ../rib/build/<length>in/ (inches: 46.375, "46 3/8", 46-3/8; or 1178mm)
 
 Writes PNGs to ../images/ (rib-frame: ../rib/images/), SVG/DXF cut sheets and STLs to ./out/.
 Needs: openscad (2021.01+), ImageMagick `magick` (trim, captions), rsvg-convert (SVG -> PNG).
@@ -184,6 +187,128 @@ def rib(want):
                 print("wrote", os.path.relpath(png, HERE))
 
 
+def parse_length(t):
+    """'46.375', '46 3/8', '46-3/8', '3/4', '1178mm' -> inches, rounded to 1/16 in."""
+    t = t.strip().lower().replace('"', "").replace("in", "").strip()
+    if t.endswith("mm"):
+        v = float(t[:-2]) / IN
+    else:
+        v = 0.0
+        for part in re.split(r"[\s\-+]+", t):
+            if "/" in part:
+                n, d = part.split("/")
+                v += float(n) / float(d)
+            elif part:
+                v += float(part)
+    return round(v * 16) / 16
+
+
+def frac16(v):
+    t = round(v * 16)
+    w, n = divmod(t, 16)
+    if n == 0:
+        return str(w)
+    d = 16
+    while n % 2 == 0:
+        n, d = n // 2, d // 2
+    return f"{w} {n}/{d}" if w else f"{n}/{d}"
+
+
+def scad_build_info(L):
+    """The BUILD|key=value|... echo line of hood_rib.scad at length L."""
+    tmp = os.path.join(OUT, "_info.csg")
+    r = subprocess.run(["openscad", "-o", tmp, "-D", 'view="none"', "-D", f"L_in={L:g}", RIB_SCAD], capture_output=True, text=True)
+    if os.path.exists(tmp):
+        os.remove(tmp)
+    err = [l for l in r.stderr.splitlines() if "ERROR" in l or "Assertion" in l]
+    if err:
+        raise SystemExit("\n".join(err))
+    line = next(l for l in r.stderr.splitlines() if "BUILD|" in l)
+    line = line[line.index("BUILD|") + 6:].rstrip('"')
+    return dict(kv.split("=", 1) for kv in line.split("|"))
+
+
+def build(L):
+    """Every per-length rib-frame output at length L (inches) into ../rib/build/<L>in/."""
+    info = scad_build_info(L)                      # also runs the length checks (asserts) first
+    tag = f"{L:g}in"
+    d = os.path.join(HERE, "..", "rib", "build", tag)
+    os.makedirs(d, exist_ok=True)
+    os.makedirs(OUT, exist_ok=True)
+    p = lambda n: os.path.join(d, n)
+    lt = info["LTXT"]
+    R, Lm = RIB_SCAD, L * IN
+    z = max(1.0, L / 48)                          # ortho zoom follows the length
+    run(p("assembled.png"), "assembled", L, [Lm / 2, W / 2, 20, 58, 0, 32, 1], size=(2400, 1200), fit=True, scad=R)
+    title(p("assembled.png"), f"AquaLight rib-frame hood {lt} - assembled (front-right)")
+    run(p("exploded.png"), "exploded", L, [Lm / 2, W / 2, 40, 62, 0, 32, 1], size=(2400, 1500), fit=True, scad=R)
+    title(p("exploded.png"), f"AquaLight rib-frame hood {lt} - exploded view")
+    run(p("breakout.png"), "breakout", L, [Lm / 2, W / 2, 80, 60, 0, 32, 1], size=(3200, 2200), fit=True, scad=R)
+    title(p("breakout.png"), f"AquaLight rib-frame hood {lt} - broken out: every part and fastener on its axis")
+    run(p("top.png"), "top", L, [Lm / 2, W / 2, 60, 0, 0, 0, 700 * z], size=(3000, 620), ortho=True, scad=R)
+    run(p("bottom.png"), "bottom", L, [Lm / 2, W / 2, -10, 180, 0, 0, 700 * z], size=(3000, 680), ortho=True, scad=R)
+    run(p("section.png"), "section", L, [Lm * 2 / 3, W / 2 + 10, 25, 90, 0, 90, 640], size=(2600, 1500), ortho=True, scad=R)
+    run(p("center.png"), "center", L, [Lm / 2, W / 2 + 10, 25, 90, 0, 90, 640], size=(2600, 1500), ortho=True, scad=R)
+    run(p("electronics.png"), "elec", L, [Lm / 2, W / 2 + 5, -10, 180, 0, 0, 560], size=(2000, 1600), ortho=True, scad=R)
+    run(p("endcap.png"), "endcap", L, [1.2 * IN, 2.8 * IN, 25, 55, 0, 235, 560], size=(2000, 1400), scad=R)
+    title(p("endcap.png"), "Left end: end cap pulled off, end rib lifted (window, plate and side L stay)")
+    svg, dxf = p("cutsheet.svg"), p("cutsheet.dxf")
+    tmp_p, tmp_t = os.path.join(OUT, "_parts.svg"), os.path.join(OUT, "_text.svg")
+    run(tmp_p, "cutparts", L, [0, 0, 0, 0, 0, 0, 1], scad=R)
+    run(tmp_t, "cuttext", L, [0, 0, 0, 0, 0, 0, 1], scad=R)
+    run(dxf, "cutdxf", L, [0, 0, 0, 0, 0, 0, 1], scad=R)
+    merge_svg(tmp_p, tmp_t, svg)
+    os.remove(tmp_p)
+    os.remove(tmp_t)
+    if shutil.which("rsvg-convert") and shutil.which("magick"):
+        subprocess.run(["rsvg-convert", "-w", "3600", "-b", "white", svg, "-o", p("cutsheet.png")], check=True)
+        subprocess.run(["magick", p("cutsheet.png"), "-trim", "+repage", "-bordercolor", "white", "-border", "40", p("cutsheet.png")], check=True)
+    subprocess.run([sys.executable, os.path.join(HERE, "breakout_export.py"), f"{L:g}", d], check=True)
+    write_build_readme(L, info, p("README.md"))
+    print("wrote", os.path.relpath(d, HERE))
+
+
+def write_build_readme(L, i, path):
+    xs = lambda k: [float(v) for v in i[k].split(", ")]
+    def pos(k):
+        return " · ".join(f"{frac16(v)} ({v * IN:.1f} mm)" for v in xs(k))
+    rows = [
+        ("Overall length (outer end-cap face to face)", f"{i['LTXT']} = {L:g} in = {i['L_mm']} mm"),
+        ("Side L (3/4 x 3/4 x 1/8 in), 2 pcs", f"{i['side_L_in']} in (≈ {frac16(float(i['side_L_in']))} in), square ends"),
+        ("End cap (3/4 x 3/4 x 1/8 in), 2 pcs", "6.0 in, top leg notched 3/4 in at each end (same at every length)"),
+        ("Plate, 2 mm aluminum", f"{i['plate_in']} in"),
+        ("Window, 1/8 in acrylic", f"{i['window_in']} in"),
+        ("Ribs (1/2 in sq. tube), 4 pcs", "6.0 in, 45° miters (same at every length)"),
+        ("Rib centers", pos("ribs_x")),
+        ("Beam (1/2 in sq. tube), 1 pc", f"{i['beam_in']} in (≈ {frac16(float(i['beam_in']))} in), x = {pos('beam_x')}"),
+        ("Eye bolts (M5, middle ribs)", pos("eye_x")),
+        ("End-rib center bolts (M4 x 25)", pos("endbolt_x")),
+        (f"Edge bolts per side ({i['edge_n']}; {2 * int(i['edge_n'])} total, max gap {i['edge_maxgap']} in)", pos("edge_x")),
+        ("Side L top-leg holes (from the L end)", pos("side_L_holes")),
+        ("LED strips", f"4 strips x 2 runs x {i['segs']} segments of 3 in = {i['run_in']} in per run ({8 * int(float(i['segs']))} segments)"),
+        ("Strip runs", f"left {frac16(xs('runs_x')[0])}–{frac16(xs('runs_x')[1])} in, right {frac16(xs('runs_x')[2])}–{frac16(xs('runs_x')[3])} in"),
+        ("Center gap / strip end to end face", f"{i['gap_in']} in / {i['end_in']} in"),
+        ("Hood center (driver, control module, back center module bolt)", f"{frac16(float(i['center_x']))} in ({float(i['center_x']) * IN:.1f} mm)"),
+        ("Driver (46 mm along the hood)", pos("driver_x")),
+        ("Control module (at the plate)", pos("module_x")),
+        ("Cable hole 3/8 in (plate only)", f"x = {frac16(float(i['grom_x']))} in ({float(i['grom_x']) * IN:.1f} mm), y = {i['grom_y']} in from the front face"),
+    ]
+    files = ["assembled.png", "exploded.png", "breakout.png", "top.png", "bottom.png", "section.png", "center.png",
+             "electronics.png", "endcap.png", "cutsheet.png / .svg / .dxf (1:1, mm)",
+             "breakout.blend (Blender, collections) · breakout.glb · breakout/*.stl (one STL per part)"]
+    with open(path, "w") as f:
+        f.write(f"# Rib-frame hood, {i['LTXT']}\n\n")
+        f.write(f"Generated by `python3 enclosure/cad/render.py --length {L:g}` from `enclosure/cad/hood_rib.scad` "
+                f"(`L_in={L:g}`). Do not edit: generate again. All x positions are from the LEFT end face (seen from the "
+                f"front), fractions rounded to 1/16 in. Width (6.0 in), heights, ribs, end caps, control module and driver "
+                f"do not change with the length. Printed module parts: `enclosure/cad/out/topbox_*.stl` (same at every length).\n\n")
+        f.write("| Item | Value |\n|---|---|\n")
+        for k, v in rows:
+            f.write(f"| {k} | {v} |\n")
+        f.write("\n## Files\n\n" + "".join(f"- `{x}`\n" for x in files))
+        f.write("\n![assembled](assembled.png)\n\n![breakout](breakout.png)\n\n![bottom](bottom.png)\n\n![cut sheet](cutsheet.png)\n")
+
+
 def merge_svg(parts, text, out):
     """Combine the outline layer (light fill, black stroke) and the annotation layer (solid text)."""
     ps, ts = open(parts).read(), open(text).read()
@@ -197,6 +322,9 @@ def merge_svg(parts, text, out):
 
 
 if __name__ == "__main__":
+    if "--length" in sys.argv:
+        build(parse_length(sys.argv[sys.argv.index("--length") + 1]))
+        raise SystemExit
     allv = ["assembled", "exploded", "section", "end", "panel", "top", "rear", "bottom", "elec", "cap", "wiring", "cutsheet", "rib"]
     want = sys.argv[1:] or allv
     main([v for v in want if not v.startswith("rib")])
