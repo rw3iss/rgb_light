@@ -142,9 +142,9 @@ x from the hood's **left** end, y from the **front** face. Every hole is on the 
 
 | Part | Qty | 18 in | 24 in | 48 in | Holes / notes |
 |---|---|---|---|---|---|
-| C Side L 3/4 × 3/4 × 1/8 | 2 | 17.75 | 23.75 | 47.75 | Top leg: M4 4.3 mm, 0.40 in from the outer face at the edge-bolt x (§4); countersink all but the 4 under the ribs. **Back L only:** 3/8 in cable hole at x = L/2 − 18 mm, 12.4 mm from the outer face. Wall: no holes |
+| C Side L 3/4 × 3/4 × 1/8 | 2 | 17.75 | 23.75 | 47.75 | Top leg: M4 4.3 mm, 0.40 in from the outer face at the edge-bolt x (§4); countersink all but the 4 under the ribs. No cable hole in the L (it is in the plate). Wall: no holes |
 | D End cap 3/4 × 3/4 × 1/8 | 2 | 6.0 | 6.0 | 6.0 | Top leg notched 3/4 × 3/4 in at both ends (tab 4.5 in, full). 4.3 mm at y = 3.0 in, 3/8 in from the face (end-rib center bolt) |
-| A Plate 2 mm 5052/6061 | 1 | 17.75 × 5.73 | 23.75 × 5.73 | 47.75 × 5.73 | Edge holes 4.3 mm; end-rib center bolts 4.3 mm at x = 3/8 in and L − 3/8 in, y = 3.0 in; eye bolts 5.3 mm; driver: 4 × M3 **tapped** (2.5 mm drill) at x = L/2 ± 20 mm, y = 18.5 and 119.5 mm; cable hole 3/8 in at x = L/2 − 18 mm, y = 140 mm (under the back top leg, drill leg + plate together) |
+| A Plate 2 mm 5052/6061 | 1 | 17.75 × 5.73 | 23.75 × 5.73 | 47.75 × 5.73 | Edge holes 4.3 mm; end-rib center bolts 4.3 mm at x = 3/8 in and L − 3/8 in, y = 3.0 in; eye bolts 5.3 mm; driver: 4 × M3 **tapped** (2.5 mm drill) at x = L/2 ± 20 mm, y = 18.5 and 119.5 mm; cable hole 3/8 in at x = L/2 − 18 mm, y = 128 mm (5.05 in; in the plate only, just in front of the back top leg, behind the driver, in the LED-free center gap) |
 | E Rib, middle (1/2 sq., 1/16 wall) | 2 | 6.0 | 6.0 | 6.0 | 6.0 in at the bottom, 45° miters to 5.0 in at the top. 4.3 mm at y = 1.5625, 4.4375 and 5.3 mm at 3.0 through both walls, on the rib center. Edge bolts: 4.3 mm in the **bottom wall only** at y = 0.40 and 5.60 in, on the rib center |
 | E Rib, end | 2 | 6.0 | 6.0 | 6.0 | Same miters. Center bolt at y = 3.0 in, **centered**: 4.3 mm through both walls; edge bolts: 4.3 mm in the bottom wall only at y = 0.40 and 5.60 in. Set 1/8 in in from the end face |
 | F Beam (1/2 sq., 1/16 wall) | 1 | 6.5 | 8.5 | 16.5 | On the middle ribs, outer face to outer face. 5.3 mm through both walls 1/4 in from each end (eye bolts). Plastic end plugs, fins trimmed to ≤ 3 mm |
@@ -197,7 +197,7 @@ strips 2–3.
 | Button caps | **Black** (same filament as the module), **rounded diamond**: 7.2 mm across the points, 9.8 mm flange inside, only **1.2 mm proud** of the face, with a beveled top (5.2 mm flat) for a low embossed look. The diamond hole keys them (no rotation). Light pipes: clear diamonds, from 0.3 mm above the LEDs to flush |
 | Brain | 64 × 58 mm, **parts down**, centered, 1.5 mm behind the beam (the roof is higher there). PCB at 38.5–40.1 mm. Bus cable on **J4** (J3 is the same bus, unused) |
 | 12 V input | **2-core 16 AWG lead** (~6 mm OD) through a 6.5 mm hole in the base back wall, tied to the tie bar inside, then straight down the bushing to the driver J1. Outside, on the lead: the **inline ATM fuse holder** and an **XT60** (male on the hood lead, female on the supply cable). No panel connector and no fuse inside: this is what makes the module 3 in wide |
-| Cables | Driver (12 V lead + bus XH 6) through the **3/8 in hole in the back L top leg and plate** (x = −18 mm, y = 140 mm), in the base bushing (under the brain's back corner). Panel cable (brain J5 → panel J1, 8 × 28 AWG, ~8 in) **under the beam, through the base tunnel**; leave slack to lift the front roof |
+| Cables | Driver (12 V lead + bus XH 6) through the **3/8 in hole in the plate** (x = −18 mm, y = 128 mm: just in front of the back top leg, behind the driver, in the LED-free gap; no hole in the L), in the base bushing (under the brain's back corner). Panel cable (brain J5 → panel J1, 8 × 28 AWG, ~8 in) **under the beam, through the base tunnel**; leave slack to lift the front roof |
 
 Why the heights: the front edge (1.66 in) is the lowest that keeps the button row (and the panel
 behind it) in the middle of the face. The top cannot go over the beam top (the beam is the top at the middle). The back face
@@ -341,8 +341,8 @@ roughly +2–4 °C (§9, estimate); paint its top black.
    wood block and body weight, ~15 psi). Turn the frame over.
 4. Edge bolts not under a rib: M4 × 10 flat heads down through the top legs and the plate; thread
    an M4 × 12 standoff on each from below, snug. VHB reaches full strength in 72 h; the bolts hold
-   it now. The rib-end bolts go in with the ribs (§8.4). Drill the 3/8 in cable hole through the
-   back top leg and the plate together now (deburr, cut the VHB there).
+   it now. The rib-end bolts go in with the ribs (§8.4). The 3/8 in cable hole is in the plate
+   only (drilled with the other plate holes, §8.1); the L has no cable hole.
 
 ### 8.3 Strips and driver (from below, window off)
 1. Stick the strips (front → back WHITE, RGB, RGBW front, RGBW back) at the centers in §2, runs per
@@ -359,7 +359,7 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 4. 12 V: 2 × 16 AWG soldered into J1 (+12V, GND) at the back. Bus: XH 6 plug into J2 (side entry,
    opens to the back); the plug + cable bend needs ~13 mm behind the board.
 5. The 8 wires run along the driver's back edge (in front of the back center standoff) to the
-   3/8 in cable hole (x = L/2 − 18 mm, y = 140 mm, through the back top leg) and up, ~8 in long.
+   3/8 in cable hole in the plate (x = L/2 − 18 mm, y = 128 mm, just in front of the back top leg) and up, ~8 in long.
 6. Black vinyl on the window top face under the driver (L/2 ± 1 in, y 13–127 mm).
 
 ### 8.4 Ribs, beam, eye bolts
@@ -447,7 +447,7 @@ rated 93 °C long-term. The window stays below ~40 °C.
 | Bottom | Full window under every L edge, screwed every ≤ 8 in. Not a gasket seal: drips run off |
 | Sides, ends | Solid aluminum; optional silicone in the corner seams |
 | Top | Plate bonded to the legs with VHB (a continuous seal along all four edges); the plate top is open to the air between the ribs |
-| Cable | Bushing in the back top leg, under the module; the 12 V lead leaves the module back wall; the inline fuse and the XT60 hang behind the tank (keep a drip loop, away from the water) |
+| Cable | Bushing in the plate cable hole, under the module; the 12 V lead leaves the module back wall; the inline fuse and the XT60 hang behind the tank (keep a drip loop, away from the water) |
 | Buttons, LEDs | Printed caps and pipes in the sloped face, above the beam line: splash-resistant only |
 
 Splash-resistant, not waterproof: do not hose or submerge.
@@ -480,7 +480,7 @@ Module front toward you (buttons on its face), 12 V lead at the back.
 
 - [ ] Side L at L − 1/4 in, caps 6.0 in notched 3/4 × 3/4 in, ribs 6.0 in with 45° miters, beam 6.5 / 8.5 / 16.5 in
 - [ ] All holes per the cut sheet; edge holes countersunk (not under the ribs); driver holes tapped M3; plate top black, VHB bands bare
-- [ ] VHB on the top legs (not the cap tabs), plate pressed; end-rib center holes 4.3 mm; edge flat heads + standoffs on; cable hole through the back leg + plate
+- [ ] VHB on the top legs (not the cap tabs), plate pressed; end-rib center holes 4.3 mm; edge flat heads + standoffs on; cable hole in the plate (none in the L)
 - [ ] Strips at 0.844 / 2.281 / 3.719 / 5.156 in, runs per §2, fixed per `docs/LED_STRIPS.md`
 - [ ] Driver on the pad, 4 × M3 × 4 from below, tips below the plate top; feeds line to line, halves in parallel
 - [ ] 8 wires up through the cable hole; vinyl patch on the window

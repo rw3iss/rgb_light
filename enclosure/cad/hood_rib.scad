@@ -125,7 +125,7 @@ DRV_X0 = L / 2 - DRV_LX / 2;
 DRV_Z1 = Z_P0 - PAD;  DRV_Z0 = DRV_Z1 - PCB_T;
 function dp(b) = [L / 2 + DRV_LX / 2 - b[1], DRV_Y0 + b[0]];   // driver board (bx, by) -> hood (x, y)
 DRV_HP = [for (h = DRV_HOLES) dp(h)];                         // M3 tapped in the plate (2.5 mm drill), M3 x 4 pan head + 0.5 mm washer from below
-GROM   = [L / 2 + TB_HOLE[0], TB_HOLE[1]];             // cable hole 3/8 in through the back L top leg + VHB + plate (module bushing)
+GROM   = [L / 2 + TB_HOLE[0], TB_HOLE[1]];             // cable hole 3/8 in through the plate only, just in front of the back L leg, behind the driver (module bushing)
 GROM_D = 0.375 * IN;
 VINYL  = [L / 2 - G / 2, DRV_Y0 - 2, G, DRV_LY + 4];  // black vinyl on the window top under the driver
 
@@ -161,7 +161,6 @@ module sideL(k) {   // 0 front, 1 back (mirror)
   difference() {
     m() along(TA, L - TA) polygon([[0, Z_W], [TA, Z_W], [TA, Z_LU], [LA, Z_LU], [LA, Z_LT], [0, Z_LT]]);
     for (x = EDGE_X) m() hole_v(x, EB_U, Z_LT, TA, 4.3, at_rib(x) || (k == 1 && abs(x - MOD_P[0]) < 0.1) ? 0 : 8.6);   // no countersink under a rib end or under the module (its flat head is in the module floor)
-    if (k == 1) translate([GROM[0], GROM[1], Z_LU - 1]) cylinder(d = GROM_D, h = TA + 2, $fn = 32);
   }
 }
 module endcap(k) {  // 0 left (x = 0), 1 right
@@ -515,7 +514,7 @@ module elec_labels() {
   ltb([L / 2, W + 26, z], 4.4, str("CENTER GAP ", f3(G / IN), " in - from below, window removed"));
   ltb([L / 2, W + 18, z], 3.0, "driver PCB back on a 0.5 mm pad against the plate; parts down; strips fed from both long edges");
   ltb([L / 2 + DRV_LX / 2 + 4, DRV_Y0 + DRV_LY / 2, z], 3.4, str("DRIVER rev B ", DRV_LY, " x ", DRV_LX), "left");
-  ltb([GROM[0] - 7, GROM[1] + 2, z], 3.0, "cable hole (back L leg): 8 wires up", "right");
+  ltb([GROM[0] - 7, GROM[1] + 2, z], 3.0, "cable hole (plate, behind the driver): 8 wires up", "right");
   ltb([dp([107.75 + DRV_PLUG, 16.75])[0] + 9, dp([107.75 + DRV_PLUG, 16.75])[1] + 2, z], 2.6, "J2 bus plug", "left");
   ltb([dp([102, 32.5])[0] - 4, dp([102, 32.5])[1] - 9, z], 2.6, "J1 12 V", "center");
   ltb([L / 2, -9, z], 3.0, "left run <- feeds -> right run (parallel)");
@@ -565,7 +564,6 @@ module sideL_2d() {
   difference() {
     union() { square([L - 2 * TA, LA]); translate([0, LA]) square([L - 2 * TA, LA]); }
     for (x = EDGE_X) c2([x - TA, LA + EB_U], 4.3);
-    c2([GROM[0] - TA, LA + W - GROM[1]], GROM_D);   // back L only
   }
   if (ANNOT) translate([0, LA - 0.2]) square([L - 2 * TA, 0.4]);
 }
@@ -604,7 +602,7 @@ module cutsheet() {
   sheet_part([0, Y[2]], L - 2 * TA, 2 * LA, "C  Side L - 3/4 x 3/4 x 1/8 in, 2 pcs (unfolded: wall below the line, top leg above)",
              str("top leg: M4 4.3 mm at x = ", jn([for (x = EDGE_X) x - TA]), " in from the L end, ", f3(EB_U / IN), " in from the outer face; countersink all but the rib ones (",
                  jn([for (x = RIB_EX) x - TA]), ") and the BACK center one (module bolt)"),
-             note2 = str("BACK L only: 3/8 in cable hole at x = ", f3((GROM[0] - TA) / IN), " in from the L end, ", f3((W - GROM[1]) / IN), " in from the outer face")) sideL_2d();
+             note2 = "no other holes: the cable hole is in the plate") sideL_2d();
   sheet_part([0, Y[3]], W, 2 * TUBE + 6, "E  Rib - 1/2 in sq. tube 1/16 wall, 2 middle + 2 end (side view + top face)",
              str("6.0 in at the bottom, 45 deg miters to 5.0 in at the top; middle: 5.3 at y = 3.0 through both walls (eye bolt only)"),
              note2 = str("end ribs: 4.3 mm through both walls at y = 3.0, centered (center bolt); ALL ribs: 4.3 mm in the bottom wall at y = ", f3(EB_U / IN), " / ", f3((W - EB_U) / IN), " (edge bolts)")) rib_2d(false);

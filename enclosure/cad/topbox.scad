@@ -144,9 +144,10 @@ TB_TOPLINE = tb_round([[TB_YF, TB_Z0], TB_E, [TB_NY0, TB_ZT], [TB_NY1, TB_ZT], [
 TB_OUT = concat(TB_TOPLINE, [[TB_YLB, TB_Z0], [TB_YLB, TB_ZP], [TB_YF, TB_ZP]]);
 TB_OUT_TALL = concat(TB_TOPLINE, [[TB_W, TB_ZP - 20], [TB_YF, TB_ZP - 20]]);
 
-// cable hole: through the back L top leg + VHB + plate (driver 12 V + bus); hood_rib.scad drills it here
-TB_HOLE = [-18, TB_W - 12.4];
+// cable hole: through the PLATE only (driver 12 V + bus), just in front of the back L top leg, behind the driver,
+// in the LED-free center gap; hood_rib.scad drills it here
 TB_HOLE_D = 0.375 * TB_IN;
+TB_HOLE = [-18, TB_YLB - TB_HOLE_D / 2 - 0.4];
 TB_BB   = [];                         // no bolts through the beam (the beam clamps the base)
 TB_MB   = [0, TB_W - TB_EB_U];        // module bolt = the hood's back center edge bolt, through the rear floor
 
@@ -293,7 +294,7 @@ module tb_base() {
       // lip, low back wall and the end walls: the shell below the roof seams
       difference() { tb_shell(); tb_wide() tb_froof2d(); tb_wide() translate([0, -0.03]) tb_froof2d(); tb_wide() tb_rroof2d(); }   // -0.03: no zero-thickness sheet left under the front roof
       // cable bushing: down through the back L top leg + VHB + plate (below the module envelope)
-      translate([TB_HOLE[0], TB_HOLE[1], TB_ZPU + 0.2]) cylinder(d = TB_HOLE_D - 0.4, h = TB_FLL - TB_ZPU + 1.3, $fn = 48);
+      translate([TB_HOLE[0], TB_HOLE[1], TB_ZPU + 0.2]) cylinder(d = TB_HOLE_D - 0.4, h = tb_fl(TB_HOLE[1]) - TB_ZPU + 1.3, $fn = 48);
       intersection() {
         tb_env_in();
         union() {
@@ -485,10 +486,7 @@ module tb_ghost() {   // beam segment + legs + plate for standalone views
     translate([-TB_L / 2 - 30, TB_BY0, TB_BZ0]) cube([TB_L + 60, TB_BY1 - TB_BY0, TB_BZ1 - TB_BZ0]);
     translate([-TB_L / 2 - 31, TB_BY0 + TB_TUBE_T, TB_BZ0 + TB_TUBE_T]) cube([TB_L + 62, TB_BY1 - TB_BY0 - 2 * TB_TUBE_T, TB_BZ1 - TB_BZ0 - 2 * TB_TUBE_T]);
   }
-  color([0.80, 0.81, 0.83, 0.6]) difference() {
-    for (y = [0, TB_W - TB_LEG]) translate([-TB_L / 2 - 30, y, TB_Z0 - 3.175]) cube([TB_L + 60, TB_LEG, 3.175]);
-    translate([TB_HOLE[0], TB_HOLE[1], 0]) cylinder(d = TB_HOLE_D, h = 40, $fn = 32);
-  }
+  color([0.80, 0.81, 0.83, 0.6]) for (y = [0, TB_W - TB_LEG]) translate([-TB_L / 2 - 30, y, TB_Z0 - 3.175]) cube([TB_L + 60, TB_LEG, 3.175]);
   color([0.13, 0.13, 0.14, 0.6]) translate([-TB_L / 2 - 30, 3.43, TB_ZPU]) cube([TB_L + 60, TB_W - 6.86, 2]);
 }
 
