@@ -23,6 +23,7 @@ Lengths: **48 in** (main size), **24 in** and **18 in** (`L_in`). Width **6.0 in
 |---|---|
 | Assembled 24 in / 18 in | [images/rib24_assembled.png](images/rib24_assembled.png) · [images/rib18_assembled.png](images/rib18_assembled.png) |
 | Exploded 48 in | [images/rib48_exploded.png](images/rib48_exploded.png) |
+| Broken out 48 in (every part and fastener apart, on its axis; module opened) | [images/rib48_breakout.png](images/rib48_breakout.png) |
 | Section through a middle rib (heights, bolts, beams) | [images/rib_section.png](images/rib_section.png) |
 | Center section (control module, driver, cable) | [images/rib_center.png](images/rib_center.png) |
 | Center gap from below, window off (driver, feeds, cable hole) | [images/rib_electronics.png](images/rib_electronics.png) |
@@ -33,7 +34,7 @@ Lengths: **48 in** (main size), **24 in** and **18 in** (`L_in`). Width **6.0 in
 | Cut files (1:1 SVG with dimensions, DXF outlines, mm) | `../cad/out/cutsheet_rib{48,24,18}.svg/.dxf` |
 | Control module STLs | `../cad/out/topbox_base.stl`, `topbox_froof.stl`, `topbox_rroof.stl`, `topbox_caps.stl` (4 diamond button caps + 2 diamond light pipes) |
 
-Board data: driver rev B (`hardware/driver`), panel rev G (`hardware/panel/README.md`). If a
+Board data: driver rev B (`hardware/driver`), panel rev H (`hardware/panel/README.md`). If a
 board changes, edit `DRV_*` in `hood_rib.scad` or `PN_*` in `topbox.scad` and re-run
 `python3 enclosure/cad/render.py rib`.
 
@@ -182,16 +183,16 @@ strips 2–3.
 | Item | Value |
 |---|---|
 | Size | **76 mm (3.0 in)** along the hood at the plate, 68 mm at the top (the sides lean in 8°), from the beam back. In front of the beam the sides angle in (plan view, ~6.6°) to **63 mm at the face foot**; from the inner edge of the front L top leg (3/4 in in) to the back face (5.25 in). Heights: **1.66 in** at the front edge, **1.875 in at the beam (flush with the beam top)**, **1.70 in** at the back face |
-| Why 3.0 in | The brain (64 mm) is the widest part: the inner walls clear it by 0.5 mm at the PCB. The panel (rev G, 50 mm) is much narrower, so in front of the beam the module angles in to a 63 mm face |
+| Why 3.0 in | The brain (64 mm) is the widest part: the inner walls clear it by 0.5 mm at the PCB. The panel (rev H, 50 mm) is much narrower, so in front of the beam the module angles in to a 63 mm face |
 | Shape | Low **20° face** (from vertical), rounded front edge (R 5 mm), flat top rising ~4° to the beam top; the beam runs across the module; behind it a flat top falling ~4° to a low vertical back face (R 3 mm edge), flush with the back L. **Side walls lean in 8°** and, in front of the beam, angle in toward the face (wide at the beam, narrow at the buttons); the top-side edges are rounded R 4 mm, the vertical corners R 3 mm |
 | Parts | **Base** (stays on the hood), **front roof**, **rear roof** (both detachable), caps + light pipes |
-| Base | Printed floor down, in place. Front lip on the plate at the top-leg edge, up to 3 mm (~1/8 in) along the face; tapered end walls with a slot for the beam; **bridge under the beam** (top 1.0 mm under the rib top, for the 1.5 mm pad) on 2 posts; **cable tunnel** under the bridge (14 mm, panel ↔ brain); rear floor on the plate, stepping up onto the back L top leg; 4 brain posts, cable bushing, low back wall (to 33 mm) with the 12 V lead hole and a cable-tie bar; 4 front roof columns. No floor in front (the plate is the floor) |
+| Base | Printed floor down, in place. Front lip on the plate at the top-leg edge, up to 2.6 mm along the face; tapered end walls with a slot for the beam; **bridge under the beam** (top 1.0 mm under the rib top, for the 1.5 mm pad) on 2 posts; **cable tunnel** under the bridge (14 mm, panel ↔ brain); rear floor on the plate, stepping up onto the back L top leg; 4 brain posts, cable bushing, low back wall (to 33 mm) with the 12 V lead hole and a cable-tie bar; 4 front roof columns. No floor in front (the plate is the floor) |
 | Front roof | Face + top, from the lip seam up and back to the beam front face. Carries the panel PCB (2 posts at its top corners), 4 diamond button holes, 2 diamond LED windows, legends. 1/8 in tabs drop inside the end walls. **4 × M3 × 8 flat heads** into heat-set inserts in the base columns (x ≈ ±25.5 / ±26.8 mm, y 51.5 / 64 mm: 4.5 mm inside the walls, so the heads stay clear of the R 4 side round, like the rear roof screws). Each column has a web out into the end wall. Printed **top down** (the top is a plane); support only under the 2 panel posts |
 | Rear roof | Top + the back-face band above 33 mm, from the beam back face to the back. 1/8 in tabs inside the end walls. **4 × M3 flat heads through 4 roof bosses and the 4 brain holes into the brain posts**: the roof clamps the brain (2 × M3 × 10 at the back holes, 2 × M3 × 12 at the front ones). Printed **top down**, no supports. Engraved AQUALIGHT |
 | Fixing | **The beam clamps the base**: a 1.5 mm foam strip (EPDM / silicone, adhesive) on the bridge is squeezed 0.5 mm when the beam is bolted to the ribs. No bolts through the beam. Plus the hood's **back center edge bolt** goes through the base rear floor (M4 flat head, countersunk in the floor, plain hole in the back L leg) into its window standoff. The front center edge bolt stays in the front leg, in front of the face |
 | Material | **PETG or ASA** (not PLA). 0.2 mm layers, 4 walls, 30 % infill |
-| Front face | Centered: **STATUS LED in the lower-left corner, NET LED in the lower-right corner** (43 mm apart, 4 mm below the button base line), and between them **2 staggered button pairs**: PWR (up) + MODE (down) on the left, − (down) + + (up) on the right; 7.6 mm pitch in a pair, 3 mm step, pairs 12 mm apart. Layout drawing: [images/panel_layout_mock.png](images/panel_layout_mock.png). LED windows are small **rounded diamonds** (3.0 mm across the points); button holes are rounded diamonds (7.6 mm). Corner radius 0.24 × the size: soft, almost a squircle. The button base line is 2.0 mm above the middle of the 18.2 mm flat face. Small engraved legends 5.0 mm under each button and 3.0 mm **above** each LED: PWR / MODE / − / +, STATUS / NET |
-| Panel PCB | **Rev G, 50 × 22 mm** (`hardware/panel`), parallel to the face, PCB face 16.4 mm behind the outer face, on 2 front-roof posts at its top corners (M3 × 8 self-tapping). J1 (XH 8, vertical) is on the back **above** the buttons (no extra width). The PCB top edge is 1.3 mm under the roof and 4.4 mm inside the angled walls |
+| Front face | Centered: **2 spread staggered button pairs**: PWR (high, outer) + MODE (low, inner) on the left, − (low, inner) + + (high, outer) on the right; 10.7 mm apart across in a pair, 2.2 mm step, inner buttons 15 mm apart. **STATUS / NET LEDs between the buttons of each pair**, above them (23 mm apart). Face positions (x from the center, s up the face): PWR / + ±18.2, 10.2; MODE / − ±7.5, 8.0; LEDs ±11.5, 14.2. Layout drawing: [images/panel_layout_mock.png](images/panel_layout_mock.png). LED windows are small **rounded diamonds** (3.0 mm across the points); button holes are rounded diamonds (7.6 mm). Corner radius 0.24 × the size: soft, almost a squircle. The panel base line is 1.0 mm above the middle of the 18.2 mm flat face (the lowest the PCB allows). Small engraved legends under each button (PWR / + 5.0 mm, MODE / − 4.3 mm) and 2.3 mm **above** each LED: PWR / MODE / − / +, STATUS / NET. The base lip seam is 2.6 mm up the face, under the MODE / − legends |
+| Panel PCB | **Rev H, 50 × 22 mm** (`hardware/panel`), parallel to the face, PCB face 16.4 mm behind the outer face, on 2 front-roof posts at its top corners (M3 × 8 self-tapping). J1 (XH 8, vertical) is on the back **above** the buttons (no extra width). The PCB top edge is 1.3 mm under the roof and 4.4 mm inside the angled walls |
 | Button caps | **Black** (same filament as the module), **rounded diamond**: 7.2 mm across the points, 9.8 mm flange inside, only **1.2 mm proud** of the face, with a beveled top (5.2 mm flat) for a low embossed look. The diamond hole keys them (no rotation). Light pipes: clear diamonds, from 0.3 mm above the LEDs to flush |
 | Brain | 64 × 58 mm, **parts down**, centered, 1.5 mm behind the beam (the roof is higher there). PCB at 38.5–40.1 mm. Bus cable on **J4** (J3 is the same bus, unused) |
 | 12 V input | **2-core 16 AWG lead** (~6 mm OD) through a 6.5 mm hole in the base back wall, tied to the tie bar inside, then straight down the bushing to the driver J1. Outside, on the lead: the **inline ATM fuse holder** and an **XT60** (male on the hood lead, female on the supply cable). No panel connector and no fuse inside: this is what makes the module 3 in wide |
@@ -216,8 +217,8 @@ Layout (from above, front at the bottom):
  beam ════╪═╧═════ cable tunnel ════╪═╪═  beam clamps the base bridge (foam pad)
            \ ▪         │ panel cable ▪ /
             \ ▪                    ▪ /  front roof (4 x M3), panel on it      ▪ = roof columns
- front       \ST  ◆PWR     ◆+  NT/    20° face, 1.66 in, 63 mm; sides angle in from the beam
-              \◇    ◆MODE ◆−    ◇/     ◇ = LED window, ◆ = button
+ front       \  ST◇      NT◇   /    20° face, 1.66 in, 63 mm; sides angle in from the beam
+              \◆PWR ◆MODE ◆− ◆+/     ◇ = LED window, ◆ = button (MODE / − lower)
 ```
 
 ### Antenna
@@ -497,7 +498,7 @@ Module front toward you (buttons on its face), 12 V lead at the back.
 | File | Content |
 |---|---|
 | `../cad/hood_rib.scad` | Hood model: `L_in` (18/24/48), `gap_in`, `min_end_in`, `plate_black`, `show_elec`, `show_box`, `view`; driver rev B `DRV_LX/LY/H/Y0/HOLES/PLUG`. Includes `topbox.scad` |
-| `../cad/topbox.scad` | Control module: `TB_*` (base, roofs, profile: `TB_ZR` back height, `TB_SLOPE` face angle, `TB_TILT` side lean, `TB_RS`/`TB_RV` edge rounds, `TB_SSEAM`/`TB_ZSEAM` roof seams, `TB_PAD` beam pad, `TB_COLS` roof columns, `TB_LEAD` 12 V lead; width and front height follow from the brain and the panel), `PN_*` (panel rev G positions), `TB_XF`/`TB_PK` (plan taper in front of the beam), `TB_CAP_*` (diamond caps), `BR_*` (brain), `tb_view` |
+| `../cad/topbox.scad` | Control module: `TB_*` (base, roofs, profile: `TB_ZR` back height, `TB_SLOPE` face angle, `TB_TILT` side lean, `TB_RS`/`TB_RV` edge rounds, `TB_SSEAM`/`TB_ZSEAM` roof seams, `TB_PAD` beam pad, `TB_COLS` roof columns, `TB_LEAD` 12 V lead; width and front height follow from the brain and the panel), `PN_*` (panel rev H positions), `TB_XF`/`TB_PK` (plan taper in front of the beam), `TB_CAP_*` (diamond caps), `BR_*` (brain), `tb_view` |
 | `../cad/render.py` | `python3 enclosure/cad/render.py rib` regenerates every image here, the STLs and the cut sheets (`rib-section`, `rib-center`, `rib-box`, `rib-stl`, `rib-cutsheet`, … for single views) |
 | `../cad/out/cutsheet_rib{48,24,18}.svg/.dxf` | 1:1 cut sheets (mm) |
 | `../cad/out/topbox_{base,froof,rroof,caps}.stl` | Control module parts, print orientation |

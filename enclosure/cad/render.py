@@ -136,6 +136,9 @@ def rib(want):
     if w("exploded"):
         run(p("rib48_exploded.png"), "exploded", 48, [24 * IN, W / 2, 40, 62, 0, 32, 1], size=(2400, 1500), fit=True, scad=R)
         title(p("rib48_exploded.png"), "AquaLight rib-frame hood 48 in - exploded view")
+    if w("breakout"):
+        run(p("rib48_breakout.png"), "breakout", 48, [24 * IN, W / 2, 80, 60, 0, 32, 1], size=(3200, 2200), fit=True, scad=R)
+        title(p("rib48_breakout.png"), "AquaLight rib-frame hood 48 in - broken out: every part and fastener on its axis")
     Lm = 48 * IN
     if w("section"):
         run(p("rib_section.png"), "section", 48, [Lm * 2 / 3, W / 2 + 10, 25, 90, 0, 90, 640], size=(2600, 1500), ortho=True, scad=R)

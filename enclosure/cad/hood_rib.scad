@@ -29,7 +29,7 @@
 //  on the plate (topbox.scad).
 //
 //  Views (-D 'view="..."'):
-//    assembled exploded section center endcap top bottom elec
+//    assembled exploded breakout section center endcap top bottom elec
 //    cutsheet (2D, dimensioned SVG)  cutparts / cuttext (SVG layers)
 //    cutdxf   (2D outlines only, DXF)
 // =====================================================================
@@ -273,6 +273,35 @@ module fasteners() {
 
 }
 
+// broken-out fasteners: each piece on its own axis, between the parts it joins (view "breakout")
+module bolt(d, hd, hh, len) { cylinder(d = hd, h = hh, $fn = 24); translate([0, 0, -len]) cylinder(d = d, h = len, $fn = 16); }
+module fasteners_brk() {
+  f = EXF;
+  for (p = EDGE_P) {
+    x = p[0];  sy = p[1] < W / 2 ? -70 * f : 70 * f;
+    color(C_STEEL) translate([x, p[1] + sy, Z_LT + 45]) bolt(4, at_rib(x) ? 7.6 : 8.0, 2.2, 12);   // top bolt, above its L leg
+    color(C_BRASS) translate([x, p[1] + sy, Z_W - 40]) hexc(7, 12);                                  // standoff, under its L leg
+    color(C_STEEL) translate([x, p[1] + sy, Z_W - 46]) cylinder(d = 9, h = 0.8, $fn = 24);          // shim washer
+    color(C_NYL) translate([x, p[1], -55 * f - 22]) cylinder(d = 9, h = 1.0, $fn = 24);              // nylon washer, under the window hole
+    color(C_DARK) translate([x, p[1], -55 * f - 34]) bolt(4, 7.6, 2.2, 10);                         // bottom button head (drawn head up)
+  }
+  for (p = EYE_P) {
+    color(C_STEEL) translate([p[0], p[1], Z_B1 + 115 * f + 45]) {
+      translate([0, 0, -(Z_B1 - Z_P0 + 5.5)]) cylinder(d = 5, h = Z_B1 - Z_P0 + 5.5, $fn = 16);
+      cylinder(d = 10, h = 3, $fn = 24);
+      translate([0, 0, 12]) rotate([0, 90, 0]) rotate_extrude($fn = 40) translate([7, 0]) circle(d = 4, $fn = 16);
+    }
+    color(C_NYL) translate([p[0], p[1], Z_P1 + 30 * f + 25]) cylinder(d = 9, h = GAP_R, $fn = 24);   // spacer, between plate and rib
+    color(C_DARK) translate([p[0], p[1], Z_P0 + 30 * f - 30]) hexc(8, 5.5);                          // M5 nyloc, under the plate
+  }
+  for (p = ENDB_P) {
+    color(C_STEEL) translate([p[0], p[1], Z_R1 + 75 * f + 40]) bolt(4, 7.6, 2.2, 25);               // end-rib center bolt
+    color(C_NYL) translate([p[0], p[1], Z_P1 + 30 * f + 25]) cylinder(d = 9, h = 1.0, $fn = 24);     // shim washer under the cap tab
+    color(C_DARK) translate([p[0], p[1], Z_P0 + 30 * f - 30]) hexc(7, 4.8);                          // nyloc
+  }
+  for (p = DRV_HP) color(C_STEEL) translate([p[0], p[1], DRV_Z0 - 150 - 25]) rotate([180, 0, 0]) bolt(3, 5.5, 1.8, 4);   // driver M3 screws, below the driver
+}
+
 /* ---------------- electronics under the plate ---------------- */
 module dbox(b0, b1, h, c) { a = dp(b0); b = dp(b1); color(c) translate([min(a[0], b[0]), min(a[1], b[1]), DRV_Z0 - h]) cube([abs(b[0] - a[0]), abs(b[1] - a[1]), h]); }
 module driver() {
@@ -321,12 +350,14 @@ module topbox(ex = 0) { translate([L / 2, 0, 0]) tb_assembled(ex, 1, show_elec);
 /* =====================================================================
    assembly, explode, section
    ===================================================================== */
-EXP = view == "exploded";
+BRK = view == "breakout";                 // fully broken-out view: every part apart, fasteners on their axes
+EXP = view == "exploded" || BRK;
+EXF = BRK ? 1.8 : 1;                      // explode distance factor
 SEC = view == "section" || view == "center";
 SEC_X = view == "center" ? L / 2 + 0.3 : RIBX[2];
 module keep() { translate([-50, -500, -500]) cube([SEC_X + 50, W + 1000, 1000]); }
 module P(c, ex = [0, 0, 0], sc = [0.5, 0.5, 0.5]) {
-  translate(EXP ? ex : [0, 0, 0])
+  translate(EXP ? EXF * ex : [0, 0, 0])
     if (SEC) {
       if (c == undef) intersection() { children(); keep(); } else color(c) intersection() { children(); keep(); }
       cc = c == undef ? sc : c;
@@ -354,7 +385,7 @@ module assembly() {
     if (!SEC) P(undef, [0, 0, 115]) beam_plugs();
     if (show_box && !ECAP && view != "section") {
       if (SEC) P(undef, sc = [0.2, 0.2, 0.22]) topbox();
-      else translate(EXP ? [0, 0, 150] : [0, 0, 0]) topbox(EXP ? 25 : 0);
+      else translate(EXP ? [0, 0, BRK ? 330 : 150] : [0, 0, 0]) topbox(EXP ? (BRK ? 42 : 25) : 0);
     }
   }
   if (!SEC) P(undef, [0, 0, 18]) strips();
@@ -362,7 +393,8 @@ module assembly() {
   if (view != "elec") P(undef, [0, 0, -55], sc = [0.55, 0.75, 0.95]) { window(); vinyl(); }
   if (!EXP) P(undef, sc = [0.6, 0.55, 0.4]) fasteners();
   if (show_elec && !EXP && !ECAP && view != "section") P(undef, sc = [0.1, 0.4, 0.2]) { driver(); grommet(); under_wiring(); }
-  if (show_elec && EXP) translate([0, 0, -22]) { driver(); grommet(); }
+  if (show_elec && EXP) translate([0, 0, BRK ? -150 : -22]) { driver(); grommet(); }
+  if (BRK) fasteners_brk();
 }
 
 /* =====================================================================
@@ -438,8 +470,8 @@ module center_labels() {
   L0 = -16;
   co = [[[TB_YF + 8, TB_ZF - 1], 62, str("front roof: edge ", f3(TB_ZF / IN), " in, rounded, top rises to the beam top")],
         [[tb_sy(PN_S, 0) - 1, tb_sz(PN_S, 0)], 54, str(TB_SLOPE, " deg face (front roof): STATUS + 4 staggered diamond buttons + NET")],
-        [[tb_sy(PN_S, PN_DEPTH), tb_sz(PN_S, PN_DEPTH)], 46, "panel PCB rev G on 2 posts of the front roof"],
-        [[tb_e(TB_SSEAM)[0], tb_e(TB_SSEAM)[1]], 38, "seam: base lip ~1/8 in up the face, roof above"],
+        [[tb_sy(PN_S, PN_DEPTH), tb_sz(PN_S, PN_DEPTH)], 46, "panel PCB rev H on 2 posts of the front roof"],
+        [[tb_e(TB_SSEAM)[0], tb_e(TB_SSEAM)[1]], 38, "seam: base lip 2.6 mm up the face, roof above"],
         [[tb_sy(PN_J1_S[0], PN_J1_D[1]), tb_sz(PN_J1_S[0], PN_J1_D[1])], 30, "panel J1 plug (on the back, above the buttons)"],
         [[TB_YF + 1.2, Z_P1 + 1], 22, "base lip on the plate at the top-leg edge; no floor in front"],
         [[30, DRV_Z0 - 2], 12, "DRIVER under the plate, PCB back on 0.5 mm pad"],
@@ -590,7 +622,7 @@ module cutsheet() {
 /* =====================================================================
    view dispatcher
    ===================================================================== */
-if (view == "assembled" || view == "exploded") assembly();
+if (view == "assembled" || view == "exploded" || view == "breakout") assembly();
 else if (view == "section") { assembly(); beams(); section_labels(); }
 else if (view == "center")  { assembly(); center_labels(); }
 else if (view == "endcap")  { intersection() { assembly(); translate([-200, -100, -50]) cube([200 + 3.2 * IN, W + 200, 300]); } endcap_labels(); }

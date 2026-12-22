@@ -15,8 +15,8 @@
 //                with the 12 V lead strain relief, 4 front roof columns.
 //                One M4 flat head through the rear floor + back L leg + plate
 //                (the hood's back center edge bolt).
-//    front roof  face (20 deg, panel PCB rev G on it: STATUS LED, 4
-//                staggered diamond buttons, NET LED) + top, to the beam
+//    front roof  face (20 deg, panel PCB rev H on it: 4 diamond buttons in
+//                2 spread staggered pairs, STATUS / NET LED between each pair) + top, to the beam
 //                front. In plan the sides angle in from the beam to the
 //                narrower face (63 mm at its foot). 4 x M3
 //                into the base columns. Printed top down.
@@ -77,19 +77,21 @@ TB_BRT  = TB_BZ0 - TB_PAD + 0.5;   // bridge top
 TB_BRB  = TB_BRT - 2.4;            // bridge underside = tunnel ceiling
 TB_BRP  = [-22, 22];               // bridge posts (x) down to the plate
 // roof split
-TB_SSEAM = 3.0;                    // front: the base lip goes 3 mm up the face (~1/8 in over the L top)
+TB_SSEAM = 2.6;                    // front: the base lip goes 2.6 mm up the face (over the L top; < 2.55 leaves a zero-thickness sheet)
 TB_ZSEAM = 33.0;                   // back: the base wall goes to here (12 V lead in it), the rear roof band above
 TB_TAB   = 0.125 * TB_IN;          // roof tabs: 1/8 in down inside the end walls
 TB_TABT  = 1.6;
 
-/* ---------------- panel PCB rev G (hardware/panel/README.md) ---------------- */
-// positions in mm from the panel's left edge (x) and TOP edge (y), seen from the front; LED row / button base line y = 14.6
+/* ---------------- panel PCB rev H (hardware/panel/README.md) ---------------- */
+// positions in mm from the panel's left edge (x) and TOP edge (y), seen from the front; base line y = 14.6
 PN_W = 50;  PN_H = 22;  PN_T = 1.6;  PN_ROW = 14.6;
-// buttons, left to right: [x, up from the base line]; two staggered pairs, 7.6 mm pitch, 3 mm step, pairs 12 mm apart
-PN_BTN = [[11.4, 1.5], [19, -1.5], [31, -1.5], [38.6, 1.5]];
+// buttons, left to right: [x, up from the base line]; two spread staggered pairs (outer high, inner low), 10.7 mm across, 2.2 mm step
+// (must match BTN in hardware/tools/build_panel.py)
+PN_BTN = [[6.8, 0.1], [17.5, -2.1], [32.5, -2.1], [43.2, 0.1]];
+PN_BTN_LEG = [5.0, 4.3, 4.3, 5.0];          // legend distance under each button center
 PN_BTN_NAME = ["PWR", "MODE", "\u2212", "+"];
-PN_LEDX = [3.5, 46.5];                      // STATUS left, NET right, in the lower corners
-PN_LEDDN = 4.0;                             // LEDs 4 mm below the base line (legends above them)
+PN_LEDX = [13.5, 36.5];                     // STATUS left, NET right, between the buttons of each pair
+PN_LEDUP = 4.1;                             // LEDs 4.1 mm above the base line (legends 2.3 mm above them)
 PN_LED_NAME = ["STATUS", "NET"];
 PN_HOLE = [[3, 3], [47, 3]];                // top corners (x, y from the top edge)
 PN_XH = [13.8, 36.2];  PN_XH_UP = PN_ROW - 4.5;   // J1 on the back, above the buttons (pin row 10.1 mm above the base line)
@@ -97,7 +99,7 @@ PN_XH_ENV = 14;                             // J1 header + mated plug + wire ben
 PN_SW = 13.0;                               // switch height incl. plunger above the PCB face
 PN_LED_H = 7.0;                             // 2 x 5 x 7 mm flat-top LED
 PN_CX = PN_W / 2;                           // the panel is symmetric: centered on the module
-PN_BIAS = 2.0;                              // the base line sits 2.0 mm above the middle of the flat face
+PN_BIAS = 1.0;                              // the base line sits 1.0 mm above the middle of the flat face
 // diamond button caps (black PETG, keyed by the diamond hole): diagonal sizes
 TB_CAP_D = 7.2;  TB_CAP_HOLE = 7.6;  TB_CAP_FL = 9.8;  TB_CAP_FT = 1.0;  TB_CAP_PROUD = 1.2;
 TB_LED_HOLE = 3.0;                          // diamond LED windows (diagonal), clear diamond light pipes
@@ -365,9 +367,9 @@ module tb_froof() {
     for (h = PN_HOLE) tb_slope(pnx(h[0]), PN_S + PN_ROW - h[1], -PN_DEPTH - 0.5) cylinder(d = 2.5, h = 8.5, $fn = 16);   // M3 self-tapping pilot
     // face: button holes, LED windows (one column), legends (engraved 0.5 mm)
     for (b = PN_BTN) tb_slope(pnx(b[0]), PN_S + b[1], 1) translate([0, 0, -TB_T - 2]) linear_extrude(TB_T + 3) tb_diamond(TB_CAP_HOLE);
-    for (x = PN_LEDX) tb_slope(pnx(x), PN_S - PN_LEDDN, 1) translate([0, 0, -TB_T - 2]) linear_extrude(TB_T + 3) tb_diamond(TB_LED_HOLE);
-    for (i = [0 : 3]) tb_slope(pnx(PN_BTN[i][0]), PN_S + PN_BTN[i][1] - 5.0, -0.4) linear_extrude(1, convexity = 10) tb_text(PN_BTN_NAME[i], i < 2 ? 1.3 : 2.0);
-    for (i = [0 : 1]) tb_slope(pnx(PN_LEDX[i]), PN_S - PN_LEDDN + 3.0, -0.4) linear_extrude(1, convexity = 10) tb_text(PN_LED_NAME[i], 1.05);
+    for (x = PN_LEDX) tb_slope(pnx(x), PN_S + PN_LEDUP, 1) translate([0, 0, -TB_T - 2]) linear_extrude(TB_T + 3) tb_diamond(TB_LED_HOLE);
+    for (i = [0 : 3]) tb_slope(pnx(PN_BTN[i][0]), PN_S + PN_BTN[i][1] - PN_BTN_LEG[i], -0.4) linear_extrude(1, convexity = 10) tb_text(PN_BTN_NAME[i], i < 2 ? 1.3 : 2.0);
+    for (i = [0 : 1]) tb_slope(pnx(PN_LEDX[i]), PN_S + PN_LEDUP + 2.3, -0.4) linear_extrude(1, convexity = 10) tb_text(PN_LED_NAME[i], 1.05);
   }
 }
 module tb_rroof() {
@@ -419,14 +421,14 @@ module tb_panel() {
       color([0.80, 0.80, 0.80]) translate([pnx(b[0]) - 3, b[1] - 3, 0]) cube([6, 6, 3.5]);
       color([0.12, 0.12, 0.12]) translate([pnx(b[0]), b[1], 3.5]) cylinder(d = 3.5, h = PN_SW - 3.5, $fn = 16);
     }
-    for (k = [0 : 1]) color(k == 0 ? [0.2, 1.0, 0.35] : [0.25, 0.55, 1.0]) translate([pnx(PN_LEDX[k]) - 2.5, -PN_LEDDN - 1, 0]) cube([5, 2, PN_LED_H]);
+    for (k = [0 : 1]) color(k == 0 ? [0.2, 1.0, 0.35] : [0.25, 0.55, 1.0]) translate([pnx(PN_LEDX[k]) - 2.5, PN_LEDUP - 1, 0]) cube([5, 2, PN_LED_H]);
     color([0.95, 0.95, 0.90]) translate([pnx(PN_XH[0]), PN_XH_UP - 2.9, -PN_T - PN_XH_ENV]) cube([PN_XH[1] - PN_XH[0], 5.8, PN_XH_ENV]);   // J1 XH 8 vertical + plug + bend
     color([0.70, 0.70, 0.72]) for (h = PN_HOLE) translate([pnx(h[0]), PN_ROW - h[1], -PN_T - 2.4]) cylinder(d = 5.5, h = 2.4, $fn = 6);  // M3 screw heads
   }
 }
 module tb_caps_fitted() {
   for (b = PN_BTN) color(TBC_CAP) tb_slope(pnx(b[0]), PN_S + b[1], -TB_T - TB_CAP_FT) tb_cap();
-  for (x = PN_LEDX) color(TBC_PIPE) tb_slope(pnx(x), PN_S - PN_LEDDN, -TB_T - TB_PIPE_IN) tb_pipe();
+  for (x = PN_LEDX) color(TBC_PIPE) tb_slope(pnx(x), PN_S + PN_LEDUP, -TB_T - TB_PIPE_IN) tb_pipe();
 }
 module tb_bbox(k0, k1, h, c) {   // brain part box hanging below the component face
   a = bp(k0); b = bp(k1);
@@ -529,7 +531,7 @@ else if (tb_view == "inside") {           // from above, roofs off
   tb_label([0, BR_Y0 - 30, z], 3.4, "BRAIN (parts down)", c = [1, 1, 1]);
   tb_label([10, TB_W + 8, z], 2.8, str("antenna end (", round(BR_PCB0 - 1 - TB_Z0), " mm over the leg)"));
   tb_label([TB_LEAD[0] - 5, TB_W + 16, z], 2.6, "12 V lead", "right");
-  tb_label([0, TB_YF - 6, z], 3.0, "panel PCB rev G behind the 20 deg face (front roof)");
+  tb_label([0, TB_YF - 6, z], 3.0, "panel PCB rev H behind the 20 deg face (front roof)");
   tb_label([-TB_XB - 3, TB_HOLE[1], z], 2.6, "cable hole (under the brain) ->", "right");
   tb_label([0, TB_W / 2, z], 2.6, "beam on the bridge (pad)", c = [0.1, 0.1, 0.12]);
   tb_label([TB_XB + 4, 57, z], 2.8, "<- roof columns (M3)", "left");
