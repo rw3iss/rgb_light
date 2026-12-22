@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Export the 48 in rib-hood "breakout" view as one STL per part group, then build a Blender file
+(one object per part, colored, grouped in collections) and a colored GLB.
+
+Usage:  python3 breakout_export.py [L_in]     (default 48)
+Writes: out/breakout/*.stl, out/rib<L>_breakout.blend, out/rib<L>_breakout.glb
+Needs:  openscad, blender (on PATH).
+"""
+import json
+import os
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCAD = os.path.join(HERE, "hood_rib.scad")
+L_IN = int(sys.argv[1]) if len(sys.argv) > 1 else 48
+OUT = os.path.join(HERE, "out", "breakout")
+
+AL, AL2, DARK, STEEL = (0.80, 0.81, 0.83), (0.72, 0.73, 0.76), (0.12, 0.12, 0.13), (0.66, 0.67, 0.70)
+# part name (the S("...") tags in hood_rib.scad / topbox.scad) -> (collection, RGBA)
+PARTS = {
+    "side_L_front": ("Frame", (*AL, 1)), "side_L_back": ("Frame", (*AL, 1)),
+    "end_cap_left": ("Frame", (*AL2, 1)), "end_cap_right": ("Frame", (*AL2, 1)),
+    "rib_0": ("Frame", (*AL, 1)), "rib_1": ("Frame", (*AL, 1)), "rib_2": ("Frame", (*AL, 1)), "rib_3": ("Frame", (*AL, 1)),
+    "beam": ("Frame", (*AL, 1)), "beam_plugs": ("Frame", (0.08, 0.08, 0.09, 1)),
+    "plate": ("Plate and window", (0.13, 0.13, 0.14, 1)), "vhb_tape": ("Plate and window", (0.55, 0.60, 0.70, 1)),
+    "window": ("Plate and window", (0.70, 0.88, 1.00, 0.35)), "vinyl": ("Plate and window", (0.05, 0.05, 0.05, 1)),
+    "led_strips": ("Electronics", (0.96, 0.96, 0.94, 1)), "driver_pcb": ("Electronics", (0.08, 0.38, 0.16, 1)),
+    "brain_pcb": ("Electronics", (0.10, 0.20, 0.55, 1)), "panel_pcb": ("Electronics", (0.15, 0.40, 0.20, 1)),
+    "lead_12v": ("Electronics", (0.10, 0.10, 0.10, 1)),
+    "module_base": ("Control module", (*DARK, 1)), "module_pad": ("Control module", (0.30, 0.30, 0.32, 1)),
+    "module_front_roof": ("Control module", (0.16, 0.16, 0.18, 1)), "module_rear_roof": ("Control module", (0.16, 0.16, 0.18, 1)),
+    "button_caps_pipes": ("Control module", (0.05, 0.05, 0.05, 1)),
+    "edge_top_bolts": ("Fasteners", (*STEEL, 1)), "standoffs": ("Fasteners", (0.80, 0.65, 0.25, 1)),
+    "washers": ("Fasteners", (0.93, 0.93, 0.88, 1)), "window_screws": ("Fasteners", (0.30, 0.30, 0.32, 1)),
+    "eye_bolts": ("Fasteners", (*STEEL, 1)), "end_rib_bolts": ("Fasteners", (*STEEL, 1)),
+    "nuts": ("Fasteners", (0.30, 0.30, 0.32, 1)), "roof_screws": ("Fasteners", (*STEEL, 1)),
+    "driver_screws": ("Fasteners", (*STEEL, 1)),
+}
+
+
+def export(name):
+    out = os.path.join(OUT, f"{name}.stl")
+    r = subprocess.run(["openscad", "-o", out, "-D", 'view="breakout"', "-D", f'part="{name}"', "-D", f"L_in={L_IN}", SCAD],
+                       capture_output=True, text=True)
+    ok = r.returncode == 0 and os.path.exists(out) and os.path.getsize(out) > 0
+    print(("ok   " if ok else "FAIL ") + name, flush=True)
+    return name if ok else None
+
+
+BLENDER = r'''
+import bpy, json, sys
+args = json.loads(sys.argv[sys.argv.index("--") + 1])
+bpy.ops.wm.read_factory_settings(use_empty=True)
+cols = {}
+for name, (col, rgba, path) in args["parts"].items():
+    if col not in cols:
+        c = bpy.data.collections.new(col); bpy.context.scene.collection.children.link(c); cols[col] = c
+    bpy.ops.wm.stl_import(filepath=path)
+    ob = bpy.context.selected_objects[0]
+    ob.name = name; ob.data.name = name
+    for c in ob.users_collection: c.objects.unlink(ob)
+    cols[col].objects.link(ob)
+    ob.scale = (0.001, 0.001, 0.001)          # mm -> m
+    m = bpy.data.materials.new(name)
+    if not m.node_tree: m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = rgba
+    b.inputs["Alpha"].default_value = rgba[3]
+    b.inputs["Metallic"].default_value = 0.8 if col in ("Frame", "Fasteners") else 0.0
+    b.inputs["Roughness"].default_value = 0.35 if col in ("Frame", "Fasteners") else 0.6
+    if rgba[3] < 1: m.surface_render_method = "BLENDED"
+    m.diffuse_color = rgba
+    ob.data.materials.append(m)
+bpy.ops.object.select_all(action="SELECT")
+bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="BOUNDS")   # each part pivots on itself
+bpy.ops.wm.save_as_mainfile(filepath=args["blend"])
+bpy.ops.export_scene.gltf(filepath=args["glb"], export_format="GLB")
+'''
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        done = [n for n in ex.map(export, PARTS) if n]
+    parts = {n: (PARTS[n][0], PARTS[n][1], os.path.join(OUT, f"{n}.stl")) for n in done}
+    blend = os.path.join(HERE, "out", f"rib{L_IN}_breakout.blend")
+    glb = os.path.join(HERE, "out", f"rib{L_IN}_breakout.glb")
+    script = os.path.join(OUT, "_build_blend.py")
+    with open(script, "w") as f:
+        f.write(BLENDER)
+    subprocess.run(["blender", "-b", "--factory-startup", "-P", script, "--",
+                    json.dumps({"parts": parts, "blend": blend, "glb": glb})], check=True,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    os.remove(script)
+    print(f"{len(done)}/{len(PARTS)} parts -> {blend}, {glb}")
+
+
+if __name__ == "__main__":
+    main()

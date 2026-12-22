@@ -24,6 +24,7 @@ Lengths: **48 in** (main size), **24 in** and **18 in** (`L_in`). Width **6.0 in
 | Assembled 24 in / 18 in | [images/rib24_assembled.png](images/rib24_assembled.png) · [images/rib18_assembled.png](images/rib18_assembled.png) |
 | Exploded 48 in | [images/rib48_exploded.png](images/rib48_exploded.png) |
 | Broken out 48 in (every part and fastener apart, on its axis; module opened) | [images/rib48_breakout.png](images/rib48_breakout.png) |
+| Broken out 48 in, 3D (one object per part, colored, in collections: Frame, Plate and window, Electronics, Control module, Fasteners) | `../cad/out/rib48_breakout.blend` (Blender) · `../cad/out/rib48_breakout.glb` (any 3D viewer) · `../cad/out/breakout/*.stl` (one STL per part). Rebuild: `python3 ../cad/breakout_export.py [48\|24\|18]` |
 | Section through a middle rib (heights, bolts, beams) | [images/rib_section.png](images/rib_section.png) |
 | Center section (control module, driver, cable) | [images/rib_center.png](images/rib_center.png) |
 | Center gap from below, window off (driver, feeds, cable hole) | [images/rib_electronics.png](images/rib_electronics.png) |

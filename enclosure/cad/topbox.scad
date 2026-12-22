@@ -496,19 +496,22 @@ module tb_ghost() {   // beam segment + legs + plate for standalone views
 // standalone views: CGAL-render the printed parts (clean preview); in hood_rib.scad (tb_view = "none") plain preview
 module tb_r() { if (tb_view != "none") render(convexity = 6) children(); else children(); }
 // whole module, as fitted; ex = explode distance (0 = assembled), roof_alpha < 1 = see-through roofs, 0 = roofs off
+// part filter for per-part exports (-D part="name"; "all" = everything)
+part = "all";
+module S(n) { if (part == "all" || part == n) children(); }
 module tb_assembled(ex = 0, roof_alpha = 1, parts = true) {
-  color(TBC_BASE) tb_r() tb_base();
-  tb_pad();
+  S("module_base") color(TBC_BASE) tb_r() tb_base();
+  S("module_pad") tb_pad();
   if (parts) {
-    translate([0, -0.4 * ex, 2.4 * ex]) tb_panel();
-    translate([0, 0, 1.2 * ex]) tb_brain();
-    tb_lead();
+    S("panel_pcb") translate([0, -0.4 * ex, 2.4 * ex]) tb_panel();
+    S("brain_pcb") translate([0, 0, 1.2 * ex]) tb_brain();
+    S("lead_12v") tb_lead();
     if (ex == 0) { tb_wiring(); tb_screws(); }
   }
   // roofs last: a see-through roof must not hide what is drawn after it
   if (roof_alpha > 0) {
-    translate([0, -0.4 * ex, 3.2 * ex]) { tb_caps_fitted(); tb_roof_heads(TB_COLS); color([TBC_BODY[0], TBC_BODY[1], TBC_BODY[2], roof_alpha]) tb_r() tb_froof(); }
-    translate([0, 0.4 * ex, 3.2 * ex]) { tb_roof_heads(TB_RSCR); color([TBC_BODY[0], TBC_BODY[1], TBC_BODY[2], roof_alpha]) tb_r() tb_rroof(); }
+    translate([0, -0.4 * ex, 3.2 * ex]) { S("button_caps_pipes") tb_caps_fitted(); S("roof_screws") tb_roof_heads(TB_COLS); S("module_front_roof") color([TBC_BODY[0], TBC_BODY[1], TBC_BODY[2], roof_alpha]) tb_r() tb_froof(); }
+    translate([0, 0.4 * ex, 3.2 * ex]) { S("roof_screws") tb_roof_heads(TB_RSCR); S("module_rear_roof") color([TBC_BODY[0], TBC_BODY[1], TBC_BODY[2], roof_alpha]) tb_r() tb_rroof(); }
   }
 }
 
