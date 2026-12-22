@@ -88,6 +88,9 @@ def main():
     parts = {n: (PARTS[n][0], PARTS[n][1], os.path.join(OUT, f"{n}.stl")) for n in done}
     blend = os.path.join(HERE, "out", f"rib{L_IN}_breakout.blend")
     glb = os.path.join(HERE, "out", f"rib{L_IN}_breakout.glb")
+    for f in (blend, blend + "1"):
+        if os.path.exists(f):
+            os.remove(f)                      # no .blend1 backup
     script = os.path.join(OUT, "_build_blend.py")
     with open(script, "w") as f:
         f.write(BLENDER)
