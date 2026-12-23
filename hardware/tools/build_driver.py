@@ -1,5 +1,5 @@
 """
-Driver module PCB rev B (108 x 46 mm, 2 layers, flat): placement, power copper, hand-routed channel
+Driver module PCB rev C (108 x 46 mm, 2 layers, flat): placement, power copper, hand-routed channel
 columns, autoroute the logic, finish, DRC, fab outputs.
 
 Run with KiCad's Python:  /usr/bin/python3 build_driver.py [--no-route] [--fab]
@@ -44,7 +44,7 @@ SPINE_VIAS = [(x, y) for x in (84.0, 85.1, 86.2) for y in (34.2, 35.2, 36.2)]
 # bus corridor J3 (front) -> back, above the spine: (net, J3 pin, corridor y, riser x at J3, via x at the back, width)
 CORRIDOR = [("+12V_BUS", "1", 30.7, 13.4, 86.0, 0.6), ("I2C_SDA", "3", 31.6, 12.5, 85.2, 0.25),
             ("I2C_SCL", "4", 32.25, 11.9, 84.4, 0.25), ("BUS_OE_N", "5", 32.9, 11.3, 83.6, 0.25)]
-HOLES = {"H1": (3.5, 3.0), "H2": (3.5, H - 3.0), "H3": (W - 3.5, 3.0), "H4": (W - 3.5, H - 3.0)}
+HOLES = {"H1": (6.7, 3.0), "H2": (6.7, H - 3.0), "H3": (W - 3.5, 3.0), "H4": (W - 3.5, H - 3.0)}   # rev C: front holes 3.2 mm in (clear of the hood L leg)
 BUS_PIN_X = W - 9.5           # J2 pin row (opening flush with the back edge); J3 mirrored at the front
 J1_XY = (102.0, 29.5)         # J1 pin 1 (+12V_IN); pin 2 (GND) 6 mm below
 
@@ -72,6 +72,7 @@ def gnd_vias(ref, num, n=2):
     else:
         off = bb.GetWidth() / 2e6 + 0.85
         spots = [(px - off, py), (px + off, py)]
+    spots = [s for s in spots if 0.9 <= s[0] <= W - 0.9 and 0.9 <= s[1] <= H - 0.9]   # never off the board edge
     for x, y in spots[:n]:
         b.track("GND", [(px, py), (x, y)], 0.8)
         b.via("GND", x, y, d=1.0, drill=0.5)
@@ -171,8 +172,8 @@ def build():
         fix("F1", 97.8, 30.5, 270)
     # front: bus diode next to J3 pin 1, ceramic bulk in the bands
     fix("D4", 8.0, 10.9, 0)
-    fix("C2", 8.5, 4.5, 90)
-    fix("C3", 8.5, H - 4.5, 90)
+    fix("C2", 2.0, 4.5, 90)                          # rev C: in the corner, outside the moved H1 / H2
+    fix("C3", 2.0, H - 4.5, 90)
 
     # ---- MOSFET row: drain (pad 3) up on its column, gate R + pull-down below
     for n in range(16):
@@ -189,7 +190,7 @@ def build():
     if b.pad_xy("D2", "2")[0] < b.pad_xy("D2", "1")[0]:
         fix("D2", 84.1, 24.0, 180)                     # anode (pad 2) toward the +12V strip
     # test points: on their own copper where it is free (12 V band, GND spine) or next to the J3 risers
-    fix("TP1", 5.0, 7.6)
+    fix("TP1", 4.6, 7.8)
     fix("TP3", 14.5, SPINE_Y)
     for ref, x in (("TP2", 3.0), ("TP4", 5.8), ("TP5", 8.6)):
         fix(ref, x, 34.6)
@@ -271,10 +272,10 @@ def drop_router_out_tracks(board):
 
 def finish():
     F = pcbnew.F_SilkS
-    silk = [("AQUALIGHT DRIVER  rev B  -  12 V, 4 x RGBW", W / 2, 22.0, 1.0, pcbnew.B_SilkS),
+    silk = [("AQUALIGHT DRIVER  rev C  -  12 V, 4 x RGBW", W / 2, 22.0, 1.0, pcbnew.B_SilkS),
             ("JLCJLCJLCJLC", W / 2, 24.5, 0.8, pcbnew.B_SilkS),
             ("COMPONENT SIDE DOWN: THIS SIDE ON THE THERMAL PAD", W / 2, 27.0, 0.8, pcbnew.B_SilkS),
-            ("AQUALIGHT DRIVER rev B", 50.0, SPINE_Y, 0.9, F),
+            ("AQUALIGHT DRIVER rev C", 50.0, SPINE_Y, 0.9, F),
             ("< FRONT", 22.0, SPINE_Y, 0.8, F), ("BACK >", 100.0, 1.4, 0.8, F),
             ("BUS IN", 101.0, 6.8, 0.8, F), ("+12V", 106.2, J1_XY[1], 0.8, F), ("GND", 106.2, J1_XY[1] + 6.0, 0.8, F)]
     for k in range(4):

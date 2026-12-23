@@ -72,7 +72,7 @@
       (place TP4 105801.254 -134600.001 front 0 (PN I2C_SDA))
       (place TP3 114501.254 -135000.001 front 0 (PN GND))
       (place TP2 103001.254 -134600.001 front 0 (PN +3V3))
-      (place TP1 105001.254 -107600.001 front 0 (PN +12V))
+      (place TP1 104601.254 -107800.001 front 0 (PN +12V))
     )
     (component Resistor_SMD:R_0603_1608Metric
       (place R6 139127.75 -122267.5 front 0 (PN 4.7k))
@@ -162,8 +162,8 @@
     (component MountingHole:MountingHole_3.2mm_M3
       (place H4 204498.736 -143000 front 0 (PN M3))
       (place H3 204498.736 -103000 front 0 (PN M3))
-      (place H2 103498.736 -143000 front 0 (PN M3))
-      (place H1 103498.736 -103000 front 0 (PN M3))
+      (place H2 106698.736 -143000 front 0 (PN M3))
+      (place H1 106698.736 -103000 front 0 (PN M3))
     )
     (component "Fuse:Fuse_Littelfuse-NANO2-451_453"
       (place F1 197800 -130500 front 90 (PN 15A))
@@ -193,8 +193,8 @@
     )
     (component Capacitor_SMD:C_1206_3216Metric
       (place C4 169475 -126650 front 90 (PN "10uF 50V"))
-      (place C3 108500 -141500 front 90 (PN "10uF 50V"))
-      (place C2 108500 -104500 front 90 (PN "10uF 50V"))
+      (place C3 102000 -141500 front 90 (PN "10uF 50V"))
+      (place C2 102000 -104500 front 90 (PN "10uF 50V"))
     )
     (component Capacitor_SMD:CP_Elec_6.3x5.4::1
       (place C10 191200 -141600 front 0 (PN "100uF 35V"))
@@ -1182,10 +1182,8 @@
     )
   )
   (wiring
-    (wire (path F.Cu 800  108500 -140025  110250 -140025)(net GND)(type fix))
-    (wire (path F.Cu 800  108500 -140025  106750 -140025)(net GND)(type fix))
-    (wire (path F.Cu 800  108500 -103025  110250 -103025)(net GND)(type fix))
-    (wire (path F.Cu 800  108500 -103025  106750 -103025)(net GND)(type fix))
+    (wire (path F.Cu 800  102000 -140025  103750 -140025)(net GND)(type fix))
+    (wire (path F.Cu 800  102000 -103025  103750 -103025)(net GND)(type fix))
     (wire (path F.Cu 800  193150 -135000  193150 -137000)(net GND)(type fix))
     (wire (path F.Cu 800  193150 -135000  193150 -133000)(net GND)(type fix))
     (wire (path F.Cu 800  194000 -141600  194000 -143250)(net GND)(type fix))
@@ -1339,10 +1337,8 @@
     (wire (path F.Cu 250  114750 -120400  115550 -119600)(net PWM0)(type fix))
     (wire (path B.Cu 250  114750 -124625  114750 -120400)(net PWM0)(type fix))
     (wire (path F.Cu 250  146638 -124625  114750 -124625)(net PWM0)(type fix))
-    (via "Via[0-1]_1000:500_um"  110250 -140025 (net GND)(type fix))
-    (via "Via[0-1]_1000:500_um"  106750 -140025 (net GND)(type fix))
-    (via "Via[0-1]_1000:500_um"  110250 -103025 (net GND)(type fix))
-    (via "Via[0-1]_1000:500_um"  106750 -103025 (net GND)(type fix))
+    (via "Via[0-1]_1000:500_um"  103750 -140025 (net GND)(type fix))
+    (via "Via[0-1]_1000:500_um"  103750 -103025 (net GND)(type fix))
     (via "Via[0-1]_1000:500_um"  193150 -137000 (net GND)(type fix))
     (via "Via[0-1]_1000:500_um"  193150 -133000 (net GND)(type fix))
     (via "Via[0-1]_1000:500_um"  194000 -143250 (net GND)(type fix))

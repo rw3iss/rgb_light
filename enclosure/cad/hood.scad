@@ -98,7 +98,7 @@ DR_Y1 = W - T - 1.0 * IN;   DR_Y0 = DR_Y1 - 46;
 function drp(b) = [DR_X0 + 108 - b[0], DR_Y0 + 46 - b[1]];   // board (bx, by) -> hood (x, y)
 DR_PLUG = 13;                                                 // J2 side-entry plug + cable exit beyond the left end
 BR_HOLES = [[3.6, 3.6], [64 - 3.6, 3.6], [3.6, 58 - 3.6], [64 - 3.6, 58 - 3.6]];
-DR_HOLES = [[3.5, 3], [3.5, 43], [104.5, 3], [104.5, 43]];   // board (bx, by)
+DR_HOLES = [[6.7, 3], [6.7, 43], [104.5, 3], [104.5, 43]];   // board (bx, by), driver rev C
 DR_HP = [for (h = DR_HOLES) drp(h)];
 // panel PCB rev D 106 x 14 mm, behind the right end band; PCB x -> +y, PCB y (down from top edge) -> -z
 PNL_W   = 106;  PNL_H = 14;                  // PCB size (row 7 mm below the top edge)

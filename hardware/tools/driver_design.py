@@ -1,5 +1,5 @@
 """
-AquaLight DRIVER module (rev B, flat): 16 low-side PWM channels for 4 LED strips (R, G, B, W each).
+AquaLight DRIVER module (rev C, flat): 16 low-side PWM channels for 4 LED strips (R, G, B, W each).
 
 PCA9685 (I2C 0x40-0x43, 12-bit, ~1.5 kHz) drives 16 AO3400A MOSFETs. LM75B (0x48-0x4B) watches
 the MOSFET area for thermal derating. 12 V in on 16 AWG solder holes through a 15 A SMD backup fuse
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "driver")
 
 build_footprints()
-d = Design("AquaLight Driver Module", "B", "2026-12-20", "AquaLight aquarium lighting", project="aqualight-driver")
+d = Design("AquaLight Driver Module", "C", "2026-12-20", "AquaLight aquarium lighting", project="aqualight-driver")
 
 # =====================================================================================
 pw = d.sheet("Power", "power.kicad_sch", "12 V input, fuse, TVS, 3.3 V logic supply, bus 12 V feed", paper="A4")

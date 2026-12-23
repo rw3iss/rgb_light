@@ -69,7 +69,7 @@ strip, or a fill edge bolt under the module.
 | Driver cover STL | `../cad/out/driver_cover.stl` (same at every length; also in each `build/<L>in/`) |
 | Rib-end cap STL (print 8) | `../cad/out/rib_cap.stl` (same at every length; also in each `build/<L>in/`) |
 
-Board data: driver rev B (`hardware/driver`), panel rev H (`hardware/panel/README.md`). If a
+Board data: driver rev C (`hardware/driver`), panel rev H (`hardware/panel/README.md`). If a
 board changes, edit `DRV_*` in `hood_rib.scad` or `PN_*` in `topbox.scad` and re-run
 `python3 enclosure/cad/render.py rib`.
 
@@ -91,7 +91,7 @@ board changes, edit `DRV_*` in `hood_rib.scad` or `PN_*` in `topbox.scad` and re
 | Beam | 1/2 in sq. tube on the **two middle ribs only**, outer face to outer face (48 in: 16.5 in, x = 15.75–32.25 in), at the width center; plugged ends | Holds the control module down and carries the 2 eye bolts. Stiffness along the hood comes from the L + plate + window box (end sag when hung < 0.05 mm), so a full-length beam adds almost nothing. The ends stay 1.375 in high |
 | Hanging | **M5 eye bolts** at the two middle ribs: beam → rib → spacer → plate → nyloc | The eye bolt is the only bolt in the middle of a middle rib (no separate rib-plate bolts): it holds the beam, the rib and the plate center together, and the load goes straight into the plate and ribs |
 | Strips | 4 × 10 mm on the plate underside, **1.4375 in pitch**, half a pitch from each wall | Even spread across the 5.75 in chamber; 120° beams meet at the window |
-| Driver | Rev B, **108 × 46 mm**, under the plate in the **2.0 in LED-free center gap**, long side front-to-back (front edge 15 mm from the front face, between the front and back center edge-bolt standoffs), PCB back on a 0.5 mm thermal pad, parts down (≤ 6.1 mm), **4 × M3 × 10 pan heads from below through the printed driver cover and the board into tapped plate holes** | Feeds both strip halves from the center (parallel); J1 12 V and J2 bus at the back edge. Nothing of the driver shows on the plate top |
+| Driver | Rev C, **108 × 46 mm**, under the plate in the **2.0 in LED-free center gap**, long side front-to-back (front edge 15 mm from the front face, between the front and back center edge-bolt standoffs), PCB back on a 0.5 mm thermal pad, parts down (≤ 6.1 mm), **4 × M3 × 10 pan heads from below through the printed driver cover and the board into tapped plate holes** | Feeds both strip halves from the center (parallel); J1 12 V and J2 bus at the back edge. Nothing of the driver shows on the plate top |
 | Control module | PETG / ASA, **3.0 in (76 mm)** along the hood, sides lean in; base on the plate under the beam (the beam clamps it), front + rear screw-on roofs flush with the beam top (§5) | Brain antenna under plastic, buttons centered on a sloped face; beam stays straight and open below |
 | Power in | 16 AWG lead out of the module back wall with an **inline ATM fuse** and an **XT60** on it (§5) | Unplug the hood without tools; keyed, 30 A; fuse reachable behind the tank |
 
@@ -382,7 +382,7 @@ roughly +2–4 °C (§9, estimate); paint its top black.
 1. Stick the strips (front → back WHITE, RGB, RGBW front, RGBW back) at the centers in §2, runs per
    §2, feed end at the center gap. Lanes, tape and fixing: [`docs/LED_STRIPS.md`](../../docs/LED_STRIPS.md)
    (bare aluminum lanes, no VHB under the strips).
-2. Driver rev B (108 × 46 mm): trim THT leads flush; cut the 0.5 mm thermal pad to the pad area
+2. Driver rev C (108 × 46 mm): trim THT leads flush; cut the 0.5 mm thermal pad to the pad area
    (board x 14–86 mm, y 8–38 mm; keep it off the XH pins, they stand ~1.9 mm proud). Front edge
    (J3) toward the front, 15 mm from the front face (between the two center standoffs). The driver
    cover (step 6) and the board go on together: 4 × M3 × 10 pan heads from below through the cover

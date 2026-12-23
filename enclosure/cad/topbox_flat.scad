@@ -16,10 +16,13 @@
 //           face, LEDs under the light pipes, U.FL antenna on the lid.
 //  Base: one piece, floor down: plate floor + 1.2 mm floor over the back L leg
 //  (step wall between them) + floor wings over the front L leg beside the
-//  board (open under the board: it is 0.8 mm over the leg). Fixing: 4 columns
-//  (x = +-34, y = 40 / 112 mm, between the strip lanes): an M3 pan head from
-//  under the plate (plate only) into each bottom insert holds the base; an M3
-//  flat head from the top into each top insert holds the lid. No bolt through
+//  board (open under the board: it is 0.8 mm over the leg). Fixing: 4 columns.
+//  Front (x = +-34, y = 40, between the strip lanes): M3 x 6 pan head from
+//  under the plate (plate only). Back (x = +-20, y = 119.5, on the back driver
+//  holes): the driver's back M3 x 14 screws come up through the driver cover,
+//  the driver and the plate (3.4 mm) into them, so one screw holds the cover,
+//  the driver and the base. An M3 flat head from the top into each top insert
+//  holds the lid. No bolt through
 //  the L legs for the module (the center edge bolts are plain flush flat heads).
 //  Lid: everything above the flat seam plane (prints on it, no support).
 //  12 V lead: centered, straight back, on the back floor, in a smooth cowl
@@ -66,8 +69,8 @@ TF_FL   = 1.2;                 // floor on the plate
 TF_FLT  = TF_ZP + TF_FL;       // floor top (19.15)
 
 /* ---------------- bolts, board, cables ---------------- */
-TF_COL   = [for (sx = [-1, 1], y = [40, 112]) [sx * 34, y]];   // base columns: between the strip lanes (16.4-26.4 / 52.9-62.9 / 89.5-99.5 / 126-136), outside the driver cover
-TF_COL_D = 8;                  // column diameter
+TF_COL   = [[-34, 40], [-20, 119.5], [34, 40], [20, 119.5]];   // base columns. Front: between the strip lanes, outside the driver cover. Back: ON the back driver holes (driver rev C bx 104.5, by 3 / 43): the driver screw goes up into them
+TF_COL_D = 7;                  // column diameter
 TF_INS   = [4.0, 4.5];         // M3 x 4 heat-set insert: hole diameter, depth (one at each end of a column)
 TF_LSCR  = 6;                  // lid screws: M3 x 6 flat head (countersunk in the 2 mm top)
 TF_BSCR  = 6;                  // base screws: M3 x 6 pan head + 0.5 mm nylon washer, from under the plate (plate only)
@@ -332,19 +335,21 @@ module tf_lead() {   // 12 V lead (2-core 16 AWG, ~6 mm): outside -> rear slope 
 }
 module tf_cables() {
   j4 = tf_b([17.25, 76.0]);  // bus cable from J4 (side entry, opens back) to the bushing
-  color([0.95, 0.80, 0.20]) tf_wpath([[j4[0], j4[1] + 3, TF_PCB1 + 3], [j4[0], j4[1] + 14, TF_FLT + 2], [TF_HOLE[0], TF_HOLE[1] - 8, TF_FLT + 4.2], [TF_HOLE[0], TF_HOLE[1] - 1.4, TF_FLT + 4.2], [TF_HOLE[0], TF_HOLE[1] - 1.4, TF_ZPU - 2]], 2.6);
+  color([0.95, 0.80, 0.20]) tf_wpath([[j4[0], j4[1] + 3, TF_PCB1 + 3], [j4[0], j4[1] + 14, TF_FLT + 2], [-10, TF_HOLE[1] - 2, TF_FLT + 4.2], [TF_HOLE[0] + 1.4, TF_HOLE[1] - 1.4, TF_FLT + 4.2], [TF_HOLE[0] + 1.4, TF_HOLE[1] - 1.4, TF_ZPU - 2]], 2.6);
   u = tf_b(TF_UFL);          // U.FL antenna cable up to the FPC antenna on the lid
   color([0.25, 0.25, 0.28]) tf_wpath([[u[0], u[1], TF_PCB1 + 1.5], [u[0], u[1] + 8, TF_PCB1 + 5], [8, TF_ANT[0][1] + 2, TF_ZT - TF_T - 1.5], [4, (TF_ANT[0][1] + TF_ANT[1][1]) / 2, TF_ZT - TF_T - 0.5]], 1.1);
   color([0.90, 0.62, 0.20]) translate([TF_ANT[0][0], TF_ANT[0][1], TF_ZT - TF_T - 0.2]) cube([TF_ANT[1][0] - TF_ANT[0][0], TF_ANT[1][1] - TF_ANT[0][1], 0.2]);
 }
-module tf_screws() {   // M3 x 6 flat heads in the lid top, M3 x 6 pan heads + nylon washers under the plate (4 columns)
+module tf_screws() {   // M3 x 6 flat heads in the lid top (4); front columns: M3 x 6 pan heads + nylon washers under the plate (the back columns take the back driver screws: hood_rib.scad)
   color([0.08, 0.08, 0.09]) for (c = TF_COL) translate([c[0], c[1], 0]) {
     translate([0, 0, TF_ZT - 1.75]) cylinder(d1 = 3, d2 = 6, h = 1.75, $fn = 24);
     translate([0, 0, TF_ZT - TF_LSCR]) cylinder(d = 3, h = TF_LSCR - 1.75, $fn = 16);
-    translate([0, 0, TF_ZPU - 0.5 - 1.8]) cylinder(d = 5.5, h = 1.8, $fn = 24);
-    translate([0, 0, TF_ZPU - 0.5]) cylinder(d = 3, h = TF_BSCR, $fn = 16);
+    if (c[1] < TF_W / 2) {
+      translate([0, 0, TF_ZPU - 0.5 - 1.8]) cylinder(d = 5.5, h = 1.8, $fn = 24);
+      translate([0, 0, TF_ZPU - 0.5]) cylinder(d = 3, h = TF_BSCR, $fn = 16);
+    }
   }
-  color([0.93, 0.93, 0.88]) for (c = TF_COL) translate([c[0], c[1], TF_ZPU - 0.5]) cylinder(d = 7, h = 0.5, $fn = 24);
+  color([0.93, 0.93, 0.88]) for (c = TF_COL) if (c[1] < TF_W / 2) translate([c[0], c[1], TF_ZPU - 0.5]) cylinder(d = 7, h = 0.5, $fn = 24);
 }
 
 /* =====================================================================

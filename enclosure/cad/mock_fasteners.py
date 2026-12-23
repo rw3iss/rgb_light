@@ -12,11 +12,11 @@ LEG = 0.75 * IN
 RIBX = [TA + TUBE / 2 + i * (L - 2 * TA - TUBE) / 3 for i in range(4)]
 EDGE = sorted(RIBX + [(a + b) / 2 for a, b in zip(RIBX, RIBX[1:])])   # ribs + the middle of each rib bay
 MX = 47                         # module half-length at the foot
-LID_S = [(-34, 40), (34, 40), (-34, 112), (34, 112)]   # module columns: lid screw on top (all 4)
-BASE_S = LID_S                                          # every column: base screw from under the plate
+LID_S = [(-34, 40), (34, 40), (-20, 119.5), (20, 119.5)]   # module columns: lid screw on top (all 4); the back ones sit on the back driver holes
+BASE_S = [(-34, 40), (34, 40)]                          # front columns: base screw from under the plate
 POSTS = [(-24, 28), (24, 28), (-24, 76), (24, 76)]     # control board posts
 DRV = (-23, 15, 23, 123)                               # driver board (x0, y0, x1, y1)
-DRV_H = [(-20, 18.5), (20, 18.5), (-20, 119.5), (20, 119.5)]
+DRV_H = [(-20, 21.7), (20, 21.7)]                      # front driver holes (rev C), tapped plate
 COVER = (-24.5, 13.9, 24.5, 136)
 HOLE = (-18, 128.2)
 MBOLT_F = [(0, EB)]          # front center edge bolt: plain flush flat head (under the board)
@@ -82,11 +82,12 @@ text(*P(0, 100), "driver (under the plate, dashed green)", 12, "#2b6a3a")
 text(*P(0, 92), "driver cover (dashed black), on the 4 driver screws", 12, "#333")
 text(*P(8, EB + 2), "front center bolt (flush, under the board)", 11, anc="start"); text(*P(8, W - EB + 2), "back center bolt (flush, under the back floor)", 11, anc="start")
 lx = X2 + 145 * K2
-leg = [("#8e44ad", "module column (4): M3 x 6 flat head in the lid top + M3 x 6 pan head from under the plate"),
+leg = [("#8e44ad", "front column (2): M3 x 6 flat head in the lid top + M3 x 6 pan head from under the plate"),
+       ("#c39bd3", "back column (2) ON the back driver hole: lid screw on top + the driver's M3 x 14 from below"),
        ("#1f6fd1", "center edge bolts: plain flush M4 flat heads (the module floors sit on them)"),
        ("#f2e6a0", "LED strip lanes under the plate (the column screws are between them)"),
        ("#e2b33c", "board post (4): M3 x 6 into heat-set inserts in the base"),
-       ("#ffffff", "driver hole (4): M3 x 10 from below through the cover posts + driver into the tapped plate"),
+       ("#ffffff", "front driver hole (2, rev C): M3 x 10 from below through the cover post + driver into the tapped plate"),
        ("#9aa0a6", "rib (the next ribs are 15.75 in from the center at 48 in, off this view)")]
 for i, (c, t) in enumerate(leg):
     circ(lx, Y2 + 40 + i * 30, 8, fill=c, stroke="#333"); text(lx + 16, Y2 + 44 + i * 30, t, 12, anc="start")
@@ -107,13 +108,13 @@ base = [(0, 3.175, "#a9d6f5", "window"), (3.975, 15.95, "#d4a73a", "M4 x 12 stan
         (15.95, 17.95, "#2a2a2e", "plate"), (17.95, 19.05, "#8fa0c0", "VHB"), (19.05, 22.225, "#c8cacd", "L top leg"), (22.225, 25.4, "#3a3d43", "base flange 1/8 in")]
 stack(80, "edge bolt at a rib (8)", [b for b in base if "ear" not in b[3] and "flange" not in b[3]] + [(22.225, 23.8, "#9aa0a6", "rib bottom wall")],
       [(23.8, 26.0, 7.6, "#111"), (11.8, 23.8, 4, "#777"), (-2.2, 0, 7.6, "#111"), (0, 6, 4, "#777")])
-stack(420, "module column (4)", [(15.95, 17.95, "#2a2a2e", "plate (3.4 mm hole)"), (17.95, 32.9, "#4a4d55", "base column, M3 insert at each end"), (32.9, 34.925, "#2a2c31", "lid top 2 mm")],
+stack(420, "front column (2)", [(15.95, 17.95, "#2a2a2e", "plate (3.4 mm hole)"), (17.95, 32.9, "#4a4d55", "base column, M3 insert at each end"), (32.9, 34.925, "#2a2c31", "lid top 2 mm")],
       [(28.9, 34.925, 3, "#777"), (33.2, 34.925, 6, "#111"), (15.45, 21.45, 3, "#777"), (13.65, 15.45, 5.5, "#111")])
 stack(760, "back center bolt (plain)", [b for b in base if "ear" not in b[3] and "flange" not in b[3]] + [(22.225, 23.425, "#3a3d43", "module back floor 1.2"), (23.625, 29.625, "#111", "12 V lead")],
       [(19.925, 22.225, 8, "#111"), (9.925, 19.925, 4, "#777"), (-2.2, 0, 7.6, "#111"), (0, 6, 4, "#777")])
 stack(1100, "board post (4)", [(17.95, 19.15, "#3a3d43", "base floor"), (19.15, 23.0, "#4a4d55", "post + M3 insert"), (23.0, 24.6, "#2f7d3a", "CONTROL board")],
       [(19.6, 24.6, 3, "#777"), (24.6, 26.4, 5.5, "#111")])
-stack(1440, "driver screw (4)", [(15.95, 17.95, "#2a2a2e", "plate (tapped M3)"), (15.45, 15.95, "#7a8aa0", "thermal pad 0.5"), (13.85, 15.45, "#3c8d4f", "driver board"), (13.35, 13.85, "#ddd", "nylon washer")],
+stack(1440, "front driver screw (2)", [(15.95, 17.95, "#2a2a2e", "plate (tapped M3)"), (15.45, 15.95, "#7a8aa0", "thermal pad 0.5"), (13.85, 15.45, "#3c8d4f", "driver board"), (13.35, 13.85, "#ddd", "nylon washer")],
       [(13.35 - 1.8, 13.35, 5.5, "#111"), (13.35, 17.85, 3, "#777")])
 add(f'<line x1="60" y1="{Z(0):.1f}" x2="2240" y2="{Z(0):.1f}" stroke="#999" stroke-dasharray="4,4"/>')
 text(1760, Y3 - 230, "Notes", 14, anc="start", wt="bold")
@@ -121,10 +122,11 @@ notes = ["4 ribs; L-ducts and window: 7 holes per side (14),",
          "at the ribs + the middle of each bay (7.9 in apart at 48 in).",
          "Center bolts: M4 flat heads, flush (Kapton under the board front).",
          "Module base: floors over both L legs (front: beside the board),",
-         "4 x M3 x 6 pan heads up through the plate (plate only).",
+         "2 x M3 x 6 up through the plate (front) + the 2 back driver",
+         "screws (M3 x 14) up into the back columns.",
          "Lid: 4 x M3 x 6 flat heads, flush in the flat top.",
          "Board: 4 x M3 x 6 into the base posts.",
-         "Driver + cover: unchanged, 4 x M3 x 10 into the tapped plate.",
+         "Driver rev C + cover: 2 x M3 x 10 into the tapped plate (front).",
          "No bolts at the module lips; no plugs."]
 for i, t in enumerate(notes): text(1760, Y3 - 205 + i * 18, t, 11, anc="start")
 

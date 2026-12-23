@@ -53,7 +53,7 @@ broken out and assembled, and a `README.md` with every cut length and hole posit
 | Side L, plate, window, strips, driver | Same as the rib-frame hood |
 | Ribs | 4, equal pitch: end ribs centered 3/8 in from each end face, 2 more at (L − 3/4 in) / 3 steps |
 | Edge bolts | At the 4 rib ends + the middle of each rib bay: 7 per side (half the rib pitch: 7.875 in at 48 in) |
-| Module screws | 4 × M3 through the plate only, at x = L/2 ± 34 mm, y = 40 and 112 mm |
+| Module screws | Front: 2 × M3 through the plate only, at x = L/2 ± 34 mm, y = 40 mm. Back: the 2 back driver screws (x = L/2 ± 20 mm, y = 119.5 mm) |
 | Eye bolts | Ribs 2 and 3 |
 | Control module, driver, cable hole | At the hood center |
 
@@ -96,7 +96,7 @@ Heat: the module covers 94 × 152 mm of the plate (the rib-frame module covered 
 | E Rib | **4 pcs**, same 6.0 in with 45° miters. Ribs 2 and 3: 5.3 mm through both walls at y = 3.0 in (eye bolt). End ribs: as before |
 | F Beam | **None** (no beam, no beam plugs) |
 | C Side L | Edge holes at the ribs + mid-bay, 7 per leg (§1, cut sheet). Countersink the 3 mid-bay holes for M4 flat heads |
-| A Plate | Edge holes at the ribs + mid-bay; eye-bolt holes 5.3 mm at ribs 2 and 3; driver and cable hole as before; **4 × 3.4 mm** for the module screws at x = L/2 ± 34 mm, y = 40 and 112 mm (between the strip lanes) |
+| A Plate | Edge holes at the ribs + mid-bay; eye-bolt holes 5.3 mm at ribs 2 and 3; cable hole as before; driver: the 2 front holes tapped M3 (y = 21.7 mm, driver rev C), the **2 back holes 3.4 mm** (y = 119.5 mm, shared with the module); **2 × 3.4 mm** for the front module screws at x = L/2 ± 34 mm, y = 40 mm (between the strip lanes) |
 | B Window | 14 holes (7 per side) |
 
 1/2 in tube: 4 × 6.0 in = 24 in (one 4 ft piece).
@@ -112,7 +112,7 @@ Heat: the module covers 94 × 152 mm of the plate (the rib-frame module covered 
 | Parts | **Base** (on the hood), **lid**, 4 button caps, 2 light pipes |
 | Base | One piece, printed floor down. Skirt on the front and back L legs (1/8 in) and on the plate between them; 1.2 mm floor on the plate; **1.2 mm floor over the back L leg** (full width of the module), joined to the plate floor by a 1.3 mm step wall at the leg edge; **floor wings over the front L leg beside the board** (open under the board: the board front is 0.8 mm over the leg, put Kapton tape on the leg); 4 board posts with **M3 × 4 heat-set inserts**; **4 columns** from the plate to the lid (an M3 × 4 insert at each end); the low part of the 12 V cowl (below the seam); cable bushing into the plate hole; alignment lip inside the lid side walls |
 | Lid | Shell, 2.0 mm walls, **all above the flat seam plane** (nothing goes under the cowl or below the seam). The front slope is the **I/O face**. 4 countersunk holes in the flat top (lid screws), the 12 V cowl above the seam, engraved legends. The lips are plain: no bolts at the lips |
-| Fixing | **Nothing goes through the L-ducts or the window for the module.** 4 base columns at x = ±34 mm, y = 40 and 112 mm (on the plate, between the strip lanes, outside the driver cover). **Base: 4 × M3 × 6 pan heads + 0.5 mm nylon washers from under the plate** (plate only, 3.4 mm holes) into the column bottom inserts. **Lid: 4 × M3 × 6 flat heads**, flush in the flat top, into the column top inserts. The base floors sit on the L legs (no fixing there); the center edge bolts under them are plain flush flat heads. The 4 small black pan heads show under the plate, between the strip lanes |
+| Fixing | **Nothing goes through the L-ducts or the window for the module.** 4 base columns (7 mm). **Front 2** at x = ±34 mm, y = 40 mm (between the strip lanes, outside the driver cover): **M3 × 6 pan heads + 0.5 mm nylon washers from under the plate** (plate only, 3.4 mm holes) into the column bottom inserts. **Back 2** at x = ±20 mm, y = 119.5 mm, **on the back driver holes**: the driver's back screws are **M3 × 14** pan heads from below, through the driver cover posts, the driver and the plate (3.4 mm) into the column bottom inserts. One screw holds the cover, the driver and the module base. The 2 front driver screws stay M3 × 10 into the tapped plate. **Lid: 4 × M3 × 6 flat heads**, flush in the flat top, into the column top inserts. The base floors sit on the L legs (no fixing there); the center edge bolts under them are plain flush flat heads. 2 small black pan heads show under the plate, between the strip lanes |
 | I/O face | Left to right, on an **equal 9 mm pitch**: **PWR, MODE, (STATUS over NET), +, −**. Caps: regular hexagons (3 mm sides, 5.2 × 6.0 mm), point up and down, corners rounded 0.5 mm, 0.8 mm proud, top parallel to the face. PWR and − are 1.5 mm lower on the slope than MODE and + (s = 9.5 / 11.0 mm up the slope from the lip edge; rev 1 was 3 mm higher. This is the lowest: the PWR and − switch tops are 0.3 mm under the lid). LED windows: flat hexagons 3.6 × 1.3 mm, pointed left and right, STATUS at s = 12.0, NET at s = 9.0. Engraved legends: PWR / MODE / + / − under each cap; STATUS above, NET below the LEDs (about 1.2 mm from the window, the same gap as the button legends) |
 | Caps, pipes | Caps: vertical hexagon prisms, guided by the lid holes (0.25 mm clearance), 2 side tabs under the lid (no tab up or down the slope, so the caps can sit low; 0.8–1.5 mm play), on the switch plungers. Pipes: clear, from the LED to flush with the face, flange under the lid |
 | Board | **CONTROL rev A, 56 × 76 mm, parts up**, on the 4 posts (M3 × 6 pan heads), 0.8 mm over the front L leg. Front corners cut to follow the nose. 4 TS-1187A switches and 2 LEDs under the face; WROOM-02U with U.FL; J4 bus (side-entry XH 6) and USB-C on the back edge. See `hardware/control/README.md` |
@@ -172,7 +172,7 @@ From the rib-frame list ([§6](../rib/README.md#6-parts-and-cost-usd-2026-big-bo
 | 1/2 in square tube | 24 in (4 ribs), no beam: the same 4 ft piece |
 | Tube end plugs | None (−$4) |
 | M4 × 12 hex standoffs | 14 (7 per side) |
-| M3 screws (module) | 4 × M3 × 6 flat heads (lid), 4 × M3 × 6 pan heads + 0.5 mm nylon washers (base, from under the plate) |
+| M3 screws (module, driver) | 4 × M3 × 6 flat heads (lid), 2 × M3 × 6 pan heads + 0.5 mm nylon washers (base front, from under the plate); driver: 2 × M3 × 10 (front, tapped plate) + 2 × M3 × 14 (back, into the module columns) |
 | M5 eye bolts | ≥ 30 mm thread is enough (no beam) |
 | Heat-set inserts | 12 × M3 × 4: 4 board posts + 2 per column (4 columns); M3 × 6 pan heads × 4 for the board |
 | Foam pad | None |
@@ -188,8 +188,8 @@ Totals: within a few dollars of the rib-frame hood.
 
 1. **Metal** (§8.1): cut **4 ribs**, no beam. Drill the eye-bolt holes in ribs 2 and 3. The L legs and
    the window: 7 holes per side (ribs + mid-bay). Countersink the 3 mid-bay holes in the L.
-   Plate: also the 4 × 3.4 mm module holes.
-2. **Frame, plate, strips, driver** (§8.2–8.3): the same.
+   Plate: 2 × 3.4 mm front module holes; driver holes: tap the 2 front ones M3, drill the 2 back ones 3.4 mm.
+2. **Frame, plate, strips** (§8.2–8.3): the same. The driver goes on after the module base (step 4.3): its back screws go into the base.
 3. **Ribs** (§8.4): all 4 ribs with their rib-end edge bolts. Ribs 2 and 3: M5 eye bolt (collar on the
    rib top) through the rib, the spacer stack and the plate, nyloc below. 8 rib-end caps. Mid-bay edge
    bolts: M4 flat heads, flush (the module floors sit on the center ones).
@@ -198,8 +198,9 @@ Totals: within a few dollars of the rib-frame hood.
       column (top and bottom).
    2. Kapton tape on the front L top leg under the board front (over the front center flat head).
    3. Base on the hood: skirt on the L legs, bushing into the plate hole. Pull the driver wires (12 V,
-      bus) up through the bushing. From under the plate (window off): 4 × M3 × 6 pan heads + nylon
-      washers up through the plate into the column bottom inserts.
+      bus) up through the bushing. From under the plate (window off): 2 × M3 × 6 pan heads + nylon
+      washers up through the plate into the front column inserts. Then the driver and its cover (§8.3): 2 × M3 × 10
+      at the front into the tapped plate, 2 × M3 × 14 at the back up into the back column inserts.
    4. Flash the board first (USB-C on its back edge; OTA after). Board on the 4 posts (M3 × 6 pan
       heads). Bus XH 6 into J4. Antenna cable into the U.FL. Stick the FPC antenna under the lid top
       (x ±20 mm, y 100–110 mm from the front face, the marked area).
@@ -211,7 +212,7 @@ Totals: within a few dollars of the rib-frame hood.
 5. **Window** (§8.6): the same.
 
 Checklist additions: 4 ribs at an equal pitch, eye bolts in ribs 2 and 3, 8 rib-end caps; no beam;
-7 edge bolts per side; module screws snug (4 under the plate, 4 on top); caps click; LEDs visible; RSSI checked.
+7 edge bolts per side; module and driver screws snug (2 + 4 under the plate, 4 on top); caps click; LEDs visible; RSSI checked.
 
 ## 6. Hanging
 

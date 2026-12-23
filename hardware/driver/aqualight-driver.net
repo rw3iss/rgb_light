@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/home/rw3iss/Projects/RGB_Lighting/hardware/driver/aqualight-driver.kicad_sch")
-		(date "2026-12-20T05:10:41")
+		(date "2026-12-23T13:43:03")
 		(tool "Eeschema 10.0.8-1.fc44")
 		(sheet
 			(number "1")
@@ -11,7 +11,7 @@
 			(title_block
 				(title "AquaLight Driver Module")
 				(company "AquaLight aquarium lighting")
-				(rev "B")
+				(rev "C")
 				(date "2026-12-20")
 				(source "aqualight-driver.kicad_sch")
 				(comment
@@ -59,7 +59,7 @@
 			(title_block
 				(title "AquaLight Driver Module")
 				(company "AquaLight aquarium lighting")
-				(rev "B")
+				(rev "C")
 				(date "2026-12-20")
 				(source "power.kicad_sch")
 				(comment
@@ -107,7 +107,7 @@
 			(title_block
 				(title "AquaLight Driver Module")
 				(company "AquaLight aquarium lighting")
-				(rev "B")
+				(rev "C")
 				(date "2026-12-20")
 				(source "logic.kicad_sch")
 				(comment
@@ -155,7 +155,7 @@
 			(title_block
 				(title "AquaLight Driver Module")
 				(company "AquaLight aquarium lighting")
-				(rev "B")
+				(rev "C")
 				(date "2026-12-20")
 				(source "outputs.kicad_sch")
 				(comment
@@ -970,7 +970,7 @@
 			(ref "F1")
 			(value "15A")
 			(footprint "Fuse:Fuse_Littelfuse-NANO2-451_453")
-			(description "Backup fuse, soldered. The inline 10 A ATM fuse in the top box is the one that blows. Hand-solder.")
+			(description "Backup fuse, soldered. Sized for the 10 A board limit; the inline ATM fuse in the top box is the one that blows. Hand-solder.")
 			(fields
 				(field
 					(name "Buy") "LCSC C44480")
@@ -984,7 +984,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Backup fuse, soldered. The inline 10 A ATM fuse in the top box is the one that blows. Hand-solder.")
+					(name "Description") "Backup fuse, soldered. Sized for the 10 A board limit; the inline ATM fuse in the top box is the one that blows. Hand-solder.")
 			)
 			(libsource
 				(lib "Device")
@@ -1254,7 +1254,7 @@
 			(ref "J1")
 			(value "12V IN")
 			(footprint "AquaLight:WirePads_1x02_P6.0mm_D1.9mm")
-			(description "12 V supply: 1 = +12 V, 2 = GND. Solder holes for 16 AWG, no connector (flat). The user-replaceable 10 A ATM fuse is inline, in the top box.")
+			(description "12 V supply: 1 = +12 V, 2 = GND. Solder holes for 16 AWG, no connector (flat). The user-replaceable ATM fuse (1.25 x load, 5 A default hood) is inline, in the top box.")
 			(fields
 				(field
 					(name "Buy") "16 AWG wire pair")
@@ -1264,7 +1264,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "12 V supply: 1 = +12 V, 2 = GND. Solder holes for 16 AWG, no connector (flat). The user-replaceable 10 A ATM fuse is inline, in the top box.")
+					(name "Description") "12 V supply: 1 = +12 V, 2 = GND. Solder holes for 16 AWG, no connector (flat). The user-replaceable ATM fuse (1.25 x load, 5 A default hood) is inline, in the top box.")
 			)
 			(libsource
 				(lib "Connector_Generic")

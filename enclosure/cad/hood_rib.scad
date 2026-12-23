@@ -51,14 +51,14 @@ show_box    = true;
 tb_view     = "none";  // keep topbox.scad's own dispatcher quiet
 tf_view     = "none";  // ... and topbox_flat.scad's
 
-/* ---------------- driver rev B (hardware/driver), parts DOWN ----------------
+/* ---------------- driver rev C (hardware/driver), parts DOWN ----------------
    Board coords (mm): bx = 0 FRONT short edge -> 108 BACK; by = 0 RIGHT-half long edge -> 46 LEFT-half edge
    (seen from the tank front). Hood: x = L/2 + 23 - by, y = DRV_Y0 + bx.                                   */
 DRV_LX  = 46;          // along the hood (by)
 DRV_LY  = 108;         // across (bx)
 DRV_H   = 6.1;         // tallest part below the PCB face (J2/J3 side-entry XH; caps 5.7)
 DRV_Y0  = 15;          // front edge behind the front center edge-bolt standoff; J2 plug ends in front of the back one
-DRV_HOLES = [[3.5, 3], [3.5, 43], [104.5, 3], [104.5, 43]];   // (bx, by)
+DRV_HOLES = [[6.7, 3], [6.7, 43], [104.5, 3], [104.5, 43]];   // (bx, by); rev C: front pair 3.2 mm in, clear of the front L leg
 DRV_PLUG  = 13;        // J2 mated plug + cable exit beyond the back edge
 
 /* ---------------- stock / design constants ---------------- */
@@ -140,7 +140,7 @@ ENDB_P = [[CAP_X[0], W / 2], [CAP_X[1], W / 2]];       // end-rib center bolts (
 BOXB_P = [for (p = TB_BB) [L / 2 + p[0], p[1]]];       // (none: the beam clamps the module base)
 MOD_P  = [L / 2 + TB_MB[0], TB_MB[1]];                 // back center edge bolt = module bolt (flat head in the module floor)
 MODB_P = flat ? [] : [MOD_P];                          // module bolts through the L (flat: none; the center edge bolts are plain flush flat heads)
-MODC_P = flat ? [for (c = TF_COL) [L / 2 + c[0], c[1]]] : [];   // flat: 4 module columns, M3 through the plate only (pan heads from below)
+MODC_P = flat ? [for (c = TF_COL) if (c[1] < W / 2) [L / 2 + c[0], c[1]]] : [];   // flat: 2 front module columns, M3 through the plate only (the back columns are on the back driver screws)
 function at_mod(p) = len([for (m = MODB_P) if (norm(m - p) < 0.1) 1]) > 0;
 MOD_HL = flat ? TF_MX : TB_L / 2;                      // module half-length at the plate
 
@@ -148,7 +148,10 @@ MOD_HL = flat ? TF_MX : TB_L / 2;                      // module half-length at 
 DRV_X0 = L / 2 - DRV_LX / 2;
 DRV_Z1 = Z_P0 - PAD;  DRV_Z0 = DRV_Z1 - PCB_T;
 function dp(b) = [L / 2 + DRV_LX / 2 - b[1], DRV_Y0 + b[0]];   // driver board (bx, by) -> hood (x, y)
-DRV_HP = [for (h = DRV_HOLES) dp(h)];                         // M3 tapped in the plate (2.5 mm drill); M3 x 10 pan head from below through the cover posts + board + 0.5 mm washer
+DRV_HP = [for (h = DRV_HOLES) dp(h)];                         // M3 pan heads from below through the cover posts + board (+ 0.5 mm washer) into the plate
+// flat: the back pair is shared with the module: 3.4 mm through the plate, M3 x 14 into the back column inserts (clamps cover + driver + module)
+function drv_tie(i) = flat && i >= 2;
+function drv_scr(i) = drv_tie(i) ? 14 : DC_SCR;
 GROM   = flat ? [L / 2 + TF_HOLE[0], TF_HOLE[1]] : [L / 2 + TB_HOLE[0], TB_HOLE[1]];             // cable hole 3/8 in through the plate only, just in front of the back L leg, behind the driver (module bushing)
 GROM_D = 0.375 * IN;
 
@@ -161,6 +164,7 @@ assert(!flat || RIBX[2] - RIBX[1] - TUBE >= 2 * TF_MX + 10, "flat: center rib ba
 assert(GROM[0] - GROM_D / 2 - RUNS[0][1] >= 2, "cable hole on the left strip run");
 assert(G / 2 >= DC_XO + 0.4, "center gap too narrow for the driver cover");
 assert(DC_ZB + DC_HEAD + DC_SCR <= Z_P1 - 0.2, "driver screw tip above the plate top");
+assert(!flat || len([for (c = TF_COL) if (c[1] > W / 2) for (i = [2 : 3]) if (norm([L / 2 + c[0], c[1]] - DRV_HP[i]) < 0.05) 1]) == 2, "flat: back module columns must sit on the back driver holes");
 assert(len([for (x = EDGE_X) if (!at_mod([x, W - EB_U]) && abs(x - L / 2) > 0.1 && abs(x - L / 2) < MOD_HL + 6) 1]) == 0, "a fill edge bolt lands under the control module");
 function gcd(a, b) = b == 0 ? a : gcd(b, a % b);
 function frac16(x) = let(t = round(x * 16), w = floor(t / 16), n = t - w * 16, g = gcd(n, 16)) n == 0 ? str(w) : str(w, " ", n / g, "/", 16 / g);
@@ -230,7 +234,7 @@ module plate2d() {
     translate([PL_X0, PL_Y0]) square([PL_X1 - PL_X0, PL_W]);
     for (p = concat(EDGE_P, ENDB_P)) translate(p) circle(d = 4.3, $fn = 16);
     for (p = EYE_P) translate(p) circle(d = 5.3, $fn = 16);
-    for (p = DRV_HP) translate(p) circle(d = 2.5, $fn = 16);   // M3 tap
+    for (i = [0 : 3]) translate(DRV_HP[i]) circle(d = drv_tie(i) ? 3.4 : 2.5, $fn = 16);   // M3 tap (flat: back pair 3.4 mm clearance)
     for (p = MODC_P) translate(p) circle(d = 3.4, $fn = 16);   // flat: module columns, M3 clearance
     translate(GROM) circle(d = GROM_D, $fn = 32);
   }
@@ -431,7 +435,7 @@ module fasteners_brk() {
     S("washers") color(C_NYL) translate([p[0], p[1], Z_P1 + 30 * f + 25]) cylinder(d = 9, h = 1.0, $fn = 24);     // shim washer under the cap tab
     S("nuts") color(C_DARK) translate([p[0], p[1], Z_P0 + 30 * f - 30]) hexc(7, 4.8);                          // nyloc
   }
-  for (p = DRV_HP) S("driver_screws") color(C_STEEL) translate([p[0], p[1], DC_ZB - 190 - 30]) rotate([180, 0, 0]) bolt(3, 5.5, 1.8, DC_SCR);   // driver M3 x 10 screws, below the cover
+  for (i = [0 : 3]) S("driver_screws") color(C_STEEL) translate([DRV_HP[i][0], DRV_HP[i][1], DC_ZB - 190 - 30]) rotate([180, 0, 0]) bolt(3, 5.5, 1.8, drv_scr(i));   // driver M3 x 10 (flat back pair M3 x 14) screws, below the cover
 }
 
 /* ---------------- electronics under the plate ---------------- */
@@ -452,7 +456,8 @@ module driver() {
   dbox([55, 19], [65, 27], 1.6, BK);                                  // logic
   color([0.85, 0.72, 0.30]) for (k = [0 : 3], i = [0 : 4], by = [4, 42]) { p = dp([13 + 18.5 * k + 3.5 * i, by]); translate([p[0], p[1], DRV_Z0 - 0.15]) cylinder(d = 2.3, h = 0.15, $fn = 16); }
   color([0.85, 0.72, 0.30]) for (by = [29.5, 35.5]) { p = dp([102, by]); translate([p[0], p[1], DRV_Z0 - 0.15]) cylinder(d = 3.2, h = 0.15, $fn = 16); }   // J1 12 V
-  color(C_STEEL) for (p = DRV_HP) translate([p[0], p[1], DC_ZB + DC_HEAD - 1.8]) cylinder(d = 5.5, h = 1.8, $fn = 20);   // M3 x 10 pan heads in the cover recesses (tapped plate)
+  color(C_STEEL) for (p = DRV_HP) translate([p[0], p[1], DC_ZB + DC_HEAD - 1.8]) cylinder(d = 5.5, h = 1.8, $fn = 20);   // M3 pan heads in the cover recesses
+  color(C_STEEL) for (i = [2 : 3]) if (drv_tie(i)) translate([DRV_HP[i][0], DRV_HP[i][1], Z_P1 - 0.2]) cylinder(d = 3, h = DC_ZB + DC_HEAD + drv_scr(i) - Z_P1 + 0.2, $fn = 16);   // flat: shank up into the back column insert
 }
 module grommet() {   // end of the module's printed bushing, flush with the plate underside (drawn for the views from below)
   color([0.08, 0.08, 0.08]) translate([GROM[0], GROM[1], Z_P0 + 0.2]) difference() {
@@ -636,7 +641,7 @@ module center_labels_flat() {
         [[DRV_Y0 + DRV_LY, DRV_Z0 - 4], 10, str("driver face -> window ", f1(DRV_Z0 - Z_W), " mm (parts <= ", DRV_H, " mm)")]];
   for (c = cr) { ln([X, c[0][0], c[0][1]], [X, R0, c[1]], 0.4); ltx([X, R0 + 2, c[1]], s, c[2], "left"); }
   ltx([X, W / 2, -10], 3.0, str("module ", 2 * TF_MX, " x ", f1(W), " mm at the foot (", f2(2 * TF_MX / IN), " x 6.0 in), ", f3(TF_ZF / IN), " in lips / ", f3(TF_ZT / IN),
-      " in top; held by 4 x M3 through the plate only (no L-duct bolts); PETG / ASA; driver rev B ", DRV_LY, " x ", DRV_LX, " mm"), "center");
+      " in top; held by 4 x M3 from under the plate (the back 2 = the back driver screws); PETG / ASA; driver rev C ", DRV_LY, " x ", DRV_LX, " mm"), "center");
 }
 module center_labels() {
   X = SEC_X + 3;  s = 2.5;
@@ -661,7 +666,7 @@ module center_labels() {
         [[DRV_Y0 + DRV_LY, DRV_Z0 - 4], 10, str("driver face -> window ", f1(DRV_Z0 - Z_W), " mm (parts <= ", DRV_H, " mm)")]];
   for (c = cr) { ln([X, c[0][0], c[0][1]], [X, R0, c[1]], 0.4); ltx([X, R0 + 2, c[1]], s, c[2], "left"); }
   ltx([X, W / 2, -10], 3.0, str("module ", TB_L, " x ", f1(TB_W - TB_YF), " mm (", f2(TB_L / IN), " x ", f2((TB_W - TB_YF) / IN), " in), ", f3(TB_ZF / IN), " in front / ", f3(TB_ZT / IN),
-      " in ridge / ", f3(TB_ZR / IN), " in back, PETG / ASA; driver rev B ", DRV_LY, " x ", DRV_LX, " mm"), "center");
+      " in ridge / ", f3(TB_ZR / IN), " in back, PETG / ASA; driver rev C ", DRV_LY, " x ", DRV_LX, " mm"), "center");
 }
 
 module top_labels() {
@@ -685,7 +690,7 @@ module elec_labels() {
   z = -8;
   ltb([L / 2, W + 26, z], 4.4, str("CENTER GAP ", f3(G / IN), " in - from below, window removed"));
   ltb([L / 2, W + 18, z], 3.0, "driver PCB back on a 0.5 mm pad against the plate; parts down; printed cover drawn see-through, strip leads out of its side slots");
-  ltb([L / 2 + DRV_LX / 2 + 4, DRV_Y0 + DRV_LY / 2, z], 3.4, str("DRIVER rev B ", DRV_LY, " x ", DRV_LX), "left");
+  ltb([L / 2 + DRV_LX / 2 + 4, DRV_Y0 + DRV_LY / 2, z], 3.4, str("DRIVER rev C ", DRV_LY, " x ", DRV_LX), "left");
   ltb([GROM[0] - 7, GROM[1] + 2, z], 3.0, "cable hole (plate, behind the driver): 8 wires up", "right");
   ltb([dp([107.75 + DRV_PLUG, 16.75])[0] + 9, dp([107.75 + DRV_PLUG, 16.75])[1] + 2, z], 2.6, "J2 bus plug", "left");
   ltb([dp([102, 32.5])[0] - 4, dp([102, 32.5])[1] - 9, z], 2.6, "J1 12 V", "center");
@@ -768,8 +773,8 @@ module cutsheet() {
   Y = [for (i = [0 : len(hs)]) cum(hs, i) + i * Gp];
   sheet_part([0, Y[0]], PL_X1 - PL_X0, PL_W, "A  Plate - 2 mm (0.080 in) 5052 / 6061, 1 pc (from above, front edge down)",
              str("M4 4.3 mm: edge x = ", jn(EDGE_X), " at y = ", f3(EB_U / IN), " / ", f3((W - EB_U) / IN), "; eye bolts 5.3 mm at x = ", jn([for (p = EYE_P) p[0]]), ", y = 3.0"),
-             note2 = str("4.3 mm at x = ", jn([for (p = ENDB_P) p[0]]), ", y = 3.0 (end-rib center bolts, nyloc under); driver: 4 x M3 tap (2.5 mm drill); cable hole 3/8 in at x = ", f3(GROM[0] / IN), ", y = ", f3(GROM[1] / IN), " in",
-                         flat ? str("; module: 4 x 3.4 mm at x = ", jn([L / 2 - 34, L / 2 + 34]), ", y = ", jn([40, 112]), " in") : "", "; all x from the hood's left end")) plate_2d();
+             note2 = str("4.3 mm at x = ", jn([for (p = ENDB_P) p[0]]), ", y = 3.0 (end-rib center bolts, nyloc under); driver: ", flat ? "2 x M3 tap (2.5 mm drill) at the front, 2 x 3.4 mm at the back (shared with the module)" : "4 x M3 tap (2.5 mm drill)", "; cable hole 3/8 in at x = ", f3(GROM[0] / IN), ", y = ", f3(GROM[1] / IN), " in",
+                         flat ? str("; module: 2 x 3.4 mm at x = ", jn([for (p = MODC_P) p[0]]), ", y = ", jn([MODC_P[0][1]]), " in") : "", "; all x from the hood's left end")) plate_2d();
   sheet_part([0, Y[1]], L, W, "B  Window - 1/8 in clear extruded acrylic, 1 pc, full size",
              str("6.0 mm holes (thermal growth): ", len(WIN_P), " (edge bolts only)"), note2 = "nothing else: the printed driver cover hides the driver") window_2d();
   sheet_part([0, Y[2]], L - 2 * TA, 2 * LA, "C  Side L - 3/4 x 3/4 x 1/8 in, 2 pcs (unfolded: wall below the line, top leg above)",
@@ -834,4 +839,4 @@ echo(str("BUILD|L_in=", L_in, "|LTXT=", LTXT, "|L_mm=", f1(L), "|side_L_in=", f3
          "|eye_x=", jn([for (p = EYE_P) p[0]]), "|endbolt_x=", jn(CAP_X), "|edge_x=", jn(EDGE_X), "|edge_n=", len(EDGE_X), "|edge_maxgap=", f3(maxgap(EDGE_X) / IN),
          "|side_L_holes=", jn([for (x = EDGE_X) x - TA]), "|segs=", RUN / CUT, "|run_in=", f3(RUN / IN), "|runs_x=", jn([RUNS[0][0], RUNS[0][1], RUNS[1][0], RUNS[1][1]]),
          "|gap_in=", f3(G / IN), "|end_in=", f3(END / IN), "|driver_x=", jn([DRV_X0, DRV_X0 + DRV_LX]), "|grom_x=", f3(GROM[0] / IN), "|grom_y=", f3(GROM[1] / IN),
-         "|module_x=", jn([L / 2 - MOD_HL, L / 2 + MOD_HL]), "|center_x=", f3(L / 2 / IN), "|modcol_x=", flat ? jn([L / 2 - 34, L / 2 + 34]) : "", "|modcol_y=", flat ? jn([40, 112]) : ""));
+         "|module_x=", jn([L / 2 - MOD_HL, L / 2 + MOD_HL]), "|center_x=", f3(L / 2 / IN), "|modcol_x=", flat ? jn([for (p = MODC_P) p[0]]) : "", "|modcol_y=", flat ? jn([MODC_P[0][1]]) : "", "|drvback_x=", jn([DRV_HP[3][0], DRV_HP[2][0]]), "|drvback_y=", f3(DRV_HP[2][1] / IN)));

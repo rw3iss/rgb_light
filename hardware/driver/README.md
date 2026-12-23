@@ -1,7 +1,7 @@
-# Driver module (rev B, flat)
+# Driver module (rev C, flat)
 
 16 low-side PWM channels for four 12 V LED strips (R, G, B, W each). One brain drives up to 4 modules.
-Rev B is **flat** (tallest part 6.1 mm). It mounts **component side down** under the 2 mm aluminum LED plate of
+Rev B/C are **flat** (tallest part 6.1 mm). Rev C = rev B with the 2 front M3 holes 3.2 mm further in (clear of the hood's front L leg) and C2, C3, TP1 moved to make room; same circuit. It mounts **component side down** under the 2 mm aluminum LED plate of
 the rib-frame hood, in the LED-free center gap, with the long side across the hood (front to back).
 
 ![top](../images/driver-3d-top.png)
@@ -31,7 +31,7 @@ top-left corner of the top view; the fab origin is the bottom-left corner.)
 
 | Item | Position (mm) | Edge |
 |---|---|---|
-| M3 holes (3.2 mm, non-plated) | (3.5, 3.0), (3.5, 43.0), (104.5, 3.0), (104.5, 43.0) | corners |
+| M3 holes (3.2 mm, non-plated) | (6.7, 3.0), (6.7, 43.0), (104.5, 3.0), (104.5, 43.0) | rev C; rev B had the front pair at x = 3.5 |
 | J8–J11 strip holes, right half | y = 4.0; strip k (A–D = 0–3), pin i (0 = +12 V … 4 = W): x = 13.0 + 18.5 k + 3.5 i | y = 0 edge |
 | J4–J7 strip holes, left half | y = 42.0, same x | y = 46 edge |
 | Strip group centers (pin 3, G) | x = 20.0, 38.5, 57.0, 75.5 | both long edges |
@@ -41,7 +41,7 @@ top-left corner of the top view; the fab origin is the bottom-left corner.)
 
 In the rib-frame hood board x = 0 is 15 mm from the hood front face (between the two center edge-bolt
 standoffs), so the strip groups sit 35, 53.5, 72 and 90.5 mm from the front face. The 4 M3 holes take
-M3 × 10 pan heads from below through the printed driver cover posts into tapped holes in the plate (0.5 mm nylon washer between board and plate); the cover hides the board (`enclosure/rib/README.md` §8.3).
+M3 × 10 pan heads from below through the printed driver cover posts into tapped holes in the plate (0.5 mm nylon washer between board and plate). In the flat hood the 2 back holes are shared with the control module: M3 × 14 through 3.4 mm plate holes into the module's back column inserts; the cover hides the board (`enclosure/rib/README.md` §8.3).
 
 - **Thermal pad:** 0.5 mm, on the center area x ≈ 14–86, y ≈ 8–38 (MOSFETs, logic, GND spine). Keep it off
   the strip holes, J1 and the bus connector pins.
