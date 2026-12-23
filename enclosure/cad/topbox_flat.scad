@@ -92,9 +92,9 @@ TF_ANT = [[-20, 100], [20, 110]];                             // FPC antenna on 
 /* ---------------- I/O face: x across, s up the slope from the lip edge ---------------- */
 TF_P    = 9.0;                                    // equal pitch: PWR, MODE, LEDs, +, -
 TF_BSIDE = 3.0;                                   // caps: regular hexagons, point up / down
-TF_BTN  = [[-2 * TF_P, 10.5], [-TF_P, 12.0], [TF_P, 12.0], [2 * TF_P, 10.5]];   // POWER, MODE, UP (+), DOWN (-): 2 mm lower than rev 1
+TF_BTN  = [[-2 * TF_P, 9.5], [-TF_P, 11.0], [TF_P, 11.0], [2 * TF_P, 9.5]];     // POWER, MODE, UP (+), DOWN (-): 3 mm lower than rev 1 (PWR / - switch gap 0.3 mm: the lowest)
 TF_BTN_NAME = ["PWR", "MODE", "+", "\u2212"];
-TF_LED  = [[0, 13.0], [0, 10.0]];                 // STATUS (top), NET (below)
+TF_LED  = [[0, 12.0], [0, 9.0]];                   // STATUS (top), NET (below)
 TF_LED_NAME = ["STATUS", "NET"];
 TF_LW = 3.6;  TF_LH = 1.3;  TF_LP = 0.75;         // LED windows (flat, pointed left / right)
 TF_RND = 0.5;                                     // corner round on caps and windows
@@ -287,9 +287,9 @@ module tf_caps_pipes() {
    ===================================================================== */
 // parts (board coords: x0, y0, x1, y1, height, color) -- outline boxes for the model; from hardware/control
 TF_BPARTS = [   // hardware/control rev A (courtyards from the KiCad board)
-  [43.45, 2.543, 48.55, 7.643, TF_SW_H, [0.85, 0.85, 0.85]], [34.45, 3.842, 39.55, 8.942, TF_SW_H, [0.85, 0.85, 0.85]],  // SW3 POWER, SW4 MODE
-  [16.45, 3.842, 21.55, 8.942, TF_SW_H, [0.85, 0.85, 0.85]], [7.45, 2.543, 12.55, 7.643, TF_SW_H, [0.85, 0.85, 0.85]],   // SW5 UP, SW6 DOWN
-  [27.2, 6.858, 28.8, 7.658, 0.7, [0.4, 1, 0.5]], [27.2, 4.26, 28.8, 5.06, 0.7, [0.4, 0.6, 1]],                         // D7 STATUS, D8 NET
+  [43.45, 1.677, 48.55, 6.777, TF_SW_H, [0.85, 0.85, 0.85]], [34.45, 2.976, 39.55, 8.076, TF_SW_H, [0.85, 0.85, 0.85]],  // SW3 POWER, SW4 MODE
+  [16.45, 2.976, 21.55, 8.076, TF_SW_H, [0.85, 0.85, 0.85]], [7.45, 1.677, 12.55, 6.777, TF_SW_H, [0.85, 0.85, 0.85]],   // SW5 UP, SW6 DOWN
+  [27.2, 5.992, 28.8, 6.792, 0.7, [0.4, 1, 0.5]], [27.2, 3.394, 28.8, 4.194, 0.7, [0.4, 0.6, 1]],                         // D7 STATUS, D8 NET
   [28.5, 52.1, 47.6, 66.6, 3.2, [0.75, 0.75, 0.78]],                                                                    // U3 ESP32-C3-WROOM-02U (U.FL)
   [8.55, 70.5, 25.95, 76.3, 6.1, [0.95, 0.95, 0.90]],                                                                   // J4 bus, side entry (opens back)
   [35.0, 68.9, 45.0, 76.6, 3.3, [0.70, 0.70, 0.72]],                                                                    // J2 USB-C
