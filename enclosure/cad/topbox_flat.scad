@@ -14,9 +14,10 @@
 //    board  AquaLight Control rev A (brain + panel in one, parts UP), 0.8 mm
 //           over the front L leg (insulation tape), tact switches under the
 //           face, LEDs under the light pipes, U.FL antenna on the lid.
-//  4 module bolts (M4 x 16 button head, from the top in counterbores of the
-//  lid) clamp lid + base + L leg + plate into the hood's edge-bolt standoffs
-//  at x = +-29.5 mm, 0.40 in from the front and back faces.
+//  No bolt through the L-ducts or the window: 4 columns in the base, between
+//  the strip lanes (x = +-34, y = 40 / 112 mm). Each column: an M3 pan head from
+//  under the plate (plate only) into its bottom insert holds the base; an M3
+//  flat head from the top into its top insert holds the lid.
 //  12 V lead: centered in the rear slope, pointing forward and 10 deg down.
 //
 //  Views (-D 'tf_view="..."'): assembly see exploded inside face section
@@ -60,11 +61,11 @@ TF_FL   = 1.2;                 // floor on the plate
 TF_FLT  = TF_ZP + TF_FL;       // floor top (19.15)
 
 /* ---------------- bolts, board, cables ---------------- */
-TF_BX   = 29.5;                // module bolts at x = +-29.5 (hood edge bolts at L/2 +- 29.5 mm)
-TF_BOLT = [for (sx = [-1, 1], y = [TF_EB, TF_W - TF_EB]) [sx * TF_BX, y]];
-TF_BOSS = 11;                  // boss / column diameter
-TF_HEAD = TF_SEAM + 2.5;       // M4 button head seat (lid counterbore floor)
-TF_BOLT_LEN = 16;              // M4 x 16: head seat -> 5.5 mm into the hex standoff under the plate
+TF_COL   = [for (sx = [-1, 1], y = [40, 112]) [sx * 34, y]];   // base columns: between the strip lanes (16.4-26.4 / 52.9-62.9 / 89.5-99.5 / 126-136), outside the driver cover
+TF_COL_D = 8;                  // column diameter
+TF_INS   = [4.0, 4.5];         // M3 x 4 heat-set insert: hole diameter, depth (one at each end of a column)
+TF_LSCR  = 6;                  // lid screws: M3 x 6 flat head (countersunk in the 2 mm top)
+TF_BSCR  = 6;                  // base screws: M3 x 6 pan head + 0.5 mm nylon washer, from under the plate (plate only)
 TF_PCB0 = 23.0;  TF_PCB1 = TF_PCB0 + 1.6;   // board (parts up), 0.8 mm over the front L leg
 // board (KiCad coords, mm: origin top-left, y = 0 front edge), parts UP, front edge toward the user: the KiCad view
 // turned 180 deg -> module: x = 28 - bx (the user's left is high board x), y = by + 4
@@ -166,15 +167,11 @@ module tf_lid() {
   difference() {
     union() {
       difference() { tf_outer(); tf_inner(); translate([-100, -1, TF_SEAM - 20]) cube([200, TF_W + 2, 20]); }
-      intersection() {   // bolt columns down to the seam, lead sleeve
-        tf_outer();
-        union() { for (b = TF_BOLT) translate([b[0], b[1], TF_SEAM]) cylinder(d = TF_BOSS, h = 20, $fn = 48); }
-      }
       tf_lead_axis() translate([0, 0, -6]) cylinder(d = TF_LEAD_D + 3.6, h = 10, $fn = 40);   // lead sleeve: 4 mm out of the slope, inside to the wall
     }
-    for (b = TF_BOLT) translate([b[0], b[1], 0]) {
-      translate([0, 0, TF_SEAM - 1]) cylinder(d = 4.5, h = 20, $fn = 24);
-      translate([0, 0, TF_HEAD]) cylinder(d = 8.2, h = 20, $fn = 40);      // counterbore for the M4 button head
+    for (c = TF_COL) translate([c[0], c[1], TF_ZT - TF_T - 1]) {         // lid screws: M3 flat heads, flush
+      cylinder(d = 3.4, h = 5, $fn = 24);
+      translate([0, 0, 1 + TF_T - 1.75]) cylinder(d1 = 3.4, d2 = 6.4, h = 1.76, $fn = 32);
     }
     for (i = [0 : 3]) translate([TF_BTN[i][0], 0, 0]) linear_extrude(TF_ZT + 5) tf_plan(TF_BTN[i][1]) translate([0, TF_BTN[i][1]]) tf_hexv(TF_CAP_CL);
     for (l = TF_LED) translate([l[0], 0, 0]) linear_extrude(TF_ZT + 5) tf_plan(l[1]) translate([0, l[1]]) tf_hexh(0.1);
@@ -214,15 +211,16 @@ module tf_base() {
         difference() { tf_fp(TF_T + TF_LIP[2], TF_T + TF_LIP[2]); tf_fp(TF_T + TF_LIP[2] + TF_LIP[0], TF_T + TF_LIP[2] + TF_LIP[0]); }
         translate([-100, TF_LEG + 4]) square([200, TF_W - 2 * TF_LEG - 8]);
       }
-      for (b = TF_BOLT) translate([b[0], b[1], TF_ZL]) cylinder(d = TF_BOSS, h = TF_SEAM - TF_ZL, $fn = 48);   // bolt bosses on the L legs
+      for (c = TF_COL) translate([c[0], c[1], TF_ZP]) cylinder(d = TF_COL_D, h = TF_ZT - TF_T - TF_ZP, $fn = 40);   // columns: plate -> lid underside
       for (h = TF_BHOLE) { p = tf_b(h); translate([p[0], p[1], TF_ZP]) cylinder(d = TF_POST, h = TF_PCB0 - TF_ZP, $fn = 32); }   // board posts
       translate([TF_HOLE[0], TF_HOLE[1], TF_ZPU + 0.2]) cylinder(d = TF_HOLE_D - 0.4, h = TF_FLT + 2.5 - TF_ZPU - 0.2, $fn = 40);   // bushing into the plate hole
     }
-    for (b = TF_BOLT) translate([b[0], b[1], TF_ZL - 1]) cylinder(d = 4.5, h = 10, $fn = 24);
+    for (c = TF_COL) translate([c[0], c[1], 0]) {
+      translate([0, 0, TF_ZP - 1]) cylinder(d = TF_INS[0], h = TF_INS[1] + 1, $fn = 24);                  // bottom insert (base screw from below)
+      translate([0, 0, TF_ZT - TF_T - TF_INS[1] - 1]) cylinder(d = TF_INS[0], h = TF_INS[1] + 2, $fn = 24); // top insert (lid screw)
+    }
     for (h = TF_BHOLE) { p = tf_b(h); translate([p[0], p[1], TF_PCB0 - 4.5]) cylinder(d = 4.0, h = 5, $fn = 24); }   // M3 x 4 heat-set inserts
     translate([TF_HOLE[0], TF_HOLE[1], TF_ZPU - 1]) cylinder(d = 7.0, h = 10, $fn = 32);
-    // lip cut where the bolt columns of the lid come down
-    for (b = TF_BOLT) translate([b[0], b[1], TF_SEAM - 0.02]) cylinder(d = TF_BOSS + 0.6, h = 5, $fn = 48);
     // lead sleeve clearance in the lip
     tf_lead_axis() translate([0, 0, -6]) cylinder(d = TF_LEAD_D + 4.2, h = 10, $fn = 40);
   }
@@ -304,17 +302,14 @@ module tf_cables() {
   color([0.25, 0.25, 0.28]) tf_wpath([[u[0], u[1], TF_PCB1 + 1.5], [u[0], u[1] + 8, TF_PCB1 + 5], [8, TF_ANT[0][1] + 2, TF_ZT - TF_T - 1.5], [4, (TF_ANT[0][1] + TF_ANT[1][1]) / 2, TF_ZT - TF_T - 0.5]], 1.1);
   color([0.90, 0.62, 0.20]) translate([TF_ANT[0][0], TF_ANT[0][1], TF_ZT - TF_T - 0.2]) cube([TF_ANT[1][0] - TF_ANT[0][0], TF_ANT[1][1] - TF_ANT[0][1], 0.2]);
 }
-module tf_plugs(k = -1) {   // printed push-in plugs over the bolt heads (0.3 mm over the head), flush with the lid surface
-  color(TFC_CAP) intersection() {
-    tf_outer();
-    for (i = [0 : 3]) if (k < 0 || k == i) translate([TF_BOLT[i][0], TF_BOLT[i][1], TF_HEAD + 2.2 + 0.3]) cylinder(d = 8.0, h = 12, $fn = 40);
+module tf_screws() {   // M3 x 8 flat heads in the lid top, M3 x 6 pan heads + nylon washers under the plate
+  color([0.08, 0.08, 0.09]) for (c = TF_COL) translate([c[0], c[1], 0]) {
+    translate([0, 0, TF_ZT - 1.75]) cylinder(d1 = 3, d2 = 6, h = 1.75, $fn = 24);
+    translate([0, 0, TF_ZT - TF_LSCR]) cylinder(d = 3, h = TF_LSCR - 1.75, $fn = 16);
+    translate([0, 0, TF_ZPU - 0.5 - 1.8]) cylinder(d = 5.5, h = 1.8, $fn = 24);
+    translate([0, 0, TF_ZPU - 0.5]) cylinder(d = 3, h = TF_BSCR, $fn = 16);
   }
-}
-module tf_bolts() {   // M4 x 16 button heads in the lid counterbores
-  color([0.08, 0.08, 0.09]) for (b = TF_BOLT) translate([b[0], b[1], TF_HEAD]) {
-    cylinder(d = 7.6, h = 2.2, $fn = 32);
-    translate([0, 0, -TF_BOLT_LEN]) cylinder(d = 4, h = TF_BOLT_LEN, $fn = 16);
-  }
+  color([0.93, 0.93, 0.88]) for (c = TF_COL) translate([c[0], c[1], TF_ZPU - 0.5]) cylinder(d = 7, h = 0.5, $fn = 24);
 }
 
 /* =====================================================================
@@ -336,8 +331,7 @@ module tf_assembled(ex = 0, lid_alpha = 1, inner = true) {
   if (lid_alpha > 0) translate([0, 0, 3.0 * ex]) {
     tf_S("button_caps_pipes") translate([0, 0, -0.8 * ex]) tf_caps_pipes();
     tf_S("module_lid") { color([TFC_BODY[0], TFC_BODY[1], TFC_BODY[2], lid_alpha]) tf_r() tf_lid(); if (lid_alpha == 1) tf_label_fill(); }
-    tf_S("module_bolts") translate([0, 0, 0.6 * ex]) tf_bolts();
-    tf_S("bolt_plugs") translate([0, 0, 1.2 * ex]) tf_plugs();
+    tf_S("module_screws") translate([0, 0, 0.6 * ex]) tf_screws();
   }
 }
 
@@ -349,7 +343,6 @@ module tf_base_print() { translate([0, 0, -TF_ZP]) tf_base(); }                /
 module tf_caps_print() {
   for (i = [0 : 3]) translate([i * 9 - 13.5, -tf_fy(TF_BTN[i][1]), -(TF_PCB1 + TF_SW_H)]) translate([-TF_BTN[i][0], 0, 0]) tf_cap(i);
   for (k = [0 : 1]) translate([k * 9 - 4.5, 14 - tf_fy(TF_LED[k][1]), -(TF_LED_TOP + 0.1)]) tf_pipe(k);
-  for (k = [0 : 3]) translate([k * 11 - 16.5, 26 - TF_BOLT[k][1], -(TF_HEAD + 2.5)]) translate([-TF_BOLT[k][0], 0, 0]) tf_plugs(k);   // bolt plugs, flat bottom down
 }
 
 /* =====================================================================
@@ -379,4 +372,4 @@ function tf_r1(v) = round(v * 10) / 10;
 echo(str("FLATMODULE foot=", tf_r1(2 * TF_MX), "x", TF_W, " top=", tf_r1(2 * (TF_MX - TF_RUNS)), "x", tf_r1(TF_W - 2 * TF_RUN), " z: foot=", TF_ZF, " top=", TF_ZT,
          " RUN=", tf_r1(TF_RUN), " RUNS=", tf_r1(TF_RUNS), " board=", [TF_PCB0, TF_PCB1], " LEAD_Y=", tf_r1(TF_LEADY),
          " cap_flange_gap=", [for (i = [0 : 3]) tf_r1(tf_cap_fl_gap(i))], " switch_gap=", [for (i = [0 : 3]) tf_r1(tf_sw_gap(i))], " inner_over_board_front=", tf_r1(tf_in_z(TF_BY0) - TF_PCB1),
-         " bolt_head_seat=", TF_HEAD, " bolt_engage=", tf_r1(TF_BOLT_LEN - (TF_HEAD - TF_ZPU)), " ant_over_plate=", tf_r1(TF_ZT - TF_T - TF_ZP)));
+         " columns=", TF_COL, " lid_screw_engage=", tf_r1(TF_LSCR - TF_T), " base_screw_engage=", tf_r1(TF_BSCR - 0.5 - 2.0), " ant_over_plate=", tf_r1(TF_ZT - TF_T - TF_ZP)));

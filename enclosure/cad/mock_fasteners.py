@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""2D / 2.5D mockup of the flat hood fasteners (proposal): L-duct bolt pattern, center plan (lid, base, board,
+"""2D / 2.5D drawing of the flat hood fasteners (final: edge bolts at the ribs only, module through the plate only): L-duct bolt pattern, center plan (lid, base, board,
 driver, driver cover), and the stack of each fastener. Writes enclosure/flat/images/fastener_mock.svg + .png."""
 import math, os, subprocess
 
@@ -12,14 +12,14 @@ LEG = 0.75 * IN
 RIBX = [TA + TUBE / 2 + i * (L - 2 * TA - TUBE) / 5 for i in range(6)]
 BX = 29.5                       # front module bolts (x from the hood center)
 MX = 47                         # module half-length at the foot
-LID_S = [(-33, 25), (33, 25), (-33, 128), (33, 128)]   # lid corner screws (M3, into base columns)
+LID_S = [(-34, 40), (34, 40), (-34, 112), (34, 112)]   # module columns: lid screw on top, base screw from under the plate
 POSTS = [(-24, 28), (24, 28), (-24, 76), (24, 76)]     # control board posts
 DRV = (-23, 15, 23, 123)                               # driver board (x0, y0, x1, y1)
 DRV_H = [(-20, 18.5), (20, 18.5), (-20, 119.5), (20, 119.5)]
 COVER = (-24.5, 13.9, 24.5, 136)
 HOLE = (-18, 128.2)
-MBOLT_F = [(-BX, EB), (BX, EB)]
-MBOLT_R = [(0, W - EB)]
+MBOLT_F = []
+MBOLT_R = []
 
 out = []
 def add(s): out.append(s)
@@ -46,10 +46,7 @@ def row(y, label, front, back, note):
     text(X1 + L * K1 + 10, y + 50, note, 11, "#555", "start")
 rib_f = RIBX + [L / 2 - BX, L / 2 + BX]
 row(Y1 + 20, "Rev 1 (built): ribs + 4 module bolts at L/2 +- 29.5 mm (front and back)", rib_f, rib_f, "16 holes in the L; the lid bolts sit in counterbores in the lid")
-row(Y1 + 130, "PROPOSED: ribs + 2 module bolts in front (L/2 +- 29.5) + 1 center bolt at the back", rib_f, RIBX + [L / 2], "15 holes in the L; module bolt heads now hidden under the lid; lid has its own 4 small screws")
-row(Y1 + 240, "Option: + 1 fill bolt in each outer rib bay (max gap \u2264 8 in, like the rib-frame hood)",
-    rib_f + [(RIBX[i] + RIBX[i + 1]) / 2 for i in (0, 1, 3, 4)], RIBX + [L / 2] + [(RIBX[i] + RIBX[i + 1]) / 2 for i in (0, 1, 3, 4)],
-    "23 holes: not needed (see the notes)")
+row(Y1 + 130, "FINAL: edge bolts (L-duct + window) only at the 6 ribs", RIBX, RIBX, "12 holes in the L-ducts and the window; the module is fixed through the plate only")
 circ(X1 + 10, Y1 + 345, 4.2, fill="#c0392b"); text(X1 + 20, Y1 + 349, "at a rib end (button head in the miter)", 11, anc="start")
 circ(X1 + 300, Y1 + 345, 4.2, fill="#1f6fd1"); text(X1 + 310, Y1 + 349, "not at a rib (module bolt, or flat head in the L)", 11, anc="start")
 
@@ -63,9 +60,8 @@ for r in RIBX:
     if abs(x) < 135: rect(*P(x - TUBE / 2, 0), *P(x + TUBE / 2, W), fill="#9aa0a6", stroke="#777")
 rect(*P(*COVER[:2]), *P(*COVER[2:]), fill="#000", fill_opacity="0.08", stroke="#333", stroke_dasharray="6,4")
 rect(*P(*DRV[:2]), *P(*DRV[2:]), fill="#3c8d4f", fill_opacity="0.25", stroke="#2b6a3a", stroke_dasharray="3,3")
-for (bx, by), (cx, cy) in [(MBOLT_F[0], (-24.5, 13.9)), (MBOLT_F[1], (24.5, 13.9)), (MBOLT_R[0], (0, 136))]:   # cover ears
-    a, b = P(bx, by), P(cx, cy)
-    line(*a, *b, "#333", 9, None); circ(*a, 4.5 * K2, fill="#555", fill_opacity="0.5")
+for y0, y1 in [(16.4, 26.4), (52.9, 62.9), (89.5, 99.5), (126, 136)]:   # strip lanes (under the plate, outside the center gap)
+    for sx in (-1, 1): rect(*P(sx * 25.4, y0), *P(sx * 135, y1), fill="#f2e6a0", fill_opacity="0.55", stroke="none")
 # module footprint (nose ellipse) + plateau
 def nose(ax, by_, c, ycut):
     f = [(ax * math.cos(math.radians(180 + i)), max(ycut, c + by_ * math.sin(math.radians(180 + i)))) for i in range(0, 181, 4)]
@@ -79,18 +75,16 @@ for p in DRV_H: circ(*P(*p), 2.75 * K2, fill="#fff", stroke="#2b6a3a", stroke_wi
 for p in LID_S: circ(*P(*p), 3.5 * K2, fill="#8e44ad", stroke="#4a235a")
 for p in MBOLT_F + MBOLT_R: circ(*P(*p), 3.8 * K2, fill="#1f6fd1", stroke="#0b3d80")
 circ(*P(*HOLE), 4.76 * K2, fill="none", stroke="#c0392b", stroke_width=2)
-circ(*P(0, EB), 3.8 * K2, fill="none", stroke="#c0392b", stroke_width=2, stroke_dasharray="4,3")
-text(*P(0, EB - 9), "no front center bolt: the LED column, switches and board are over it", 11, "#c0392b")
 text(*P(0, 50), "CONTROL board", 13, "#fff", wt="bold")
 text(*P(0, 100), "driver (under the plate, dashed green)", 12, "#2b6a3a")
-text(*P(0, 92), "driver cover (dashed black), hangs on 3 ears", 12, "#333")
+text(*P(0, 92), "driver cover (dashed black), on the 4 driver screws", 12, "#333")
 text(*P(-103, 76), "rib 3", 12, anc="middle"); text(*P(103, 76), "rib 4", 12, anc="middle")
 lx = X2 + 145 * K2
-leg = [("#1f6fd1", "module bolt M4 x 16 (3): base + L + plate + cover ear + standoff; window screw below"),
-       ("#8e44ad", "lid screw M3 x 8 flat head (4): lid only, into base columns (roof corners)"),
+leg = [("#8e44ad", "module column (4): M3 x 6 flat head in the lid top + M3 x 6 pan head from under the plate"),
+       ("#f2e6a0", "LED strip lanes under the plate (the column screws are between them)"),
        ("#e2b33c", "board post (4): M3 x 6 into heat-set inserts in the base"),
-       ("#ffffff", "driver hole (4): M3 x 5 from below into the tapped plate (driver only, bare)"),
-       ("#555555", "driver-cover ear: 0.8 mm, between the plate and the standoff (no screws)")]
+       ("#ffffff", "driver hole (4): M3 x 10 from below through the cover posts + driver into the tapped plate"),
+       ("#9aa0a6", "rib: edge bolts (L-duct + window) only at the rib ends")]
 for i, (c, t) in enumerate(leg):
     circ(lx, Y2 + 40 + i * 30, 8, fill=c, stroke="#333"); text(lx + 16, Y2 + 44 + i * 30, t, 12, anc="start")
 circ(lx, Y2 + 40 + 5 * 30, 8, fill="none", stroke="#c0392b", stroke_width=2); text(lx + 16, Y2 + 44 + 5 * 30, "plate cable hole 3/8 in (12 V + bus)", 12, anc="start")
@@ -108,26 +102,25 @@ def stack(x, title, parts, bolts):
     for (z0, z1, w, c) in bolts: rect(x + 60 - w * K3 / 2, Z(z1), x + 60 + w * K3 / 2, Z(z0), fill=c, stroke="#222")
 base = [(0, 3.175, "#a9d6f5", "window"), (3.975, 15.95, "#d4a73a", "M4 x 12 standoff"), (15.15, 15.95, "#555", "cover ear 0.8"),
         (15.95, 17.95, "#2a2a2e", "plate"), (17.95, 19.05, "#8fa0c0", "VHB"), (19.05, 22.225, "#c8cacd", "L top leg"), (22.225, 25.4, "#3a3d43", "base flange 1/8 in")]
-stack(80, "module bolt (3)", base, [(25.4, 27.6, 7.6, "#111"), (11.6, 25.4, 4, "#777"), (-2.2, 0, 7.6, "#111"), (0, 6, 4, "#777")])
-stack(420, "lid screw (4)", [(17.95, 19.15, "#3a3d43", "base floor"), (19.15, 32.9, "#4a4d55", "base column (insert at the top)"), (32.9, 34.925, "#2a2c31", "lid top 2 mm")],
-      [(31.4, 34.925, 3, "#777"), (33.4, 34.925, 6, "#111")])
+stack(80, "edge bolt at a rib (12)", [b for b in base if "ear" not in b[3] and "flange" not in b[3]] + [(22.225, 23.8, "#9aa0a6", "rib bottom wall")],
+      [(23.8, 26.0, 7.6, "#111"), (11.8, 23.8, 4, "#777"), (-2.2, 0, 7.6, "#111"), (0, 6, 4, "#777")])
+stack(420, "module column (4)", [(15.95, 17.95, "#2a2a2e", "plate (3.4 mm hole)"), (17.95, 32.9, "#4a4d55", "base column, M3 insert at each end"), (32.9, 34.925, "#2a2c31", "lid top 2 mm")],
+      [(28.9, 34.925, 3, "#777"), (33.2, 34.925, 6, "#111"), (15.45, 21.45, 3, "#777"), (13.65, 15.45, 5.5, "#111")])
 stack(760, "board post (4)", [(17.95, 19.15, "#3a3d43", "base floor"), (19.15, 23.0, "#4a4d55", "post + M3 insert"), (23.0, 24.6, "#2f7d3a", "CONTROL board")],
       [(19.6, 24.6, 3, "#777"), (24.6, 26.4, 5.5, "#111")])
 stack(1100, "driver screw (4)", [(15.95, 17.95, "#2a2a2e", "plate (tapped M3)"), (15.45, 15.95, "#7a8aa0", "thermal pad 0.5"), (13.85, 15.45, "#3c8d4f", "driver board"), (13.35, 13.85, "#ddd", "nylon washer")],
       [(13.35 - 1.8, 13.35, 5.5, "#111"), (13.35, 17.85, 3, "#777")])
 add(f'<line x1="60" y1="{Z(0):.1f}" x2="1940" y2="{Z(0):.1f}" stroke="#999" stroke-dasharray="4,4"/>')
 text(1460, Y3 - 230, "Notes", 14, anc="start", wt="bold")
-notes = ["Front center bolt: not possible. The STATUS / NET column, the inner switches and",
-         "the board (0.8 mm over the L leg) are over the bolt line at the center.",
-         "So the front keeps 2 module bolts, just outside the board (x = +-29.5 mm).",
-         "Back: 1 center bolt (the 12 V lead passes 0.5 mm over its head).",
-         "Lid: 4 M3 flat heads on the roof corners, into base columns: lid only.",
-         "Module bolt heads are under the lid: no counterbores, no plugs at the lips.",
-         "Driver: bare on the plate (4 x M3 x 5 into the tapped plate).",
-         "Driver cover: 3 ears clamped under the 3 module-bolt standoffs; the ear",
-         "replaces the 0.8 mm shim washer, so no height change and no cover screws.",
-         "Window: 7-8 screws per side, max gap 9.45 in (48 in): enough for 1/8 in",
-         "acrylic pulled flat against the L feet; the fill bolts are optional."]
+notes = ["L-ducts and window: holes only at the 6 ribs (12 in total).",
+         "Window screws 9.45 in apart (48 in): 1/8 in acrylic is held up",
+         "against the L feet along its full length.",
+         "Module: 4 columns in the base, on the plate between the strip lanes.",
+         "Base: 4 x M3 x 6 pan heads up through the plate (plate only).",
+         "Lid: 4 x M3 x 6 flat heads, flush in the flat top.",
+         "Board: 4 x M3 x 6 into the base posts.",
+         "Driver + cover: unchanged, 4 x M3 x 10 into the tapped plate.",
+         "No bolts at the module lips; no plugs."]
 for i, t in enumerate(notes): text(1460, Y3 - 205 + i * 18, t, 11, anc="start")
 
 svg = '<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1530" viewBox="0 0 2000 1530"><rect width="100%" height="100%" fill="#f5f5f3"/>' + "".join(out) + "</svg>"

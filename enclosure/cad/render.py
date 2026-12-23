@@ -235,7 +235,7 @@ def flat(want):
         title(p("flatbox_see.png"), "Flat control module from the back-left, lid see-through: CONTROL board, FPC antenna, 12 V lead")
         run(p("flatbox_inside.png"), "inside", 0, [0, 80, 40, 0, 0, 0, 420], size=(1600, 1800), ortho=True, scad=B)
         run(p("flatbox_exploded.png"), "exploded", 0, [0, 76, 40, 60, 0, 30, 1], size=(2000, 1600), fit=True, scad=B)
-        title(p("flatbox_exploded.png"), "Flat control module - exploded (bolts + plugs, lid, caps + light pipes, board, base)")
+        title(p("flatbox_exploded.png"), "Flat control module - exploded (lid screws, lid, caps + light pipes, board, base; base screws from under the plate)")
         run(p("flatbox_section.png"), "section", 0, [0, 76, 26, 90, 0, 90, 230], size=(2400, 900), ortho=True, scad=B)
         title(p("flatbox_section.png"), "Flat control module - section at x = 0 (front at the left)")
     if w("stl"):
@@ -366,7 +366,7 @@ def write_build_readme(L, i, path, fl=False):
         ("Rib centers" + (" (equal pitch)" if fl else ""), pos("ribs_x")),
         *([] if fl else [("Beam (1/2 in sq. tube), 1 pc", f"{i['beam_in']} in (≈ {frac16(float(i['beam_in']))} in), x = {pos('beam_x')}")]),
         ("Eye bolts (M5, " + ("ribs 2 and 5, rib + spacer + plate" if fl else "middle ribs") + ")", pos("eye_x")),
-        *([("Module bolts (M4 x 16 button head, front and back)", pos("modbolt_x"))] if fl else []),
+        *([("Module screws: 4 x M3 through the plate only (no L-duct / window bolt)", f"x = {pos('modcol_x')}; y = {pos('modcol_y')} from the front face")] if fl else []),
         ("End-rib center bolts (M4 x 25)", pos("endbolt_x")),
         (f"Edge bolts per side ({i['edge_n']}; {2 * int(i['edge_n'])} total, max gap {i['edge_maxgap']} in)", pos("edge_x")),
         ("Side L top-leg holes (from the L end)", pos("side_L_holes")),

@@ -52,8 +52,7 @@ if FLAT:   # 6 ribs, no beam; the flat control module (topbox_flat.scad tf_S tag
         PARTS.pop(k)
     PARTS.update({"rib_4": ("Frame", (*AL, 1)), "rib_5": ("Frame", (*AL, 1)),
                   "module_lid": ("Control module", (0.15, 0.16, 0.18, 1)), "control_pcb": ("Electronics", (0.08, 0.36, 0.17, 1)),
-                  "module_cables": ("Electronics", (0.25, 0.25, 0.28, 1)), "module_bolts": ("Fasteners", (0.08, 0.08, 0.09, 1)),
-                  "bolt_plugs": ("Control module", (0.08, 0.08, 0.09, 1))})
+                  "module_cables": ("Electronics", (0.25, 0.25, 0.28, 1)), "module_screws": ("Fasteners", (0.08, 0.08, 0.09, 1))})
 BREAKOUT_ONLY = ("edge_top_bolts", "standoffs", "washers", "window_screws", "eye_bolts", "end_rib_bolts", "nuts", "driver_screws")
 if VIEW == "assembled":   # assembled: the fasteners as one group, plus the strip / power wiring
     PARTS = {k: v for k, v in PARTS.items() if k not in BREAKOUT_ONLY}
