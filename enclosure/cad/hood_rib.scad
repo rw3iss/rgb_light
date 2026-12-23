@@ -139,8 +139,8 @@ function is_eye(x) = len([for (p = EYE_P) if (abs(p[0] - x) < 0.1) 1]) > 0;
 ENDB_P = [[CAP_X[0], W / 2], [CAP_X[1], W / 2]];       // end-rib center bolts (M4 button head on the rib top, nyloc under the plate)
 BOXB_P = [for (p = TB_BB) [L / 2 + p[0], p[1]]];       // (none: the beam clamps the module base)
 MOD_P  = [L / 2 + TB_MB[0], TB_MB[1]];                 // back center edge bolt = module bolt (flat head in the module floor)
-MODB_P = flat ? [[L / 2, W - EB_U]] : [MOD_P];         // module bolts through the L (flat: the back center edge bolt, M4 flat head in the module cradle)
-MODC_P = flat ? [for (c = TF_COL) if (c[1] < W / 2) [L / 2 + c[0], c[1]]] : [];   // flat: 2 front module columns, M3 through the plate only (pan heads from below)
+MODB_P = flat ? [] : [MOD_P];                          // module bolts through the L (flat: none; the center edge bolts are plain flush flat heads)
+MODC_P = flat ? [for (c = TF_COL) [L / 2 + c[0], c[1]]] : [];   // flat: 4 module columns, M3 through the plate only (pan heads from below)
 function at_mod(p) = len([for (m = MODB_P) if (norm(m - p) < 0.1) 1]) > 0;
 MOD_HL = flat ? TF_MX : TB_L / 2;                      // module half-length at the plate
 
@@ -369,7 +369,6 @@ module edge_hw(p, cap = false) {   // standoff stack at one window screw
   color(C_STEEL) {
     if (cap) translate([x, y, Z_R1]) cylinder(d = 7.6, h = 2.2, $fn = 24);                           // button head on the end rib
     else if (at_rib(x)) translate([x, y, Z_LT + TUBE_T]) cylinder(d = 7.6, h = 2.2, $fn = 24);       // button head inside the mitered rib end
-    else if (flat && at_mod(p)) { }                                                                  // flat module bolt: button head in the cradle (topbox_flat.scad)
     else if (p == MOD_P) translate([x, y, TB_FLL - 2.3]) cylinder(d1 = 4.2, d2 = 8.0, h = 2.3, $fn = 24);   // module bolt: flat head in the module floor
     else translate([x, y, Z_LT - 2.3]) cylinder(d1 = 4.2, d2 = 8.0, h = 2.3, $fn = 24);              // M4 flat head, flush
   }
@@ -409,7 +408,7 @@ module fasteners_brk() {
   for (p = EDGE_P) {
     x = p[0];  sy = p[1] < W / 2 ? -70 * f : 70 * f;
     S("edge_top_bolts") color(C_STEEL) translate([x, p[1] + sy, Z_LT + 45]) {   // top bolt, above its L leg
-      if (at_rib(x) || (flat && at_mod(p))) bolt(4, 7.6, 2.2, 12);                   // button head (in the rib miter, or the flat module cradle)
+      if (at_rib(x)) bolt(4, 7.6, 2.2, 12);                                          // button head (in the rib miter)
       else { translate([0, 0, -2.3]) cylinder(d1 = 4.2, d2 = 8.0, h = 2.3, $fn = 24);   // flat head (countersunk leg, or the module floor at the back center)
              translate([0, 0, -2.3 - 10]) cylinder(d = 4, h = 10, $fn = 16); }
     }
@@ -631,13 +630,13 @@ module center_labels_flat() {
   R0 = W + 16;
   cr = [[[W / 2, TF_ZT - 0.5], 62, str("flat top ", f3(TF_ZT / IN), " in = rib top (no top beam)")],
         [[(TF_ANT[0][1] + TF_ANT[1][1]) / 2, TF_ZT - TF_T - 0.3], 54, str("FPC antenna under the top, ", round(TF_ZT - TF_T - TF_ZP), " mm over the plate (U.FL)")],
-        [[TF_LEADY - 4, TF_LEADZ - 1], 46, "12 V lead: centered, straight back, clamped in the cowl (over the back center bolt)"],
+        [[TF_LEADY - 4, TF_LEADZ - 1], 46, "12 V lead: centered, straight back, on the back floor, clamped in the cowl"],
         [[GROM[1], TF_FLT + 1], 38, "cable bushing in the plate hole: 12 V + bus to the driver"],
         [[W - 3, TF_ZF - 0.5], 30, str("back: ", TF_SL, " deg slope to the 1/8 in lip on the L")],
         [[DRV_Y0 + DRV_LY, DRV_Z0 - 4], 10, str("driver face -> window ", f1(DRV_Z0 - Z_W), " mm (parts <= ", DRV_H, " mm)")]];
   for (c = cr) { ln([X, c[0][0], c[0][1]], [X, R0, c[1]], 0.4); ltx([X, R0 + 2, c[1]], s, c[2], "left"); }
   ltx([X, W / 2, -10], 3.0, str("module ", 2 * TF_MX, " x ", f1(W), " mm at the foot (", f2(2 * TF_MX / IN), " x 6.0 in), ", f3(TF_ZF / IN), " in lips / ", f3(TF_ZT / IN),
-      " in top; held by the back center edge bolt (M4 button head in the cowl) + 2 x M3 through the plate at the front; PETG / ASA; driver rev B ", DRV_LY, " x ", DRV_LX, " mm"), "center");
+      " in top; held by 4 x M3 through the plate only (no L-duct bolts); PETG / ASA; driver rev B ", DRV_LY, " x ", DRV_LX, " mm"), "center");
 }
 module center_labels() {
   X = SEC_X + 3;  s = 2.5;
@@ -770,12 +769,12 @@ module cutsheet() {
   sheet_part([0, Y[0]], PL_X1 - PL_X0, PL_W, "A  Plate - 2 mm (0.080 in) 5052 / 6061, 1 pc (from above, front edge down)",
              str("M4 4.3 mm: edge x = ", jn(EDGE_X), " at y = ", f3(EB_U / IN), " / ", f3((W - EB_U) / IN), "; eye bolts 5.3 mm at x = ", jn([for (p = EYE_P) p[0]]), ", y = 3.0"),
              note2 = str("4.3 mm at x = ", jn([for (p = ENDB_P) p[0]]), ", y = 3.0 (end-rib center bolts, nyloc under); driver: 4 x M3 tap (2.5 mm drill); cable hole 3/8 in at x = ", f3(GROM[0] / IN), ", y = ", f3(GROM[1] / IN), " in",
-                         flat ? str("; module: 2 x 3.4 mm at x = ", jn([for (p = MODC_P) p[0]]), ", y = ", jn([MODC_P[0][1]]), " in") : "", "; all x from the hood's left end")) plate_2d();
+                         flat ? str("; module: 4 x 3.4 mm at x = ", jn([L / 2 - 34, L / 2 + 34]), ", y = ", jn([40, 112]), " in") : "", "; all x from the hood's left end")) plate_2d();
   sheet_part([0, Y[1]], L, W, "B  Window - 1/8 in clear extruded acrylic, 1 pc, full size",
              str("6.0 mm holes (thermal growth): ", len(WIN_P), " (edge bolts only)"), note2 = "nothing else: the printed driver cover hides the driver") window_2d();
   sheet_part([0, Y[2]], L - 2 * TA, 2 * LA, "C  Side L - 3/4 x 3/4 x 1/8 in, 2 pcs (unfolded: wall below the line, top leg above)",
              flat ? str("top leg: M4 4.3 mm at x = ", jn([for (x = EDGE_X) x - TA]), " in from the L end, ", f3(EB_U / IN), " in from the outer face; countersink all but the rib ones (",
-                        jn([for (x = RIB_EX) x - TA]), ") and the BACK center one (module bolt)")
+                        jn([for (x = RIB_EX) x - TA]), ")")
                   : str("top leg: M4 4.3 mm at x = ", jn([for (x = EDGE_X) x - TA]), " in from the L end, ", f3(EB_U / IN), " in from the outer face; countersink all but the rib ones (",
                  jn([for (x = RIB_EX) x - TA]), ") and the BACK center one (module bolt)"),
              note2 = "no other holes: the cable hole is in the plate") sideL_2d();
@@ -835,4 +834,4 @@ echo(str("BUILD|L_in=", L_in, "|LTXT=", LTXT, "|L_mm=", f1(L), "|side_L_in=", f3
          "|eye_x=", jn([for (p = EYE_P) p[0]]), "|endbolt_x=", jn(CAP_X), "|edge_x=", jn(EDGE_X), "|edge_n=", len(EDGE_X), "|edge_maxgap=", f3(maxgap(EDGE_X) / IN),
          "|side_L_holes=", jn([for (x = EDGE_X) x - TA]), "|segs=", RUN / CUT, "|run_in=", f3(RUN / IN), "|runs_x=", jn([RUNS[0][0], RUNS[0][1], RUNS[1][0], RUNS[1][1]]),
          "|gap_in=", f3(G / IN), "|end_in=", f3(END / IN), "|driver_x=", jn([DRV_X0, DRV_X0 + DRV_LX]), "|grom_x=", f3(GROM[0] / IN), "|grom_y=", f3(GROM[1] / IN),
-         "|module_x=", jn([L / 2 - MOD_HL, L / 2 + MOD_HL]), "|center_x=", f3(L / 2 / IN), "|modcol_x=", flat ? jn([for (p = MODC_P) p[0]]) : "", "|modcol_y=", flat ? jn([MODC_P[0][1]]) : "", "|modbolt_x=", flat ? jn([L / 2]) : ""));
+         "|module_x=", jn([L / 2 - MOD_HL, L / 2 + MOD_HL]), "|center_x=", f3(L / 2 / IN), "|modcol_x=", flat ? jn([L / 2 - 34, L / 2 + 34]) : "", "|modcol_y=", flat ? jn([40, 112]) : ""));

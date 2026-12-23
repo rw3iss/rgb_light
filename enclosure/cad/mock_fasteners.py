@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""2D / 2.5D drawing of the flat hood fasteners (final: 4 ribs, edge bolts at the ribs + mid-bay, module on the back center bolt + 2 plate screws): L-duct bolt pattern, center plan (lid, base, board,
+"""2D / 2.5D drawing of the flat hood fasteners (final: 4 ribs, edge bolts at the ribs + mid-bay, module through the plate only): L-duct bolt pattern, center plan (lid, base, board,
 driver, driver cover), and the stack of each fastener. Writes enclosure/flat/images/fastener_mock.svg + .png."""
 import math, os, subprocess
 
@@ -13,14 +13,14 @@ RIBX = [TA + TUBE / 2 + i * (L - 2 * TA - TUBE) / 3 for i in range(4)]
 EDGE = sorted(RIBX + [(a + b) / 2 for a, b in zip(RIBX, RIBX[1:])])   # ribs + the middle of each rib bay
 MX = 47                         # module half-length at the foot
 LID_S = [(-34, 40), (34, 40), (-34, 112), (34, 112)]   # module columns: lid screw on top (all 4)
-BASE_S = [(-34, 40), (34, 40)]                          # front columns: base screw from under the plate
+BASE_S = LID_S                                          # every column: base screw from under the plate
 POSTS = [(-24, 28), (24, 28), (-24, 76), (24, 76)]     # control board posts
 DRV = (-23, 15, 23, 123)                               # driver board (x0, y0, x1, y1)
 DRV_H = [(-20, 18.5), (20, 18.5), (-20, 119.5), (20, 119.5)]
 COVER = (-24.5, 13.9, 24.5, 136)
 HOLE = (-18, 128.2)
 MBOLT_F = [(0, EB)]          # front center edge bolt: plain flush flat head (under the board)
-MBOLT_R = [(0, W - EB)]      # back center edge bolt = module bolt (button head in the cowl cradle)
+MBOLT_R = [(0, W - EB)]      # back center edge bolt: plain flush flat head (under the back floor)
 
 out = []
 def add(s): out.append(s)
@@ -48,9 +48,9 @@ def row(y, label, front, back, note):
     text(X1 + L * K1 + 10, y + 50, note, 11, "#555", "start")
 RIB6 = [TA + TUBE / 2 + i * (L - 2 * TA - TUBE) / 5 for i in range(6)]
 row(Y1 + 20, "Before: 6 ribs, edge bolts only at the ribs", RIB6, RIB6, "12 holes; 9.45 in between window screws")
-row(Y1 + 130, "FINAL: 4 ribs, edge bolts at the ribs + the middle of each rib bay (center bolt at L/2)", EDGE, EDGE, "14 holes in the L-ducts and the window; back center bolt also holds the module")
+row(Y1 + 130, "FINAL: 4 ribs, edge bolts at the ribs + the middle of each rib bay (center bolt at L/2)", EDGE, EDGE, "14 holes in the L-ducts and the window; the module is fixed through the plate only")
 circ(X1 + 10, Y1 + 345, 4.2, fill="#c0392b"); text(X1 + 20, Y1 + 349, "at a rib end (button head in the miter)", 11, anc="start")
-circ(X1 + 300, Y1 + 345, 4.2, fill="#1f6fd1"); text(X1 + 310, Y1 + 349, "mid-bay: M4 flat head, flush in the L (back center: module bolt, button head in the cowl)", 11, anc="start")
+circ(X1 + 300, Y1 + 345, 4.2, fill="#1f6fd1"); text(X1 + 310, Y1 + 349, "mid-bay: M4 flat head, flush in the L", 11, anc="start")
 
 # ---------------- 2. center plan, layered ----------------
 K2, X2, Y2 = 3.0, 60 + 135 * 3.0, 520
@@ -80,11 +80,10 @@ circ(*P(*HOLE), 4.76 * K2, fill="none", stroke="#c0392b", stroke_width=2)
 text(*P(0, 50), "CONTROL board", 13, "#fff", wt="bold")
 text(*P(0, 100), "driver (under the plate, dashed green)", 12, "#2b6a3a")
 text(*P(0, 92), "driver cover (dashed black), on the 4 driver screws", 12, "#333")
-text(*P(8, EB + 2), "front center bolt (flush, under the board)", 11, anc="start"); text(*P(8, W - EB + 2), "back center bolt = module bolt (in the cowl)", 11, anc="start")
+text(*P(8, EB + 2), "front center bolt (flush, under the board)", 11, anc="start"); text(*P(8, W - EB + 2), "back center bolt (flush, under the back floor)", 11, anc="start")
 lx = X2 + 145 * K2
-leg = [("#8e44ad", "front column (2): M3 x 6 flat head in the lid top + M3 x 6 pan head from under the plate"),
-       ("#c39bd3", "back column (2): M3 x 6 flat head in the lid top only"),
-       ("#1f6fd1", "center edge bolts: back = module bolt (M4 x 12 button head), front = plain flush flat head"),
+leg = [("#8e44ad", "module column (4): M3 x 6 flat head in the lid top + M3 x 6 pan head from under the plate"),
+       ("#1f6fd1", "center edge bolts: plain flush M4 flat heads (the module floors sit on them)"),
        ("#f2e6a0", "LED strip lanes under the plate (the column screws are between them)"),
        ("#e2b33c", "board post (4): M3 x 6 into heat-set inserts in the base"),
        ("#ffffff", "driver hole (4): M3 x 10 from below through the cover posts + driver into the tapped plate"),
@@ -108,10 +107,10 @@ base = [(0, 3.175, "#a9d6f5", "window"), (3.975, 15.95, "#d4a73a", "M4 x 12 stan
         (15.95, 17.95, "#2a2a2e", "plate"), (17.95, 19.05, "#8fa0c0", "VHB"), (19.05, 22.225, "#c8cacd", "L top leg"), (22.225, 25.4, "#3a3d43", "base flange 1/8 in")]
 stack(80, "edge bolt at a rib (8)", [b for b in base if "ear" not in b[3] and "flange" not in b[3]] + [(22.225, 23.8, "#9aa0a6", "rib bottom wall")],
       [(23.8, 26.0, 7.6, "#111"), (11.8, 23.8, 4, "#777"), (-2.2, 0, 7.6, "#111"), (0, 6, 4, "#777")])
-stack(420, "front column (2)", [(15.95, 17.95, "#2a2a2e", "plate (3.4 mm hole)"), (17.95, 32.9, "#4a4d55", "base column, M3 insert at each end"), (32.9, 34.925, "#2a2c31", "lid top 2 mm")],
+stack(420, "module column (4)", [(15.95, 17.95, "#2a2a2e", "plate (3.4 mm hole)"), (17.95, 32.9, "#4a4d55", "base column, M3 insert at each end"), (32.9, 34.925, "#2a2c31", "lid top 2 mm")],
       [(28.9, 34.925, 3, "#777"), (33.2, 34.925, 6, "#111"), (15.45, 21.45, 3, "#777"), (13.65, 15.45, 5.5, "#111")])
-stack(760, "back center bolt (module)", [b for b in base if "ear" not in b[3] and "flange" not in b[3]] + [(22.225, 23.425, "#3a3d43", "cradle floor 1.2"), (23.425, 29.0, "#4a4d55", "head pocket, lead over it")],
-      [(23.425, 25.625, 7.6, "#111"), (11.425, 23.425, 4, "#777"), (-2.2, 0, 7.6, "#111"), (0, 6, 4, "#777")])
+stack(760, "back center bolt (plain)", [b for b in base if "ear" not in b[3] and "flange" not in b[3]] + [(22.225, 23.425, "#3a3d43", "module back floor 1.2"), (23.625, 29.625, "#111", "12 V lead")],
+      [(19.925, 22.225, 8, "#111"), (9.925, 19.925, 4, "#777"), (-2.2, 0, 7.6, "#111"), (0, 6, 4, "#777")])
 stack(1100, "board post (4)", [(17.95, 19.15, "#3a3d43", "base floor"), (19.15, 23.0, "#4a4d55", "post + M3 insert"), (23.0, 24.6, "#2f7d3a", "CONTROL board")],
       [(19.6, 24.6, 3, "#777"), (24.6, 26.4, 5.5, "#111")])
 stack(1440, "driver screw (4)", [(15.95, 17.95, "#2a2a2e", "plate (tapped M3)"), (15.45, 15.95, "#7a8aa0", "thermal pad 0.5"), (13.85, 15.45, "#3c8d4f", "driver board"), (13.35, 13.85, "#ddd", "nylon washer")],
@@ -120,9 +119,9 @@ add(f'<line x1="60" y1="{Z(0):.1f}" x2="2240" y2="{Z(0):.1f}" stroke="#999" stro
 text(1760, Y3 - 230, "Notes", 14, anc="start", wt="bold")
 notes = ["4 ribs; L-ducts and window: 7 holes per side (14),",
          "at the ribs + the middle of each bay (7.9 in apart at 48 in).",
-         "Front center bolt: M4 flat head, flush, under the board (Kapton).",
-         "Module base: back center bolt (M4 x 12 button head in the cowl)",
-         "+ 2 x M3 x 6 pan heads up through the plate (front columns).",
+         "Center bolts: M4 flat heads, flush (Kapton under the board front).",
+         "Module base: floors over both L legs (front: beside the board),",
+         "4 x M3 x 6 pan heads up through the plate (plate only).",
          "Lid: 4 x M3 x 6 flat heads, flush in the flat top.",
          "Board: 4 x M3 x 6 into the base posts.",
          "Driver + cover: unchanged, 4 x M3 x 10 into the tapped plate.",
