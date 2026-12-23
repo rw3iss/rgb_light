@@ -8,6 +8,8 @@ Usage:  python3 render.py              # everything (rev 2 hood + rib-frame hood
         python3 render.py --length "46 3/8"   # one rib-frame hood at any length (outer end face to outer end face):
                                               # images, cut sheet, breakout STL/Blender/GLB and a dimension sheet in
                                               # ../rib/build/<length>in/ (inches: 46.375, "46 3/8", 46-3/8; or 1178mm)
+        python3 render.py flat         # the FLAT hood (hood_flat.scad) and its module (topbox_flat.scad): flat-* views, ../flat/images/
+        python3 render.py --length "46 3/8" --flat   # one flat hood at any length: ../flat/build/<length>in/
 
 Writes PNGs to ../images/ (rib-frame: ../rib/images/), SVG/DXF cut sheets and STLs to ./out/.
 Needs: openscad (2021.01+), ImageMagick `magick` (trim, captions), rsvg-convert (SVG -> PNG).
@@ -21,6 +23,9 @@ SCAD = os.path.join(HERE, "hood.scad")
 RIB_SCAD = os.path.join(HERE, "hood_rib.scad")
 BOX_SCAD = os.path.join(HERE, "topbox.scad")
 RIB_IMG = os.path.join(HERE, "..", "rib", "images")
+FLAT_SCAD = os.path.join(HERE, "hood_flat.scad")
+FBOX_SCAD = os.path.join(HERE, "topbox_flat.scad")
+FLAT_IMG = os.path.join(HERE, "..", "flat", "images")
 if not os.environ.get("DISPLAY") and os.path.exists("/tmp/.X11-unix/X0"):   # OpenSCAD PNG export needs an X display
     os.environ["DISPLAY"] = ":0"
     import glob
@@ -35,7 +40,7 @@ BG = "#f8f8f8"
 
 def run(out, view, L, camera, size=(1600, 1000), ortho=False, fit=False, extra=(), scad=None):
     scad = scad or SCAD
-    var = "tb_view" if scad == BOX_SCAD else "view"
+    var = "tb_view" if scad == BOX_SCAD else "tf_view" if scad == FBOX_SCAD else "view"
     cmd = ["openscad", "-o", out, f"--imgsize={size[0]},{size[1]}", "--colorscheme=Tomorrow",
            f"--camera={','.join(str(round(c, 2)) for c in camera)}",
            *(["--viewall", "--autocenter"] if fit else []),
@@ -194,6 +199,67 @@ def rib(want):
                 print("wrote", os.path.relpath(png, HERE))
 
 
+def flat(want):
+    """FLAT hood (hood_flat.scad) and its control module (topbox_flat.scad)."""
+    os.makedirs(FLAT_IMG, exist_ok=True)
+    os.makedirs(OUT, exist_ok=True)
+    p = lambda n: os.path.join(FLAT_IMG, n)
+    w = lambda v: "flat" in want or f"flat-{v}" in want
+    R, B = FLAT_SCAD, FBOX_SCAD
+    for L in (48, 24):
+        c = [L * IN / 2, W / 2, 20]
+        if w("assembled"):
+            run(p(f"flat{L}_assembled.png"), "assembled", L, [*c, 58, 0, 32, 1], size=(2400, 1200), fit=True, scad=R)
+            title(p(f"flat{L}_assembled.png"), f"AquaLight flat hood {L} in - assembled (front-right): 6 ribs, no top beam")
+    Lm = 48 * IN
+    if w("exploded"):
+        run(p("flat48_exploded.png"), "exploded", 48, [Lm / 2, W / 2, 40, 62, 0, 32, 1], size=(2400, 1500), fit=True, scad=R)
+        title(p("flat48_exploded.png"), "AquaLight flat hood 48 in - exploded view")
+    if w("breakout"):
+        run(p("flat48_breakout.png"), "breakout", 48, [Lm / 2, W / 2, 80, 60, 0, 32, 1], size=(3200, 2200), fit=True, scad=R)
+        title(p("flat48_breakout.png"), "AquaLight flat hood 48 in - broken out: every part and fastener on its axis")
+    if w("section"):
+        run(p("flat_section.png"), "section", 48, [Lm * 0.8, W / 2 + 10, 25, 90, 0, 90, 640], size=(2600, 1500), ortho=True, scad=R)
+    if w("center"):
+        run(p("flat_center.png"), "center", 48, [Lm / 2, W / 2 + 10, 25, 90, 0, 90, 640], size=(2600, 1500), ortho=True, scad=R)
+    if w("top"):
+        run(p("flat48_top.png"), "top", 48, [Lm / 2, W / 2, 60, 0, 0, 0, 700], size=(3000, 620), ortho=True, scad=R)
+    if w("bottom"):
+        run(p("flat48_bottom.png"), "bottom", 48, [Lm / 2, W / 2, -10, 180, 0, 0, 700], size=(3000, 680), ortho=True, scad=R)
+    if w("box"):
+        run(p("flatbox_assembly.png"), "assembly", 0, [0, 76, 25, 55, 0, 25, 1], size=(2000, 1300), fit=True, scad=B)
+        title(p("flatbox_assembly.png"), "Flat control module - 30 deg I/O face and back slope, flat top at the rib top (1.375 in)")
+        run(p("flatbox_face.png"), "face", 0, [0, 12, 30, 60, 0, 0, 150], size=(2000, 1100), scad=B)
+        title(p("flatbox_face.png"), "I/O face: PWR  MODE  (STATUS / NET)  +  -  on a 9 mm pitch, hexagon caps")
+        run(p("flatbox_see.png"), "see", 0, [0, 76, 25, 60, 0, 215, 1], size=(2000, 1300), fit=True, scad=B)
+        title(p("flatbox_see.png"), "Flat control module from the back-left, lid see-through: CONTROL board, FPC antenna, 12 V lead")
+        run(p("flatbox_inside.png"), "inside", 0, [0, 80, 40, 0, 0, 0, 420], size=(1600, 1800), ortho=True, scad=B)
+        run(p("flatbox_exploded.png"), "exploded", 0, [0, 76, 40, 60, 0, 30, 1], size=(2000, 1600), fit=True, scad=B)
+        title(p("flatbox_exploded.png"), "Flat control module - exploded (bolts + plugs, lid, caps + light pipes, board, base)")
+        run(p("flatbox_section.png"), "section", 0, [0, 76, 26, 90, 0, 90, 230], size=(2400, 900), ortho=True, scad=B)
+        title(p("flatbox_section.png"), "Flat control module - section at x = 0 (front at the left)")
+    if w("stl"):
+        for v in ("base", "lid", "caps"):
+            run(os.path.join(OUT, f"flatbox_{v}.stl"), v, 0, [0, 0, 0, 0, 0, 0, 1], scad=B)
+    if w("cutsheet"):
+        for L in (48, 24):
+            svg = os.path.join(OUT, f"cutsheet_flat{L}.svg")
+            dxf = os.path.join(OUT, f"cutsheet_flat{L}.dxf")
+            tmp_p, tmp_t = os.path.join(OUT, "_parts.svg"), os.path.join(OUT, "_text.svg")
+            run(tmp_p, "cutparts", L, [0, 0, 0, 0, 0, 0, 1], scad=R)
+            run(tmp_t, "cuttext", L, [0, 0, 0, 0, 0, 0, 1], scad=R)
+            run(dxf, "cutdxf", L, [0, 0, 0, 0, 0, 0, 1], scad=R)
+            merge_svg(tmp_p, tmp_t, svg)
+            os.remove(tmp_p)
+            os.remove(tmp_t)
+            print("wrote", os.path.relpath(svg, HERE))
+            png = p(f"cutsheet_flat{L}.png")
+            if shutil.which("rsvg-convert") and shutil.which("magick"):
+                subprocess.run(["rsvg-convert", "-w", "3600", "-b", "white", svg, "-o", png], check=True)
+                subprocess.run(["magick", png, "-trim", "+repage", "-bordercolor", "white", "-border", "40", png], check=True)
+                print("wrote", os.path.relpath(png, HERE))
+
+
 def parse_length(t):
     """'46.375', '46 3/8', '46-3/8', '3/4', '1178mm' -> inches, rounded to 1/16 in."""
     t = t.strip().lower().replace('"', "").replace("in", "").strip()
@@ -221,10 +287,10 @@ def frac16(v):
     return f"{w} {n}/{d}" if w else f"{n}/{d}"
 
 
-def scad_build_info(L):
-    """The BUILD|key=value|... echo line of hood_rib.scad at length L."""
+def scad_build_info(L, scad=None):
+    """The BUILD|key=value|... echo line of hood_rib.scad (or hood_flat.scad) at length L."""
     tmp = os.path.join(OUT, "_info.csg")
-    r = subprocess.run(["openscad", "-o", tmp, "-D", 'view="none"', "-D", f"L_in={L:g}", RIB_SCAD], capture_output=True, text=True)
+    r = subprocess.run(["openscad", "-o", tmp, "-D", 'view="none"', "-D", f"L_in={L:g}", scad or RIB_SCAD], capture_output=True, text=True)
     if os.path.exists(tmp):
         os.remove(tmp)
     err = [l for l in r.stderr.splitlines() if "ERROR" in l or "Assertion" in l]
@@ -235,28 +301,30 @@ def scad_build_info(L):
     return dict(kv.split("=", 1) for kv in line.split("|"))
 
 
-def build(L):
-    """Every per-length rib-frame output at length L (inches) into ../rib/build/<L>in/."""
-    info = scad_build_info(L)                      # also runs the length checks (asserts) first
+def build(L, fl=False):
+    """Every per-length output at length L (inches) into ../rib/build/<L>in/ (flat: ../flat/build/<L>in/)."""
+    R = FLAT_SCAD if fl else RIB_SCAD
+    info = scad_build_info(L, R)                   # also runs the length checks (asserts) first
     tag = f"{L:g}in"
-    d = os.path.join(HERE, "..", "rib", "build", tag)
+    d = os.path.join(HERE, "..", "flat" if fl else "rib", "build", tag)
     os.makedirs(d, exist_ok=True)
     os.makedirs(OUT, exist_ok=True)
     p = lambda n: os.path.join(d, n)
     lt = info["LTXT"]
-    R, Lm = RIB_SCAD, L * IN
+    Lm = L * IN
+    kind = "flat" if fl else "rib-frame"
     z = max(1.0, L / 48)                          # ortho zoom follows the length
     run(p("assembled.png"), "assembled", L, [Lm / 2, W / 2, 20, 58, 0, 32, 1], size=(2400, 1200), fit=True, scad=R)
-    title(p("assembled.png"), f"AquaLight rib-frame hood {lt} - assembled (front-right)")
+    title(p("assembled.png"), f"AquaLight {kind} hood {lt} - assembled (front-right)")
     run(p("exploded.png"), "exploded", L, [Lm / 2, W / 2, 40, 62, 0, 32, 1], size=(2400, 1500), fit=True, scad=R)
-    title(p("exploded.png"), f"AquaLight rib-frame hood {lt} - exploded view")
+    title(p("exploded.png"), f"AquaLight {kind} hood {lt} - exploded view")
     run(p("breakout.png"), "breakout", L, [Lm / 2, W / 2, 80, 60, 0, 32, 1], size=(3200, 2200), fit=True, scad=R)
-    title(p("breakout.png"), f"AquaLight rib-frame hood {lt} - broken out: every part and fastener on its axis")
+    title(p("breakout.png"), f"AquaLight {kind} hood {lt} - broken out: every part and fastener on its axis")
     run(p("top.png"), "top", L, [Lm / 2, W / 2, 60, 0, 0, 0, 700 * z], size=(3000, 620), ortho=True, scad=R)
     run(p("bottom.png"), "bottom", L, [Lm / 2, W / 2, -10, 180, 0, 0, 700 * z], size=(3000, 680), ortho=True, scad=R)
     run(p("bottom_center.png"), "assembled", L, [Lm / 2, W / 2, 0, 130, 0, 20, 520], size=(2400, 1500), scad=R)
     title(p("bottom_center.png"), f"{lt} from below, assembled: driver cover in the center gap, strip leads out of its slots onto the strip ends")
-    run(p("section.png"), "section", L, [Lm * 2 / 3, W / 2 + 10, 25, 90, 0, 90, 640], size=(2600, 1500), ortho=True, scad=R)
+    run(p("section.png"), "section", L, [Lm * (0.8 if fl else 2 / 3), W / 2 + 10, 25, 90, 0, 90, 640], size=(2600, 1500), ortho=True, scad=R)
     run(p("center.png"), "center", L, [Lm / 2, W / 2 + 10, 25, 90, 0, 90, 640], size=(2600, 1500), ortho=True, scad=R)
     run(p("electronics.png"), "elec", L, [Lm / 2, W / 2 + 5, -10, 180, 0, 0, 560], size=(2000, 1600), ortho=True, scad=R)
     run(p("endcap.png"), "endcap", L, [1.2 * IN, 2.8 * IN, 25, 55, 0, 235, 560], size=(2000, 1400), scad=R)
@@ -274,13 +342,17 @@ def build(L):
         subprocess.run(["magick", p("cutsheet.png"), "-trim", "+repage", "-bordercolor", "white", "-border", "40", p("cutsheet.png")], check=True)
     run(p("driver_cover.stl"), "drvcover", L, [0, 0, 0, 0, 0, 0, 1], scad=R)
     run(p("rib_cap.stl"), "ribcap", L, [0, 0, 0, 0, 0, 0, 1], scad=R)
-    subprocess.run([sys.executable, os.path.join(HERE, "breakout_export.py"), f"{L:g}", d], check=True)
-    subprocess.run([sys.executable, os.path.join(HERE, "breakout_export.py"), f"{L:g}", d, "--assembled"], check=True)
-    write_build_readme(L, info, p("README.md"))
+    fa = ["--flat"] if fl else []
+    subprocess.run([sys.executable, os.path.join(HERE, "breakout_export.py"), f"{L:g}", d, *fa], check=True)
+    subprocess.run([sys.executable, os.path.join(HERE, "breakout_export.py"), f"{L:g}", d, "--assembled", *fa], check=True)
+    if fl:
+        for v in ("base", "lid", "caps"):
+            run(p(f"flatbox_{v}.stl"), v, 0, [0, 0, 0, 0, 0, 0, 1], scad=FBOX_SCAD)
+    write_build_readme(L, info, p("README.md"), fl)
     print("wrote", os.path.relpath(d, HERE))
 
 
-def write_build_readme(L, i, path):
+def write_build_readme(L, i, path, fl=False):
     xs = lambda k: [float(v) for v in i[k].split(", ")]
     def pos(k):
         return " · ".join(f"{frac16(v)} ({v * IN:.1f} mm)" for v in xs(k))
@@ -290,32 +362,42 @@ def write_build_readme(L, i, path):
         ("End cap (3/4 x 3/4 x 1/8 in), 2 pcs", "6.0 in, top leg notched 3/4 in at each end (same at every length)"),
         ("Plate, 2 mm aluminum", f"{i['plate_in']} in"),
         ("Window, 1/8 in acrylic", f"{i['window_in']} in"),
-        ("Ribs (1/2 in sq. tube), 4 pcs", "6.0 in, 45° miters (same at every length)"),
-        ("Rib centers", pos("ribs_x")),
-        ("Beam (1/2 in sq. tube), 1 pc", f"{i['beam_in']} in (≈ {frac16(float(i['beam_in']))} in), x = {pos('beam_x')}"),
-        ("Eye bolts (M5, middle ribs)", pos("eye_x")),
+        (f"Ribs (1/2 in sq. tube), {i['ribs_n']} pcs", "6.0 in, 45° miters (same at every length)"),
+        ("Rib centers" + (" (equal pitch)" if fl else ""), pos("ribs_x")),
+        *([] if fl else [("Beam (1/2 in sq. tube), 1 pc", f"{i['beam_in']} in (≈ {frac16(float(i['beam_in']))} in), x = {pos('beam_x')}")]),
+        ("Eye bolts (M5, " + ("ribs 2 and 5, rib + spacer + plate" if fl else "middle ribs") + ")", pos("eye_x")),
+        *([("Module bolts (M4 x 16 button head, front and back)", pos("modbolt_x"))] if fl else []),
         ("End-rib center bolts (M4 x 25)", pos("endbolt_x")),
         (f"Edge bolts per side ({i['edge_n']}; {2 * int(i['edge_n'])} total, max gap {i['edge_maxgap']} in)", pos("edge_x")),
         ("Side L top-leg holes (from the L end)", pos("side_L_holes")),
         ("LED strips", f"4 strips x 2 runs x {i['segs']} segments of 3 in = {i['run_in']} in per run ({8 * int(float(i['segs']))} segments)"),
         ("Strip runs", f"left {frac16(xs('runs_x')[0])}–{frac16(xs('runs_x')[1])} in, right {frac16(xs('runs_x')[2])}–{frac16(xs('runs_x')[3])} in"),
         ("Center gap / strip end to end face", f"{i['gap_in']} in / {i['end_in']} in"),
-        ("Hood center (driver, control module, back center module bolt)", f"{frac16(float(i['center_x']))} in ({float(i['center_x']) * IN:.1f} mm)"),
+        ("Hood center (driver, control module" + (")" if fl else ", back center module bolt)"), f"{frac16(float(i['center_x']))} in ({float(i['center_x']) * IN:.1f} mm)"),
         ("Driver (46 mm along the hood)", pos("driver_x")),
         ("Control module (at the plate)", pos("module_x")),
         ("Cable hole 3/8 in (plate only)", f"x = {frac16(float(i['grom_x']))} in ({float(i['grom_x']) * IN:.1f} mm), y = {i['grom_y']} in from the front face"),
     ]
     files = ["assembled.png", "exploded.png", "breakout.png", "top.png", "bottom.png", "bottom_center.png", "section.png", "center.png",
              "electronics.png", "endcap.png", "cutsheet.png / .svg / .dxf (1:1, mm)", "driver_cover.stl (print flat bottom down, no supports)",
-             "rib_cap.stl (print 8, face down, no supports)",
+             f"rib_cap.stl (print {2 * int(i['ribs_n'])}, face down, no supports)",
+             *(["flatbox_lid.stl (right side up, tree supports inside only) · flatbox_base.stl (floor down) · flatbox_caps.stl (4 caps + 2 light pipes)"] if fl else []),
              "breakout.blend (Blender, collections) · breakout.glb · breakout/*.stl (one STL per part)",
              "assembled.blend · assembled.glb · assembled/*.stl (the same, assembled in place)"]
     with open(path, "w") as f:
-        f.write(f"# Rib-frame hood, {i['LTXT']}\n\n")
-        f.write(f"Generated by `python3 enclosure/cad/render.py --length {L:g}` from `enclosure/cad/hood_rib.scad` "
-                f"(`L_in={L:g}`). Do not edit: generate again. All x positions are from the LEFT end face (seen from the "
-                f"front), fractions rounded to 1/16 in. Width (6.0 in), heights, ribs, end caps, control module and driver "
-                f"do not change with the length. Printed parts: `driver_cover.stl` and `rib_cap.stl` (x 8) here; module parts `enclosure/cad/out/topbox_*.stl` (same at every length).\n\n")
+        if fl:
+            f.write(f"# Flat hood, {i['LTXT']}\n\n")
+            f.write(f"Generated by `python3 enclosure/cad/render.py --length {L:g} --flat` from `enclosure/cad/hood_flat.scad` "
+                    f"(`L_in={L:g}`). Do not edit: generate again. All x positions are from the LEFT end face (seen from the "
+                    f"front), fractions rounded to 1/16 in. Width (6.0 in), heights, end caps, control module and driver "
+                    f"do not change with the length; the 6 ribs are at an equal pitch. Printed parts here: `driver_cover.stl`, "
+                    f"`rib_cap.stl` (x {2 * int(i['ribs_n'])}), `flatbox_lid.stl`, `flatbox_base.stl`, `flatbox_caps.stl`.\n\n")
+        else:
+            f.write(f"# Rib-frame hood, {i['LTXT']}\n\n")
+            f.write(f"Generated by `python3 enclosure/cad/render.py --length {L:g}` from `enclosure/cad/hood_rib.scad` "
+                    f"(`L_in={L:g}`). Do not edit: generate again. All x positions are from the LEFT end face (seen from the "
+                    f"front), fractions rounded to 1/16 in. Width (6.0 in), heights, ribs, end caps, control module and driver "
+                    f"do not change with the length. Printed parts: `driver_cover.stl` and `rib_cap.stl` (x 8) here; module parts `enclosure/cad/out/topbox_*.stl` (same at every length).\n\n")
         f.write("| Item | Value |\n|---|---|\n")
         for k, v in rows:
             f.write(f"| {k} | {v} |\n")
@@ -337,10 +419,12 @@ def merge_svg(parts, text, out):
 
 if __name__ == "__main__":
     if "--length" in sys.argv:
-        build(parse_length(sys.argv[sys.argv.index("--length") + 1]))
+        build(parse_length(sys.argv[sys.argv.index("--length") + 1]), "--flat" in sys.argv)
         raise SystemExit
-    allv = ["assembled", "exploded", "section", "end", "panel", "top", "rear", "bottom", "elec", "cap", "wiring", "cutsheet", "rib"]
+    allv = ["assembled", "exploded", "section", "end", "panel", "top", "rear", "bottom", "elec", "cap", "wiring", "cutsheet", "rib", "flat"]
     want = sys.argv[1:] or allv
-    main([v for v in want if not v.startswith("rib")])
+    main([v for v in want if not v.startswith("rib") and not v.startswith("flat")])
     if any(v.startswith("rib") for v in want):
         rib(want)
+    if any(v.startswith("flat") for v in want):
+        flat(want)

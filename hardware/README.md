@@ -1,11 +1,12 @@
 # AquaLight hardware (rev A)
 
-Three boards, all KiCad 10, generated from Python scripts in [`tools/`](tools/).
+Four boards, all KiCad 10, generated from Python scripts in [`tools/`](tools/).
 
 | Board | Folder | Size | What | Build |
 |---|---|---|---|---|
 | **Driver module** | [`driver/`](driver/README.md) | 108 × 46 mm (rev B, flat: 6.1 mm max) | 16 PWM channels = 4 strips × R, G, B, W. PCA9685 + 16 × AO3400A + LM75B. Mounts component side down under the LED plate; strip solder holes on both long edges (left / right hood half, in parallel); 12 V in on 16 AWG holes, 15 A SMD backup fuse (10 A ATM fuse inline in the top box) | JLCPCB SMT + hand-solder fuse, caps, XH, wires |
 | **Brain** | [`brain/`](brain/README.md) | 64 × 58 mm | ESP32-C3 (Wi-Fi + BLE), RTC with coin cell, bus master for up to 4 driver modules, panel connector | JLCPCB SMT + hand-solder connectors |
+| **Control** (rev A, flat hood) | [`control/`](control/README.md) | 56 × 76 mm | Brain + front panel on one board for the "flat" hood: ESP32-C3-WROOM-02U (U.FL, external antenna), RTC, one side-entry bus port (J4), 4 SMD buttons + STATUS / NET LEDs at the front edge under light pipes. All parts on top, mounted F side up. **Not ordered** (needs the owner's approval) | JLCPCB SMT + hand-solder buck, inductor, polyfuse, LEDs, J4 |
 | **Front panel** | [`panel/`](panel/README.md) | 50 × 22 mm (rev H) | 4 buttons in two spread staggered pairs (POWER + MODE, DOWN + UP), STATUS / NET LED between the buttons of each pair; J1 on the back above the buttons; behind the rib-hood control module face. Rev D (106 × 14 mm, git `29228b5`) fits the older wood / minimal hoods | Bare PCB, all hand-soldered |
 
 ![driver](images/driver-3d-iso.png)
@@ -13,6 +14,10 @@ Three boards, all KiCad 10, generated from Python scripts in [`tools/`](tools/).
 | Brain | Panel |
 |---|---|
 | ![brain](images/brain-3d-iso.png) | ![panel](images/panel-3d-iso.png) |
+
+| Control (flat hood: brain + panel on one board) |
+|---|
+| ![control](images/control-3d-iso.png) |
 
 ## System wiring
 
@@ -30,6 +35,9 @@ Three boards, all KiCad 10, generated from Python scripts in [`tools/`](tools/).
    BRAIN USB-C: flashing / serial console (also powers the logic, not the LEDs)
 ```
 
+Flat hood: the **control** board replaces brain + panel. DRIVER J2 (BUS IN) ◄── JST XH 6, 1:1 ──► CONTROL J4 (BUS);
+there is no panel cable (the buttons and LEDs are on the control board).
+
 All four strip groups are identical and universal (5 holes: +12 V, R, G, B, W). Any strip type goes on any
 group; the firmware's strip config says which channels a strip uses. A white-only strip uses **+12 V and W**
 (2 wires in the same group, no adapter). Each group exists on both long edges of the driver (J4–J7 left hood
@@ -46,6 +54,7 @@ Loads, limits and how to scale up or down: [`../docs/LOADS_AND_SCALING.md`](../d
 | Driver | 0 errors, 0 warnings | 0 errors, 0 warnings, 0 unconnected, schematic parity OK | Freerouting 2.6 (logic) + hand-routed channel columns, PWM fan-out, bus corridor + power pours |
 | Brain | 0 / 0 | 0 / 0 / 0 | Freerouting 2.6, GND pours both sides, antenna keep-out |
 | Panel | 0 / 0 | 0 / 0 / 0 | Freerouting 2.6 |
+| Control | 0 / 0 | 0 / 0 / 0 | Freerouting 2.6, GND pours both sides |
 
 Reports: `*/erc-report.txt`, `*/drc-report.txt`. Rules: JLCPCB 2-layer standard (0.15 mm min track/space,
 0.3 mm min drill; the ESP32 module's 0.2 mm thermal vias are opened to 0.3 mm).
@@ -57,6 +66,7 @@ Reports: `*/erc-report.txt`, `*/drc-report.txt`. Rules: JLCPCB 2-layer standard 
 | Driver: 5 PCBs + economic SMT for 2 (2 fee parts: PCA9685, LM75B) | $30–40 |
 | Brain: 5 PCBs + economic SMT for 2 (2 fee parts: ESP32-C3 module, USB-C; buck, inductor, polyfuse, CR1220 holder hand-soldered) | $30–40 |
 | Panel: 5 bare PCBs | $5–8 |
+| Control (flat hood, replaces brain + panel): 5 PCBs + economic SMT for 2 (2 fee parts: ESP32-C3-WROOM-02U, USB-C). Not ordered | $30–40 |
 | Hand-solder parts per set (driver SMD fuse + 4 bulk caps, inline ATM fuse holder + fuse, XH connectors, buttons, LEDs, CR1220 + holder, brain buck + inductor + polyfuse) | $10–14 |
 | 12 V supply, one per hood (all 4 strips): 48 in hood = 3.4 A / 40 W (1 LED / in strips) → 12 V 5 A (Mean Well GST60A12 or LRS-75-12); 18–24 in hood = 1.0–1.7 A → 12 V 3 A brick | $15–30 |
 
@@ -65,7 +75,7 @@ quantity 2. Ordering more boards spreads those fees.
 
 ## Ordering (JLCPCB) — summary
 
-Per board folder (`driver/`, `brain/`): upload `fab/<board>-gerbers.zip` (2 layers, 1.6 mm, 1 oz,
+Per board folder (`driver/`, `brain/`, `control/`): upload `fab/<board>-gerbers.zip` (2 layers, 1.6 mm, 1 oz,
 HASL lead-free, any color) → enable **PCB Assembly**, Economic, **top side** → upload
 `fab/<board>-bom-jlcpcb.csv` and `fab/<board>-cpl-jlcpcb.csv` → check every part matched and
 **check rotations in the placement preview** (transistors, regulators, ICs, USB-C, ESP32) → order.
@@ -76,9 +86,9 @@ next to the table. The preview is the final check.
 Silkscreen: `tidy_silk()` moves references off pads and other silkscreen (DRC silk checks are on and at 0); references
 with no free space are hidden and shown in `fab/<board>-assembly-top.pdf`.
 Then hand-solder the parts in `fab/<board>-hand-solder.csv`. The panel is a bare PCB (gerbers only).
-The bottom silkscreen has `JLCJLCJLCJLC` where JLCPCB may print its order number.
+The bottom silkscreen (top silkscreen on the control board) has `JLCJLCJLCJLC` where JLCPCB may print its order number.
 
-**Do not order until you have reviewed the boards in KiCad.** Ordering costs money.
+**Do not order until you have reviewed the boards in KiCad.** Ordering costs money. The control board is not ordered yet: it needs the owner's approval.
 
 ## Regenerating
 
@@ -90,6 +100,8 @@ python3 brain_design.py  && ./export_sch.sh brain aqualight-brain
 /usr/bin/python3 build_brain.py --fab
 python3 panel_design.py  && ./export_sch.sh panel aqualight-panel
 /usr/bin/python3 build_panel.py --fab
+python3 control_design.py && ./export_sch.sh control aqualight-control
+/usr/bin/python3 build_control.py --fab
 ```
 
 - `build_*.py` flags: `--no-route` (placement + DSN only), `--finish-only` (re-import `tools/routing/*.ses`

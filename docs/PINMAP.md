@@ -1,6 +1,8 @@
 # Brain pin map and bus (rev A)
 
 MCU: **ESP32-C3-WROOM-02-N4** (RISC-V 160 MHz, 4 MB flash, Wi-Fi 4 + BLE 5, native USB-Serial/JTAG).
+The control board (flat hood, `hardware/control/`) uses the **ESP32-C3-WROOM-02U-N4** (U.FL, external antenna) with the
+same GPIO map; its buttons and LEDs are on the board (no panel cable).
 
 | GPIO | Net | Notes |
 |---|---|---|
@@ -11,8 +13,8 @@ MCU: **ESP32-C3-WROOM-02-N4** (RISC-V 160 MHz, 4 MB flash, Wi-Fi 4 + BLE 5, nati
 | 1 | BTN2 (MODE) | Active low, 10 kΩ pull-up + 100 nF |
 | 3 | BTN3 (UP) | Active low, 10 kΩ pull-up + 100 nF |
 | 4 | BTN4 (DOWN) | Active low, 10 kΩ pull-up + 100 nF |
-| 5 | LED_STATUS | Active high, 1 kΩ (on brain + panel) |
-| 6 | LED_NET | Active high, 1 kΩ (on brain + panel) |
+| 5 | LED_STATUS | Active high, 1 kΩ (on brain + panel); control board: 100 Ω, green LED |
+| 6 | LED_NET | Active high, 1 kΩ (on brain + panel); control board: 100 Ω, blue LED |
 | 10 | RTC_INT_N | PCF8563 /INT (open drain, 10 kΩ pull-up) |
 | 9 | BOOT | Boot button (strap). After boot: extra user button (hold 5 s = Wi-Fi setup AP) |
 | 18 / 19 | USB D− / D+ | USB-C, flashing + serial console |
@@ -24,7 +26,7 @@ MCU: **ESP32-C3-WROOM-02-N4** (RISC-V 160 MHz, 4 MB flash, Wi-Fi 4 + BLE 5, nati
 |---|---|---|
 | 0x40–0x43 | PCA9685 16-ch 12-bit PWM | Driver module 0–3 (solder jumpers JP1/JP2 = A0/A1) |
 | 0x48–0x4B | LM75B temperature sensor | Driver module 0–3 (same jumpers) |
-| 0x51 | PCF8563 RTC | Brain (CR1220 backup cell) |
+| 0x51 | PCF8563 RTC | Brain / control board (CR1220 backup cell) |
 | 0x70 | PCA9685 ALL CALL | Not used — firmware disables ALLCALL in MODE1 |
 
 ## Bus cable (brain ⇄ driver modules)
@@ -43,6 +45,7 @@ JST XH 6-pin, daisy-chained (each driver module has IN and OUT, wired 1:1):
 ## Front panel cable (brain J5 ⇄ panel)
 
 JST XH 8-pin: 1 +3V3, 2 GND, 3 BTN1, 4 BTN2, 5 BTN3, 6 BTN4, 7 LED_STATUS, 8 LED_NET.
+The control board has no panel cable: SW3–SW6 and D7 / D8 are on the board.
 
 ## Driver module strip connectors
 

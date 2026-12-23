@@ -2,8 +2,10 @@
 """Export the rib hood as one STL per part group, then build a Blender file (one object per part,
 colored, grouped in collections) and a colored GLB.
 
-Usage:  python3 breakout_export.py [L_in] [OUT_DIR] [--assembled]   (L_in: any length in inches, default 48)
+Usage:  python3 breakout_export.py [L_in] [OUT_DIR] [--assembled] [--flat]   (L_in: any length in inches, default 48)
+        --flat: the FLAT hood (hood_flat.scad: 6 ribs, no top beam, low control module)
 Writes: out/<view>/*.stl, out/rib<L>_<view>.blend, out/rib<L>_<view>.glb       (view: breakout, or assembled)
+        (--flat: out/flat_<view>/*.stl, out/flat<L>_<view>.blend / .glb)
         with OUT_DIR: OUT_DIR/<view>/*.stl, OUT_DIR/<view>.blend, OUT_DIR/<view>.glb
 Needs:  openscad, blender (on PATH).
 """
@@ -14,12 +16,14 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SCAD = os.path.join(HERE, "hood_rib.scad")
+FLAT = "--flat" in sys.argv
+SCAD = os.path.join(HERE, "hood_flat.scad" if FLAT else "hood_rib.scad")
 VIEW = "assembled" if "--assembled" in sys.argv else "breakout"
+PRE = "flat" if FLAT else "rib"
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 L_IN = float(ARGS[0]) if ARGS else 48.0
 DEST = ARGS[1] if len(ARGS) > 1 else None
-OUT = os.path.join(DEST, VIEW) if DEST else os.path.join(HERE, "out", VIEW)
+OUT = os.path.join(DEST, VIEW) if DEST else os.path.join(HERE, "out", f"flat_{VIEW}" if FLAT else VIEW)
 TAG = f"{L_IN:g}"
 
 AL, AL2, DARK, STEEL = (0.80, 0.81, 0.83), (0.72, 0.73, 0.76), (0.12, 0.12, 0.13), (0.66, 0.67, 0.70)
@@ -43,6 +47,13 @@ PARTS = {
     "nuts": ("Fasteners", (0.30, 0.30, 0.32, 1)), "roof_screws": ("Fasteners", (*STEEL, 1)),
     "driver_screws": ("Fasteners", (*STEEL, 1)),
 }
+if FLAT:   # 6 ribs, no beam; the flat control module (topbox_flat.scad tf_S tags)
+    for k in ("beam", "beam_plugs", "brain_pcb", "panel_pcb", "module_pad", "module_front_roof", "module_rear_roof", "roof_screws"):
+        PARTS.pop(k)
+    PARTS.update({"rib_4": ("Frame", (*AL, 1)), "rib_5": ("Frame", (*AL, 1)),
+                  "module_lid": ("Control module", (0.15, 0.16, 0.18, 1)), "control_pcb": ("Electronics", (0.08, 0.36, 0.17, 1)),
+                  "module_cables": ("Electronics", (0.25, 0.25, 0.28, 1)), "module_bolts": ("Fasteners", (0.08, 0.08, 0.09, 1)),
+                  "bolt_plugs": ("Control module", (0.08, 0.08, 0.09, 1))})
 BREAKOUT_ONLY = ("edge_top_bolts", "standoffs", "washers", "window_screws", "eye_bolts", "end_rib_bolts", "nuts", "driver_screws")
 if VIEW == "assembled":   # assembled: the fasteners as one group, plus the strip / power wiring
     PARTS = {k: v for k, v in PARTS.items() if k not in BREAKOUT_ONLY}
@@ -96,8 +107,8 @@ def main():
     with ThreadPoolExecutor(max_workers=6) as ex:
         done = [n for n in ex.map(export, PARTS) if n]
     parts = {n: (PARTS[n][0], PARTS[n][1], os.path.join(OUT, f"{n}.stl")) for n in done}
-    blend = os.path.join(DEST, f"{VIEW}.blend") if DEST else os.path.join(HERE, "out", f"rib{TAG}_{VIEW}.blend")
-    glb = os.path.join(DEST, f"{VIEW}.glb") if DEST else os.path.join(HERE, "out", f"rib{TAG}_{VIEW}.glb")
+    blend = os.path.join(DEST, f"{VIEW}.blend") if DEST else os.path.join(HERE, "out", f"{PRE}{TAG}_{VIEW}.blend")
+    glb = os.path.join(DEST, f"{VIEW}.glb") if DEST else os.path.join(HERE, "out", f"{PRE}{TAG}_{VIEW}.glb")
     for f in (blend, blend + "1"):
         if os.path.exists(f):
             os.remove(f)                      # no .blend1 backup

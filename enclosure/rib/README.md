@@ -11,6 +11,8 @@ LED-free center gap; the **brain and front panel** are in a 3D-printed, 3 in wid
 module** in the middle third: a printed base sits on the plate between the L top legs, under the
 beam (the beam clamps it), with two screw-on roofs flush with the beam top. Only 12 V DC goes into the hood.
 
+A variant without the top beam (6 ribs, low module, one CONTROL board): [../flat/README.md](../flat/README.md).
+
 Lengths: **any length from 12 in** (`L_in`, outer end-cap face to outer end-cap face, 1/16 in steps).
 First build: **46 3/8 in** ([build/46.375in/](build/46.375in/README.md)). The images below are the 48 in
 reference size (also 24 in and 18 in). Width **6.0 in**, height

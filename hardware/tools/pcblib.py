@@ -140,12 +140,13 @@ class Board:
         return board.FindNet(hits[0])
 
     # ------------------------------------------------------------- placement
-    def place_small(self, placed, keepouts, hints=None, gap=0.4, first=()):
+    def place_small(self, placed, keepouts, hints=None, gap=0.4, first=(), only=None):
         """Greedy connectivity-driven placement of the remaining parts. Refs in `first` go first, in order
-        (use it for parts that must sit next to an IC: crystal, buck capacitors)."""
+        (use it for parts that must sit next to an IC: crystal, buck capacitors). `only`: place only these refs
+        (call again with other keep-outs for the rest)."""
         fps, hints = self.fps, hints or {}
         obst = [rect(fps[r]) for r in placed] + keepouts
-        todo = [r for r in fps if r not in placed]
+        todo = [r for r in fps if r not in placed and (only is None or r in only)]
 
         def targets(ref):
             res = {}

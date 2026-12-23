@@ -24,5 +24,5 @@ Read `README.md` and `docs/ARCHITECTURE.md` first.
 ## Commands
 - App: `cd app && npm install && npm start` (http://localhost:8787, 2 sim tanks); `npm test`; web: `cd app/web && npm test && npm run build`.
 - Firmware: `cd firmware && pio test -e native && pio run -e esp32c3`.
-- Boards: `cd hardware/tools && python3 driver_design.py && ./export_sch.sh driver aqualight-driver && /usr/bin/python3 build_driver.py --fab` (same for brain, panel).
+- Boards: `cd hardware/tools && python3 driver_design.py && ./export_sch.sh driver aqualight-driver && /usr/bin/python3 build_driver.py --fab` (same for brain, panel, control).
 - Enclosure images: `python3 enclosure/cad/render.py`.
