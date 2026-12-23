@@ -17,19 +17,17 @@ from parts import (R, C, LED, SS34, TP, FLAG, HOLE, conn, BUS, C0805, C1206, TB3
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "brain")
 
-d = Design("AquaLight Brain", "A", "2026-12-18", "AquaLight aquarium lighting", project="aqualight-brain")
+d = Design("AquaLight Brain", "A.1", "2026-12-22", "AquaLight aquarium lighting", project="aqualight-brain")
 
 # =====================================================================================
-pw = d.sheet("Power", "power.kicad_sch", "12 V in (terminal or bus), 5 V buck, USB OR, 3.3 V LDO", paper="A3")
-pw.block("12 V input: own terminal or the bus (diode-OR), polyfuse", [
-    conn("J1", "12V IN", ["+12V_IN", "GND"], TB35.format(n=2), lib="Connector:Screw_Terminal_01x02",
-         desc="Optional 12 V input (1 = +12 V, 2 = GND). Not needed when a driver module feeds the bus. Hand-solder."),
-    SS34("D1", "+12V_IN", "VIN"), SS34("D2", "+12V_BUS", "VIN"),
+pw = d.sheet("Power", "power.kicad_sch", "12 V in (from the bus), 5 V buck, USB OR, 3.3 V LDO", paper="A3")
+pw.block("12 V input from the bus (reverse-protection diode), polyfuse", [
+    SS34("D2", "+12V_BUS", "VIN"),
     Part("F1", "Device:Polyfuse", "1.1A", "Fuse:Fuse_1812_4532Metric", {"1": "VIN", "2": "VIN_F"},
          mpn="mSMD110-16V (any 1812 PPTC, 1.1 A hold, >= 16 V)", Buy="LCSC C69691",
          desc="Hand-solder (no basic PPTC at JLC)"),
     C("C1", "10uF 50V", "VIN_F", "GND", C1206),
-    FLAG("#FLG01", "+12V_IN"), FLAG("#FLG02", "+12V_BUS"), FLAG("#FLG03", "VIN_F"), FLAG("#FLG04", "GND"),
+    FLAG("#FLG02", "+12V_BUS"), FLAG("#FLG03", "VIN_F"), FLAG("#FLG04", "GND"),
 ])
 pw.block("5 V buck (2 A)", [
     Part("U1", "Regulator_Switching:AP63205WU", "AP63205WU", "",

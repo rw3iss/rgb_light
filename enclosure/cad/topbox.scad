@@ -165,7 +165,7 @@ function tb_fl(y) = y >= TB_TS - TB_T ? TB_FLL : TB_FLP;
 /* ---------------- brain (hardware/brain), parts DOWN, on the base posts ---------------- */
 BR_KX = 64;  BR_KY = 58;
 BR_X0 = BR_KX / 2;  BR_Y0 = TB_NY1 + 1.5 + BR_KY;   // centered; as far forward as the beam allows (the roof is higher there)
-BR_HOLES = [[3.6, 3.6], [60.4, 3.6], [60.4, 54.4], [3.6, 25.0]];
+BR_HOLES = [[3.6, 3.6], [60.4, 3.6], [60.4, 54.4], [3.6, 54.4]];   // rev A.1: H4 in the 4th corner (J1 removed): the roof screws are a rectangle
 function bp(k) = [BR_X0 - k[0], BR_Y0 - k[1]];
 TB_BOSS = 1.5;                             // rear roof boss under the roof, down to the PCB back (min)
 BR_PCB1 = floor(min(tb_under(BR_Y0) - 0.5, tb_under(BR_Y0 - 3.6) - TB_BOSS) * 10) / 10;   // PCB back (up)
@@ -383,7 +383,7 @@ module tb_rroof() {
   difference() {
     union() {
       intersection() { tb_shell(); tb_wide() tb_rroof2d(); }
-      tb_roof_tabs(false);
+      difference() { tb_roof_tabs(false); translate([-BR_X0 - 1, BR_Y0 - BR_KY - 1, BR_PCB1 + 0.3 - 50]) cube([BR_KX + 2, BR_KY + 2, 50]); }   // tabs stop 0.3 mm over the brain PCB (it is 0.5 mm from the wall)
       // bosses down to the brain PCB back (the roof clamps the brain onto its posts)
       for (p = TB_RSCR) translate([p[0], p[1], BR_PCB1]) cylinder(d = 6.5, h = tb_under(p[1]) - BR_PCB1 + 0.5, $fn = 32);
     }
@@ -451,7 +451,6 @@ module tb_brain() {
   tb_bbox([23, 5.7], [41, 12], 1.0, [0.25, 0.35, 0.25]);        // module antenna end
   for (ky = [23.3, 43.3]) tb_bbox([57.1, ky - 14.9], [62.9, ky + 2.5], BR_XH, CR);   // J3 (unused), J4 bus
   tb_bbox([30.3, 50.9], [52.7, 56.7], BR_XH, CR);               // J5 panel
-  tb_bbox([2.9, 48], [11.7, 55.6], 9.2, [0.10, 0.55, 0.25]);    // J1 (unused: brain is fed from the bus)
   tb_bbox([15, 50], [24, 58], 3.3, [0.70, 0.70, 0.72]);         // USB-C
   tb_bbox([6, 32], [25, 48], 3.4, BK);                          // BT1
   tb_bbox([49, 43], [53.6, 49], 3.0, BK);                       // L1

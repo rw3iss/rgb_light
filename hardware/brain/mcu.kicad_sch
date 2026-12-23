@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "AquaLight Brain")
-		(date "2026-12-18")
-		(rev "A")
+		(date "2026-12-22")
+		(rev "A.1")
 		(company "AquaLight aquarium lighting")
 		(comment 1 "ESP32-C3 module, USB-C, reset / boot, UART")
 	)
@@ -2633,8 +2633,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "788bd976-0db8-54be-ad5e-04074052e1e1")
-		(property "Reference" "#PWR026"
+		(uuid "f8d12b04-e4a3-57dd-9f4e-f610601e6ca7")
+		(property "Reference" "#PWR025"
 			(at 49.53 31.75 0)
 			(hide yes)
 			(effects
@@ -2679,12 +2679,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a9197bc5-ca59-5f6a-bc1e-d3c074020bce")
+			(uuid "42733a08-3fac-5d61-a29b-8c23f6c8d2cb")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR026")
+					(reference "#PWR025")
 					(unit 1)
 				)
 			)
@@ -2905,8 +2905,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "50f973fb-4036-5c88-8ab7-4825bb67be8b")
-		(property "Reference" "#PWR027"
+		(uuid "c33c82ae-6979-5553-bc9c-5bb85fbe8329")
+		(property "Reference" "#PWR026"
 			(at 49.53 82.55 0)
 			(hide yes)
 			(effects
@@ -2951,12 +2951,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "3cb81ffc-7c42-5005-be07-7db9b2045c93")
+			(uuid "8206863b-4f2b-5a12-a557-96dc124e2148")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR027")
+					(reference "#PWR026")
 					(unit 1)
 				)
 			)
@@ -3297,8 +3297,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "7860a56d-63bb-5458-a7d9-f8fb0e7e1141")
-		(property "Reference" "#PWR028"
+		(uuid "28cb86d9-bb0f-5127-ab2c-5e2343958a25")
+		(property "Reference" "#PWR027"
 			(at 92.71 31.75 0)
 			(hide yes)
 			(effects
@@ -3343,12 +3343,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "eb8d6f34-74dc-5a86-8aba-90c94d7a193f")
+			(uuid "fcf86beb-f104-5836-970e-8f8863d5f078")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR028")
+					(reference "#PWR027")
 					(unit 1)
 				)
 			)
@@ -3374,8 +3374,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "0ce205d2-f005-5d3b-83f4-f53ee55e0a64")
-		(property "Reference" "#PWR029"
+		(uuid "452ba943-cd36-5538-bd88-da34b08a5c41")
+		(property "Reference" "#PWR028"
 			(at 92.71 44.45 0)
 			(hide yes)
 			(effects
@@ -3420,12 +3420,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "81881a6f-8e76-5630-a271-bbc29014dd49")
+			(uuid "bef114a7-9cbd-59ec-afb6-367debd8840a")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR029")
+					(reference "#PWR028")
 					(unit 1)
 				)
 			)
@@ -3531,8 +3531,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "d8217679-1aa9-52af-94f6-b16cd1205c96")
-		(property "Reference" "#PWR030"
+		(uuid "c0c5b242-7a3a-54dd-916f-833ff336d5d9")
+		(property "Reference" "#PWR029"
 			(at 109.22 31.75 0)
 			(hide yes)
 			(effects
@@ -3577,12 +3577,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d0db896c-4bc7-5c4e-a077-cefcca6d0db7")
+			(uuid "ecd0d69b-0c6b-56aa-ac99-8b893edced3e")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR030")
+					(reference "#PWR029")
 					(unit 1)
 				)
 			)
@@ -3608,8 +3608,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "7d1bbdba-4bdf-5f81-ad6e-7d027bed1682")
-		(property "Reference" "#PWR031"
+		(uuid "ed1bfe56-36ba-5216-aa24-b9979c83a4fc")
+		(property "Reference" "#PWR030"
 			(at 109.22 44.45 0)
 			(hide yes)
 			(effects
@@ -3654,12 +3654,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "01dc2ae4-ea37-5b5a-bef6-a700a863b83b")
+			(uuid "2829e3d4-cefb-5a1d-9137-93ca4ba77003")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR031")
+					(reference "#PWR030")
 					(unit 1)
 				)
 			)
@@ -3789,8 +3789,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "29cc8d02-5ca8-5aba-82f2-280155f367f1")
-		(property "Reference" "#PWR032"
+		(uuid "36db32c5-047f-54ae-afc4-10af15bd8d1a")
+		(property "Reference" "#PWR031"
 			(at 139.7 31.75 0)
 			(hide yes)
 			(effects
@@ -3835,12 +3835,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "2646847c-c25c-55e2-a97f-213d0037ef29")
+			(uuid "2de70b26-b813-5f4b-8f82-3428101b7eb9")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR032")
+					(reference "#PWR031")
 					(unit 1)
 				)
 			)
@@ -3986,8 +3986,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "f934b5f6-540d-54e2-992e-a5ced301bc8d")
-		(property "Reference" "#PWR033"
+		(uuid "58e5a911-627a-55e1-a7ce-d4fb51994485")
+		(property "Reference" "#PWR032"
 			(at 153.67 45.72 0)
 			(hide yes)
 			(effects
@@ -4032,12 +4032,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "2ecaa719-1311-5ce2-ad6b-0252e36f37eb")
+			(uuid "04c24e3f-e4a5-5df6-9a74-e90d74769027")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR033")
+					(reference "#PWR032")
 					(unit 1)
 				)
 			)
@@ -4180,8 +4180,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "e048c465-e2c5-593e-8698-6d59a3830d01")
-		(property "Reference" "#PWR034"
+		(uuid "58097238-088f-505e-9582-395656d34d17")
+		(property "Reference" "#PWR033"
 			(at 187.96 34.29 0)
 			(hide yes)
 			(effects
@@ -4226,12 +4226,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "6e5b5371-12de-5501-97e9-7e32c44d1dd3")
+			(uuid "c13bafdf-746b-57e5-ab69-c41f1ffbfed3")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR034")
+					(reference "#PWR033")
 					(unit 1)
 				)
 			)
@@ -4337,8 +4337,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "6a2f3228-52b6-5f50-9543-12c2b813a03a")
-		(property "Reference" "#PWR035"
+		(uuid "5fe27ef7-2349-5ae8-af6a-b1565e50e43a")
+		(property "Reference" "#PWR034"
 			(at 198.12 31.75 0)
 			(hide yes)
 			(effects
@@ -4383,12 +4383,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7484260d-9537-5c10-857a-b89cce7145f0")
+			(uuid "402b6b6b-bd91-5529-a4db-c7a15e36295e")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR035")
+					(reference "#PWR034")
 					(unit 1)
 				)
 			)
@@ -4551,8 +4551,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "bd465a39-1472-550b-a27b-221706eb1849")
-		(property "Reference" "#PWR036"
+		(uuid "9b73a4f3-f8a4-55d5-91fc-37c8be6c463b")
+		(property "Reference" "#PWR035"
 			(at 229.87 34.29 0)
 			(hide yes)
 			(effects
@@ -4597,12 +4597,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4aad98b0-d42d-5fc1-b687-5f47fbc3717f")
+			(uuid "4400fd62-1053-58d0-9f3e-8636806cf4d4")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR036")
+					(reference "#PWR035")
 					(unit 1)
 				)
 			)
@@ -4795,8 +4795,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "1cfca4e8-5099-5cc3-b897-0e2b4cdc4f15")
-		(property "Reference" "#PWR037"
+		(uuid "6c264d8e-d6a5-5427-b972-c15577333cfb")
+		(property "Reference" "#PWR036"
 			(at 27.94 165.1 0)
 			(hide yes)
 			(effects
@@ -4841,12 +4841,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d56adadb-26b8-53f3-b867-9b151c9d828c")
+			(uuid "bb237dce-38d9-5663-8524-cd7056af25fe")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR037")
+					(reference "#PWR036")
 					(unit 1)
 				)
 			)
@@ -4882,8 +4882,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "3cb839ee-a798-549a-a85c-183010e49ddd")
-		(property "Reference" "#PWR038"
+		(uuid "b7534978-4d3a-53fc-a55a-cddd37c8f7b7")
+		(property "Reference" "#PWR037"
 			(at 45.72 121.92 0)
 			(hide yes)
 			(effects
@@ -4928,12 +4928,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e33c74af-020b-54ad-9f7f-bdb2dc76597a")
+			(uuid "125029d1-ae4a-5457-b2ea-babb1b862b69")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR038")
+					(reference "#PWR037")
 					(unit 1)
 				)
 			)
@@ -5087,8 +5087,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "799fe104-fc72-520a-9ca5-2734d8eba93a")
-		(property "Reference" "#PWR039"
+		(uuid "648cce34-d5ed-56a7-8d5a-7dbf0606fd2e")
+		(property "Reference" "#PWR038"
 			(at 20.32 165.1 0)
 			(hide yes)
 			(effects
@@ -5133,12 +5133,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7fb9781a-6625-523f-8d12-7dc7ed9b9c3e")
+			(uuid "b84a96c8-2024-5078-9025-d8a1fd3bd975")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR039")
+					(reference "#PWR038")
 					(unit 1)
 				)
 			)
@@ -5264,8 +5264,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "b6751cd5-11d7-50a2-8921-8b798dd457e2")
-		(property "Reference" "#PWR040"
+		(uuid "8f911bc6-d111-5eab-ba51-2d8e3989b3aa")
+		(property "Reference" "#PWR039"
 			(at 59.69 135.89 0)
 			(hide yes)
 			(effects
@@ -5310,12 +5310,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "120c81ae-9bc2-59d2-b975-e34b43de180c")
+			(uuid "79dd037c-a50f-5aeb-8dbf-e9218af8c49c")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR040")
+					(reference "#PWR039")
 					(unit 1)
 				)
 			)
@@ -5441,8 +5441,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "ca920341-7eb2-5ace-99d0-8e5977512363")
-		(property "Reference" "#PWR041"
+		(uuid "49bc6f2c-0521-576a-b83b-215247b4b9ff")
+		(property "Reference" "#PWR040"
 			(at 73.66 135.89 0)
 			(hide yes)
 			(effects
@@ -5487,12 +5487,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "66d3ec98-dc6d-5a04-af0c-126ebaac8d00")
+			(uuid "3ca4f25d-edbe-5b71-9830-80a56b8729c1")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR041")
+					(reference "#PWR040")
 					(unit 1)
 				)
 			)
@@ -5598,8 +5598,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "27bec2ad-120a-59f1-a83c-121166a27306")
-		(property "Reference" "#PWR042"
+		(uuid "cf868923-f543-5798-b764-e4acc1d29ce5")
+		(property "Reference" "#PWR041"
 			(at 88.9 121.92 0)
 			(hide yes)
 			(effects
@@ -5644,12 +5644,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d7d5bc65-947b-5b02-a192-54582964cb3a")
+			(uuid "106ceae7-9daa-5dfc-90c1-e39d32aee9a2")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR042")
+					(reference "#PWR041")
 					(unit 1)
 				)
 			)
@@ -5675,8 +5675,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "2c165365-c3ad-5e0c-930e-0139229e272f")
-		(property "Reference" "#PWR043"
+		(uuid "7f818df7-a37e-5f0d-8172-fe4af3ecf9b7")
+		(property "Reference" "#PWR042"
 			(at 88.9 134.62 0)
 			(hide yes)
 			(effects
@@ -5721,12 +5721,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8e3127e8-ce0c-5085-bf05-951805c2b508")
+			(uuid "b1f8c738-e356-58b3-9d46-611b7856755a")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR043")
+					(reference "#PWR042")
 					(unit 1)
 				)
 			)
@@ -5821,8 +5821,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "e6431688-e4d5-5a2c-b1e4-0f52ca63297e")
-		(property "Reference" "#PWR044"
+		(uuid "092466a9-11dd-5546-8388-5fec5b908dfc")
+		(property "Reference" "#PWR043"
 			(at 104.14 123.19 0)
 			(hide yes)
 			(effects
@@ -5867,12 +5867,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "fa615bf3-bfe8-5ecf-b5c6-01c040c3f2f2")
+			(uuid "7f58ad63-7617-56eb-80df-b8dace2fbe8b")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR044")
+					(reference "#PWR043")
 					(unit 1)
 				)
 			)
@@ -5997,8 +5997,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "67c4c7dd-e29a-5655-89a7-7a0fbcc82aa5")
-		(property "Reference" "#PWR045"
+		(uuid "a1192fbd-5a87-5ef2-be38-0d4ef4ffdf84")
+		(property "Reference" "#PWR044"
 			(at 146.05 118.11 0)
 			(hide yes)
 			(effects
@@ -6044,12 +6044,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "bcd70ac0-5481-5fbd-a338-3fae2f03c783")
+			(uuid "9f858245-5002-5cd2-b447-8a05db1d325c")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR045")
+					(reference "#PWR044")
 					(unit 1)
 				)
 			)
@@ -6115,8 +6115,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "62810b5c-8905-571b-9abb-459e4b957d70")
-		(property "Reference" "#PWR046"
+		(uuid "2143f5bb-2457-57cb-8ba2-684fa1d85a78")
+		(property "Reference" "#PWR045"
 			(at 146.05 125.73 0)
 			(hide yes)
 			(effects
@@ -6162,12 +6162,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0b722f07-c48e-5d0b-8de5-56221d70082f")
+			(uuid "9fff1a20-3e89-5eca-a9d7-6e079fb7932f")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/a0bb9bf9-b2fe-5be2-bbc3-356a61c8f50e"
-					(reference "#PWR046")
+					(reference "#PWR045")
 					(unit 1)
 				)
 			)

@@ -1,4 +1,8 @@
-# Brain (rev A)
+# Brain (rev A.1)
+
+Rev A.1 (not ordered yet, replaces rev A): J1 (12 V terminal) and D1 removed; mounting hole H4 moved from the left
+edge (3.6, 25.0) to the 4th corner (3.6, 54.4). The 4 holes are now a 56.8 × 50.8 mm rectangle, so the control
+module's rear roof screws (they go through these holes) are in line front to back and side to side.
 
 ESP32-C3 controller: Wi-Fi + BLE, schedule clock, I2C master for up to 4 driver modules, front-panel input.
 
@@ -10,7 +14,7 @@ native USB (no USB-UART chip), 4 MB flash, and costs ~$3.
 
 | Block | Parts | Notes |
 |---|---|---|
-| 12 V input | J1 3.5 mm 2-pin terminal **or** the bus +12V_BUS (from any driver module), D1/D2 SS34 OR, F1 1.1 A polyfuse | Normally powered from the bus: one supply for the whole hood. |
+| 12 V input | The bus +12V_BUS (from any driver module) through D2 SS34 (reverse protection), F1 1.1 A polyfuse | One supply for the whole hood. Rev A.1 removed the optional J1 terminal and its OR diode D1: the brain always has a driver, and USB-C runs it on the bench. |
 | 5 V | U1 AP63205WU buck (2 A) + L1 4.7 µH, 10 µF in, 2 × 22 µF out, 100 nF BST (datasheet Table 3) | Compact loop in the lower-right corner, away from the antenna. |
 | USB | J2 USB-C (5.1 k CC pull-downs), VBUS OR'd by D4 | USB runs the logic for flashing; it does not power the LEDs. |
 | 3.3 V | U2 AMS1117-3.3 | ESP32 peaks ~350 mA. |
@@ -26,7 +30,7 @@ GPIO map: [`../../docs/PINMAP.md`](../../docs/PINMAP.md).
 
 1. `fab/aqualight-brain-gerbers.zip`: 2 layers, 1.6 mm, 1 oz, HASL lead-free.
 2. PCB Assembly: Economic, top side, qty 2. BOM `fab/aqualight-brain-bom-jlcpcb.csv`, CPL `fab/aqualight-brain-cpl-jlcpcb.csv`.
-3. 21 BOM lines, 48 SMD parts. Fee-bearing extended parts (≈ $3 each per order): ESP32-C3-WROOM-02-N4 (C2934560) and
+3. 21 BOM lines, 47 SMD parts. Fee-bearing extended parts (≈ $3 each per order): ESP32-C3-WROOM-02-N4 (C2934560) and
    USB-C (C165948). PCF8563T (C7440) and BAT54C (C37704) are JLC "preferred" parts (no loading fee); the 32.768 kHz
    crystal (C32346, 12.5 pF) is basic. All other parts are basic.
 4. The CPL rotation and position of every part come from JLC's own footprint for that LCSC part (`tools/jlc_fit.py`;
@@ -43,7 +47,6 @@ GPIO map: [`../../docs/PINMAP.md`](../../docs/PINMAP.md).
 | L1 | 4.7 µH 4×4 mm power inductor, ≥ 2 A (SWPA4030S4R7MT, LCSC C57269) | 2 large pads |
 | F1 | 1812 PPTC, 1.1 A hold, ≥ 16 V (mSMD110-16V, LCSC C69691) | 2 large pads |
 | BT1 | Keystone 3000 CR1220 holder (LCSC C238097) | |
-| J1 | 3.5 mm 2-pin terminal | optional |
 | J3, J4 | JST XH 6-pin vertical | |
 | J5 | JST XH 8-pin vertical | |
 | J6 | 1×4 pin header | optional |

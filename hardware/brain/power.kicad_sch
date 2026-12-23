@@ -6,222 +6,12 @@
 	(paper "A3")
 	(title_block
 		(title "AquaLight Brain")
-		(date "2026-12-18")
-		(rev "A")
+		(date "2026-12-22")
+		(rev "A.1")
 		(company "AquaLight aquarium lighting")
-		(comment 1 "12 V in (terminal or bus), 5 V buck, USB OR, 3.3 V LDO")
+		(comment 1 "12 V in (from the bus), 5 V buck, USB OR, 3.3 V LDO")
 	)
 	(lib_symbols
-		(symbol "Connector:Screw_Terminal_01x02"
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "J"
-				(at 0 2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "Screw_Terminal_01x02"
-				(at 0 -5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "screw terminal"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "TerminalBlock*:*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "Screw_Terminal_01x02_1_1"
-				(rectangle
-					(start -1.27 1.27)
-					(end 1.27 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.5334 0.3302)
-						(xy 0.3302 -0.508)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.5334 -2.2098)
-						(xy 0.3302 -3.048)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.3556 0.508)
-						(xy 0.508 -0.3302)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.3556 -2.032)
-						(xy 0.508 -2.8702)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 0 0)
-					(radius 0.635)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 0 -2.54)
-					(radius 0.635)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(pin passive line
-					(at -5.08 0 0)
-					(length 3.81)
-					(name "Pin_1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 -2.54 0)
-					(length 3.81)
-					(name "Pin_2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Connector:TestPoint"
 			(pin_numbers
 				(hide yes)
@@ -2505,7 +2295,7 @@
 	)
 	(rectangle
 		(start 12.7 15.24)
-		(end 226.06 54.61)
+		(end 153.67 54.61)
 		(stroke
 			(width 0)
 			(type dash)
@@ -2513,9 +2303,9 @@
 		(fill
 			(type none)
 		)
-		(uuid "2e6eac7e-9950-5068-ae0b-c4c03b6b2b07")
+		(uuid "f734b441-80e8-5b61-b7fb-348cfed54825")
 	)
-	(text "12 V input: own terminal or the bus (diode-OR), polyfuse"
+	(text "12 V input from the bus (reverse-protection diode), polyfuse"
 		(exclude_from_sim no)
 		(at 13.97 16.51 0)
 		(effects
@@ -2525,187 +2315,11 @@
 			)
 			(justify left top)
 		)
-		(uuid "2ae701ad-adfd-5dd7-a712-b7fb9913922b")
-	)
-	(symbol
-		(lib_id "Connector:Screw_Terminal_01x02")
-		(at 33.02 29.21 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "ad103eab-3f85-56a2-a2ec-9210ada8676e")
-		(property "Reference" "J1"
-			(at 33.02 26.67 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "12V IN"
-			(at 33.02 34.29 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal"
-			(at 33.02 29.21 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 33.02 29.21 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Optional 12 V input (1 = +12 V, 2 = GND). Not needed when a driver module feeds the bus. Hand-solder."
-			(at 33.02 29.21 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "9923c549-ed3a-5ba6-bf3c-e322522a3c8c")
-		)
-		(pin "2"
-			(uuid "d063506f-c3fd-5cd7-be1c-41fa1f6d09ed")
-		)
-		(instances
-			(project "aqualight-brain"
-				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "J1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 27.94 29.21) (xy 25.4 29.21)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5fcf455b-1c60-57de-ab88-1f375836dca7")
-	)
-	(label "+12V_IN"
-		(at 25.4 29.21 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "f9ddce50-0a7a-5207-a929-541c077aa95b")
-	)
-	(wire
-		(pts
-			(xy 27.94 31.75) (xy 25.4 31.75)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "eb439e1e-a911-54c5-9a2d-7fa704b56856")
-	)
-	(wire
-		(pts
-			(xy 25.4 31.75) (xy 25.4 34.29)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e28ff4fe-8181-5307-b3a2-c9614d647f65")
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 25.4 34.29 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files no)
-		(dnp no)
-		(uuid "3fb7ef84-9fa7-5e6d-9985-aa31aaeb4c51")
-		(property "Reference" "#PWR001"
-			(at 25.4 34.29 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 25.4 38.99 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 25.4 34.29 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 25.4 34.29 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 25.4 34.29 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "93ff669d-bf7b-55b9-8e0d-94842fdc1ad7")
-		)
-		(instances
-			(project "aqualight-brain"
-				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR001")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "341440e6-db51-5979-a252-ecee7c3f4648")
 	)
 	(symbol
 		(lib_id "Diode:SS34")
-		(at 52.07 29.21 0)
+		(at 27.94 29.21 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2713,136 +2327,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "43095a85-04d4-5caa-a1b7-bd3f92a59176")
-		(property "Reference" "D1"
-			(at 52.07 26.67 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "SS34"
-			(at 52.07 31.75 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Diode_SMD:D_SMA"
-			(at 52.07 29.21 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 52.07 29.21 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 52.07 29.21 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C8678"
-			(at 52.07 29.21 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "SS34"
-			(at 52.07 29.21 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "12b2dcde-88ae-53de-9262-4815fc5f8f0d")
-		)
-		(pin "2"
-			(uuid "db1b1b6f-a52f-5c2f-ae0c-5c4b9d321b5c")
-		)
-		(instances
-			(project "aqualight-brain"
-				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "D1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 48.26 29.21) (xy 45.72 29.21)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6d531f1e-702d-52d7-b82f-44065a14bc47")
-	)
-	(label "VIN"
-		(at 45.72 29.21 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "c65770c4-c5f9-5df2-828f-a4a34082094f")
-	)
-	(wire
-		(pts
-			(xy 55.88 29.21) (xy 58.42 29.21)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c716fe7b-2751-5d9b-8017-f5db8feefcdd")
-	)
-	(label "+12V_IN"
-		(at 58.42 29.21 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "2a4bccc6-7a07-5f9e-9738-1dc0c0ebf2ee")
-	)
-	(symbol
-		(lib_id "Diode:SS34")
-		(at 82.55 29.21 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "00c3a5f0-f4eb-58df-bf29-40914f3f7322")
+		(uuid "d7bd8b68-f0e4-5d6f-9559-e280c28dc111")
 		(property "Reference" "D2"
-			(at 82.55 26.67 0)
+			(at 27.94 26.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2850,7 +2337,7 @@
 			)
 		)
 		(property "Value" "SS34"
-			(at 82.55 31.75 0)
+			(at 27.94 31.75 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2858,7 +2345,7 @@
 			)
 		)
 		(property "Footprint" "Diode_SMD:D_SMA"
-			(at 82.55 29.21 0)
+			(at 27.94 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -2867,7 +2354,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 82.55 29.21 0)
+			(at 27.94 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -2876,7 +2363,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 82.55 29.21 0)
+			(at 27.94 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -2885,7 +2372,7 @@
 			)
 		)
 		(property "LCSC" "C8678"
-			(at 82.55 29.21 0)
+			(at 27.94 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -2894,7 +2381,7 @@
 			)
 		)
 		(property "MPN" "SS34"
-			(at 82.55 29.21 0)
+			(at 27.94 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -2903,10 +2390,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "539fcea2-0f17-5c64-aab5-45599f0b06ca")
+			(uuid "4114532e-b088-5b77-98fc-6e94a481c4e7")
 		)
 		(pin "2"
-			(uuid "3ffe3d3e-f518-518b-8543-f4edf16cfe64")
+			(uuid "3686c508-bd17-5907-a5ef-154a7d85eb4a")
 		)
 		(instances
 			(project "aqualight-brain"
@@ -2919,37 +2406,37 @@
 	)
 	(wire
 		(pts
-			(xy 78.74 29.21) (xy 76.2 29.21)
+			(xy 24.13 29.21) (xy 21.59 29.21)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "755ce4d1-f684-5089-8407-a4ed2cdaa16e")
+		(uuid "656ce014-f432-5497-a7c5-2fd5e2ca6fc1")
 	)
 	(label "VIN"
-		(at 76.2 29.21 180)
+		(at 21.59 29.21 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "97a0ee43-2249-5bf7-8955-3496f2099d2b")
+		(uuid "7dbf3d67-aa3d-57e4-a9a1-8645d32cae54")
 	)
 	(wire
 		(pts
-			(xy 86.36 29.21) (xy 88.9 29.21)
+			(xy 31.75 29.21) (xy 34.29 29.21)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "10e67b72-37fc-5fe1-862e-808ec6bfa067")
+		(uuid "27c2bc92-f236-5346-acfc-1a177b964b18")
 	)
 	(global_label "+12V_BUS"
 		(shape bidirectional)
-		(at 88.9 29.21 0)
+		(at 34.29 29.21 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2957,9 +2444,9 @@
 			)
 			(justify left)
 		)
-		(uuid "16fd01fc-f490-5f94-a809-8644f94f7efc")
+		(uuid "33d94687-b72d-5fd8-990b-cfcea89f6f20")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 88.9 29.21 0)
+			(at 34.29 29.21 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2970,7 +2457,7 @@
 	)
 	(symbol
 		(lib_id "Device:Polyfuse")
-		(at 116.84 30.48 90)
+		(at 62.23 30.48 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2978,9 +2465,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "b041fc52-8d3f-5ac0-a124-ea6a39c55e3d")
+		(uuid "3fce3eda-b22d-5d32-b96f-a4ce717d8665")
 		(property "Reference" "F1"
-			(at 116.84 27.686 90)
+			(at 62.23 27.686 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2988,7 +2475,7 @@
 			)
 		)
 		(property "Value" "1.1A"
-			(at 116.84 33.274 90)
+			(at 62.23 33.274 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2996,7 +2483,7 @@
 			)
 		)
 		(property "Footprint" "Fuse:Fuse_1812_4532Metric"
-			(at 116.84 30.48 0)
+			(at 62.23 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -3005,7 +2492,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 116.84 30.48 0)
+			(at 62.23 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -3014,7 +2501,7 @@
 			)
 		)
 		(property "Description" "Hand-solder (no basic PPTC at JLC)"
-			(at 116.84 30.48 0)
+			(at 62.23 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -3023,7 +2510,7 @@
 			)
 		)
 		(property "Buy" "LCSC C69691"
-			(at 116.84 30.48 0)
+			(at 62.23 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -3032,7 +2519,7 @@
 			)
 		)
 		(property "MPN" "mSMD110-16V (any 1812 PPTC, 1.1 A hold, >= 16 V)"
-			(at 116.84 30.48 0)
+			(at 62.23 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -3041,10 +2528,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "d7fc0490-cef8-5571-b915-c9a4a3db2bca")
+			(uuid "909ba75d-0eaa-5c96-b7b1-cc7e18da172a")
 		)
 		(pin "2"
-			(uuid "125aacd1-c20a-5604-ada7-d10af6817a31")
+			(uuid "5ce1558e-7512-557d-b318-61bc82cc22da")
 		)
 		(instances
 			(project "aqualight-brain"
@@ -3057,47 +2544,47 @@
 	)
 	(wire
 		(pts
-			(xy 113.03 30.48) (xy 110.49 30.48)
+			(xy 58.42 30.48) (xy 55.88 30.48)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "e2f88c3f-99e8-53cf-bf6f-51e8f85e1a69")
+		(uuid "cea5d834-586d-5a97-8ca4-150dd04eda16")
 	)
 	(label "VIN"
-		(at 110.49 30.48 180)
+		(at 55.88 30.48 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "0f6c4a9b-4db5-5921-9864-a07a818b938a")
+		(uuid "52a0edf8-7a6c-566d-a49d-d72aad1f3ca5")
 	)
 	(wire
 		(pts
-			(xy 120.65 30.48) (xy 123.19 30.48)
+			(xy 66.04 30.48) (xy 68.58 30.48)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "55835a6f-1ab6-5e70-802e-03c3b127c684")
+		(uuid "838280dd-5198-53af-ad1a-19aa90e931a3")
 	)
 	(label "VIN_F"
-		(at 123.19 30.48 0)
+		(at 68.58 30.48 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "3e42a372-71d5-5466-8cd4-e0cdb0c9c209")
+		(uuid "9f36f419-43be-5972-994a-8ae3ed3cf28c")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 135.89 38.1 0)
+		(at 81.28 38.1 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3105,9 +2592,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "93ab0511-55fa-5912-9606-b8e80d1e058e")
+		(uuid "68dd2d92-12cf-514e-99a5-234a461d6da3")
 		(property "Reference" "C1"
-			(at 140.192 36.83 0)
+			(at 85.582 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3116,7 +2603,7 @@
 			)
 		)
 		(property "Value" "10uF 50V"
-			(at 140.192 39.37 0)
+			(at 85.582 39.37 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3125,7 +2612,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
-			(at 135.89 38.1 0)
+			(at 81.28 38.1 0)
 			(hide yes)
 			(effects
 				(font
@@ -3134,7 +2621,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 135.89 38.1 0)
+			(at 81.28 38.1 0)
 			(hide yes)
 			(effects
 				(font
@@ -3143,7 +2630,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 135.89 38.1 0)
+			(at 81.28 38.1 0)
 			(hide yes)
 			(effects
 				(font
@@ -3152,7 +2639,7 @@
 			)
 		)
 		(property "LCSC" "C13585"
-			(at 135.89 38.1 0)
+			(at 81.28 38.1 0)
 			(hide yes)
 			(effects
 				(font
@@ -3161,10 +2648,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "a14127c8-53e1-5b4d-8531-25a22a6e4fc5")
+			(uuid "65f654d7-cfb0-5502-a5f0-c6685daa5e37")
 		)
 		(pin "2"
-			(uuid "62bcfb19-e7de-5d89-900e-b4c5018ecc5c")
+			(uuid "90b07783-cc91-5378-adac-47b659672243")
 		)
 		(instances
 			(project "aqualight-brain"
@@ -3177,37 +2664,37 @@
 	)
 	(wire
 		(pts
-			(xy 135.89 34.29) (xy 135.89 31.75)
+			(xy 81.28 34.29) (xy 81.28 31.75)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "d2c0feaf-cf12-5bea-9f40-53d7b987c48f")
+		(uuid "f2c00e12-5134-5744-b82a-a141c8413475")
 	)
 	(label "VIN_F"
-		(at 135.89 31.75 90)
+		(at 81.28 31.75 90)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "6758c0f1-2416-5269-872c-9d3e13121af2")
+		(uuid "fd86a1e1-5579-5f82-a463-d627eadd0bdd")
 	)
 	(wire
 		(pts
-			(xy 135.89 41.91) (xy 135.89 44.45)
+			(xy 81.28 41.91) (xy 81.28 44.45)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "46959552-1fab-5cac-8186-8024a69b2091")
+		(uuid "37a7d498-4631-5f8d-9ebb-6c22340f1ae5")
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 135.89 44.45 0)
+		(at 81.28 44.45 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3215,9 +2702,9 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "d93722b3-a405-5a1f-8705-43fe23b6ecd9")
-		(property "Reference" "#PWR002"
-			(at 135.89 44.45 0)
+		(uuid "2c1575b7-18b0-5395-b534-f6ac7aa70513")
+		(property "Reference" "#PWR001"
+			(at 81.28 44.45 0)
 			(hide yes)
 			(effects
 				(font
@@ -3226,7 +2713,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 135.89 49.15 0)
+			(at 81.28 49.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3234,7 +2721,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 135.89 44.45 0)
+			(at 81.28 44.45 0)
 			(hide yes)
 			(effects
 				(font
@@ -3243,7 +2730,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 135.89 44.45 0)
+			(at 81.28 44.45 0)
 			(hide yes)
 			(effects
 				(font
@@ -3252,7 +2739,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 135.89 44.45 0)
+			(at 81.28 44.45 0)
 			(hide yes)
 			(effects
 				(font
@@ -3261,12 +2748,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "36033025-0dfa-551d-8736-aa18b915553f")
+			(uuid "a8006f6e-0a4f-5b6d-a312-0a027bdf6139")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR002")
+					(reference "#PWR001")
 					(unit 1)
 				)
 			)
@@ -3274,7 +2761,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 153.67 30.48 0)
+		(at 100.33 30.48 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3282,98 +2769,9 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "34e5ed71-a742-5194-b26e-9d481024ebbb")
-		(property "Reference" "#FLG01"
-			(at 156.956 29.21 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left bottom)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 156.956 31.75 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(property "Footprint" ""
-			(at 153.67 30.48 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 153.67 30.48 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 153.67 30.48 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "00dfd142-6673-5f42-80ec-2b574f2c9d9c")
-		)
-		(instances
-			(project "aqualight-brain"
-				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#FLG01")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 153.67 30.48) (xy 153.67 33.02)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "addf9e9d-b114-5067-936b-1eb8fc124d7c")
-	)
-	(label "+12V_IN"
-		(at 153.67 33.02 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "fc04a8e3-214f-5fdc-92ef-75edff154da2")
-	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 171.45 30.48 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files no)
-		(dnp no)
-		(uuid "12b6a598-cb9e-59e0-8126-ff477a1ff3e1")
+		(uuid "492a5474-6e65-5bd1-8c8f-720c12527d00")
 		(property "Reference" "#FLG02"
-			(at 174.736 29.21 0)
+			(at 103.616 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -3383,7 +2781,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 174.736 31.75 0)
+			(at 103.616 31.75 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3392,7 +2790,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 171.45 30.48 0)
+			(at 100.33 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -3401,7 +2799,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 171.45 30.48 0)
+			(at 100.33 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -3410,7 +2808,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 171.45 30.48 0)
+			(at 100.33 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -3419,7 +2817,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "bf65b7e1-cba2-5608-9a95-ad1db824fbef")
+			(uuid "7a1cc850-a7d3-5d2b-a5cc-59b1daa03352")
 		)
 		(instances
 			(project "aqualight-brain"
@@ -3432,17 +2830,17 @@
 	)
 	(wire
 		(pts
-			(xy 171.45 30.48) (xy 171.45 33.02)
+			(xy 100.33 30.48) (xy 100.33 33.02)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "3f4acbd3-ebe1-5bd7-a301-5fe928b9348a")
+		(uuid "fb53f7b2-2315-5277-a242-0888cb666911")
 	)
 	(global_label "+12V_BUS"
 		(shape bidirectional)
-		(at 171.45 33.02 270)
+		(at 100.33 33.02 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3450,9 +2848,9 @@
 			)
 			(justify right)
 		)
-		(uuid "35c1ccc4-1171-5af3-9221-d6ab9e246608")
+		(uuid "5a269148-c689-52db-9797-6507ce1fd5bd")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 171.45 33.02 0)
+			(at 100.33 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3463,7 +2861,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 189.23 30.48 0)
+		(at 118.11 30.48 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3471,9 +2869,9 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "34aeccd6-27ed-59dd-ab10-44570b868c8a")
+		(uuid "50d1caa5-af43-501b-884a-bdeb02ffa6e4")
 		(property "Reference" "#FLG03"
-			(at 192.516 29.21 0)
+			(at 121.396 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -3483,7 +2881,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 192.516 31.75 0)
+			(at 121.396 31.75 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3492,7 +2890,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 189.23 30.48 0)
+			(at 118.11 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -3501,7 +2899,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 189.23 30.48 0)
+			(at 118.11 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -3510,7 +2908,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 189.23 30.48 0)
+			(at 118.11 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -3519,7 +2917,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "1ae492a5-2634-5910-b6d7-e9f50f8ccb46")
+			(uuid "9706a081-d4cd-5fe2-9446-accb3a95d892")
 		)
 		(instances
 			(project "aqualight-brain"
@@ -3532,27 +2930,27 @@
 	)
 	(wire
 		(pts
-			(xy 189.23 30.48) (xy 189.23 33.02)
+			(xy 118.11 30.48) (xy 118.11 33.02)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "b4eda894-5f91-5580-8494-a13a346e6fbd")
+		(uuid "c3147f0a-64ec-5188-a959-d98fe5401702")
 	)
 	(label "VIN_F"
-		(at 189.23 33.02 270)
+		(at 118.11 33.02 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "2a5b5f23-c517-59ab-9812-68247b6e4c29")
+		(uuid "db642260-cdbd-5e35-b7b5-8e59de18bede")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 207.01 30.48 0)
+		(at 134.62 30.48 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3560,9 +2958,9 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "5239e274-c979-5e1b-ba7f-b4be8c53b9f0")
+		(uuid "4db6ed0f-9bcb-51b5-bdd1-6d549fabfe5d")
 		(property "Reference" "#FLG04"
-			(at 210.296 29.21 0)
+			(at 137.906 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -3572,7 +2970,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 210.296 31.75 0)
+			(at 137.906 31.75 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3581,7 +2979,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 207.01 30.48 0)
+			(at 134.62 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -3590,7 +2988,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 207.01 30.48 0)
+			(at 134.62 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -3599,7 +2997,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 207.01 30.48 0)
+			(at 134.62 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -3608,7 +3006,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "7ac48760-7eaf-561a-a239-3afe9287a996")
+			(uuid "d1b9c09b-6d7f-5843-858d-2d9c4dfc1590")
 		)
 		(instances
 			(project "aqualight-brain"
@@ -3621,17 +3019,17 @@
 	)
 	(wire
 		(pts
-			(xy 207.01 30.48) (xy 207.01 33.02)
+			(xy 134.62 30.48) (xy 134.62 33.02)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "fcd1ad2c-159f-5f3d-b4cc-e12761ebeee1")
+		(uuid "1bf288a6-6c11-59b6-8241-15454b403da1")
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 207.01 33.02 0)
+		(at 134.62 33.02 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3639,9 +3037,9 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "f0bea6cf-8fdf-5c49-a7ca-556094c8e0f6")
-		(property "Reference" "#PWR003"
-			(at 207.01 33.02 0)
+		(uuid "2fa194f8-ff20-53ce-9a27-386a71d41c21")
+		(property "Reference" "#PWR002"
+			(at 134.62 33.02 0)
 			(hide yes)
 			(effects
 				(font
@@ -3650,7 +3048,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 207.01 37.72 0)
+			(at 134.62 37.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3658,7 +3056,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 207.01 33.02 0)
+			(at 134.62 33.02 0)
 			(hide yes)
 			(effects
 				(font
@@ -3667,7 +3065,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 207.01 33.02 0)
+			(at 134.62 33.02 0)
 			(hide yes)
 			(effects
 				(font
@@ -3676,7 +3074,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 207.01 33.02 0)
+			(at 134.62 33.02 0)
 			(hide yes)
 			(effects
 				(font
@@ -3685,20 +3083,20 @@
 			)
 		)
 		(pin "1"
-			(uuid "3f42faac-e237-56ac-add9-d1f2bd61c096")
+			(uuid "0b7d49b6-0822-562a-8b02-d4c46b6a8edd")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR003")
+					(reference "#PWR002")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(rectangle
-		(start 233.68 15.24)
-		(end 406.4 57.15)
+		(start 161.29 15.24)
+		(end 334.01 57.15)
 		(stroke
 			(width 0)
 			(type dash)
@@ -3706,11 +3104,11 @@
 		(fill
 			(type none)
 		)
-		(uuid "a5eb68d6-ab45-52e1-a034-0a793b37ebf5")
+		(uuid "e891a401-f052-56f7-9182-9b2b9755a3e6")
 	)
 	(text "5 V buck (2 A)"
 		(exclude_from_sim no)
-		(at 234.95 16.51 0)
+		(at 162.56 16.51 0)
 		(effects
 			(font
 				(size 2.0 2.0)
@@ -3718,11 +3116,11 @@
 			)
 			(justify left top)
 		)
-		(uuid "fdebbc09-3bff-5927-a33b-ab953880e2e6")
+		(uuid "1b9202ba-02e2-57d2-8d65-734f38255e6c")
 	)
 	(symbol
 		(lib_id "Regulator_Switching:AP63205WU")
-		(at 257.81 33.02 0)
+		(at 185.42 33.02 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3730,9 +3128,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "bc25a912-6320-519b-844d-2e062b3ce4f5")
+		(uuid "c546a1d4-3867-521e-a767-d371cb12429b")
 		(property "Reference" "U1"
-			(at 247.65 26.67 0)
+			(at 175.26 26.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3741,7 +3139,7 @@
 			)
 		)
 		(property "Value" "AP63205WU"
-			(at 247.65 41.91 0)
+			(at 175.26 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3750,7 +3148,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:TSOT-23-6"
-			(at 257.81 33.02 0)
+			(at 185.42 33.02 0)
 			(hide yes)
 			(effects
 				(font
@@ -3759,7 +3157,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 257.81 33.02 0)
+			(at 185.42 33.02 0)
 			(hide yes)
 			(effects
 				(font
@@ -3768,7 +3166,7 @@
 			)
 		)
 		(property "Description" "Hand-solder (TSOT-23-6, 0.95 mm pitch; no basic buck at JLC)"
-			(at 257.81 33.02 0)
+			(at 185.42 33.02 0)
 			(hide yes)
 			(effects
 				(font
@@ -3777,7 +3175,7 @@
 			)
 		)
 		(property "Buy" "LCSC C2071056"
-			(at 257.81 33.02 0)
+			(at 185.42 33.02 0)
 			(hide yes)
 			(effects
 				(font
@@ -3786,7 +3184,7 @@
 			)
 		)
 		(property "MPN" "AP63205WU-7"
-			(at 257.81 33.02 0)
+			(at 185.42 33.02 0)
 			(hide yes)
 			(effects
 				(font
@@ -3795,7 +3193,7 @@
 			)
 		)
 		(property "Manufacturer" "Diodes Inc"
-			(at 257.81 33.02 0)
+			(at 185.42 33.02 0)
 			(hide yes)
 			(effects
 				(font
@@ -3804,22 +3202,22 @@
 			)
 		)
 		(pin "1"
-			(uuid "8df5d7d8-468e-5209-b6be-6a346386dfdc")
+			(uuid "3cdda621-d70f-5abf-8ecf-7354ad185776")
 		)
 		(pin "2"
-			(uuid "c2ad5350-ec1e-58b9-a006-df852fa18dd3")
+			(uuid "843aec00-b4a9-5789-9055-b0f45773113d")
 		)
 		(pin "3"
-			(uuid "c11c0723-7290-58be-9e11-b832d2981ebd")
+			(uuid "d39ad080-322a-5c71-96a3-60f64b0813aa")
 		)
 		(pin "4"
-			(uuid "d94b8a80-0da3-52e1-8d41-d41167fd0c51")
+			(uuid "132f329b-8a97-5538-b671-ad40f5f63892")
 		)
 		(pin "5"
-			(uuid "517dbaa2-61da-5db9-a096-2f95a8188233")
+			(uuid "eb079d7a-d48e-5f50-9454-e1714757e2ef")
 		)
 		(pin "6"
-			(uuid "672cab6d-4eab-5420-a681-037655d53934")
+			(uuid "cba3e975-cab3-525f-a552-5e8279d6b109")
 		)
 		(instances
 			(project "aqualight-brain"
@@ -3832,77 +3230,77 @@
 	)
 	(wire
 		(pts
-			(xy 267.97 35.56) (xy 270.51 35.56)
+			(xy 195.58 35.56) (xy 198.12 35.56)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "0e8b1955-f03e-5792-9544-75fef7c21e7d")
+		(uuid "c5a99d6f-afb5-561f-abe6-30fbf1ffe04c")
 	)
 	(label "+5V_BUCK"
-		(at 270.51 35.56 0)
+		(at 198.12 35.56 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "73a33e48-1c24-5864-a770-d3c984c68653")
+		(uuid "245826fb-ee20-554f-b227-db51728e9584")
 	)
 	(wire
 		(pts
-			(xy 247.65 35.56) (xy 245.11 35.56)
+			(xy 175.26 35.56) (xy 172.72 35.56)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "d0ed3c0f-c62b-5395-b84d-0d46efbe9868")
+		(uuid "e22c1f74-d645-5369-b88f-d82191da3f51")
 	)
 	(label "VIN_F"
-		(at 245.11 35.56 180)
+		(at 172.72 35.56 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "beee540e-c3e9-59f5-a7f1-189c1e051d52")
+		(uuid "aaa5e6ea-2fa0-59ec-bf0d-e27582bf906f")
 	)
 	(wire
 		(pts
-			(xy 247.65 30.48) (xy 245.11 30.48)
+			(xy 175.26 30.48) (xy 172.72 30.48)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "86e1f513-3d8e-5920-be94-4494ac52a55b")
+		(uuid "19474745-8015-597a-b23d-eaecb14957ca")
 	)
 	(label "VIN_F"
-		(at 245.11 30.48 180)
+		(at 172.72 30.48 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "e4d28a20-f79a-5c48-8504-16fda00d57f3")
+		(uuid "208adb1e-b119-5747-8409-5e5f0d274657")
 	)
 	(wire
 		(pts
-			(xy 257.81 40.64) (xy 257.81 43.18)
+			(xy 185.42 40.64) (xy 185.42 43.18)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "112b39bf-9cfa-5833-85f5-3b6422628d83")
+		(uuid "ae1d1be5-f745-527b-ad72-945b4c0488c9")
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 257.81 43.18 0)
+		(at 185.42 43.18 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3910,9 +3308,9 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "6248f0f6-d90e-5188-a944-a657354d5d9c")
-		(property "Reference" "#PWR004"
-			(at 257.81 43.18 0)
+		(uuid "5d9cf082-2409-5e7b-98b8-77438cbd8921")
+		(property "Reference" "#PWR003"
+			(at 185.42 43.18 0)
 			(hide yes)
 			(effects
 				(font
@@ -3921,7 +3319,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 257.81 47.88 0)
+			(at 185.42 47.88 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3929,7 +3327,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 257.81 43.18 0)
+			(at 185.42 43.18 0)
 			(hide yes)
 			(effects
 				(font
@@ -3938,7 +3336,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 257.81 43.18 0)
+			(at 185.42 43.18 0)
 			(hide yes)
 			(effects
 				(font
@@ -3947,7 +3345,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 257.81 43.18 0)
+			(at 185.42 43.18 0)
 			(hide yes)
 			(effects
 				(font
@@ -3956,12 +3354,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ea3c1982-ffb6-5bac-9f87-7729c6393313")
+			(uuid "2839d602-0dee-56a6-9b16-fdad6bee4161")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR004")
+					(reference "#PWR003")
 					(unit 1)
 				)
 			)
@@ -3969,47 +3367,47 @@
 	)
 	(wire
 		(pts
-			(xy 267.97 30.48) (xy 270.51 30.48)
+			(xy 195.58 30.48) (xy 198.12 30.48)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "ca33e497-a6e6-5a41-8d50-624379d8fdb2")
+		(uuid "0cf04c57-6028-5fc0-94ef-ef873275fc15")
 	)
 	(label "BUCK_SW"
-		(at 270.51 30.48 0)
+		(at 198.12 30.48 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "dd2c4c0b-1758-5720-be0a-98b8e75353ba")
+		(uuid "bc379fa2-17d9-53fe-8461-47100892cfa0")
 	)
 	(wire
 		(pts
-			(xy 267.97 33.02) (xy 270.51 33.02)
+			(xy 195.58 33.02) (xy 198.12 33.02)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "963b11b5-ba1e-573c-862c-d50f37e61128")
+		(uuid "d51210a4-49df-5f5f-b993-93db59749821")
 	)
 	(label "BUCK_BST"
-		(at 270.51 33.02 0)
+		(at 198.12 33.02 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "e4df0fb9-341b-511e-820e-d5e1e23dffb7")
+		(uuid "24a41b59-c248-5fb2-a3e4-3821d774a741")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 285.75 38.1 0)
+		(at 213.36 38.1 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4017,9 +3415,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "783d8855-a6a2-552d-a096-f14c3a0e362a")
+		(uuid "96b870d2-084c-5f3b-bec8-1e68f4c14f1b")
 		(property "Reference" "C2"
-			(at 290.052 36.83 0)
+			(at 217.662 36.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4028,7 +3426,7 @@
 			)
 		)
 		(property "Value" "10uF 50V"
-			(at 290.052 39.37 0)
+			(at 217.662 39.37 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4037,7 +3435,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
-			(at 285.75 38.1 0)
+			(at 213.36 38.1 0)
 			(hide yes)
 			(effects
 				(font
@@ -4046,7 +3444,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 285.75 38.1 0)
+			(at 213.36 38.1 0)
 			(hide yes)
 			(effects
 				(font
@@ -4055,7 +3453,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 285.75 38.1 0)
+			(at 213.36 38.1 0)
 			(hide yes)
 			(effects
 				(font
@@ -4064,7 +3462,7 @@
 			)
 		)
 		(property "LCSC" "C13585"
-			(at 285.75 38.1 0)
+			(at 213.36 38.1 0)
 			(hide yes)
 			(effects
 				(font
@@ -4073,10 +3471,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "ff89ac29-4015-5d1d-baf9-3a09c87e2385")
+			(uuid "075454f9-590f-5373-a013-cb9d1fa5b4d5")
 		)
 		(pin "2"
-			(uuid "41c79dfa-227b-525e-80dc-03d8d35001f5")
+			(uuid "eea6466c-29a2-5d19-812c-5798423be075")
 		)
 		(instances
 			(project "aqualight-brain"
@@ -4089,37 +3487,37 @@
 	)
 	(wire
 		(pts
-			(xy 285.75 34.29) (xy 285.75 31.75)
+			(xy 213.36 34.29) (xy 213.36 31.75)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "e0572a00-a42f-5833-bb6f-563e1ef4cf43")
+		(uuid "cf2fd318-a573-58fb-b513-17deb773d96a")
 	)
 	(label "VIN_F"
-		(at 285.75 31.75 90)
+		(at 213.36 31.75 90)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "8e48eeee-4bd9-57b1-a599-933406aa0bcc")
+		(uuid "1ce1cbfe-e575-5c99-8ce9-23a56ef571e9")
 	)
 	(wire
 		(pts
-			(xy 285.75 41.91) (xy 285.75 44.45)
+			(xy 213.36 41.91) (xy 213.36 44.45)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "fa9b3ecb-67eb-5ce9-a98b-6cfecc9fcd88")
+		(uuid "68f7acab-e52f-53da-b3dc-f46ce079d20e")
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 285.75 44.45 0)
+		(at 213.36 44.45 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4127,9 +3525,9 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "3d45e40b-e6a9-5084-bbd9-1eef8d486d12")
-		(property "Reference" "#PWR005"
-			(at 285.75 44.45 0)
+		(uuid "941ee08b-baae-5196-94b6-6713a077da5f")
+		(property "Reference" "#PWR004"
+			(at 213.36 44.45 0)
 			(hide yes)
 			(effects
 				(font
@@ -4138,7 +3536,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 285.75 49.15 0)
+			(at 213.36 49.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4146,7 +3544,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 285.75 44.45 0)
+			(at 213.36 44.45 0)
 			(hide yes)
 			(effects
 				(font
@@ -4155,7 +3553,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 285.75 44.45 0)
+			(at 213.36 44.45 0)
 			(hide yes)
 			(effects
 				(font
@@ -4164,7 +3562,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 285.75 44.45 0)
+			(at 213.36 44.45 0)
 			(hide yes)
 			(effects
 				(font
@@ -4173,12 +3571,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1341f39d-fbce-5287-b898-1d2f4e99a004")
+			(uuid "7db9afc7-7653-553d-8e72-01a249fb5d8f")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR005")
+					(reference "#PWR004")
 					(unit 1)
 				)
 			)
@@ -4186,7 +3584,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 318.77 30.48 90)
+		(at 246.38 30.48 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4194,9 +3592,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "833583c4-f489-51ec-b224-8f1d44b85586")
+		(uuid "ca81fb45-9574-5e59-bb62-3819cea569a9")
 		(property "Reference" "C3"
-			(at 318.77 27.178 90)
+			(at 246.38 27.178 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4204,7 +3602,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 318.77 33.782 90)
+			(at 246.38 33.782 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4212,7 +3610,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 318.77 30.48 0)
+			(at 246.38 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -4221,7 +3619,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 318.77 30.48 0)
+			(at 246.38 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -4230,7 +3628,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 318.77 30.48 0)
+			(at 246.38 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -4239,7 +3637,7 @@
 			)
 		)
 		(property "LCSC" "C14663"
-			(at 318.77 30.48 0)
+			(at 246.38 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -4248,10 +3646,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "ab9167c8-22d5-5576-bbd6-556bab914be0")
+			(uuid "3acd27c2-a3f0-58cc-be35-bf81640ebe73")
 		)
 		(pin "2"
-			(uuid "65225cee-b13f-57e6-92ba-752ab16af4aa")
+			(uuid "a5f81684-8acd-55f6-9294-14a671429d4b")
 		)
 		(instances
 			(project "aqualight-brain"
@@ -4264,47 +3662,47 @@
 	)
 	(wire
 		(pts
-			(xy 314.96 30.48) (xy 312.42 30.48)
+			(xy 242.57 30.48) (xy 240.03 30.48)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "4e105d21-a610-52d1-8eda-a7d46119b871")
+		(uuid "654a09f2-7c70-5116-b74b-1df353b5738b")
 	)
 	(label "BUCK_BST"
-		(at 312.42 30.48 180)
+		(at 240.03 30.48 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "37aaea4b-d68d-5d83-b096-568bdcef6a76")
+		(uuid "c740ff94-cbc2-58c5-9f08-618b7b8bc53f")
 	)
 	(wire
 		(pts
-			(xy 322.58 30.48) (xy 325.12 30.48)
+			(xy 250.19 30.48) (xy 252.73 30.48)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "bd543492-cfbc-5051-a780-7c2774ce7916")
+		(uuid "87101669-7efe-52b0-88e7-6a089a8169fe")
 	)
 	(label "BUCK_SW"
-		(at 325.12 30.48 0)
+		(at 252.73 30.48 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "5944cb0d-0e64-5a43-b19d-c82a3cb10386")
+		(uuid "ee47c67e-b571-54a4-bc45-57d28495395e")
 	)
 	(symbol
 		(lib_id "Device:L")
-		(at 351.79 29.21 90)
+		(at 279.4 29.21 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4312,9 +3710,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "f39efd9b-b546-51cc-ae4d-dd496f667cc4")
+		(uuid "cb3ae9bf-a905-588b-9e9a-45695f3906c6")
 		(property "Reference" "L1"
-			(at 351.79 27.3077 90)
+			(at 279.4 27.3077 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4322,7 +3720,7 @@
 			)
 		)
 		(property "Value" "4.7uH"
-			(at 351.79 30.48 90)
+			(at 279.4 30.48 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4330,7 +3728,7 @@
 			)
 		)
 		(property "Footprint" "Inductor_SMD:L_Sunlord_SWPA4030S"
-			(at 351.79 29.21 0)
+			(at 279.4 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -4339,7 +3737,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 351.79 29.21 0)
+			(at 279.4 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -4348,7 +3746,7 @@
 			)
 		)
 		(property "Description" "Hand-solder (no basic power inductor at JLC)"
-			(at 351.79 29.21 0)
+			(at 279.4 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -4357,7 +3755,7 @@
 			)
 		)
 		(property "Buy" "LCSC C57269"
-			(at 351.79 29.21 0)
+			(at 279.4 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -4366,7 +3764,7 @@
 			)
 		)
 		(property "MPN" "SWPA4030S4R7MT (4x4 mm, 4.7 uH, >= 2 A)"
-			(at 351.79 29.21 0)
+			(at 279.4 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -4375,7 +3773,7 @@
 			)
 		)
 		(property "Manufacturer" "Sunlord"
-			(at 351.79 29.21 0)
+			(at 279.4 29.21 0)
 			(hide yes)
 			(effects
 				(font
@@ -4384,10 +3782,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "21009940-73f4-5539-bc24-058f6d2e946e")
+			(uuid "742f213d-c759-52f3-a85a-bbd673c36964")
 		)
 		(pin "2"
-			(uuid "7e6a41b7-f0a7-582d-b7ad-9d68197d26ea")
+			(uuid "bd218942-a776-5cca-91a3-71205c356c23")
 		)
 		(instances
 			(project "aqualight-brain"
@@ -4400,47 +3798,47 @@
 	)
 	(wire
 		(pts
-			(xy 347.98 29.21) (xy 345.44 29.21)
+			(xy 275.59 29.21) (xy 273.05 29.21)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "35bd9241-9c26-52a7-b0e7-f83344340d92")
+		(uuid "9265f547-38af-58ec-8082-19c348f8d1a0")
 	)
 	(label "BUCK_SW"
-		(at 345.44 29.21 180)
+		(at 273.05 29.21 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "38dd8e37-6c61-5876-a90a-6372dcb061bb")
+		(uuid "842d2025-11a0-5737-8cc4-38c159fdecf1")
 	)
 	(wire
 		(pts
-			(xy 355.6 29.21) (xy 358.14 29.21)
+			(xy 283.21 29.21) (xy 285.75 29.21)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "bd7c084e-e1c9-55e9-bec8-3b25bc589c06")
+		(uuid "d0eb53cd-3d49-596a-b04d-bf9b0db4db68")
 	)
 	(label "+5V_BUCK"
-		(at 358.14 29.21 0)
+		(at 285.75 29.21 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "ee78eb5d-ccc6-5eb7-813d-14ff909762eb")
+		(uuid "2408abee-06e8-5d0c-965d-e99678e72b87")
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 374.65 40.64 0)
+		(at 302.26 40.64 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4448,9 +3846,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "21472d76-f5cc-5041-9263-41afedfdfdd8")
+		(uuid "3835c3b6-d07d-573b-908e-3151c76a6a2b")
 		(property "Reference" "C4"
-			(at 378.952 39.37 0)
+			(at 306.562 39.37 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4459,7 +3857,7 @@
 			)
 		)
 		(property "Value" "22uF"
-			(at 378.952 41.91 0)
+			(at 306.562 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4468,7 +3866,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 374.65 40.64 0)
+			(at 302.26 40.64 0)
 			(hide yes)
 			(effects
 				(font
@@ -4477,7 +3875,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 374.65 40.64 0)
+			(at 302.26 40.64 0)
 			(hide yes)
 			(effects
 				(font
@@ -4486,7 +3884,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 374.65 40.64 0)
+			(at 302.26 40.64 0)
 			(hide yes)
 			(effects
 				(font
@@ -4495,7 +3893,7 @@
 			)
 		)
 		(property "LCSC" "C45783"
-			(at 374.65 40.64 0)
+			(at 302.26 40.64 0)
 			(hide yes)
 			(effects
 				(font
@@ -4504,10 +3902,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "6535cd69-6002-55f1-ba4c-beb669f3555c")
+			(uuid "be2dc402-8533-53fd-9af9-e42b90d6fb81")
 		)
 		(pin "2"
-			(uuid "28e07af3-09d2-56b8-80c8-fe8b8c11feff")
+			(uuid "47e6b4da-a128-569c-b774-a53d2e9e5b00")
 		)
 		(instances
 			(project "aqualight-brain"
@@ -4520,37 +3918,37 @@
 	)
 	(wire
 		(pts
-			(xy 374.65 36.83) (xy 374.65 34.29)
+			(xy 302.26 36.83) (xy 302.26 34.29)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "be631e0a-e658-582a-8106-90220663b06a")
+		(uuid "18916079-7040-5f64-89cd-c733a8d4f6b1")
 	)
 	(label "+5V_BUCK"
-		(at 374.65 34.29 90)
+		(at 302.26 34.29 90)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "cff85f23-08f1-5cba-a4da-a09b059d4d10")
+		(uuid "fc09d41f-1eaa-5139-b8ae-0a2d07b69e40")
 	)
 	(wire
 		(pts
-			(xy 374.65 44.45) (xy 374.65 46.99)
+			(xy 302.26 44.45) (xy 302.26 46.99)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "4703459e-7047-5575-aa46-ba8a63a48e80")
+		(uuid "4dc3eede-4a24-585c-8a9c-8c428c59ade4")
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 374.65 46.99 0)
+		(at 302.26 46.99 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4558,9 +3956,9 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "2491e0a3-0c3e-5e52-a37d-70b6bacfcbc0")
-		(property "Reference" "#PWR006"
-			(at 374.65 46.99 0)
+		(uuid "eb9cb35d-0898-5db7-b323-52f4c391006d")
+		(property "Reference" "#PWR005"
+			(at 302.26 46.99 0)
 			(hide yes)
 			(effects
 				(font
@@ -4569,7 +3967,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 374.65 51.69 0)
+			(at 302.26 51.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4577,7 +3975,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 374.65 46.99 0)
+			(at 302.26 46.99 0)
 			(hide yes)
 			(effects
 				(font
@@ -4586,7 +3984,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 374.65 46.99 0)
+			(at 302.26 46.99 0)
 			(hide yes)
 			(effects
 				(font
@@ -4595,7 +3993,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 374.65 46.99 0)
+			(at 302.26 46.99 0)
 			(hide yes)
 			(effects
 				(font
@@ -4604,12 +4002,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7c916a09-3fef-5b45-afd0-330ab421b327")
+			(uuid "fe01792b-8186-504a-b076-a895c80b00c5")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR006")
+					(reference "#PWR005")
 					(unit 1)
 				)
 			)
@@ -4617,7 +4015,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 389.89 40.64 0)
+		(at 317.5 40.64 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4625,9 +4023,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "f541b358-422a-564a-9610-bc7a96210158")
+		(uuid "d960c0e2-686f-52af-9100-7f38f6a508bc")
 		(property "Reference" "C5"
-			(at 394.192 39.37 0)
+			(at 321.802 39.37 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4636,7 +4034,7 @@
 			)
 		)
 		(property "Value" "22uF"
-			(at 394.192 41.91 0)
+			(at 321.802 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4645,7 +4043,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 389.89 40.64 0)
+			(at 317.5 40.64 0)
 			(hide yes)
 			(effects
 				(font
@@ -4654,7 +4052,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 389.89 40.64 0)
+			(at 317.5 40.64 0)
 			(hide yes)
 			(effects
 				(font
@@ -4663,7 +4061,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 389.89 40.64 0)
+			(at 317.5 40.64 0)
 			(hide yes)
 			(effects
 				(font
@@ -4672,7 +4070,7 @@
 			)
 		)
 		(property "LCSC" "C45783"
-			(at 389.89 40.64 0)
+			(at 317.5 40.64 0)
 			(hide yes)
 			(effects
 				(font
@@ -4681,10 +4079,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "b2b775d5-50af-53a4-ab44-02d72da7d04d")
+			(uuid "069271cd-f045-5a88-a431-cfa29143c9f1")
 		)
 		(pin "2"
-			(uuid "c0b9a131-5ce7-5ffc-bd3c-44ec36702523")
+			(uuid "700fa4f8-3a55-574a-8cbf-ec9bcd06d4d6")
 		)
 		(instances
 			(project "aqualight-brain"
@@ -4697,37 +4095,37 @@
 	)
 	(wire
 		(pts
-			(xy 389.89 36.83) (xy 389.89 34.29)
+			(xy 317.5 36.83) (xy 317.5 34.29)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "8b184311-bbc1-5bbc-bb4b-36d5024670bd")
+		(uuid "5943fad9-d87c-584f-a6d0-4cd27e993f6c")
 	)
 	(label "+5V_BUCK"
-		(at 389.89 34.29 90)
+		(at 317.5 34.29 90)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "1d3d8e3d-5a68-595d-89eb-ba13734dbbd1")
+		(uuid "0f785841-f160-51b7-bce6-1e1728b45adb")
 	)
 	(wire
 		(pts
-			(xy 389.89 44.45) (xy 389.89 46.99)
+			(xy 317.5 44.45) (xy 317.5 46.99)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "e2b88a0f-0551-5933-8377-d9c1cc82c6b5")
+		(uuid "df87aab2-b807-5237-a1fd-109e19625d0f")
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 389.89 46.99 0)
+		(at 317.5 46.99 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4735,9 +4133,9 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "9c6265e5-d26a-58c7-8b21-5cabf5ccab1d")
-		(property "Reference" "#PWR007"
-			(at 389.89 46.99 0)
+		(uuid "8d36474a-2cd9-5c1a-a20e-44f5abfc681f")
+		(property "Reference" "#PWR006"
+			(at 317.5 46.99 0)
 			(hide yes)
 			(effects
 				(font
@@ -4746,7 +4144,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 389.89 51.69 0)
+			(at 317.5 51.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4754,7 +4152,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 389.89 46.99 0)
+			(at 317.5 46.99 0)
 			(hide yes)
 			(effects
 				(font
@@ -4763,7 +4161,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 389.89 46.99 0)
+			(at 317.5 46.99 0)
 			(hide yes)
 			(effects
 				(font
@@ -4772,7 +4170,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 389.89 46.99 0)
+			(at 317.5 46.99 0)
 			(hide yes)
 			(effects
 				(font
@@ -4781,12 +4179,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f9414600-cb58-5e48-8ac7-1ef2511e34f1")
+			(uuid "de9949e3-d1c9-5ea0-a8c2-0cd4e1cf0772")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR007")
+					(reference "#PWR006")
 					(unit 1)
 				)
 			)
@@ -4933,8 +4331,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "804846c4-c210-5e27-abf2-390a661c1bc9")
-		(property "Reference" "#PWR008"
+		(uuid "d32312fd-e99f-538d-ae3e-4841f76df93e")
+		(property "Reference" "#PWR007"
 			(at 20.32 78.74 0)
 			(hide yes)
 			(effects
@@ -4979,12 +4377,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7a75c609-d6a7-56f5-9db3-b0c07d3370e9")
+			(uuid "3cd5d103-6072-5426-88e0-99ca186c05fe")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR008")
+					(reference "#PWR007")
 					(unit 1)
 				)
 			)
@@ -5127,8 +4525,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "47091801-ec7f-53f0-a8b6-1d931ea5d477")
-		(property "Reference" "#PWR009"
+		(uuid "853daf26-d04c-55fa-818f-1925e9c51133")
+		(property "Reference" "#PWR008"
 			(at 50.8 78.74 0)
 			(hide yes)
 			(effects
@@ -5173,12 +4571,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "21c50a8e-7b07-5030-95b4-19d51de7e8af")
+			(uuid "8d68f648-9581-5ab7-8f26-d627c93b66a8")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR009")
+					(reference "#PWR008")
 					(unit 1)
 				)
 			)
@@ -5214,8 +4612,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "e5cfa6b5-2014-5288-b922-bd5bbce845d5")
-		(property "Reference" "#PWR010"
+		(uuid "201cb766-a9f6-5aa6-b8e9-8d4001456ae4")
+		(property "Reference" "#PWR009"
 			(at 63.5 78.74 0)
 			(hide yes)
 			(effects
@@ -5260,12 +4658,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "84ff06cf-a970-5ad9-958c-2f864be3708e")
+			(uuid "f39841fa-3915-5ff7-9585-546872565791")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR010")
+					(reference "#PWR009")
 					(unit 1)
 				)
 			)
@@ -5383,8 +4781,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "555b209d-ed81-57bf-bd6b-9d5df22c3854")
-		(property "Reference" "#PWR011"
+		(uuid "75c670b4-c1de-5955-bd0f-e6fe0dd6d43d")
+		(property "Reference" "#PWR010"
 			(at 85.09 91.44 0)
 			(hide yes)
 			(effects
@@ -5429,12 +4827,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "de076b77-4fb4-529a-96f7-3db239295e9c")
+			(uuid "51ac922d-39e0-5409-bfb1-0f19d5e24676")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR011")
+					(reference "#PWR010")
 					(unit 1)
 				)
 			)
@@ -5470,8 +4868,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "9148971d-fae0-56ce-bc13-408221bc6034")
-		(property "Reference" "#PWR012"
+		(uuid "1f30a84f-29c7-5788-b662-bb833dacaf53")
+		(property "Reference" "#PWR011"
 			(at 95.25 78.74 0)
 			(hide yes)
 			(effects
@@ -5516,12 +4914,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c94f36c6-68d4-501d-beef-01a5f6767b36")
+			(uuid "fb1622ad-b1ee-5377-925a-7da550e6d3d1")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR012")
+					(reference "#PWR011")
 					(unit 1)
 				)
 			)
@@ -5557,8 +4955,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "0fa5a402-9b68-5f5b-9e68-98e36d28d9ab")
-		(property "Reference" "#PWR013"
+		(uuid "acd1b5bc-24b5-599b-ada9-74309ff06980")
+		(property "Reference" "#PWR012"
 			(at 74.93 78.74 0)
 			(hide yes)
 			(effects
@@ -5603,12 +5001,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b9eb8ed4-765a-52b1-b4c8-7eafcf09b29d")
+			(uuid "b40caf13-73c8-5df1-922e-36bb222a88ad")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR013")
+					(reference "#PWR012")
 					(unit 1)
 				)
 			)
@@ -5714,8 +5112,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "f43564d8-dc44-5754-a01c-a44d9d8a369e")
-		(property "Reference" "#PWR014"
+		(uuid "b0fa0320-4966-5f32-9307-491720fd9069")
+		(property "Reference" "#PWR013"
 			(at 113.03 78.74 0)
 			(hide yes)
 			(effects
@@ -5760,12 +5158,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c6e103ba-e876-5bea-b687-2995d9ea0e08")
+			(uuid "8d048370-ef96-5d40-9a8e-34a512affb38")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR014")
+					(reference "#PWR013")
 					(unit 1)
 				)
 			)
@@ -5791,8 +5189,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "a6181726-b319-52c7-b464-90b4a05b5bf8")
-		(property "Reference" "#PWR015"
+		(uuid "8dda91e6-77de-582c-aecf-f5435fdd10a6")
+		(property "Reference" "#PWR014"
 			(at 113.03 91.44 0)
 			(hide yes)
 			(effects
@@ -5837,12 +5235,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "3a7f6956-ba8f-50a8-b40f-01198f0abc5c")
+			(uuid "12346341-c9ff-5108-b8fa-00991b4801c3")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR015")
+					(reference "#PWR014")
 					(unit 1)
 				)
 			)
@@ -5948,8 +5346,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "b26053dc-8731-54e5-8dcc-0d05f1b13c51")
-		(property "Reference" "#PWR016"
+		(uuid "15f00186-bc12-5a48-b723-2e1abb461fec")
+		(property "Reference" "#PWR015"
 			(at 128.27 78.74 0)
 			(hide yes)
 			(effects
@@ -5994,12 +5392,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b21a21f1-e26f-5658-a241-7af823edcc84")
+			(uuid "172a6350-c25e-5b27-8487-2e469e9180d2")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR016")
+					(reference "#PWR015")
 					(unit 1)
 				)
 			)
@@ -6025,8 +5423,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "80701757-0ffa-56b9-9f97-8c10432ee1e1")
-		(property "Reference" "#PWR017"
+		(uuid "60edd00b-c7bc-5272-a308-37ba2f3b34b0")
+		(property "Reference" "#PWR016"
 			(at 128.27 91.44 0)
 			(hide yes)
 			(effects
@@ -6071,12 +5469,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "3fb76537-8c76-5c18-baca-c330c81b74c9")
+			(uuid "e1fd1c89-c747-58c5-912c-3172399da9e2")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR017")
+					(reference "#PWR016")
 					(unit 1)
 				)
 			)
@@ -6182,8 +5580,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "421781d0-b1dc-52b4-8ec3-325d41bd5aea")
-		(property "Reference" "#PWR018"
+		(uuid "515d93ed-8d39-5fd3-be41-03d59d6da3e3")
+		(property "Reference" "#PWR017"
 			(at 144.78 78.74 0)
 			(hide yes)
 			(effects
@@ -6228,12 +5626,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c5e0529a-a3bc-5cf9-b458-b778534db0d5")
+			(uuid "f4d0f215-6519-5f86-a348-f26c3f53e085")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR018")
+					(reference "#PWR017")
 					(unit 1)
 				)
 			)
@@ -6259,8 +5657,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "61f2e3a2-6678-5d62-b688-1549b7b49a4a")
-		(property "Reference" "#PWR019"
+		(uuid "cba24df7-2dcd-5d5c-b539-968db2cae2d8")
+		(property "Reference" "#PWR018"
 			(at 144.78 91.44 0)
 			(hide yes)
 			(effects
@@ -6305,12 +5703,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "9669259d-5d73-54a0-a35b-358e587663aa")
+			(uuid "e8838eb6-f993-5830-8cbe-07f90d3fc317")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR019")
+					(reference "#PWR018")
 					(unit 1)
 				)
 			)
@@ -6416,8 +5814,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "07728865-ed60-5591-bf1c-f10c91a87012")
-		(property "Reference" "#PWR020"
+		(uuid "36bed32d-6925-5e91-a4d1-4022f3c673c9")
+		(property "Reference" "#PWR019"
 			(at 160.02 78.74 0)
 			(hide yes)
 			(effects
@@ -6462,12 +5860,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7da79efa-f67b-5004-ba4f-0c8a2f2c64ff")
+			(uuid "cfa823e7-4f71-506e-ad4e-3579e3ebb730")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR020")
+					(reference "#PWR019")
 					(unit 1)
 				)
 			)
@@ -6610,8 +6008,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "aca7c6c5-7574-5c17-a35e-2703a711570b")
-		(property "Reference" "#PWR021"
+		(uuid "ed2f19e8-e5b4-525e-bd93-f90e3df6dd96")
+		(property "Reference" "#PWR020"
 			(at 173.99 78.74 0)
 			(hide yes)
 			(effects
@@ -6656,12 +6054,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7eb52322-61b5-50fb-9781-10d3bd922083")
+			(uuid "2864cbc7-f5c5-50ba-b4ba-c3ae57bd0d30")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR021")
+					(reference "#PWR020")
 					(unit 1)
 				)
 			)
@@ -6776,8 +6174,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "16c69653-841a-59cf-97c8-47e4954ebbe1")
-		(property "Reference" "#PWR022"
+		(uuid "4f1dfedf-527f-5797-9a29-80a037f2e00d")
+		(property "Reference" "#PWR021"
 			(at 200.66 80.01 0)
 			(hide yes)
 			(effects
@@ -6822,12 +6220,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "9a0846e5-6c7f-548a-9de2-664c981752df")
+			(uuid "1c6acf62-6b3b-51a4-bbaf-e2db7358dc53")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR022")
+					(reference "#PWR021")
 					(unit 1)
 				)
 			)
@@ -7033,8 +6431,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "279b7173-e97a-5d1a-bcb7-637b0bc3335b")
-		(property "Reference" "#PWR023"
+		(uuid "15f76a29-d660-56fe-9808-b061f28e4b8c")
+		(property "Reference" "#PWR022"
 			(at 247.65 82.55 0)
 			(hide yes)
 			(effects
@@ -7079,12 +6477,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0e5935c4-08f6-5ecc-a619-6a5245068b2d")
+			(uuid "8600600e-e7cd-50c2-b8aa-50fd561932fa")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR023")
+					(reference "#PWR022")
 					(unit 1)
 				)
 			)
@@ -7178,8 +6576,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "9172e004-2a0b-573e-993c-cdb46d6f412b")
-		(property "Reference" "#PWR024"
+		(uuid "6ea7cc77-cd45-52b1-ae40-8cc3013ddff1")
+		(property "Reference" "#PWR023"
 			(at 259.08 82.55 0)
 			(hide yes)
 			(effects
@@ -7224,12 +6622,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1234737b-357b-5c28-8b11-260ea93f59a2")
+			(uuid "9dd814ce-056b-5e19-ade0-fce8794be1fb")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR024")
+					(reference "#PWR023")
 					(unit 1)
 				)
 			)
@@ -7323,8 +6721,8 @@
 		(on_board no)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "7078965c-7b6b-5588-9de4-dd4f1c95a9aa")
-		(property "Reference" "#PWR025"
+		(uuid "6d34f7e1-ebb3-57fa-8111-e9abfc0109cf")
+		(property "Reference" "#PWR024"
 			(at 273.05 82.55 0)
 			(hide yes)
 			(effects
@@ -7369,12 +6767,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "424b4824-1f55-539b-802a-144b6d70037c")
+			(uuid "3e3805f5-fef6-5dd4-947c-6b0f8ad783b3")
 		)
 		(instances
 			(project "aqualight-brain"
 				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/1e61d2ce-81b4-5573-9c95-0f51c4a84420"
-					(reference "#PWR025")
+					(reference "#PWR024")
 					(unit 1)
 				)
 			)

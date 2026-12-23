@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/home/rw3iss/Projects/RGB_Lighting/hardware/brain/aqualight-brain.kicad_sch")
-		(date "2026-12-19T01:52:37")
+		(date "2026-12-22T20:11:11")
 		(tool "Eeschema 10.0.8-1.fc44")
 		(sheet
 			(number "1")
@@ -11,8 +11,8 @@
 			(title_block
 				(title "AquaLight Brain")
 				(company "AquaLight aquarium lighting")
-				(rev "A")
-				(date "2026-12-18")
+				(rev "A.1")
+				(date "2026-12-22")
 				(source "aqualight-brain.kicad_sch")
 				(comment
 					(number "1")
@@ -59,12 +59,12 @@
 			(title_block
 				(title "AquaLight Brain")
 				(company "AquaLight aquarium lighting")
-				(rev "A")
-				(date "2026-12-18")
+				(rev "A.1")
+				(date "2026-12-22")
 				(source "power.kicad_sch")
 				(comment
 					(number "1")
-					(value "12 V in (terminal or bus), 5 V buck, USB OR, 3.3 V LDO")
+					(value "12 V in (from the bus), 5 V buck, USB OR, 3.3 V LDO")
 				)
 				(comment
 					(number "2")
@@ -107,8 +107,8 @@
 			(title_block
 				(title "AquaLight Brain")
 				(company "AquaLight aquarium lighting")
-				(rev "A")
-				(date "2026-12-18")
+				(rev "A.1")
+				(date "2026-12-22")
 				(source "mcu.kicad_sch")
 				(comment
 					(number "1")
@@ -155,8 +155,8 @@
 			(title_block
 				(title "AquaLight Brain")
 				(company "AquaLight aquarium lighting")
-				(rev "A")
-				(date "2026-12-18")
+				(rev "A.1")
+				(date "2026-12-22")
 				(source "io.kicad_sch")
 				(comment
 					(number "1")
@@ -243,7 +243,7 @@
 				(names "/Power/")
 				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
 			)
-			(tstamps "93ab0511-55fa-5912-9606-b8e80d1e058e")
+			(tstamps "68dd2d92-12cf-514e-99a5-234a461d6da3")
 			(units
 				(unit
 					(name "A")
@@ -303,7 +303,7 @@
 				(names "/Power/")
 				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
 			)
-			(tstamps "783d8855-a6a2-552d-a096-f14c3a0e362a")
+			(tstamps "96b870d2-084c-5f3b-bec8-1e68f4c14f1b")
 			(units
 				(unit
 					(name "A")
@@ -363,7 +363,7 @@
 				(names "/Power/")
 				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
 			)
-			(tstamps "833583c4-f489-51ec-b224-8f1d44b85586")
+			(tstamps "ca81fb45-9574-5e59-bb62-3819cea569a9")
 			(units
 				(unit
 					(name "A")
@@ -423,7 +423,7 @@
 				(names "/Power/")
 				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
 			)
-			(tstamps "21472d76-f5cc-5041-9263-41afedfdfdd8")
+			(tstamps "3835c3b6-d07d-573b-908e-3151c76a6a2b")
 			(units
 				(unit
 					(name "A")
@@ -483,7 +483,7 @@
 				(names "/Power/")
 				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
 			)
-			(tstamps "f541b358-422a-564a-9610-bc7a96210158")
+			(tstamps "d960c0e2-686f-52af-9100-7f38f6a508bc")
 			(units
 				(unit
 					(name "A")
@@ -679,72 +679,6 @@
 			)
 		)
 		(comp
-			(ref "D1")
-			(value "SS34")
-			(footprint "Diode_SMD:D_SMA")
-			(fields
-				(field
-					(name "LCSC") "C8678")
-				(field
-					(name "MPN") "SS34")
-				(field
-					(name "Footprint") "Diode_SMD:D_SMA")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Diode")
-				(part "SS34")
-				(description "40V 3A Schottky Diode, SMA")
-			)
-			(property
-				(name "LCSC")
-				(value "C8678")
-			)
-			(property
-				(name "MPN")
-				(value "SS34")
-			)
-			(property
-				(name "Sheetname")
-				(value "Power")
-			)
-			(property
-				(name "Sheetfile")
-				(value "power.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "diode Schottky")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "D*SMA*")
-			)
-			(sheetpath
-				(names "/Power/")
-				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
-			)
-			(tstamps "43095a85-04d4-5caa-a1b7-bd3f92a59176")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
 			(ref "D2")
 			(value "SS34")
 			(footprint "Diode_SMD:D_SMA")
@@ -795,7 +729,7 @@
 				(names "/Power/")
 				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
 			)
-			(tstamps "00c3a5f0-f4eb-58df-bf29-40914f3f7322")
+			(tstamps "d7bd8b68-f0e4-5d6f-9559-e280c28dc111")
 			(units
 				(unit
 					(name "A")
@@ -1059,7 +993,7 @@
 				(names "/Power/")
 				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
 			)
-			(tstamps "b041fc52-8d3f-5ac0-a124-ea6a39c55e3d")
+			(tstamps "3fce3eda-b22d-5d32-b96f-a4ce717d8665")
 			(units
 				(unit
 					(name "A")
@@ -1287,60 +1221,6 @@
 			)
 		)
 		(comp
-			(ref "J1")
-			(value "12V IN")
-			(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
-			(description "Optional 12 V input (1 = +12 V, 2 = GND). Not needed when a driver module feeds the bus. Hand-solder.")
-			(fields
-				(field
-					(name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Optional 12 V input (1 = +12 V, 2 = GND). Not needed when a driver module feeds the bus. Hand-solder.")
-			)
-			(libsource
-				(lib "Connector")
-				(part "Screw_Terminal_01x02")
-				(description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
-			)
-			(property
-				(name "Sheetname")
-				(value "Power")
-			)
-			(property
-				(name "Sheetfile")
-				(value "power.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "screw terminal")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "TerminalBlock*:*")
-			)
-			(sheetpath
-				(names "/Power/")
-				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
-			)
-			(tstamps "ad103eab-3f85-56a2-a2ec-9210ada8676e")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
 			(ref "L1")
 			(value "4.7uH")
 			(footprint "Inductor_SMD:L_Sunlord_SWPA4030S")
@@ -1397,7 +1277,7 @@
 				(names "/Power/")
 				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
 			)
-			(tstamps "f39efd9b-b546-51cc-ae4d-dd496f667cc4")
+			(tstamps "cb3ae9bf-a905-588b-9e9a-45695f3906c6")
 			(units
 				(unit
 					(name "A")
@@ -1757,7 +1637,7 @@
 				(names "/Power/")
 				(tstamps "/1e61d2ce-81b4-5573-9c95-0f51c4a84420/")
 			)
-			(tstamps "bc25a912-6320-519b-844d-2e062b3ce4f5")
+			(tstamps "c546a1d4-3867-521e-a767-d371cb12429b")
 			(units
 				(unit
 					(name "A")
@@ -4390,40 +4270,6 @@
 		)
 		(libpart
 			(lib "Connector")
-			(part "Screw_Terminal_01x02")
-			(description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
-			(footprints
-				(fp "TerminalBlock*:*")
-			)
-			(fields
-				(field
-					(name "Reference") "J")
-				(field
-					(name "Value") "Screw_Terminal_01x02")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "Pin_1")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "Pin_2")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "Connector")
 			(part "TestPoint")
 			(description "test point")
 			(footprints
@@ -5844,23 +5690,6 @@
 		)
 		(net
 			(code "19")
-			(name "/Power/+12V_IN")
-			(class "Power")
-			(node
-				(ref "D1")
-				(pin "2")
-				(pinfunction "A_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "J1")
-				(pin "1")
-				(pinfunction "Pin_1_1")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "20")
 			(name "/Power/BUCK_BST")
 			(class "Default")
 			(node
@@ -5876,7 +5705,7 @@
 			)
 		)
 		(net
-			(code "21")
+			(code "20")
 			(name "/Power/BUCK_SW")
 			(class "Power")
 			(node
@@ -5898,7 +5727,7 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "21")
 			(name "/Power/LED_PWR")
 			(class "Default")
 			(node
@@ -5914,15 +5743,9 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "22")
 			(name "/Power/VIN")
 			(class "Power")
-			(node
-				(ref "D1")
-				(pin "1")
-				(pinfunction "K_1")
-				(pintype "passive")
-			)
 			(node
 				(ref "D2")
 				(pin "1")
@@ -5936,7 +5759,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "23")
 			(name "/Power/VIN_F")
 			(class "Power")
 			(node
@@ -5974,7 +5797,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "24")
 			(name "BTN1")
 			(class "Default")
 			(node
@@ -6001,7 +5824,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "25")
 			(name "BTN2")
 			(class "Default")
 			(node
@@ -6028,7 +5851,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "26")
 			(name "BTN3")
 			(class "Default")
 			(node
@@ -6055,7 +5878,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "27")
 			(name "BTN4")
 			(class "Default")
 			(node
@@ -6082,7 +5905,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "28")
 			(name "BUS_OE_N")
 			(class "Default")
 			(node
@@ -6110,7 +5933,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "29")
 			(name "GND")
 			(class "Power")
 			(node
@@ -6220,12 +6043,6 @@
 				(ref "D8")
 				(pin "1")
 				(pinfunction "K_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "J1")
-				(pin "2")
-				(pinfunction "Pin_2_2")
 				(pintype "passive")
 			)
 			(node
@@ -6354,7 +6171,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "30")
 			(name "I2C_SCL")
 			(class "Default")
 			(node
@@ -6388,7 +6205,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "31")
 			(name "I2C_SDA")
 			(class "Default")
 			(node
@@ -6422,7 +6239,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "32")
 			(name "LED_NET")
 			(class "Default")
 			(node
@@ -6444,7 +6261,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "33")
 			(name "LED_STATUS")
 			(class "Default")
 			(node
@@ -6466,7 +6283,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "34")
 			(name "RTC_INT_N")
 			(class "Default")
 			(node
@@ -6488,7 +6305,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "35")
 			(name "VBUS")
 			(class "Power")
 			(node
@@ -6528,7 +6345,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "36")
 			(name "unconnected-(J2-SBU1-PadA8)")
 			(class "Default")
 			(node
@@ -6539,7 +6356,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "37")
 			(name "unconnected-(J2-SBU2-PadB8)")
 			(class "Default")
 			(node
@@ -6550,7 +6367,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "38")
 			(name "unconnected-(U4-CLKO-Pad7)")
 			(class "Default")
 			(node

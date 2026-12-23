@@ -6,8 +6,8 @@
 	(paper "A3")
 	(title_block
 		(title "AquaLight Brain")
-		(date "2026-12-18")
-		(rev "A")
+		(date "2026-12-22")
+		(rev "A.1")
 		(company "AquaLight aquarium lighting")
 		(comment 1 "Top level / overview")
 	)
@@ -56,7 +56,7 @@
 			)
 		)
 	)
-	(text "12 V in (terminal or bus), 5 V buck, USB OR, 3.3 V LDO"
+	(text "12 V in (from the bus), 5 V buck, USB OR, 3.3 V LDO"
 		(exclude_from_sim no)
 		(at 21.82 32.98 0)
 		(effects
@@ -65,7 +65,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "4ff9240a-2122-535b-a8aa-4beaa9975d16")
+		(uuid "e65bd8d7-3ac8-5b84-864f-d98f4699d469")
 	)
 	(sheet
 		(at 149.86 30.48)

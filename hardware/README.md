@@ -57,7 +57,7 @@ Reports: `*/erc-report.txt`, `*/drc-report.txt`. Rules: JLCPCB 2-layer standard 
 | Driver: 5 PCBs + economic SMT for 2 (2 fee parts: PCA9685, LM75B) | $30–40 |
 | Brain: 5 PCBs + economic SMT for 2 (2 fee parts: ESP32-C3 module, USB-C; buck, inductor, polyfuse, CR1220 holder hand-soldered) | $30–40 |
 | Panel: 5 bare PCBs | $5–8 |
-| Hand-solder parts per set (driver SMD fuse + 4 bulk caps, inline ATM fuse holder + fuse, XH connectors, brain terminal, buttons, LEDs, CR1220 + holder, brain buck + inductor + polyfuse) | $10–14 |
+| Hand-solder parts per set (driver SMD fuse + 4 bulk caps, inline ATM fuse holder + fuse, XH connectors, buttons, LEDs, CR1220 + holder, brain buck + inductor + polyfuse) | $10–14 |
 | 12 V supply, one per hood (all 4 strips): 48 in hood = 3.4 A / 40 W (1 LED / in strips) → 12 V 5 A (Mean Well GST60A12 or LRS-75-12); 18–24 in hood = 1.0–1.7 A → 12 V 3 A brick | $15–30 |
 
 Parts cost per assembled board is low (driver ≈ $7, brain ≈ $7); setup and extended-part fees dominate at
