@@ -630,7 +630,7 @@ module center_labels_flat() {
   R0 = W + 16;
   cr = [[[W / 2, TF_ZT - 0.5], 62, str("flat top ", f3(TF_ZT / IN), " in = rib top (no top beam)")],
         [[(TF_ANT[0][1] + TF_ANT[1][1]) / 2, TF_ZT - TF_T - 0.3], 54, str("FPC antenna under the top, ", round(TF_ZT - TF_T - TF_ZP), " mm over the plate (U.FL)")],
-        [[TF_LEADY - 4, TF_LEADZ - 1], 46, "12 V lead: centered, into the rear slope, 10 deg down"],
+        [[TF_LEADY - 4, TF_LEADZ - 1], 46, "12 V lead: centered, straight back, clamped in the seam (cowl)"],
         [[GROM[1], TF_FLT + 1], 38, "cable bushing in the plate hole: 12 V + bus to the driver"],
         [[W - 3, TF_ZF - 0.5], 30, str("back: ", TF_SL, " deg slope to the 1/8 in lip on the L")],
         [[DRV_Y0 + DRV_LY, DRV_Z0 - 4], 10, str("driver face -> window ", f1(DRV_Z0 - Z_W), " mm (parts <= ", DRV_H, " mm)")]];

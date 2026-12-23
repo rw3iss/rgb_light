@@ -18,7 +18,7 @@
 //  the strip lanes (x = +-34, y = 40 / 112 mm). Each column: an M3 pan head from
 //  under the plate (plate only) into its bottom insert holds the base; an M3
 //  flat head from the top into its top insert holds the lid.
-//  12 V lead: centered in the rear slope, pointing forward and 10 deg down.
+//  12 V lead: centered, straight back, low (in the seam: the lid and the base clamp it), in a smooth cowl.
 //
 //  Views (-D 'tf_view="..."'): assembly see exploded inside face section
 //    lid base caps print (STL print orientations)   none (when included)
@@ -76,8 +76,10 @@ TF_BHOLE = [[4, 24], [52, 24], [4, 72], [52, 72]];     // M3, posts with heat-se
 TF_POST = 6.5;
 TF_HOLE = [-18, TF_W - TF_LEG - 0.375 * TF_IN / 2 - 0.4];   // plate cable hole (3/8 in), same as the rib hood
 TF_HOLE_D = 0.375 * TF_IN;
-TF_LEADZ = 31.4;  TF_LEADT = 10;  TF_LEAD_D = 6.5;            // 12 V lead: center height at the outer surface, tilt down, hole
-TF_LEADY = TF_W - (TF_LEADZ - TF_ZF) / tan(TF_SL);
+TF_LEADZ = 26.0;  TF_LEAD_D = 6.0;            // 12 V lead (~6 mm OD): straight back, center 26 mm (0.8 mm over the back L leg); the seam splits the hole: lid + base clamp the lead
+TF_LEADY = TF_W;                               // exit at the back face
+TF_COWL = [7.0, 9.0, 5.0];                     // cowl around the entry: semi-axes (x, y, z) of the blend, centered 9 mm in from the back face
+TF_COWL_OUT = 1.2;                             // the cowl ends 1.2 mm behind the back face (exit ring d = lead + 3.6)
 TF_ANT = [[-20, 100], [20, 110]];                             // FPC antenna on the lid underside (plan rectangle)
 
 /* ---------------- I/O face: x across, s up the slope from the lip edge ---------------- */
@@ -167,7 +169,7 @@ module tf_lid() {
   difference() {
     union() {
       difference() { tf_outer(); tf_inner(); translate([-100, -1, TF_SEAM - 20]) cube([200, TF_W + 2, 20]); }
-      tf_lead_axis() translate([0, 0, -6]) cylinder(d = TF_LEAD_D + 3.6, h = 10, $fn = 40);   // lead sleeve: 4 mm out of the slope, inside to the wall
+      intersection() { tf_cowl(); translate([-50, 0, TF_SEAM]) cube([100, TF_W + 10, 30]); }   // cowl: upper part
     }
     for (c = TF_COL) translate([c[0], c[1], TF_ZT - TF_T - 1]) {         // lid screws: M3 flat heads, flush
       cylinder(d = 3.4, h = 5, $fn = 24);
@@ -179,14 +181,23 @@ module tf_lid() {
     tf_labels(0.45);
   }
 }
-module tf_lead_axis() {   // z axis along the lead, origin on the outer surface, pointing in (forward + 10 deg down)
-  translate([0, TF_LEADY, TF_LEADZ]) rotate([90 + TF_LEADT, 0, 0]) children();
+module tf_lead_axis() {   // z axis along the lead, origin at the back face, pointing in (forward, level)
+  translate([0, TF_LEADY, TF_LEADZ]) rotate([90, 0, 0]) children();
+}
+module tf_cowl() {   // smooth blend from the rear slope to a ring around the lead, 1.2 mm behind the back face
+  intersection() {
+    hull() {
+      translate([0, TF_W - TF_COWL[1], TF_LEADZ]) scale(TF_COWL) sphere(r = 1, $fn = 64);
+      translate([0, TF_W + TF_COWL_OUT - 1.0, TF_LEADZ]) scale([(TF_LEAD_D + 3.6) / 2, 1.0, (TF_LEAD_D + 3.6) / 2]) sphere(r = 1, $fn = 64);   // rounded end ring
+    }
+    translate([-50, TF_W - 30, TF_ZL]) cube([100, 30 + TF_COWL_OUT, 30]);
+  }
 }
 module tf_label_shapes() {
   for (i = [0 : 3]) translate([TF_BTN[i][0], TF_BTN[i][1] - TF_BSIDE - (i == 2 || i == 3 ? 1.75 : 1.55)])
     text(TF_BTN_NAME[i], size = len(TF_BTN_NAME[i]) == 1 ? 2.4 : 1.35, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
-  translate([0, TF_LED[0][1] + 1.55]) text(TF_LED_NAME[0], size = 1.05, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
-  translate([0, TF_LED[1][1] - 1.5]) text(TF_LED_NAME[1], size = 1.05, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
+  translate([0, TF_LED[0][1] + 2.25]) text(TF_LED_NAME[0], size = 1.05, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
+  translate([0, TF_LED[1][1] - 2.25]) text(TF_LED_NAME[1], size = 1.05, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
 }
 module tf_labels(d) {   // engraved d deep into the face (2D face coords: x, s)
   translate([0, 0, TF_ZF]) rotate([TF_SL, 0, 0]) translate([0, 0, -d]) linear_extrude(d + 1) tf_label_shapes();
@@ -214,6 +225,7 @@ module tf_base() {
       for (c = TF_COL) translate([c[0], c[1], TF_ZP]) cylinder(d = TF_COL_D, h = TF_ZT - TF_T - TF_ZP, $fn = 40);   // columns: plate -> lid underside
       for (h = TF_BHOLE) { p = tf_b(h); translate([p[0], p[1], TF_ZP]) cylinder(d = TF_POST, h = TF_PCB0 - TF_ZP, $fn = 32); }   // board posts
       translate([TF_HOLE[0], TF_HOLE[1], TF_ZPU + 0.2]) cylinder(d = TF_HOLE_D - 0.4, h = TF_FLT + 2.5 - TF_ZPU - 0.2, $fn = 40);   // bushing into the plate hole
+      intersection() { tf_cowl(); translate([-50, 0, TF_ZL]) cube([100, TF_W + 10, TF_SEAM - TF_ZL]); }   // cowl: lower part (on the back L leg)
     }
     for (c = TF_COL) translate([c[0], c[1], 0]) {
       translate([0, 0, TF_ZP - 1]) cylinder(d = TF_INS[0], h = TF_INS[1] + 1, $fn = 24);                  // bottom insert (base screw from below)
@@ -221,8 +233,7 @@ module tf_base() {
     }
     for (h = TF_BHOLE) { p = tf_b(h); translate([p[0], p[1], TF_PCB0 - 4.5]) cylinder(d = 4.0, h = 5, $fn = 24); }   // M3 x 4 heat-set inserts
     translate([TF_HOLE[0], TF_HOLE[1], TF_ZPU - 1]) cylinder(d = 7.0, h = 10, $fn = 32);
-    // lead sleeve clearance in the lip
-    tf_lead_axis() translate([0, 0, -6]) cylinder(d = TF_LEAD_D + 4.2, h = 10, $fn = 40);
+    tf_lead_axis() translate([0, 0, -10]) cylinder(d = TF_LEAD_D, h = 30, $fn = 32);   // lead (lower half of the clamp)
   }
 }
 
@@ -287,10 +298,9 @@ module tf_board() {
 module tf_wire(a, b, d) { hull() { translate(a) sphere(d = d, $fn = 10); translate(b) sphere(d = d, $fn = 10); } }
 module tf_wpath(pts, d) { for (i = [0 : len(pts) - 2]) tf_wire(pts[i], pts[i + 1], d); }
 module tf_lead() {   // 12 V lead (2-core 16 AWG, ~6 mm): outside -> rear slope -> down the bushing to the driver
-  ax = [0, -cos(TF_LEADT), -sin(TF_LEADT)];
   p0 = [0, TF_LEADY, TF_LEADZ];
-  pe = p0 + 9 * ax;                                  // jacket ends inside the sleeve; 2 cores (2.4 mm) down the bushing
-  color([0.10, 0.10, 0.10]) tf_wpath([[0, TF_W + 30, 2], [0, TF_W + 16, 24], p0 - 12 * ax, p0, pe], 6.0);
+  pe = p0 + [0, -14, 0];                             // jacket ends inside the cowl; 2 cores (2.4 mm) down the bushing
+  color([0.10, 0.10, 0.10]) tf_wpath([[0, TF_W + 45, 8], [0, TF_W + 22, TF_LEADZ - 1], p0, pe], 6.0);
   for (k = [0, 1]) { c = [TF_HOLE[0] + (k == 0 ? -1.05 : 1.05), TF_HOLE[1] + 1.2];
     color(k == 0 ? [0.85, 0.12, 0.10] : [0.12, 0.12, 0.12])
       tf_wpath([pe + [k == 0 ? -1.4 : 1.4, 0, 0], [c[0], c[1] + 6, TF_ZL + 2.5], [c[0], c[1], TF_FLT + 3], [c[0], c[1], TF_ZPU - 2]], 2.4); }
