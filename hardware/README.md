@@ -63,10 +63,10 @@ Reports: `*/erc-report.txt`, `*/drc-report.txt`. Rules: JLCPCB 2-layer standard 
 
 | Item | Approx. |
 |---|---|
-| Driver: 5 PCBs + economic SMT for 2 (2 fee parts: PCA9685, LM75B) | $30–40 |
+| Driver rev C: 5 PCBs + economic SMT for 2 (2 fee parts: PCA9685, LM75B); 5 assembled ≈ $47 | $30–40 |
 | Brain: 5 PCBs + economic SMT for 2 (2 fee parts: ESP32-C3 module, USB-C; buck, inductor, polyfuse, CR1220 holder hand-soldered) | $30–40 |
 | Panel: 5 bare PCBs | $5–8 |
-| Control (flat hood, replaces brain + panel): 5 PCBs + economic SMT for 2 (2 fee parts: ESP32-C3-WROOM-02U, USB-C). Not ordered | $30–40 |
+| Control (flat hood, replaces brain + panel): 5 PCBs + economic SMT for 2 (2 fee parts: ESP32-C3-WROOM-02U, USB-C); 5 assembled ≈ $45. Not ordered | $30–40 |
 | Hand-solder parts per set (driver SMD fuse + 4 bulk caps, inline ATM fuse holder + fuse, XH connectors, buttons, LEDs, CR1220 + holder, brain buck + inductor + polyfuse) | $10–14 |
 | 12 V supply, one per hood (all 4 strips): 48 in hood = 3.4 A / 40 W (1 LED / in strips) → 12 V 5 A (Mean Well GST60A12 or LRS-75-12); 18–24 in hood = 1.0–1.7 A → 12 V 3 A brick | $15–30 |
 
@@ -74,6 +74,8 @@ Parts cost per assembled board is low (driver ≈ $7, brain ≈ $7); setup and e
 quantity 2. Ordering more boards spreads those fees.
 
 ## Ordering (JLCPCB) — summary
+
+Flat hood order (driver rev C + CONTROL rev A, 5 assembled each), settings, preview checks, costs and the LCSC hand-solder cart: [ORDER.md](ORDER.md), [lcsc-cart-5sets.csv](lcsc-cart-5sets.csv).
 
 Per board folder (`driver/`, `brain/`, `control/`): upload `fab/<board>-gerbers.zip` (2 layers, 1.6 mm, 1 oz,
 HASL lead-free, any color) → enable **PCB Assembly**, Economic, **top side** → upload
