@@ -42,12 +42,12 @@ UP + (19), DOWN − (10).
 
 | Ref | Part | Center (x, y) | Note |
 |---|---|---|---|
-| SW3 | POWER (BTN1, GPIO0), TS-1187A | (46.0, 6.825) | Plunger center. Pads 0.5 mm from the x = 50 edge |
-| SW4 | MODE (BTN2, GPIO1) | (37.0, 8.124) | |
-| SW5 | UP + (BTN3, GPIO3) | (19.0, 8.124) | |
-| SW6 | DOWN − (BTN4, GPIO4) | (10.0, 6.825) | Pads 0.5 mm from the x = 6 edge |
-| D7 | STATUS LED, green 0603 | (28.0, 8.990) | Light pipe above it |
-| D8 | NET LED, blue 0603 | (28.0, 6.392) | Light pipe above it |
+| SW3 | POWER (BTN1, GPIO0), TS-1187A | (46.0, 5.093) | Plunger center. Pads 0.5 mm from the x = 50 edge |
+| SW4 | MODE (BTN2, GPIO1) | (37.0, 6.392) | |
+| SW5 | UP + (BTN3, GPIO3) | (19.0, 6.392) | |
+| SW6 | DOWN − (BTN4, GPIO4) | (10.0, 5.093) | Pads 0.5 mm from the x = 6 edge |
+| D7 | STATUS LED, green 0603 | (28.0, 7.258) | Light pipe above it |
+| D8 | NET LED, blue 0603 | (28.0, 4.660) | Light pipe above it |
 | H1–H4 | M3 holes, Ø3.2 mm | (4, 24), (52, 24), (52, 72), (4, 72) | |
 | J4 | BUS, JST XH 6 side entry | pin 1 at (11.0, 66.8), body x 8.55–25.95, front face on the back edge | See "Deviations" |
 | J2 | USB-C (HRO TYPE-C-31-M-12) | x = 40, opening on the back edge | Used with the lid open |

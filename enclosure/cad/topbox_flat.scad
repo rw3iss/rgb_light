@@ -82,16 +82,16 @@ TF_ANT = [[-20, 100], [20, 110]];                             // FPC antenna on 
 /* ---------------- I/O face: x across, s up the slope from the lip edge ---------------- */
 TF_P    = 9.0;                                    // equal pitch: PWR, MODE, LEDs, +, -
 TF_BSIDE = 3.0;                                   // caps: regular hexagons, point up / down
-TF_BTN  = [[-2 * TF_P, 12.5], [-TF_P, 14.0], [TF_P, 14.0], [2 * TF_P, 12.5]];   // POWER, MODE, UP (+), DOWN (-)
+TF_BTN  = [[-2 * TF_P, 10.5], [-TF_P, 12.0], [TF_P, 12.0], [2 * TF_P, 10.5]];   // POWER, MODE, UP (+), DOWN (-): 2 mm lower than rev 1
 TF_BTN_NAME = ["PWR", "MODE", "+", "\u2212"];
-TF_LED  = [[0, 15.0], [0, 12.0]];                 // STATUS (top), NET (below)
+TF_LED  = [[0, 13.0], [0, 10.0]];                 // STATUS (top), NET (below)
 TF_LED_NAME = ["STATUS", "NET"];
 TF_LW = 3.6;  TF_LH = 1.3;  TF_LP = 0.75;         // LED windows (flat, pointed left / right)
 TF_RND = 0.5;                                     // corner round on caps and windows
 TF_SW_H = 1.5;                                    // TS-1187A switch height (plunger top over the PCB)
 TF_CAP_UP = 0.8;                                  // cap top over the face
 TF_CAP_CL = 0.25;                                 // cap / hole clearance
-TF_CAP_FL = 1.2;  TF_CAP_FT = 0.7;                // cap flange: rim width, thickness
+TF_CAP_FL = 1.2;  TF_CAP_FT = 0.7;                // cap flange: tabs on the 2 vertical sides only (width, thickness): no tab up / down the slope, so the caps go lower
 TF_LED_TOP = TF_PCB1 + 0.7;                       // 0603 LED top
 function tf_fy(s) = s * cos(TF_SL);
 function tf_fz(s) = TF_ZF + s * sin(TF_SL);
@@ -237,12 +237,13 @@ module tf_cap(i) {   // in place
   translate([x, 0, 0]) intersection() {
     union() {
       translate([0, 0, z0]) linear_extrude(15) tf_plan(s) translate([0, s]) tf_hexv();
-      translate([0, 0, z0]) linear_extrude(TF_CAP_FT) tf_plan(s) translate([0, s]) tf_hexv(TF_CAP_FL);
+      translate([0, 0, z0]) linear_extrude(TF_CAP_FT) tf_plan(s) translate([0, s]) intersection() { tf_hexv(TF_CAP_FL); square([20, TF_BSIDE], center = true); }
     }
     translate([-x, 0, 0]) tf_under_face(TF_CAP_UP);
   }
 }
-function tf_cap_fl_gap(i) = let(s = TF_BTN[i][1], ylo = tf_fy(s) - (TF_BSIDE + TF_CAP_FL) * cos(TF_SL)) tf_in_z(ylo) - (TF_PCB1 + TF_SW_H + TF_CAP_FT);
+function tf_cap_fl_gap(i) = let(s = TF_BTN[i][1], ylo = tf_fy(s) - TF_BSIDE / 2 * cos(TF_SL)) tf_in_z(ylo) - (TF_PCB1 + TF_SW_H + TF_CAP_FT);
+function tf_sw_gap(i) = tf_in_z(tf_fy(TF_BTN[i][1]) - 2.55) - (TF_PCB1 + TF_SW_H);   // switch body front-top edge under the lid
 module tf_pipe(k) {   // in place: window prism from the LED to the face, flange under the lid
   s = TF_LED[k][1];  ylo = tf_fy(s) - (TF_LH / 2 + 0.6) * cos(TF_SL);
   zf = tf_in_z(ylo) - 0.25;
@@ -264,9 +265,9 @@ module tf_caps_pipes() {
    ===================================================================== */
 // parts (board coords: x0, y0, x1, y1, height, color) -- outline boxes for the model; from hardware/control
 TF_BPARTS = [   // hardware/control rev A (courtyards from the KiCad board)
-  [43.45, 4.275, 48.55, 9.375, TF_SW_H, [0.85, 0.85, 0.85]], [34.45, 5.574, 39.55, 10.674, TF_SW_H, [0.85, 0.85, 0.85]],  // SW3 POWER, SW4 MODE
-  [16.45, 5.574, 21.55, 10.674, TF_SW_H, [0.85, 0.85, 0.85]], [7.45, 4.275, 12.55, 9.375, TF_SW_H, [0.85, 0.85, 0.85]],   // SW5 UP, SW6 DOWN
-  [27.2, 8.59, 28.8, 9.39, 0.7, [0.4, 1, 0.5]], [27.2, 5.992, 28.8, 6.792, 0.7, [0.4, 0.6, 1]],                         // D7 STATUS, D8 NET
+  [43.45, 2.543, 48.55, 7.643, TF_SW_H, [0.85, 0.85, 0.85]], [34.45, 3.842, 39.55, 8.942, TF_SW_H, [0.85, 0.85, 0.85]],  // SW3 POWER, SW4 MODE
+  [16.45, 3.842, 21.55, 8.942, TF_SW_H, [0.85, 0.85, 0.85]], [7.45, 2.543, 12.55, 7.643, TF_SW_H, [0.85, 0.85, 0.85]],   // SW5 UP, SW6 DOWN
+  [27.2, 6.858, 28.8, 7.658, 0.7, [0.4, 1, 0.5]], [27.2, 4.26, 28.8, 5.06, 0.7, [0.4, 0.6, 1]],                         // D7 STATUS, D8 NET
   [28.5, 52.1, 47.6, 66.6, 3.2, [0.75, 0.75, 0.78]],                                                                    // U3 ESP32-C3-WROOM-02U (U.FL)
   [8.55, 70.5, 25.95, 76.3, 6.1, [0.95, 0.95, 0.90]],                                                                   // J4 bus, side entry (opens back)
   [35.0, 68.9, 45.0, 76.6, 3.3, [0.70, 0.70, 0.72]],                                                                    // J2 USB-C
@@ -377,5 +378,5 @@ else if (tf_view == "print") { tf_base_print(); translate([0, 175, 0]) tf_lid_pr
 function tf_r1(v) = round(v * 10) / 10;
 echo(str("FLATMODULE foot=", tf_r1(2 * TF_MX), "x", TF_W, " top=", tf_r1(2 * (TF_MX - TF_RUNS)), "x", tf_r1(TF_W - 2 * TF_RUN), " z: foot=", TF_ZF, " top=", TF_ZT,
          " RUN=", tf_r1(TF_RUN), " RUNS=", tf_r1(TF_RUNS), " board=", [TF_PCB0, TF_PCB1], " LEAD_Y=", tf_r1(TF_LEADY),
-         " cap_flange_gap=", [for (i = [0 : 3]) tf_r1(tf_cap_fl_gap(i))], " inner_over_board_front=", tf_r1(tf_in_z(TF_BY0) - TF_PCB1),
+         " cap_flange_gap=", [for (i = [0 : 3]) tf_r1(tf_cap_fl_gap(i))], " switch_gap=", [for (i = [0 : 3]) tf_r1(tf_sw_gap(i))], " inner_over_board_front=", tf_r1(tf_in_z(TF_BY0) - TF_PCB1),
          " bolt_head_seat=", TF_HEAD, " bolt_engage=", tf_r1(TF_BOLT_LEN - (TF_HEAD - TF_ZPU)), " ant_over_plate=", tf_r1(TF_ZT - TF_T - TF_ZP)));
