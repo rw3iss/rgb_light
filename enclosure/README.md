@@ -32,7 +32,7 @@ the tube).
 | Button cap (3D print) | `cad/out/button_cap.stl` |
 | **Minimal variant** (1.0 in tall, L-angle frame with a flat aluminum top, slide-in window, fewest parts) | [minimal/README.md](minimal/README.md) |
 | **Rib-frame hood** (3/4 in L frame, 2 mm plate heat sink on VHB, 4 ribs + beam, full flush window screwed from below, driver in a center gap, brain/panel/fuse/12 V in a printed control module on the plate) | [rib/README.md](rib/README.md) |
-| **Flat hood** (newest: the rib-frame hood without the top beam: 6 ribs at an equal pitch, eye bolts in ribs 2 and 5, one low printed control module flush with the rib tops (1.375 in), CONTROL board = brain + buttons in one, FPC antenna) | [flat/README.md](flat/README.md) |
+| **Flat hood** (newest: the rib-frame hood without the top beam: 4 ribs at an equal pitch, eye bolts in ribs 2 and 3, one low printed control module flush with the rib tops (1.375 in), CONTROL board = brain + buttons in one, FPC antenna) | [flat/README.md](flat/README.md) |
 | Strip mounting (lanes, tape, silicone, coating) for every hood | [../docs/LED_STRIPS.md](../docs/LED_STRIPS.md) |
 
 ---

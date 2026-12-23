@@ -3,7 +3,7 @@
 colored, grouped in collections) and a colored GLB.
 
 Usage:  python3 breakout_export.py [L_in] [OUT_DIR] [--assembled] [--flat]   (L_in: any length in inches, default 48)
-        --flat: the FLAT hood (hood_flat.scad: 6 ribs, no top beam, low control module)
+        --flat: the FLAT hood (hood_flat.scad: 4 ribs, no top beam, low control module)
 Writes: out/<view>/*.stl, out/rib<L>_<view>.blend, out/rib<L>_<view>.glb       (view: breakout, or assembled)
         (--flat: out/flat_<view>/*.stl, out/flat<L>_<view>.blend / .glb)
         with OUT_DIR: OUT_DIR/<view>/*.stl, OUT_DIR/<view>.blend, OUT_DIR/<view>.glb
@@ -47,11 +47,10 @@ PARTS = {
     "nuts": ("Fasteners", (0.30, 0.30, 0.32, 1)), "roof_screws": ("Fasteners", (*STEEL, 1)),
     "driver_screws": ("Fasteners", (*STEEL, 1)),
 }
-if FLAT:   # 6 ribs, no beam; the flat control module (topbox_flat.scad tf_S tags)
+if FLAT:   # 4 ribs, no beam; the flat control module (topbox_flat.scad tf_S tags)
     for k in ("beam", "beam_plugs", "brain_pcb", "panel_pcb", "module_pad", "module_front_roof", "module_rear_roof", "roof_screws"):
         PARTS.pop(k)
-    PARTS.update({"rib_4": ("Frame", (*AL, 1)), "rib_5": ("Frame", (*AL, 1)),
-                  "module_lid": ("Control module", (0.15, 0.16, 0.18, 1)), "control_pcb": ("Electronics", (0.08, 0.36, 0.17, 1)),
+    PARTS.update({"module_lid": ("Control module", (0.15, 0.16, 0.18, 1)), "control_pcb": ("Electronics", (0.08, 0.36, 0.17, 1)),
                   "module_cables": ("Electronics", (0.25, 0.25, 0.28, 1)), "module_screws": ("Fasteners", (0.08, 0.08, 0.09, 1))})
 BREAKOUT_ONLY = ("edge_top_bolts", "standoffs", "washers", "window_screws", "eye_bolts", "end_rib_bolts", "nuts", "driver_screws")
 if VIEW == "assembled":   # assembled: the fasteners as one group, plus the strip / power wiring
