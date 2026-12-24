@@ -7,7 +7,7 @@
 	(title_block
 		(title "AquaLight Driver Module")
 		(date "2026-12-20")
-		(rev "C")
+		(rev "D")
 		(company "AquaLight aquarium lighting")
 		(comment 1 "16 low-side MOSFET channels, 4 strip connectors")
 	)
@@ -3140,7 +3140,7 @@
 				)
 			)
 		)
-		(property "Footprint" "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"
+		(property "Footprint" "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal"
 			(at 322.58 39.37 0)
 			(hide yes)
 			(effects
@@ -3158,7 +3158,7 @@
 				)
 			)
 		)
-		(property "Description" "Strip A, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge."
+		(property "Description" "Strip A, left hood half: JST PH 5-pin side entry. 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Parallel to the other edge. Hand-solder."
 			(at 322.58 39.37 0)
 			(hide yes)
 			(effects
@@ -3167,7 +3167,25 @@
 				)
 			)
 		)
-		(property "Buy" "20 AWG wire"
+		(property "Buy" "LCSC C157923"
+			(at 322.58 39.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "S5B-PH-K-S(LF)(SN)"
+			(at 322.58 39.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "JST"
 			(at 322.58 39.37 0)
 			(hide yes)
 			(effects
@@ -3369,7 +3387,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x05")
-		(at 345.44 39.37 0)
+		(at 345.44 34.29 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3377,9 +3395,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "dd435e6d-1935-596e-bdf4-52f695866aa4")
+		(uuid "0041e47c-c76a-5535-b283-2efed3bcfd54")
 		(property "Reference" "J8"
-			(at 345.44 31.75 0)
+			(at 345.44 26.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3387,15 +3405,15 @@
 			)
 		)
 		(property "Value" "STRIP A R"
-			(at 345.44 46.99 0)
+			(at 345.44 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"
-			(at 345.44 39.37 0)
+		(property "Footprint" "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal"
+			(at 345.44 34.29 0)
 			(hide yes)
 			(effects
 				(font
@@ -3404,7 +3422,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 345.44 39.37 0)
+			(at 345.44 34.29 0)
 			(hide yes)
 			(effects
 				(font
@@ -3412,8 +3430,8 @@
 				)
 			)
 		)
-		(property "Description" "Strip A, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge."
-			(at 345.44 39.37 0)
+		(property "Description" "Strip A, right hood half: JST PH 5-pin side entry. 1 = W, 2 = B, 3 = G, 4 = R, 5 = +12 V. Parallel to the other edge. Hand-solder."
+			(at 345.44 34.29 0)
 			(hide yes)
 			(effects
 				(font
@@ -3421,8 +3439,26 @@
 				)
 			)
 		)
-		(property "Buy" "20 AWG wire"
-			(at 345.44 39.37 0)
+		(property "Buy" "LCSC C157923"
+			(at 345.44 34.29 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "S5B-PH-K-S(LF)(SN)"
+			(at 345.44 34.29 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "JST"
+			(at 345.44 34.29 0)
 			(hide yes)
 			(effects
 				(font
@@ -3431,19 +3467,19 @@
 			)
 		)
 		(pin "1"
-			(uuid "cc092e38-cb16-54e8-9ae3-e6c3549558e5")
+			(uuid "1de6dead-753f-5192-ab87-fa6be650eee1")
 		)
 		(pin "2"
-			(uuid "5c3bbd50-fa0e-56a1-b7a2-d924b5801429")
+			(uuid "cff0d558-309f-5273-ab22-90ba3e203bc7")
 		)
 		(pin "3"
-			(uuid "7818ec40-d672-55e6-bfb5-fd50a14f3cd8")
+			(uuid "f540e87b-1197-534e-a370-40efc1c7ad35")
 		)
 		(pin "4"
-			(uuid "84e36ebe-1ff2-5074-a0d6-1dd219b47f12")
+			(uuid "d9828d88-98bd-589f-9ddd-aa045730e89d")
 		)
 		(pin "5"
-			(uuid "6aea6ec3-7a38-51e9-befc-f044c23e5e46")
+			(uuid "18652244-8642-553b-b4d1-62ce2a25a320")
 		)
 		(instances
 			(project "aqualight-driver"
@@ -3456,6 +3492,46 @@
 	)
 	(wire
 		(pts
+			(xy 340.36 29.21) (xy 337.82 29.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "78bd20a9-8c9b-5cd9-aced-f2cbd01f7d46")
+	)
+	(label "OUT3"
+		(at 337.82 29.21 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "af8855e3-e285-5fc0-8bbc-56530562107b")
+	)
+	(wire
+		(pts
+			(xy 340.36 31.75) (xy 337.82 31.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "282c4eca-d477-552c-9a6d-457a4fecac2d")
+	)
+	(label "OUT2"
+		(at 337.82 31.75 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "549bde25-dd48-5a18-86cb-22f160714da5")
+	)
+	(wire
+		(pts
 			(xy 340.36 34.29) (xy 337.82 34.29)
 		)
 		(stroke
@@ -3464,82 +3540,15 @@
 		)
 		(uuid "1b879fd3-4a5d-5875-acb3-3e90330a52f9")
 	)
-	(wire
-		(pts
-			(xy 337.82 34.29) (xy 337.82 31.75)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8d223c60-101f-5659-9fad-3c9d386e3b0f")
-	)
-	(symbol
-		(lib_id "power:+12V")
-		(at 337.82 31.75 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files no)
-		(dnp no)
-		(uuid "aa2f3a2f-c57b-5213-875f-e48b51f4309d")
-		(property "Reference" "#PWR067"
-			(at 337.82 31.75 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	(label "OUT1"
+		(at 337.82 34.29 180)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify right bottom)
 		)
-		(property "Value" "+12V"
-			(at 337.82 28.05 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 337.82 31.75 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 337.82 31.75 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 337.82 31.75 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d3624cf4-8a44-523d-9246-e9414dd1086b")
-		)
-		(instances
-			(project "aqualight-driver"
-				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR067")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "8c378fc5-6412-5db4-beb7-754b6dd7a4d6")
 	)
 	(wire
 		(pts
@@ -3571,55 +3580,73 @@
 		)
 		(uuid "94c92a38-ce17-5b27-9501-da1be7668cbb")
 	)
-	(label "OUT1"
-		(at 337.82 39.37 180)
-		(effects
-			(font
-				(size 1.27 1.27)
+	(symbol
+		(lib_id "power:+12V")
+		(at 337.82 39.37 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "9f8ad14a-1479-58da-a972-0106398801ad")
+		(property "Reference" "#PWR067"
+			(at 337.82 39.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
-			(justify right bottom)
 		)
-		(uuid "4dcd22ff-ee76-5ada-8461-18e66f699ced")
-	)
-	(wire
-		(pts
-			(xy 340.36 41.91) (xy 337.82 41.91)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1cba5a67-9af8-52ed-9433-0d883ada36aa")
-	)
-	(label "OUT2"
-		(at 337.82 41.91 180)
-		(effects
-			(font
-				(size 1.27 1.27)
+		(property "Value" "+12V"
+			(at 334.82 39.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
 			)
-			(justify right bottom)
 		)
-		(uuid "fb0c5875-8d49-5829-9ecc-9e34d1c9ec0c")
-	)
-	(wire
-		(pts
-			(xy 340.36 44.45) (xy 337.82 44.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b4d756ff-59a6-5bfe-a9b3-bdd05034ab63")
-	)
-	(label "OUT3"
-		(at 337.82 44.45 180)
-		(effects
-			(font
-				(size 1.27 1.27)
+		(property "Footprint" ""
+			(at 337.82 39.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
-			(justify right bottom)
 		)
-		(uuid "4916fdd6-9b62-5492-b70e-24b92b2ffce7")
+		(property "Datasheet" ""
+			(at 337.82 39.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 337.82 39.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f9413fed-c531-5bf1-b637-81d740812f24")
+		)
+		(instances
+			(project "aqualight-driver"
+				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
+					(reference "#PWR067")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(rectangle
 		(start 12.7 60.96)
@@ -5768,7 +5795,7 @@
 				)
 			)
 		)
-		(property "Footprint" "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"
+		(property "Footprint" "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal"
 			(at 322.58 85.09 0)
 			(hide yes)
 			(effects
@@ -5786,7 +5813,7 @@
 				)
 			)
 		)
-		(property "Description" "Strip B, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge."
+		(property "Description" "Strip B, left hood half: JST PH 5-pin side entry. 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Parallel to the other edge. Hand-solder."
 			(at 322.58 85.09 0)
 			(hide yes)
 			(effects
@@ -5795,7 +5822,25 @@
 				)
 			)
 		)
-		(property "Buy" "20 AWG wire"
+		(property "Buy" "LCSC C157923"
+			(at 322.58 85.09 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "S5B-PH-K-S(LF)(SN)"
+			(at 322.58 85.09 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "JST"
 			(at 322.58 85.09 0)
 			(hide yes)
 			(effects
@@ -5997,7 +6042,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x05")
-		(at 345.44 85.09 0)
+		(at 345.44 80.01 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6005,9 +6050,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "30aaa3e7-7633-5481-a439-5dbfa649df03")
+		(uuid "a32c845c-283d-51d3-be0f-6b5dde79201c")
 		(property "Reference" "J9"
-			(at 345.44 77.47 0)
+			(at 345.44 72.39 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6015,15 +6060,15 @@
 			)
 		)
 		(property "Value" "STRIP B R"
-			(at 345.44 92.71 0)
+			(at 345.44 87.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"
-			(at 345.44 85.09 0)
+		(property "Footprint" "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal"
+			(at 345.44 80.01 0)
 			(hide yes)
 			(effects
 				(font
@@ -6032,7 +6077,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 345.44 85.09 0)
+			(at 345.44 80.01 0)
 			(hide yes)
 			(effects
 				(font
@@ -6040,8 +6085,8 @@
 				)
 			)
 		)
-		(property "Description" "Strip B, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge."
-			(at 345.44 85.09 0)
+		(property "Description" "Strip B, right hood half: JST PH 5-pin side entry. 1 = W, 2 = B, 3 = G, 4 = R, 5 = +12 V. Parallel to the other edge. Hand-solder."
+			(at 345.44 80.01 0)
 			(hide yes)
 			(effects
 				(font
@@ -6049,8 +6094,26 @@
 				)
 			)
 		)
-		(property "Buy" "20 AWG wire"
-			(at 345.44 85.09 0)
+		(property "Buy" "LCSC C157923"
+			(at 345.44 80.01 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "S5B-PH-K-S(LF)(SN)"
+			(at 345.44 80.01 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "JST"
+			(at 345.44 80.01 0)
 			(hide yes)
 			(effects
 				(font
@@ -6059,19 +6122,19 @@
 			)
 		)
 		(pin "1"
-			(uuid "9548d86d-ead8-533f-a003-ca2d2b3e414f")
+			(uuid "9d68a586-1b0f-5856-a817-6df9b1c32de8")
 		)
 		(pin "2"
-			(uuid "d14ce851-ddda-5e20-9403-a81856fbf754")
+			(uuid "637627de-a5ef-5775-817c-b3baded8fc44")
 		)
 		(pin "3"
-			(uuid "0c10e8a0-98d1-5323-8075-132b20e2435e")
+			(uuid "832665f4-3643-5ca4-aa39-41f390b9bce1")
 		)
 		(pin "4"
-			(uuid "f2eb756f-be61-53c2-9f03-9ac9ba12ed2c")
+			(uuid "ef6f9392-6c17-5344-87bf-d94ba7c5588a")
 		)
 		(pin "5"
-			(uuid "d9442f04-cc61-5aa1-8e19-76fcc5d9b559")
+			(uuid "be80bc0d-823f-5a42-9f14-2834fd13f5df")
 		)
 		(instances
 			(project "aqualight-driver"
@@ -6084,6 +6147,46 @@
 	)
 	(wire
 		(pts
+			(xy 340.36 74.93) (xy 337.82 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "472e2042-3b7c-5bc1-a43f-b84d30775644")
+	)
+	(label "OUT7"
+		(at 337.82 74.93 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1fc5a64b-7055-5264-b7ba-2d25cf110eee")
+	)
+	(wire
+		(pts
+			(xy 340.36 77.47) (xy 337.82 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6be6383c-dd20-59c5-8f81-cf68cd6a8d88")
+	)
+	(label "OUT6"
+		(at 337.82 77.47 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f1bcf733-895e-5d78-b120-f9ff90107991")
+	)
+	(wire
+		(pts
 			(xy 340.36 80.01) (xy 337.82 80.01)
 		)
 		(stroke
@@ -6092,82 +6195,15 @@
 		)
 		(uuid "150f5d97-5a47-5c68-b5a9-afd2f4047a06")
 	)
-	(wire
-		(pts
-			(xy 337.82 80.01) (xy 337.82 77.47)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "fcabb6ce-fb54-5bd2-a1b0-9cceb47d9fe6")
-	)
-	(symbol
-		(lib_id "power:+12V")
-		(at 337.82 77.47 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files no)
-		(dnp no)
-		(uuid "a4b5e285-0797-51c0-93d6-853ae6ebfd14")
-		(property "Reference" "#PWR077"
-			(at 337.82 77.47 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	(label "OUT5"
+		(at 337.82 80.01 180)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify right bottom)
 		)
-		(property "Value" "+12V"
-			(at 337.82 73.77 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 337.82 77.47 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 337.82 77.47 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 337.82 77.47 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "504a33d2-ef06-5bc0-9460-972a5e268367")
-		)
-		(instances
-			(project "aqualight-driver"
-				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR077")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "7d665481-ff37-56a5-8e3c-cb03399c4d00")
 	)
 	(wire
 		(pts
@@ -6199,55 +6235,73 @@
 		)
 		(uuid "9ecd5b1f-fa7a-53f9-910a-d97d5836eab8")
 	)
-	(label "OUT5"
-		(at 337.82 85.09 180)
-		(effects
-			(font
-				(size 1.27 1.27)
+	(symbol
+		(lib_id "power:+12V")
+		(at 337.82 85.09 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "7649ef57-afa1-58e2-8888-00ad9d15ed50")
+		(property "Reference" "#PWR077"
+			(at 337.82 85.09 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
-			(justify right bottom)
 		)
-		(uuid "13d15fcd-4aaf-5595-814e-ee219a322890")
-	)
-	(wire
-		(pts
-			(xy 340.36 87.63) (xy 337.82 87.63)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4fa532ba-3ccb-5618-acf1-b0ffb7722c19")
-	)
-	(label "OUT6"
-		(at 337.82 87.63 180)
-		(effects
-			(font
-				(size 1.27 1.27)
+		(property "Value" "+12V"
+			(at 334.82 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
 			)
-			(justify right bottom)
 		)
-		(uuid "ecc3deeb-4cbb-54d2-91d3-dc8d7f21d3ec")
-	)
-	(wire
-		(pts
-			(xy 340.36 90.17) (xy 337.82 90.17)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "62cbe876-5901-50a9-bc5b-d92176a44b78")
-	)
-	(label "OUT7"
-		(at 337.82 90.17 180)
-		(effects
-			(font
-				(size 1.27 1.27)
+		(property "Footprint" ""
+			(at 337.82 85.09 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
-			(justify right bottom)
 		)
-		(uuid "2ce507b4-b244-5798-b4fc-b476c5b8b29a")
+		(property "Datasheet" ""
+			(at 337.82 85.09 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 337.82 85.09 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1b6f185c-8f16-50f0-9c89-04270078206c")
+		)
+		(instances
+			(project "aqualight-driver"
+				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
+					(reference "#PWR077")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(rectangle
 		(start 12.7 106.68)
@@ -8396,7 +8450,7 @@
 				)
 			)
 		)
-		(property "Footprint" "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"
+		(property "Footprint" "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal"
 			(at 328.93 130.81 0)
 			(hide yes)
 			(effects
@@ -8414,7 +8468,7 @@
 				)
 			)
 		)
-		(property "Description" "Strip C, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge."
+		(property "Description" "Strip C, left hood half: JST PH 5-pin side entry. 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Parallel to the other edge. Hand-solder."
 			(at 328.93 130.81 0)
 			(hide yes)
 			(effects
@@ -8423,7 +8477,25 @@
 				)
 			)
 		)
-		(property "Buy" "20 AWG wire"
+		(property "Buy" "LCSC C157923"
+			(at 328.93 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "S5B-PH-K-S(LF)(SN)"
+			(at 328.93 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "JST"
 			(at 328.93 130.81 0)
 			(hide yes)
 			(effects
@@ -8625,7 +8697,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x05")
-		(at 351.79 130.81 0)
+		(at 351.79 125.73 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8633,9 +8705,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "b0bb77b8-3a3e-5f49-b8fd-550f17445c27")
+		(uuid "9138046c-3093-5cbc-a20f-d3668e33b479")
 		(property "Reference" "J10"
-			(at 351.79 123.19 0)
+			(at 351.79 118.11 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8643,15 +8715,15 @@
 			)
 		)
 		(property "Value" "STRIP C R"
-			(at 351.79 138.43 0)
+			(at 351.79 133.35 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"
-			(at 351.79 130.81 0)
+		(property "Footprint" "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal"
+			(at 351.79 125.73 0)
 			(hide yes)
 			(effects
 				(font
@@ -8660,7 +8732,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 351.79 130.81 0)
+			(at 351.79 125.73 0)
 			(hide yes)
 			(effects
 				(font
@@ -8668,8 +8740,8 @@
 				)
 			)
 		)
-		(property "Description" "Strip C, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge."
-			(at 351.79 130.81 0)
+		(property "Description" "Strip C, right hood half: JST PH 5-pin side entry. 1 = W, 2 = B, 3 = G, 4 = R, 5 = +12 V. Parallel to the other edge. Hand-solder."
+			(at 351.79 125.73 0)
 			(hide yes)
 			(effects
 				(font
@@ -8677,8 +8749,26 @@
 				)
 			)
 		)
-		(property "Buy" "20 AWG wire"
-			(at 351.79 130.81 0)
+		(property "Buy" "LCSC C157923"
+			(at 351.79 125.73 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "S5B-PH-K-S(LF)(SN)"
+			(at 351.79 125.73 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "JST"
+			(at 351.79 125.73 0)
 			(hide yes)
 			(effects
 				(font
@@ -8687,19 +8777,19 @@
 			)
 		)
 		(pin "1"
-			(uuid "d78c5396-5676-54de-b261-eeb867ba4709")
+			(uuid "62938f0a-28d9-5417-9293-0c99974f2bb7")
 		)
 		(pin "2"
-			(uuid "5903c87c-b637-5d85-aab9-32fc4293a827")
+			(uuid "78d11a9e-aaf4-5e89-bad0-abcff448b5b7")
 		)
 		(pin "3"
-			(uuid "a34ad70c-4eac-5718-ae2b-af0ab990bfda")
+			(uuid "690866c6-c5b5-504a-b93c-3896d0fb797b")
 		)
 		(pin "4"
-			(uuid "edf902a1-d3bf-514c-b626-95a54efa1024")
+			(uuid "269ea26d-e2e9-5af2-84c8-be29f60ae02d")
 		)
 		(pin "5"
-			(uuid "01348dc2-832a-55f5-84ca-e00ff6bb5f83")
+			(uuid "004c7c1b-d632-58ce-b248-bff313b5c516")
 		)
 		(instances
 			(project "aqualight-driver"
@@ -8712,6 +8802,46 @@
 	)
 	(wire
 		(pts
+			(xy 346.71 120.65) (xy 344.17 120.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "03594727-87be-5614-956e-33ba7e154c30")
+	)
+	(label "OUT11"
+		(at 344.17 120.65 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f65adad8-6bbe-54b8-8b9c-dca1c5cf2fea")
+	)
+	(wire
+		(pts
+			(xy 346.71 123.19) (xy 344.17 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b212156e-805f-5e9c-b883-15a70faada72")
+	)
+	(label "OUT10"
+		(at 344.17 123.19 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "a8126cb5-cf6c-59e7-a93e-dd53a8a9769a")
+	)
+	(wire
+		(pts
 			(xy 346.71 125.73) (xy 344.17 125.73)
 		)
 		(stroke
@@ -8720,82 +8850,15 @@
 		)
 		(uuid "253a7c8e-16c9-57cb-af89-7e9d4c8ba57a")
 	)
-	(wire
-		(pts
-			(xy 344.17 125.73) (xy 344.17 123.19)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "225cdcbe-0f6e-5d00-a2da-7f9dce37acae")
-	)
-	(symbol
-		(lib_id "power:+12V")
-		(at 344.17 123.19 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files no)
-		(dnp no)
-		(uuid "9663d36e-4ee9-52ce-bf9b-3198dd1bc684")
-		(property "Reference" "#PWR087"
-			(at 344.17 123.19 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	(label "OUT9"
+		(at 344.17 125.73 180)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify right bottom)
 		)
-		(property "Value" "+12V"
-			(at 344.17 119.49 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 344.17 123.19 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 344.17 123.19 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 344.17 123.19 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "54b5e24d-3bfb-57ca-91a5-11fdea45b9e6")
-		)
-		(instances
-			(project "aqualight-driver"
-				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR087")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "96b84431-55e3-5956-ad54-9ca1676fa495")
 	)
 	(wire
 		(pts
@@ -8827,55 +8890,73 @@
 		)
 		(uuid "694bdbd6-9b0c-544e-b758-1fb483899d1c")
 	)
-	(label "OUT9"
-		(at 344.17 130.81 180)
-		(effects
-			(font
-				(size 1.27 1.27)
+	(symbol
+		(lib_id "power:+12V")
+		(at 344.17 130.81 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "edf34d53-90bb-57bb-ab2d-96d2759e5b48")
+		(property "Reference" "#PWR087"
+			(at 344.17 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
-			(justify right bottom)
 		)
-		(uuid "ed0e0997-d968-533a-8ad2-811c9a601635")
-	)
-	(wire
-		(pts
-			(xy 346.71 133.35) (xy 344.17 133.35)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "112b35c8-88fd-504c-80a7-d32c0f0014bf")
-	)
-	(label "OUT10"
-		(at 344.17 133.35 180)
-		(effects
-			(font
-				(size 1.27 1.27)
+		(property "Value" "+12V"
+			(at 341.17 130.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
 			)
-			(justify right bottom)
 		)
-		(uuid "cc4b725a-30ba-54cc-8f71-35d165c3a054")
-	)
-	(wire
-		(pts
-			(xy 346.71 135.89) (xy 344.17 135.89)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "14fa88da-b13a-544b-8778-c9298fc4e401")
-	)
-	(label "OUT11"
-		(at 344.17 135.89 180)
-		(effects
-			(font
-				(size 1.27 1.27)
+		(property "Footprint" ""
+			(at 344.17 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
-			(justify right bottom)
 		)
-		(uuid "894b8b7d-82a5-53c7-a62c-072d179614d2")
+		(property "Datasheet" ""
+			(at 344.17 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 344.17 130.81 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9b92b561-2285-555b-a8aa-5b99bb54e312")
+		)
+		(instances
+			(project "aqualight-driver"
+				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
+					(reference "#PWR087")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(rectangle
 		(start 12.7 153.67)
@@ -11024,7 +11105,7 @@
 				)
 			)
 		)
-		(property "Footprint" "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"
+		(property "Footprint" "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal"
 			(at 334.01 177.8 0)
 			(hide yes)
 			(effects
@@ -11042,7 +11123,7 @@
 				)
 			)
 		)
-		(property "Description" "Strip D, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge."
+		(property "Description" "Strip D, left hood half: JST PH 5-pin side entry. 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Parallel to the other edge. Hand-solder."
 			(at 334.01 177.8 0)
 			(hide yes)
 			(effects
@@ -11051,7 +11132,25 @@
 				)
 			)
 		)
-		(property "Buy" "20 AWG wire"
+		(property "Buy" "LCSC C157923"
+			(at 334.01 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "S5B-PH-K-S(LF)(SN)"
+			(at 334.01 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "JST"
 			(at 334.01 177.8 0)
 			(hide yes)
 			(effects
@@ -11253,7 +11352,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x05")
-		(at 358.14 177.8 0)
+		(at 358.14 172.72 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11261,9 +11360,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a359fe9e-5a5d-585b-8ffc-c6067d5ad839")
+		(uuid "e70fc67b-4c58-5b21-a8b4-e1b7e690204b")
 		(property "Reference" "J11"
-			(at 358.14 170.18 0)
+			(at 358.14 165.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11271,15 +11370,15 @@
 			)
 		)
 		(property "Value" "STRIP D R"
-			(at 358.14 185.42 0)
+			(at 358.14 180.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"
-			(at 358.14 177.8 0)
+		(property "Footprint" "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal"
+			(at 358.14 172.72 0)
 			(hide yes)
 			(effects
 				(font
@@ -11288,7 +11387,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 358.14 177.8 0)
+			(at 358.14 172.72 0)
 			(hide yes)
 			(effects
 				(font
@@ -11296,8 +11395,8 @@
 				)
 			)
 		)
-		(property "Description" "Strip D, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge."
-			(at 358.14 177.8 0)
+		(property "Description" "Strip D, right hood half: JST PH 5-pin side entry. 1 = W, 2 = B, 3 = G, 4 = R, 5 = +12 V. Parallel to the other edge. Hand-solder."
+			(at 358.14 172.72 0)
 			(hide yes)
 			(effects
 				(font
@@ -11305,8 +11404,26 @@
 				)
 			)
 		)
-		(property "Buy" "20 AWG wire"
-			(at 358.14 177.8 0)
+		(property "Buy" "LCSC C157923"
+			(at 358.14 172.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "S5B-PH-K-S(LF)(SN)"
+			(at 358.14 172.72 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "JST"
+			(at 358.14 172.72 0)
 			(hide yes)
 			(effects
 				(font
@@ -11315,19 +11432,19 @@
 			)
 		)
 		(pin "1"
-			(uuid "cbfd0c68-3349-500b-b700-ffe1acb38421")
+			(uuid "5cdad69c-4528-5fd4-b105-2341e21779f2")
 		)
 		(pin "2"
-			(uuid "99a73e5f-d4c7-52e9-a727-639c2f85bd18")
+			(uuid "bde4227a-2e7f-5ef8-b68c-57bcecb62e50")
 		)
 		(pin "3"
-			(uuid "35a35759-cd1c-5c31-8099-71a5e8cc7aa1")
+			(uuid "e32a8bfa-52b6-5428-b587-537d04a2d97b")
 		)
 		(pin "4"
-			(uuid "fee1c13d-a1ed-5c29-af1e-5f71ce84688c")
+			(uuid "e213744f-55d4-58be-b9fa-a92b0523353e")
 		)
 		(pin "5"
-			(uuid "8c0d548b-84e7-53f6-97e5-f0ff500d7952")
+			(uuid "7a3cda60-c0ec-5fb8-b589-e3a32cc37f9e")
 		)
 		(instances
 			(project "aqualight-driver"
@@ -11340,6 +11457,46 @@
 	)
 	(wire
 		(pts
+			(xy 353.06 167.64) (xy 350.52 167.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a4ae2161-9b9c-5e5b-9fbb-4394fd35e6a9")
+	)
+	(label "OUT15"
+		(at 350.52 167.64 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "2cd7bd92-99d3-5f90-92a5-34968b249e2c")
+	)
+	(wire
+		(pts
+			(xy 353.06 170.18) (xy 350.52 170.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6780a3d4-9d74-574b-a233-091a91e74124")
+	)
+	(label "OUT14"
+		(at 350.52 170.18 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "734776fb-1594-585f-8b17-e6c3e4a64f9b")
+	)
+	(wire
+		(pts
 			(xy 353.06 172.72) (xy 350.52 172.72)
 		)
 		(stroke
@@ -11348,82 +11505,15 @@
 		)
 		(uuid "f34b7696-97a2-5356-b792-f7ca43ffedd1")
 	)
-	(wire
-		(pts
-			(xy 350.52 172.72) (xy 350.52 170.18)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "db563720-0f46-5dfa-bad7-3d6700d7ae07")
-	)
-	(symbol
-		(lib_id "power:+12V")
-		(at 350.52 170.18 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files no)
-		(dnp no)
-		(uuid "7a7ee64c-6454-5807-b2f5-b71c57d40028")
-		(property "Reference" "#PWR097"
-			(at 350.52 170.18 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	(label "OUT13"
+		(at 350.52 172.72 180)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify right bottom)
 		)
-		(property "Value" "+12V"
-			(at 350.52 166.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 350.52 170.18 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 350.52 170.18 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 350.52 170.18 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "73fa7691-bed0-52d3-9d9e-05fbdb60442d")
-		)
-		(instances
-			(project "aqualight-driver"
-				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
-					(reference "#PWR097")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "1bd3b10c-d10d-5372-9a1f-050f6cbdf01f")
 	)
 	(wire
 		(pts
@@ -11455,55 +11545,73 @@
 		)
 		(uuid "e25311bb-a58d-5c38-889c-49b7d854396f")
 	)
-	(label "OUT13"
-		(at 350.52 177.8 180)
-		(effects
-			(font
-				(size 1.27 1.27)
+	(symbol
+		(lib_id "power:+12V")
+		(at 350.52 177.8 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "d37f1c23-929d-52a8-8d1d-e1dadc946b72")
+		(property "Reference" "#PWR097"
+			(at 350.52 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
-			(justify right bottom)
 		)
-		(uuid "5414949a-b750-53fd-b80b-648d26ae808e")
-	)
-	(wire
-		(pts
-			(xy 353.06 180.34) (xy 350.52 180.34)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d4c7a46a-4ff0-5aad-840c-f5d3f7797c01")
-	)
-	(label "OUT14"
-		(at 350.52 180.34 180)
-		(effects
-			(font
-				(size 1.27 1.27)
+		(property "Value" "+12V"
+			(at 347.52 177.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
 			)
-			(justify right bottom)
 		)
-		(uuid "b42d872e-d1fe-5e54-8845-9258a78cfe1c")
-	)
-	(wire
-		(pts
-			(xy 353.06 182.88) (xy 350.52 182.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d6810a8b-02ab-5dec-aeb4-a16f18809551")
-	)
-	(label "OUT15"
-		(at 350.52 182.88 180)
-		(effects
-			(font
-				(size 1.27 1.27)
+		(property "Footprint" ""
+			(at 350.52 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
-			(justify right bottom)
 		)
-		(uuid "4cf80a69-1578-590d-a342-f4b6f88de3c2")
+		(property "Datasheet" ""
+			(at 350.52 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 350.52 177.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cdcfb460-6fa6-5cbe-9d07-767742aaf794")
+		)
+		(instances
+			(project "aqualight-driver"
+				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e/07472e1a-2d05-538a-9442-1c0cba43bc4d"
+					(reference "#PWR097")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(text "AO3400A: 30 V, 48 mOhm at Vgs 2.5 V. Rated here 2 A continuous per channel (~0.15 W), 3 A peak.\nJ4-J7 (left half) and J8-J11 (right half) are in parallel: each strip half has its own +12 V and\nchannel wires. White-only strips use pin 1 + pin 5 (W)."
 		(exclude_from_sim no)

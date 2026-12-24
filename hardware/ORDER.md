@@ -2,14 +2,14 @@
 
 Status: **prepared, not ordered** (needs the owner's approval). Prices: JLCPCB parts library, 2026-12-23.
 
-Two boards: **driver rev C** (`driver/`) and **CONTROL rev A** (`control/`). The brain and panel boards are not needed
+Two boards: **driver rev D** (`driver/`) and **CONTROL rev A** (`control/`). The brain and panel boards are not needed
 for the flat hood.
 
 ## Files to upload
 
 | Board | Gerbers | BOM | CPL |
 |---|---|---|---|
-| Driver rev C | `driver/fab/aqualight-driver-gerbers.zip` | `driver/fab/aqualight-driver-bom-jlcpcb.csv` | `driver/fab/aqualight-driver-cpl-jlcpcb.csv` |
+| Driver rev D | `driver/fab/aqualight-driver-gerbers.zip` | `driver/fab/aqualight-driver-bom-jlcpcb.csv` | `driver/fab/aqualight-driver-cpl-jlcpcb.csv` |
 | CONTROL rev A | `control/fab/aqualight-control-gerbers.zip` | `control/fab/aqualight-control-bom-jlcpcb.csv` | `control/fab/aqualight-control-cpl-jlcpcb.csv` |
 
 Checks before upload (done): ERC 0, DRC 0, 0 unconnected, 0 footprint errors on both boards; every CPL part fitted to
@@ -42,7 +42,7 @@ After the BOM / CPL upload:
 
 ## Estimated cost (5 PCBs, 5 assembled, each board)
 
-| | Driver rev C | CONTROL rev A |
+| | Driver rev D | CONTROL rev A |
 |---|---|---|
 | 5 PCBs | ~$5 | ~$2 |
 | Setup + stencil | $8 + $1.50 | $8 + $1.50 |
@@ -64,6 +64,7 @@ than 5 for small parts (LEDs, caps): take the minimum.
 | C2887272 | 100 µF 35 V electrolytic, 6.3 × 5.4 mm | driver C1, C9, C10, C11 | 20 |
 | C44480 | Littelfuse 0451015.MRL, 15 A NANO2 fuse | driver F1 | 5 |
 | C157919 | JST S6B-XH-A (XH 6, side entry) | driver J2, CONTROL J4 | 10 |
+| C157923 | JST S5B-PH-K-S (PH 5, side entry) | driver J4–J11 (strip sockets) | 40 |
 | C238097 | Keystone 3000 CR1220 holder | CONTROL BT1 | 5 |
 | C12624 | 0603 green LED | CONTROL D7 (STATUS) | 5 |
 | C2288 | 0603 blue LED | CONTROL D8 (NET) | 5 |
@@ -71,16 +72,16 @@ than 5 for small parts (LEDs, caps): take the minimum.
 | C57269 | SWPA4030S4R7MT 4.7 µH | CONTROL L1 | 5 |
 | C2071056 | AP63205WU-7 buck | CONTROL U1 | 5 |
 
-About **$9–12** with minimum quantities. Driver J3 (BUS OUT) is not needed with one driver.
+About **$12–15** with minimum quantities. Driver J3 (BUS OUT) is not needed with one driver.
 
 Not from LCSC: 2.4 GHz FPC antenna with U.FL (IPEX) plug, ~100 mm cable (~$3 each); CR1220 cells; XH 6 housings +
-crimps for the bus cable; 16 AWG / 20 AWG wire.
+crimps for the bus cable; JST PH 5-pin cables, 24 AWG, ~150 mm, one end plug (8 per hood: 4 strips × 2 halves); 16 AWG wire.
 
 ## Totals (5 sets)
 
 | Item | Estimate |
 |---|---|
 | JLCPCB: driver + CONTROL, 5 assembled each | ≈ $92 |
-| LCSC hand-solder parts, 5 sets | ≈ $9–12 |
+| LCSC hand-solder parts, 5 sets | ≈ $12–15 |
 | Shipping (combined) + tariff | ≈ $15–35 |
-| **Total** | **≈ $115–140** (≈ $23–28 per hood set) |
+| **Total** | **≈ $120–145** (≈ $24–29 per hood set) |

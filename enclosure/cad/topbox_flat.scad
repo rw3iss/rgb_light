@@ -17,8 +17,8 @@
 //  Base: one piece, floor down: plate floor + 1.2 mm floor over the back L leg
 //  (step wall between them) + floor wings over the front L leg beside the
 //  board (open under the board: it is 0.8 mm over the leg). Fixing: 4 columns.
-//  Front (x = +-34, y = 40, between the strip lanes): M3 x 6 pan head from
-//  under the plate (plate only). Back (x = +-20, y = 119.5, on the back driver
+//  Front (x = +-34, y = 40, between the strip lanes): M3 x 6 flat head from
+//  under the plate, countersunk flush in the plate (plate only). Back (x = +-20, y = 119.5, on the back driver
 //  holes): the driver's back M3 x 14 screws come up through the driver cover,
 //  the driver and the plate (3.4 mm) into them, so one screw holds the cover,
 //  the driver and the base. An M3 flat head from the top into each top insert
@@ -73,7 +73,7 @@ TF_COL   = [[-34, 40], [-20, 119.5], [34, 40], [20, 119.5]];   // base columns. 
 TF_COL_D = 7;                  // column diameter
 TF_INS   = [4.0, 4.5];         // M3 x 4 heat-set insert: hole diameter, depth (one at each end of a column)
 TF_LSCR  = 6;                  // lid screws: M3 x 6 flat head (countersunk in the 2 mm top)
-TF_BSCR  = 6;                  // base screws: M3 x 6 pan head + 0.5 mm nylon washer, from under the plate (plate only)
+TF_BSCR  = 6;                  // front base screws: M3 x 6 flat head from under the plate, countersunk flush in the plate (plate only)
 TF_PCB0 = 23.0;  TF_PCB1 = TF_PCB0 + 1.6;   // board (parts up), 0.8 mm over the front L leg
 // board (KiCad coords, mm: origin top-left, y = 0 front edge), parts UP, front edge toward the user: the KiCad view
 // turned 180 deg -> module: x = 28 - bx (the user's left is high board x), y = by + 4
@@ -344,12 +344,11 @@ module tf_screws() {   // M3 x 6 flat heads in the lid top (4); front columns: M
   color([0.08, 0.08, 0.09]) for (c = TF_COL) translate([c[0], c[1], 0]) {
     translate([0, 0, TF_ZT - 1.75]) cylinder(d1 = 3, d2 = 6, h = 1.75, $fn = 24);
     translate([0, 0, TF_ZT - TF_LSCR]) cylinder(d = 3, h = TF_LSCR - 1.75, $fn = 16);
-    if (c[1] < TF_W / 2) {
-      translate([0, 0, TF_ZPU - 0.5 - 1.8]) cylinder(d = 5.5, h = 1.8, $fn = 24);
-      translate([0, 0, TF_ZPU - 0.5]) cylinder(d = 3, h = TF_BSCR, $fn = 16);
+    if (c[1] < TF_W / 2) {   // M3 x 6 flat head, countersunk flush in the plate underside (the wider driver cover passes under it)
+      translate([0, 0, TF_ZPU]) cylinder(d1 = 6, d2 = 3, h = 1.7, $fn = 24);
+      translate([0, 0, TF_ZPU]) cylinder(d = 3, h = TF_BSCR, $fn = 16);
     }
   }
-  color([0.93, 0.93, 0.88]) for (c = TF_COL) if (c[1] < TF_W / 2) translate([c[0], c[1], TF_ZPU - 0.5]) cylinder(d = 7, h = 0.5, $fn = 24);
 }
 
 /* =====================================================================
@@ -412,4 +411,4 @@ function tf_r1(v) = round(v * 10) / 10;
 echo(str("FLATMODULE foot=", tf_r1(2 * TF_MX), "x", TF_W, " top=", tf_r1(2 * (TF_MX - TF_RUNS)), "x", tf_r1(TF_W - 2 * TF_RUN), " z: foot=", TF_ZF, " top=", TF_ZT,
          " RUN=", tf_r1(TF_RUN), " RUNS=", tf_r1(TF_RUNS), " board=", [TF_PCB0, TF_PCB1], " LEAD_Y=", tf_r1(TF_LEADY),
          " cap_flange_gap=", [for (i = [0 : 3]) tf_r1(tf_cap_fl_gap(i))], " switch_gap=", [for (i = [0 : 3]) tf_r1(tf_sw_gap(i))], " inner_over_board_front=", tf_r1(tf_in_z(TF_BY0) - TF_PCB1),
-         " columns=", TF_COL, " lead_z=", tf_r1(TF_LEADZ), " lead_over_floor=", tf_r1(TF_LEADZ - TF_LEAD_D / 2 - TF_LFT), " lid_screw_engage=", tf_r1(TF_LSCR - TF_T), " base_screw_engage=", tf_r1(TF_BSCR - 0.5 - 2.0), " ant_over_plate=", tf_r1(TF_ZT - TF_T - TF_ZP)));
+         " columns=", TF_COL, " lead_z=", tf_r1(TF_LEADZ), " lead_over_floor=", tf_r1(TF_LEADZ - TF_LEAD_D / 2 - TF_LFT), " lid_screw_engage=", tf_r1(TF_LSCR - TF_T), " base_screw_engage=", tf_r1(TF_BSCR - 2.0), " ant_over_plate=", tf_r1(TF_ZT - TF_T - TF_ZP)));

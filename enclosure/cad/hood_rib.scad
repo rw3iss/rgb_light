@@ -40,8 +40,8 @@ include <topbox_flat.scad>
 
 /* ---------------- user parameters ---------------- */
 L_in        = 48;      // overall length, outer end-cap face to outer end-cap face (any length >= 12 in; 1/16 in steps, e.g. 46.375)
-gap_in      = 2.0;     // LED-free center gap (driver), at least
-min_end_in  = 1.0;     // strip end to the outer end face, at least
+gap_in      = 2.75;    // LED-free center gap (driver + its cover with the PH strip plugs), at least
+min_end_in  = 0.75;    // strip end to the outer end face, at least
 max_end_in  = 2.0;     // more than this at the ends: the strips move out (the center gap gets wider)
 plate_black = true;    // plate top painted flat black (thermal, see README)
 view        = "assembled";
@@ -51,7 +51,7 @@ show_box    = true;
 tb_view     = "none";  // keep topbox.scad's own dispatcher quiet
 tf_view     = "none";  // ... and topbox_flat.scad's
 
-/* ---------------- driver rev C (hardware/driver), parts DOWN ----------------
+/* ---------------- driver rev D (hardware/driver), parts DOWN ----------------
    Board coords (mm): bx = 0 FRONT short edge -> 108 BACK; by = 0 RIGHT-half long edge -> 46 LEFT-half edge
    (seen from the tank front). Hood: x = L/2 + 23 - by, y = DRV_Y0 + bx.                                   */
 DRV_LX  = 46;          // along the hood (by)
@@ -173,12 +173,16 @@ LTXT = str(frac16(L_in), " in");                      // length for the labels, 
 // 45 deg chamfers up to the long sides (low side walls), U slots at the strip rows for the strip leads. Held only by the
 // 4 driver screws (M3 x 10 through its posts + the board into the tapped plate). Print flat bottom down, no supports.
 DC_T   = 1.2;                                  // bottom and walls
-DC_XO  = 24.5;                                 // outer half-width (the strip ends are at G / 2)
+DC_XO  = 34.5;                                 // outer half-width (the strip ends are at G / 2): room for the PH plugs + a cable channel
+// rev D strip sockets: JST PH 5-pin side entry, opening flush with each long edge; plug sticks out PH_OUT past the edge
+PH_W = 11.9;  PH_D = 7.6;  PH_H = 4.8;  PH_OUT = 4.5;
+function ph_c(k) = 13 + 18.5 * k + 7;           // socket center (bx) of strip group k
+PH_RET = 0.4;                                   // retainer post behind each plug (gap)
 DC_Y   = [13.9, DRV_Y0 + DRV_LY + DRV_PLUG + 1.0];   // front (0.25 mm behind the front center standoff, in front of J3), back (behind the J2 plug)
 DC_ZB  = DRV_Z0 - DRV_H - 0.5 - DC_T;          // outer bottom: 0.5 mm under the tallest driver part
 DC_CH  = 2.6;                                  // 45 deg chamfer along each long side
 DC_ZE  = DC_ZB + DC_CH;                        // outer bottom edge at the side walls
-DC_SLOT = [7, 4.5];                            // strip-lead slots: width, depth down from the plate
+DC_SLOT = [6.6, 1.0];                          // strip-cable slots: width, depth down from the plate: they pinch the 5 wires (24 AWG, flat row) against the plate
 DC_HEAD = 1.5;                                 // pan head recess in the bottom (M3 pan head 1.8 mm: 0.3 mm proud)
 // strip-lead slot centers (y): at the strip rows, the first one moved back clear of the front post
 function dc_sy(i) = let(y = sy(i), py = DRV_HP[0][1]) abs(y - py) < 4.4 ? py + 4.4 : y;
@@ -348,12 +352,18 @@ module driver_cover(a = 1) {
         translate([L / 2 - DC_XO - 1, DC_Y[0] - 1, DRV_Z0]) cube([2 * DC_XO + 2, DRV_Y0 - DC_Y[0] + 1.3, 10]);   // front wall stops under the board edge
       }
       for (p = DRV_HP) translate([p[0], p[1], DC_ZB + 0.1]) cylinder(d = 5.8, h = DRV_Z0 - DC_ZB - 0.1, $fn = 32);   // posts up to the board
+      // plug retainers: 2 posts behind each PH plug (at the housing ends, clear of the wires), so a plug cannot back out
+      for (k = [0 : 3], sx = [-1, 1], e = [-1, 1]) {
+        y = DRV_Y0 + ph_c(k) + e * (PH_W / 2 - 0.6);
+        x = L / 2 + sx * (DRV_LX / 2 + PH_OUT + PH_RET + 0.8);
+        translate([x - 0.8, y - 0.6, DC_ZB + 0.1]) cube([1.6, 1.2, DRV_Z0 - PH_H / 2 - DC_ZB - 0.1]);
+      }
     }
     for (p = DRV_HP) translate([p[0], p[1], DC_ZB - 1]) {
       cylinder(d = 3.4, h = 30, $fn = 20);
       cylinder(d = 6.2, h = DC_HEAD + 1, $fn = 32);                                                      // pan head recess
     }
-    for (i = [0 : 3], sx = [-1, 1]) translate([L / 2 + (sx > 0 ? DC_XO - DC_T - 0.3 : -DC_XO - 1), dc_sy(i) - DC_SLOT[0] / 2, Z_P0 - DC_SLOT[1]]) cube([DC_T + 1.3, DC_SLOT[0], DC_SLOT[1] + 1]);   // strip-lead slots (wall only)
+    for (i = [0 : 3], sx = [-1, 1]) translate([L / 2 + (sx > 0 ? DC_XO - DC_T - 0.3 : -DC_XO - 1), dc_sy(i) - DC_SLOT[0] / 2, Z_P0 - DC_SLOT[1]]) cube([DC_T + 1.3, DC_SLOT[0], DC_SLOT[1] + 1]);   // strip-cable pinch slots (wall only)
   }
 }
 module driver_cover_print() { translate([-L / 2, 0, -DC_ZB]) driver_cover(); }
@@ -454,7 +464,12 @@ module driver() {
   for (by = [14, 22, 30, 38]) color(BK) translate([dp([90, by])[0], dp([90, by])[1], DRV_Z0 - 5.7]) cylinder(d = 6.3, h = 5.7, $fn = 24);   // 4 x 100 uF
   for (k = [0 : 3], j = [0, 1]) dbox([20 + 18.5 * k - 4, 15 + j * 10], [20 + 18.5 * k + 1, 18 + j * 10], 1.2, BK);   // MOSFETs
   dbox([55, 19], [65, 27], 1.6, BK);                                  // logic
-  color([0.85, 0.72, 0.30]) for (k = [0 : 3], i = [0 : 4], by = [4, 42]) { p = dp([13 + 18.5 * k + 3.5 * i, by]); translate([p[0], p[1], DRV_Z0 - 0.15]) cylinder(d = 2.3, h = 0.15, $fn = 16); }
+  for (k = [0 : 3]) {                                                 // J4-J11: JST PH 5-pin side entry sockets (white) + plugs (black)
+    dbox([ph_c(k) - PH_W / 2, 0.05], [ph_c(k) + PH_W / 2, PH_D], PH_H, CR);
+    dbox([ph_c(k) - PH_W / 2, DRV_LX - PH_D], [ph_c(k) + PH_W / 2, DRV_LX - 0.05], PH_H, CR);
+    dbox([ph_c(k) - PH_W / 2 + 0.3, -PH_OUT], [ph_c(k) + PH_W / 2 - 0.3, 0.05], PH_H - 0.3, BK);
+    dbox([ph_c(k) - PH_W / 2 + 0.3, DRV_LX - 0.05], [ph_c(k) + PH_W / 2 - 0.3, DRV_LX + PH_OUT], PH_H - 0.3, BK);
+  }
   color([0.85, 0.72, 0.30]) for (by = [29.5, 35.5]) { p = dp([102, by]); translate([p[0], p[1], DRV_Z0 - 0.15]) cylinder(d = 3.2, h = 0.15, $fn = 16); }   // J1 12 V
   color(C_STEEL) for (p = DRV_HP) translate([p[0], p[1], DC_ZB + DC_HEAD - 1.8]) cylinder(d = 5.5, h = 1.8, $fn = 20);   // M3 pan heads in the cover recesses
   color(C_STEEL) for (i = [2 : 3]) if (drv_tie(i)) translate([DRV_HP[i][0], DRV_HP[i][1], Z_P1 - 0.2]) cylinder(d = 3, h = DC_ZB + DC_HEAD + drv_scr(i) - Z_P1 + 0.2, $fn = 16);   // flat: shank up into the back column insert
@@ -470,15 +485,16 @@ module wpath(pts, d = 2.2) { for (i = [0 : len(pts) - 2]) wire(pts[i], pts[i + 1
 module under_wiring() {
   zw = DRV_Z0 - 2;
   // strip feeds: right half <- pads at by = 4, left half <- pads at by = 42; group k = strip A-D (front -> back)
+  // PH cables (5 x 24 AWG): plug -> cable channel inside the cover wall -> flat through the pinch slot at the strip row -> strip end
   for (k = [0 : 3], sx = [0, 1]) {
-    p = dp([13 + 18.5 * k + 7, sx == 0 ? 42 : 4]);
+    p = dp([ph_c(k), sx == 0 ? DRV_LX + PH_OUT + 1.5 : -PH_OUT - 1.5]);
+    zp = DRV_Z0 - PH_H / 2;
     xr = sx == 0 ? RUNS[0][1] - 2 : RUNS[1][0] + 2;
     sg = sx == 0 ? -1 : 1;
-    xi = L / 2 + sg * (DC_XO - DC_T - 1.6);    // inside the cover along the long side, in around the back post, out through the slot at the strip row
-    xj = L / 2 + sg * 16.05;
-    yt = dc_sy(k);  pb = DRV_HP[2][1];
-    jog = (p[1] - pb) * (yt - pb) < 0 ? [[xi, pb - 6, zw], [xj, pb - 4.5, zw - 2], [xj, pb + 4.5, zw - 2], [xi, pb + 6, zw]] : [];
-    color([0.30, 0.30, 0.32]) wpath(concat([[p[0], p[1], zw], [xi, p[1], zw]], jog, [[xi, yt, Z_P0 - 2.2], [xr, yt, Z_P0 - 2.2], [xr, sy(k), LED_Z + 0.8]]), 2.0);
+    xi = L / 2 + sg * (DC_XO - DC_T - 1.9);     // channel between the plug retainers and the cover wall
+    yt = dc_sy(k);
+    color([0.30, 0.30, 0.32]) wpath([[p[0], p[1], zp], [xi, p[1], zp], [xi, yt, Z_P0 - 2.2]], 3.0);
+    for (w = [-2 : 2]) color([0.30, 0.30, 0.32]) wpath([[xi, yt + w * 1.2, Z_P0 - 2.2], [xi + sg * 1.5, yt + w * 1.2, Z_P0 - 0.55], [xr, yt + w * 1.2, Z_P0 - 0.55], [xr, sy(k) + w * 1.2, LED_Z + 0.6]], 1.1);
   }
   // 12 V (16 AWG) from the J1 holes and the bus cable from J2's plug -> grommet -> up into the box
   j1p = dp([102, 29.5]);  j1g = dp([102, 35.5]);  pe = dp([107.75 + DRV_PLUG, 16.75]);
@@ -774,7 +790,7 @@ module cutsheet() {
   sheet_part([0, Y[0]], PL_X1 - PL_X0, PL_W, "A  Plate - 2 mm (0.080 in) 5052 / 6061, 1 pc (from above, front edge down)",
              str("M4 4.3 mm: edge x = ", jn(EDGE_X), " at y = ", f3(EB_U / IN), " / ", f3((W - EB_U) / IN), "; eye bolts 5.3 mm at x = ", jn([for (p = EYE_P) p[0]]), ", y = 3.0"),
              note2 = str("4.3 mm at x = ", jn([for (p = ENDB_P) p[0]]), ", y = 3.0 (end-rib center bolts, nyloc under); driver: ", flat ? "2 x M3 tap (2.5 mm drill) at the front, 2 x 3.4 mm at the back (shared with the module)" : "4 x M3 tap (2.5 mm drill)", "; cable hole 3/8 in at x = ", f3(GROM[0] / IN), ", y = ", f3(GROM[1] / IN), " in",
-                         flat ? str("; module: 2 x 3.4 mm at x = ", jn([for (p = MODC_P) p[0]]), ", y = ", jn([MODC_P[0][1]]), " in") : "", "; all x from the hood's left end")) plate_2d();
+                         flat ? str("; module: 2 x 3.4 mm, countersunk from BELOW to 6.3 mm (M3 flat heads flush), at x = ", jn([for (p = MODC_P) p[0]]), ", y = ", jn([MODC_P[0][1]]), " in") : "", "; all x from the hood's left end")) plate_2d();
   sheet_part([0, Y[1]], L, W, "B  Window - 1/8 in clear extruded acrylic, 1 pc, full size",
              str("6.0 mm holes (thermal growth): ", len(WIN_P), " (edge bolts only)"), note2 = "nothing else: the printed driver cover hides the driver") window_2d();
   sheet_part([0, Y[2]], L - 2 * TA, 2 * LA, "C  Side L - 3/4 x 3/4 x 1/8 in, 2 pcs (unfolded: wall below the line, top leg above)",

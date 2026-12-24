@@ -1,26 +1,26 @@
 """
-AquaLight DRIVER module (rev C, flat): 16 low-side PWM channels for 4 LED strips (R, G, B, W each).
+AquaLight DRIVER module (rev D, flat): 16 low-side PWM channels for 4 LED strips (R, G, B, W each).
 
 PCA9685 (I2C 0x40-0x43, 12-bit, ~1.5 kHz) drives 16 AO3400A MOSFETs. LM75B (0x48-0x4B) watches
 the MOSFET area for thermal derating. 12 V in on 16 AWG solder holes through a 15 A SMD backup fuse
 (the user-replaceable ATM fuse, 1.25 x load, is inline in the top box); TVS crowbar. Side-entry JST XH bus
 connectors (IN/OUT, daisy chain) carry I2C, /OE and a diode-fed +12V_BUS for the brain.
 Rev B is flat (tallest part 6.1 mm): it mounts component side down under the LED plate of the rib-frame hood.
-Each strip has two parallel sets of solder holes, one on each long edge (left / right hood half).
+Each strip has two parallel JST PH 5-pin side-entry sockets (rev D), one on each long edge (left / right hood half).
 
 Run:  python3 driver_design.py   (writes ../driver/*.kicad_sch)
 """
 import os
 from schgen import Design, Part
 from footprints import build as build_footprints
-from parts import (R, C, LED, NFET, SS14, TP, FLAG, HOLE, conn, BUS, C0805, C1206, SMB, XH_RA, WIRE20_5, WIRE16_2,
+from parts import (R, C, LED, NFET, SS14, TP, FLAG, HOLE, conn, BUS, C0805, C1206, SMB, XH_RA, WIRE20_5, WIRE16_2, PH_RA5,
                    FUSE2410, CP63)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "driver")
 
 build_footprints()
-d = Design("AquaLight Driver Module", "C", "2026-12-20", "AquaLight aquarium lighting", project="aqualight-driver")
+d = Design("AquaLight Driver Module", "D", "2026-12-20", "AquaLight aquarium lighting", project="aqualight-driver")
 
 # =====================================================================================
 pw = d.sheet("Power", "power.kicad_sch", "12 V input, fuse, TVS, 3.3 V logic supply, bus 12 V feed", paper="A4")
@@ -98,10 +98,13 @@ for k, strip in enumerate("ABCD"):
                   NFET(f"Q{n + 1}", f"G{n}", f"OUT{n}")]
     nets = ["+12V"] + [f"OUT{4 * k + c}" for c in range(4)]
     for j, side in ((4 + k, "LEFT"), (8 + k, "RIGHT")):
-        parts.append(conn(f"J{j}", f"STRIP {strip} {side[0]}", nets, WIRE20_5, lib="Connector_Generic:Conn_01x05",
-                          Buy="20 AWG wire",
-                          desc=f"Strip {strip}, {side.lower()} hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. "
-                               "Solder holes for 20 AWG. Parallel to the other edge."))
+        # the right-edge socket is turned 180 deg on the board: its pin 1 is W (same physical order on both edges)
+        pn = nets if side == "LEFT" else nets[::-1]
+        order = "1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W" if side == "LEFT" else "1 = W, 2 = B, 3 = G, 4 = R, 5 = +12 V"
+        parts.append(conn(f"J{j}", f"STRIP {strip} {side[0]}", pn, PH_RA5, lib="Connector_Generic:Conn_01x05",
+                          mpn="S5B-PH-K-S(LF)(SN)", mfr="JST", Buy="LCSC C157923",
+                          desc=f"Strip {strip}, {side.lower()} hood half: JST PH 5-pin side entry. {order}. "
+                               "Parallel to the other edge. Hand-solder."))
     out.block(f"Strip {strip}: channels {4 * k}-{4 * k + 3} (R, G, B, W)", parts)
 out.notes.append((15.24, 0, "AO3400A: 30 V, 48 mOhm at Vgs 2.5 V. Rated here 2 A continuous per channel (~0.15 W), 3 A peak.\n"
                   "J4-J7 (left half) and J8-J11 (right half) are in parallel: each strip half has its own +12 V and\n"

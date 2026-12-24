@@ -140,15 +140,17 @@
       (place JP2 122231.249 -128556.25 front 0 (PN A1))
       (place JP1 130406.25 -122231.25 front 0 (PN A0))
     )
-    (component AquaLight:WirePads_1x05_P3.5mm_D1.2mm
-      (place J9 131500 -104000 front 0 (PN "STRIP B R"))
-      (place J8 113000 -104000 front 0 (PN "STRIP A R"))
-      (place J7 168500 -142000 front 0 (PN "STRIP D L"))
-      (place J6 150000 -142000 front 0 (PN "STRIP C L"))
-      (place J5 131500 -142000 front 0 (PN "STRIP B L"))
-      (place J4 113000 -142000 front 0 (PN "STRIP A L"))
-      (place J11 168500 -104000 front 0 (PN "STRIP D R"))
-      (place J10 150000 -104000 front 0 (PN "STRIP C R"))
+    (component "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal"
+      (place J9 142500 -106300 front 180 (PN "STRIP B R"))
+      (place J8 124000 -106300 front 180 (PN "STRIP A R"))
+      (place J11 179500 -106300 front 180 (PN "STRIP D R"))
+      (place J10 161000 -106300 front 180 (PN "STRIP C R"))
+    )
+    (component "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal::1"
+      (place J7 171500 -139700 front 0 (PN "STRIP D L"))
+      (place J6 153000 -139700 front 0 (PN "STRIP C L"))
+      (place J5 134500 -139700 front 0 (PN "STRIP B L"))
+      (place J4 116000 -139700 front 0 (PN "STRIP A L"))
     )
     (component "Connector_JST:JST_XH_S6B-XH-A_1x06_P2.50mm_Horizontal"
       (place J3 109500 -115750 front -90 (PN "BUS OUT"))
@@ -372,59 +374,81 @@
       (pin Cust[T]Pad_1000.000000x500.000000_1000.000000x1500.000000_19_um_BD66147BA5415864FF86D5BB75C674D5 1 -650 0)
       (pin Cust[T]Pad_1000.000000x500.000000_1000.000000x1500.000000_19_um_86772D42E08000F807F2952CF30D331A 2 650 0)
     )
-    (image AquaLight:WirePads_1x05_P3.5mm_D1.2mm
-      (outline (polygon signal 0  15395 -1395  -1395 -1395  -1395 1395  15395 1395))
-      (outline (path signal 100  1050 0  1031.03 -198.714  974.786 -390.246  883.316 -567.673
-            759.921 -724.583  609.06 -855.305  436.186 -955.114  247.547 -1020.4
-            49.961 -1048.81  -149.431 -1039.31  -343.421 -992.251  -525 -909.327
-            -687.604 -793.537  -825.356 -649.067  -933.277 -481.138  -1007.47 -295.819
-            -1045.25 -99.809  -1045.25 99.809  -1007.47 295.819  -933.277 481.138
-            -825.356 649.067  -687.604 793.537  -525 909.327  -343.421 992.251
-            -149.431 1039.31  49.961 1048.81  247.547 1020.4  436.186 955.114
-            609.06 855.305  759.921 724.583  883.316 567.673  974.786 390.246
-            1031.03 198.714  1050 0))
-      (outline (path signal 100  4550 0  4531.02 -198.714  4474.79 -390.246  4383.32 -567.673
-            4259.92 -724.583  4109.06 -855.305  3936.19 -955.114  3747.55 -1020.4
-            3549.96 -1048.81  3350.57 -1039.31  3156.58 -992.251  2975 -909.327
-            2812.4 -793.537  2674.64 -649.067  2566.72 -481.138  2492.53 -295.819
-            2454.75 -99.809  2454.75 99.809  2492.53 295.819  2566.72 481.138
-            2674.64 649.067  2812.4 793.537  2975 909.327  3156.58 992.251
-            3350.57 1039.31  3549.96 1048.81  3747.55 1020.4  3936.19 955.114
-            4109.06 855.305  4259.92 724.583  4383.32 567.673  4474.79 390.246
-            4531.02 198.714  4550 0))
-      (outline (path signal 100  8050 0  8031.02 -198.714  7974.79 -390.246  7883.32 -567.673
-            7759.92 -724.583  7609.06 -855.305  7436.19 -955.114  7247.55 -1020.4
-            7049.96 -1048.81  6850.57 -1039.31  6656.58 -992.251  6475 -909.327
-            6312.4 -793.537  6174.64 -649.067  6066.72 -481.138  5992.53 -295.819
-            5954.75 -99.809  5954.75 99.809  5992.53 295.819  6066.72 481.138
-            6174.64 649.067  6312.4 793.537  6475 909.327  6656.58 992.251
-            6850.57 1039.31  7049.96 1048.81  7247.55 1020.4  7436.19 955.114
-            7609.06 855.305  7759.92 724.583  7883.32 567.673  7974.79 390.246
-            8031.02 198.714  8050 0))
-      (outline (path signal 100  11550 0  11531 -198.714  11474.8 -390.246  11383.3 -567.673
-            11259.9 -724.583  11109.1 -855.305  10936.2 -955.114  10747.5 -1020.4
-            10550 -1048.81  10350.6 -1039.31  10156.6 -992.251  9975 -909.327
-            9812.4 -793.537  9674.64 -649.067  9566.72 -481.138  9492.53 -295.819
-            9454.75 -99.809  9454.75 99.809  9492.53 295.819  9566.72 481.138
-            9674.64 649.067  9812.4 793.537  9975 909.327  10156.6 992.251
-            10350.6 1039.31  10550 1048.81  10747.5 1020.4  10936.2 955.114
-            11109.1 855.305  11259.9 724.583  11383.3 567.673  11474.8 390.246
-            11531 198.714  11550 0))
-      (outline (path signal 100  15050 0  15031 -198.714  14974.8 -390.246  14883.3 -567.673
-            14759.9 -724.583  14609.1 -855.305  14436.2 -955.114  14247.5 -1020.4
-            14050 -1048.81  13850.6 -1039.31  13656.6 -992.251  13475 -909.327
-            13312.4 -793.537  13174.6 -649.067  13066.7 -481.138  12992.5 -295.819
-            12954.8 -99.809  12954.8 99.809  12992.5 295.819  13066.7 481.138
-            13174.6 649.067  13312.4 793.537  13475 909.327  13656.6 992.251
-            13850.6 1039.31  14050 1048.81  14247.5 1020.4  14436.2 955.114
-            14609.1 855.305  14759.9 724.583  14883.3 567.673  14974.8 390.246
-            15031 198.714  15050 0))
-      (outline (path signal 150  -1700 1150  -1700 -1150))
-      (pin RoundRect[A]Pad_2300.000000x2300.000000_346.313000_um_0.000000_0 1 0 0)
-      (pin Round[A]Pad_2300.000000_um 2 3500 0)
-      (pin Round[A]Pad_2300.000000_um 3 7000 0)
-      (pin Round[A]Pad_2300.000000_um 4 10500 0)
-      (pin Round[A]Pad_2300.000000_um 5 14000 0)
+    (image "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal"
+      (outline (polygon signal 0  -2445 1845  10445 1845  10445 -6745  -2445 -6745))
+      (outline (path signal 120  -2060 1460  -2060 -6360))
+      (outline (path signal 120  -2060 -140  -1140 -140))
+      (outline (path signal 120  -2060 -6360  10060 -6360))
+      (outline (path signal 120  -1140 1460  -2060 1460))
+      (outline (path signal 120  -1140 -140  -1140 1460))
+      (outline (path signal 120  -860 -140  -1140 -140))
+      (outline (path signal 120  -860 -140  -860 1075))
+      (outline (path signal 120  -800 -4100  -800 -6360))
+      (outline (path signal 120  -300 -4100  -300 -6360))
+      (outline (path signal 120  500 -2000  7500 -2000))
+      (outline (path signal 120  500 -6360  500 -2000))
+      (outline (path signal 120  7500 -2000  7500 -6360))
+      (outline (path signal 120  9140 1460  9140 -140))
+      (outline (path signal 120  9140 -140  8860 -140))
+      (outline (path signal 120  10060 1460  9140 1460))
+      (outline (path signal 120  10060 -140  9140 -140))
+      (outline (path signal 120  10060 -6360  10060 1460))
+      (outline (path signal 120  -1300 -2500  -300 -2500  -300 -4100  -1300 -4100  -1300 -2500))
+      (outline (path signal 120  8300 -2500  9300 -2500  9300 -4100  8300 -4100  8300 -2500))
+      (outline (path signal 100  -1950 1350  -1950 -6250))
+      (outline (path signal 100  -1950 -6250  9950 -6250))
+      (outline (path signal 100  -1250 1350  -1950 1350))
+      (outline (path signal 100  -1250 -250  -1250 1350))
+      (outline (path signal 100  -500 -1375  500 -1375))
+      (outline (path signal 100  0 -875  -500 -1375))
+      (outline (path signal 100  500 -1375  0 -875))
+      (outline (path signal 100  9250 1350  9250 -250))
+      (outline (path signal 100  9250 -250  -1250 -250))
+      (outline (path signal 100  9950 1350  9250 1350))
+      (outline (path signal 100  9950 -6250  9950 1350))
+      (pin RoundRect[A]Pad_1200.000000x1750.000000_250.951000_um_0.000000_0 1 0 0)
+      (pin Oval[A]Pad_1200.000000x1750.000000_um 2 2000 0)
+      (pin Oval[A]Pad_1200.000000x1750.000000_um 3 4000 0)
+      (pin Oval[A]Pad_1200.000000x1750.000000_um 4 6000 0)
+      (pin Oval[A]Pad_1200.000000x1750.000000_um 5 8000 0)
+    )
+    (image "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal::1"
+      (outline (polygon signal 0  10445 -6745  -2445 -6745  -2445 1845  10445 1845))
+      (outline (path signal 120  -2060 1460  -2060 -6360))
+      (outline (path signal 120  -2060 -140  -1140 -140))
+      (outline (path signal 120  -2060 -6360  10060 -6360))
+      (outline (path signal 120  -1140 1460  -2060 1460))
+      (outline (path signal 120  -1140 -140  -1140 1460))
+      (outline (path signal 120  -860 -140  -1140 -140))
+      (outline (path signal 120  -860 -140  -860 1075))
+      (outline (path signal 120  -800 -4100  -800 -6360))
+      (outline (path signal 120  -300 -4100  -300 -6360))
+      (outline (path signal 120  500 -2000  7500 -2000))
+      (outline (path signal 120  500 -6360  500 -2000))
+      (outline (path signal 120  7500 -2000  7500 -6360))
+      (outline (path signal 120  9140 1460  9140 -140))
+      (outline (path signal 120  9140 -140  8860 -140))
+      (outline (path signal 120  10060 1460  9140 1460))
+      (outline (path signal 120  10060 -140  9140 -140))
+      (outline (path signal 120  10060 -6360  10060 1460))
+      (outline (path signal 120  -1300 -2500  -300 -2500  -300 -4100  -1300 -4100  -1300 -2500))
+      (outline (path signal 120  8300 -2500  9300 -2500  9300 -4100  8300 -4100  8300 -2500))
+      (outline (path signal 100  -1950 1350  -1950 -6250))
+      (outline (path signal 100  -1950 -6250  9950 -6250))
+      (outline (path signal 100  -1250 1350  -1950 1350))
+      (outline (path signal 100  -1250 -250  -1250 1350))
+      (outline (path signal 100  -500 -1375  500 -1375))
+      (outline (path signal 100  0 -875  -500 -1375))
+      (outline (path signal 100  500 -1375  0 -875))
+      (outline (path signal 100  9250 1350  9250 -250))
+      (outline (path signal 100  9250 -250  -1250 -250))
+      (outline (path signal 100  9950 1350  9250 1350))
+      (outline (path signal 100  9950 -6250  9950 1350))
+      (pin RoundRect[A]Pad_1200.000000x1750.000000_250.951000_um_0.000000_0 1 0 0)
+      (pin Oval[A]Pad_1200.000000x1750.000000_um 2 2000 0)
+      (pin Oval[A]Pad_1200.000000x1750.000000_um 3 4000 0)
+      (pin Oval[A]Pad_1200.000000x1750.000000_um 4 6000 0)
+      (pin Oval[A]Pad_1200.000000x1750.000000_um 5 8000 0)
     )
     (image "Connector_JST:JST_XH_S6B-XH-A_1x06_P2.50mm_Horizontal"
       (outline (polygon signal 0  15445 2805  15445 -9695  -2945 -9695  -2945 2805))
@@ -734,14 +758,14 @@
       (shape (circle F.Cu 1500))
       (attach off)
     )
-    (padstack Round[A]Pad_2300.000000_um
-      (shape (circle F.Cu 2300))
-      (shape (circle B.Cu 2300))
-      (attach off)
-    )
     (padstack Round[A]Pad_3600.000000_um
       (shape (circle F.Cu 3600))
       (shape (circle B.Cu 3600))
+      (attach off)
+    )
+    (padstack Oval[A]Pad_1200.000000x1750.000000_um
+      (shape (path F.Cu 1200  0 -275  0 275))
+      (shape (path B.Cu 1200  0 -275  0 275))
       (attach off)
     )
     (padstack Oval[A]Pad_1700.000000x1950.000000_um
@@ -768,23 +792,6 @@
             499.999 -1901.9  -500 -1901.9  -606.687 -1890.43  -740.537 -1840.51
             -854.899 -1754.9  -940.51 -1640.54  -990.433 -1506.69  -1001.9 -1400
             -1001.9 1400))
-      (attach off)
-    )
-    (padstack RoundRect[A]Pad_2300.000000x2300.000000_346.313000_um_0.000000_0
-      (shape (polygon F.Cu 0  -1151.31 805  -1139.51 894.632  -1088.68 1003.64  -1003.64 1088.68
-            -894.632 1139.51  -804.999 1151.31  805 1151.31  894.632 1139.51
-            1003.64 1088.68  1088.68 1003.64  1139.51 894.632  1151.31 804.999
-            1151.31 -805  1139.51 -894.632  1088.68 -1003.64  1003.64 -1088.68
-            894.632 -1139.51  804.999 -1151.31  -805 -1151.31  -894.632 -1139.51
-            -1003.64 -1088.68  -1088.68 -1003.64  -1139.51 -894.632  -1151.31 -804.999
-            -1151.31 805))
-      (shape (polygon B.Cu 0  -1151.31 805  -1139.51 894.632  -1088.68 1003.64  -1003.64 1088.68
-            -894.632 1139.51  -804.999 1151.31  805 1151.31  894.632 1139.51
-            1003.64 1088.68  1088.68 1003.64  1139.51 894.632  1151.31 804.999
-            1151.31 -805  1139.51 -894.632  1088.68 -1003.64  1003.64 -1088.68
-            894.632 -1139.51  804.999 -1151.31  -805 -1151.31  -894.632 -1139.51
-            -1003.64 -1088.68  -1088.68 -1003.64  -1139.51 -894.632  -1151.31 -804.999
-            -1151.31 805))
       (attach off)
     )
     (padstack RoundRect[T]Pad_2500.000000x1800.000000_250.951000_um_0.000000_0
@@ -893,6 +900,21 @@
             -575.951 650))
       (attach off)
     )
+    (padstack RoundRect[A]Pad_1200.000000x1750.000000_250.951000_um_0.000000_0
+      (shape (polygon F.Cu 0  -600.951 625  -581.848 721.035  -527.449 802.449  -446.035 856.848
+            -349.999 875.95  350 875.951  446.035 856.848  527.449 802.449
+            581.848 721.035  600.95 624.999  600.951 -625  581.848 -721.035
+            527.449 -802.449  446.035 -856.848  349.999 -875.95  -350 -875.951
+            -446.035 -856.848  -527.449 -802.449  -581.848 -721.035  -600.95 -624.999
+            -600.951 625))
+      (shape (polygon B.Cu 0  -600.951 625  -581.848 721.035  -527.449 802.449  -446.035 856.848
+            -349.999 875.95  350 875.951  446.035 856.848  527.449 802.449
+            581.848 721.035  600.95 624.999  600.951 -625  581.848 -721.035
+            527.449 -802.449  446.035 -856.848  349.999 -875.95  -350 -875.951
+            -446.035 -856.848  -527.449 -802.449  -581.848 -721.035  -600.95 -624.999
+            -600.951 625))
+      (attach off)
+    )
     (padstack RoundRect[T]Pad_1475.000000x400.000000_100.381000_um_0.000000_0
       (shape (polygon F.Cu 0  -737.881 100  -730.24 138.414  -708.48 170.98  -675.914 192.74
             -637.499 200.38  637.5 200.381  675.914 192.74  708.48 170.98
@@ -957,7 +979,7 @@
   )
   (network
     (net +12V
-      (pins TP1-1 J9-1 J8-1 J7-1 J6-1 J5-1 J4-1 J11-1 J10-1 F1-2 D4-2 D2-2 D1-1 C9-1
+      (pins TP1-1 J9-5 J8-5 J7-1 J6-1 J5-1 J4-1 J11-5 J10-5 F1-2 D4-2 D2-2 D1-1 C9-1
         C3-1 C2-1 C11-1 C10-1 C1-1)
     )
     (net +12V_BUS
@@ -1025,49 +1047,49 @@
       (pins R29-1 R28-2 Q10-1)
     )
     (net /Outputs/OUT0
-      (pins Q1-3 J8-2 J4-2)
+      (pins Q1-3 J8-4 J4-2)
     )
     (net /Outputs/OUT1
       (pins Q2-3 J8-3 J4-3)
     )
     (net /Outputs/OUT10
-      (pins Q11-3 J6-4 J10-4)
+      (pins Q11-3 J6-4 J10-2)
     )
     (net /Outputs/OUT11
-      (pins Q12-3 J6-5 J10-5)
+      (pins Q12-3 J6-5 J10-1)
     )
     (net /Outputs/OUT12
-      (pins Q13-3 J7-2 J11-2)
+      (pins Q13-3 J7-2 J11-4)
     )
     (net /Outputs/OUT13
       (pins Q14-3 J7-3 J11-3)
     )
     (net /Outputs/OUT14
-      (pins Q15-3 J7-4 J11-4)
+      (pins Q15-3 J7-4 J11-2)
     )
     (net /Outputs/OUT15
-      (pins Q16-3 J7-5 J11-5)
+      (pins Q16-3 J7-5 J11-1)
     )
     (net /Outputs/OUT2
-      (pins Q3-3 J8-4 J4-4)
+      (pins Q3-3 J8-2 J4-4)
     )
     (net /Outputs/OUT3
-      (pins Q4-3 J8-5 J4-5)
+      (pins Q4-3 J8-1 J4-5)
     )
     (net /Outputs/OUT4
-      (pins Q5-3 J9-2 J5-2)
+      (pins Q5-3 J9-4 J5-2)
     )
     (net /Outputs/OUT5
       (pins Q6-3 J9-3 J5-3)
     )
     (net /Outputs/OUT6
-      (pins Q7-3 J9-4 J5-4)
+      (pins Q7-3 J9-2 J5-4)
     )
     (net /Outputs/OUT7
-      (pins Q8-3 J9-5 J5-5)
+      (pins Q8-3 J9-1 J5-5)
     )
     (net /Outputs/OUT8
-      (pins Q9-3 J6-2 J10-2)
+      (pins Q9-3 J6-2 J10-4)
     )
     (net /Outputs/OUT9
       (pins Q10-3 J6-3 J10-3)
@@ -1198,9 +1220,9 @@
     (wire (path F.Cu 3000  202000 -129500  197800 -132955)(net /Power/+12V_IN)(type fix))
     (wire (path F.Cu 1000  186100 -124000  187800 -124000)(net +12V)(type fix))
     (wire (path F.Cu 800  187800 -108000  187800 -138000)(net +12V)(type fix))
-    (wire (path F.Cu 3050  112600 -139125  186000 -139125)(net +12V)(type fix))
+    (wire (path F.Cu 2000  112600 -142100  186000 -142100)(net +12V)(type fix))
     (wire (path F.Cu 2100  111500 -144400  186000 -144400)(net +12V)(type fix))
-    (wire (path F.Cu 3050  102000 -106875  186000 -106875)(net +12V)(type fix))
+    (wire (path F.Cu 2000  110500 -103900  186000 -103900)(net +12V)(type fix))
     (wire (path F.Cu 2100  111500 -101600  186000 -101600)(net +12V)(type fix))
     (wire (path F.Cu 600  106000 -115750  109500 -115750)(net +12V_BUS)(type fix))
     (wire (path F.Cu 600  106000 -110900  106000 -115750)(net +12V_BUS)(type fix))
@@ -1219,52 +1241,116 @@
     (wire (path F.Cu 3000  112000 -135000  185100 -135000)(net GND)(type fix))
     (wire (path F.Cu 600  183450 -114375  184250 -115900)(net GND)(type fix))
     (wire (path F.Cu 800  182500 -110000  182500 -112500)(net /Outputs/OUT15)(type fix))
-    (wire (path B.Cu 1000  182500 -104000  182500 -142000)(net /Outputs/OUT15)(type fix))
+    (wire (path B.Cu 1000  179500 -138400  179500 -139700)(net /Outputs/OUT15)(type fix))
+    (wire (path B.Cu 1000  182500 -136400  179500 -138400)(net /Outputs/OUT15)(type fix))
+    (wire (path B.Cu 1000  182500 -109600  182500 -136400)(net /Outputs/OUT15)(type fix))
+    (wire (path B.Cu 1000  179500 -107600  182500 -109600)(net /Outputs/OUT15)(type fix))
+    (wire (path B.Cu 1000  179500 -106300  179500 -107600)(net /Outputs/OUT15)(type fix))
     (wire (path F.Cu 600  179950 -114375  180750 -115900)(net GND)(type fix))
     (wire (path F.Cu 800  179000 -110000  179000 -112500)(net /Outputs/OUT14)(type fix))
-    (wire (path B.Cu 1000  179000 -104000  179000 -142000)(net /Outputs/OUT14)(type fix))
+    (wire (path B.Cu 1000  177500 -138400  177500 -139700)(net /Outputs/OUT14)(type fix))
+    (wire (path B.Cu 1000  179000 -136400  177500 -138400)(net /Outputs/OUT14)(type fix))
+    (wire (path B.Cu 1000  179000 -109600  179000 -136400)(net /Outputs/OUT14)(type fix))
+    (wire (path B.Cu 1000  177500 -107600  179000 -109600)(net /Outputs/OUT14)(type fix))
+    (wire (path B.Cu 1000  177500 -106300  177500 -107600)(net /Outputs/OUT14)(type fix))
     (wire (path F.Cu 600  176450 -114375  177250 -115900)(net GND)(type fix))
     (wire (path F.Cu 800  175500 -110000  175500 -112500)(net /Outputs/OUT13)(type fix))
-    (wire (path B.Cu 1000  175500 -104000  175500 -142000)(net /Outputs/OUT13)(type fix))
+    (wire (path B.Cu 1000  175500 -138400  175500 -139700)(net /Outputs/OUT13)(type fix))
+    (wire (path B.Cu 1000  175500 -136400  175500 -138400)(net /Outputs/OUT13)(type fix))
+    (wire (path B.Cu 1000  175500 -109600  175500 -136400)(net /Outputs/OUT13)(type fix))
+    (wire (path B.Cu 1000  175500 -107600  175500 -109600)(net /Outputs/OUT13)(type fix))
+    (wire (path B.Cu 1000  175500 -106300  175500 -107600)(net /Outputs/OUT13)(type fix))
     (wire (path F.Cu 600  172950 -114375  173750 -115900)(net GND)(type fix))
     (wire (path F.Cu 800  172000 -110000  172000 -112500)(net /Outputs/OUT12)(type fix))
-    (wire (path B.Cu 1000  172000 -104000  172000 -142000)(net /Outputs/OUT12)(type fix))
+    (wire (path B.Cu 1000  173500 -138400  173500 -139700)(net /Outputs/OUT12)(type fix))
+    (wire (path B.Cu 1000  172000 -136400  173500 -138400)(net /Outputs/OUT12)(type fix))
+    (wire (path B.Cu 1000  172000 -109600  172000 -136400)(net /Outputs/OUT12)(type fix))
+    (wire (path B.Cu 1000  173500 -107600  172000 -109600)(net /Outputs/OUT12)(type fix))
+    (wire (path B.Cu 1000  173500 -106300  173500 -107600)(net /Outputs/OUT12)(type fix))
     (wire (path F.Cu 600  164950 -114375  165750 -115900)(net GND)(type fix))
     (wire (path F.Cu 800  164000 -110000  164000 -112500)(net /Outputs/OUT11)(type fix))
-    (wire (path B.Cu 1000  164000 -104000  164000 -142000)(net /Outputs/OUT11)(type fix))
+    (wire (path B.Cu 1000  161000 -138400  161000 -139700)(net /Outputs/OUT11)(type fix))
+    (wire (path B.Cu 1000  164000 -136400  161000 -138400)(net /Outputs/OUT11)(type fix))
+    (wire (path B.Cu 1000  164000 -109600  164000 -136400)(net /Outputs/OUT11)(type fix))
+    (wire (path B.Cu 1000  161000 -107600  164000 -109600)(net /Outputs/OUT11)(type fix))
+    (wire (path B.Cu 1000  161000 -106300  161000 -107600)(net /Outputs/OUT11)(type fix))
     (wire (path F.Cu 600  161450 -114375  162250 -115900)(net GND)(type fix))
     (wire (path F.Cu 800  160500 -110000  160500 -112500)(net /Outputs/OUT10)(type fix))
-    (wire (path B.Cu 1000  160500 -104000  160500 -142000)(net /Outputs/OUT10)(type fix))
+    (wire (path B.Cu 1000  159000 -138400  159000 -139700)(net /Outputs/OUT10)(type fix))
+    (wire (path B.Cu 1000  160500 -136400  159000 -138400)(net /Outputs/OUT10)(type fix))
+    (wire (path B.Cu 1000  160500 -109600  160500 -136400)(net /Outputs/OUT10)(type fix))
+    (wire (path B.Cu 1000  159000 -107600  160500 -109600)(net /Outputs/OUT10)(type fix))
+    (wire (path B.Cu 1000  159000 -106300  159000 -107600)(net /Outputs/OUT10)(type fix))
     (wire (path F.Cu 600  157950 -114375  158750 -115900)(net GND)(type fix))
     (wire (path F.Cu 800  157000 -110000  157000 -112500)(net /Outputs/OUT9)(type fix))
-    (wire (path B.Cu 1000  157000 -104000  157000 -142000)(net /Outputs/OUT9)(type fix))
+    (wire (path B.Cu 1000  157000 -138400  157000 -139700)(net /Outputs/OUT9)(type fix))
+    (wire (path B.Cu 1000  157000 -136400  157000 -138400)(net /Outputs/OUT9)(type fix))
+    (wire (path B.Cu 1000  157000 -109600  157000 -136400)(net /Outputs/OUT9)(type fix))
+    (wire (path B.Cu 1000  157000 -107600  157000 -109600)(net /Outputs/OUT9)(type fix))
+    (wire (path B.Cu 1000  157000 -106300  157000 -107600)(net /Outputs/OUT9)(type fix))
     (wire (path F.Cu 600  154450 -114375  155250 -115900)(net GND)(type fix))
     (wire (path F.Cu 800  153500 -110000  153500 -112500)(net /Outputs/OUT8)(type fix))
-    (wire (path B.Cu 1000  153500 -104000  153500 -142000)(net /Outputs/OUT8)(type fix))
+    (wire (path B.Cu 1000  155000 -138400  155000 -139700)(net /Outputs/OUT8)(type fix))
+    (wire (path B.Cu 1000  153500 -136400  155000 -138400)(net /Outputs/OUT8)(type fix))
+    (wire (path B.Cu 1000  153500 -109600  153500 -136400)(net /Outputs/OUT8)(type fix))
+    (wire (path B.Cu 1000  155000 -107600  153500 -109600)(net /Outputs/OUT8)(type fix))
+    (wire (path B.Cu 1000  155000 -106300  155000 -107600)(net /Outputs/OUT8)(type fix))
     (wire (path F.Cu 600  146450 -114375  147250 -115900)(net GND)(type fix))
     (wire (path F.Cu 800  145500 -110000  145500 -112500)(net /Outputs/OUT7)(type fix))
-    (wire (path B.Cu 1000  145500 -104000  145500 -142000)(net /Outputs/OUT7)(type fix))
+    (wire (path B.Cu 1000  142500 -138400  142500 -139700)(net /Outputs/OUT7)(type fix))
+    (wire (path B.Cu 1000  145500 -136400  142500 -138400)(net /Outputs/OUT7)(type fix))
+    (wire (path B.Cu 1000  145500 -109600  145500 -136400)(net /Outputs/OUT7)(type fix))
+    (wire (path B.Cu 1000  142500 -107600  145500 -109600)(net /Outputs/OUT7)(type fix))
+    (wire (path B.Cu 1000  142500 -106300  142500 -107600)(net /Outputs/OUT7)(type fix))
     (wire (path F.Cu 600  142950 -114375  143750 -115900)(net GND)(type fix))
     (wire (path F.Cu 800  142000 -110000  142000 -112500)(net /Outputs/OUT6)(type fix))
-    (wire (path B.Cu 1000  142000 -104000  142000 -142000)(net /Outputs/OUT6)(type fix))
+    (wire (path B.Cu 1000  140500 -138400  140500 -139700)(net /Outputs/OUT6)(type fix))
+    (wire (path B.Cu 1000  142000 -136400  140500 -138400)(net /Outputs/OUT6)(type fix))
+    (wire (path B.Cu 1000  142000 -109600  142000 -136400)(net /Outputs/OUT6)(type fix))
+    (wire (path B.Cu 1000  140500 -107600  142000 -109600)(net /Outputs/OUT6)(type fix))
+    (wire (path B.Cu 1000  140500 -106300  140500 -107600)(net /Outputs/OUT6)(type fix))
     (wire (path F.Cu 600  139450 -114375  140250 -115900)(net GND)(type fix))
     (wire (path F.Cu 800  138500 -110000  138500 -112500)(net /Outputs/OUT5)(type fix))
-    (wire (path B.Cu 1000  138500 -104000  138500 -142000)(net /Outputs/OUT5)(type fix))
+    (wire (path B.Cu 1000  138500 -138400  138500 -139700)(net /Outputs/OUT5)(type fix))
+    (wire (path B.Cu 1000  138500 -136400  138500 -138400)(net /Outputs/OUT5)(type fix))
+    (wire (path B.Cu 1000  138500 -109600  138500 -136400)(net /Outputs/OUT5)(type fix))
+    (wire (path B.Cu 1000  138500 -107600  138500 -109600)(net /Outputs/OUT5)(type fix))
+    (wire (path B.Cu 1000  138500 -106300  138500 -107600)(net /Outputs/OUT5)(type fix))
     (wire (path F.Cu 600  135950 -114375  136750 -115900)(net GND)(type fix))
     (wire (path F.Cu 800  135000 -110000  135000 -112500)(net /Outputs/OUT4)(type fix))
-    (wire (path B.Cu 1000  135000 -104000  135000 -142000)(net /Outputs/OUT4)(type fix))
+    (wire (path B.Cu 1000  136500 -138400  136500 -139700)(net /Outputs/OUT4)(type fix))
+    (wire (path B.Cu 1000  135000 -136400  136500 -138400)(net /Outputs/OUT4)(type fix))
+    (wire (path B.Cu 1000  135000 -109600  135000 -136400)(net /Outputs/OUT4)(type fix))
+    (wire (path B.Cu 1000  136500 -107600  135000 -109600)(net /Outputs/OUT4)(type fix))
+    (wire (path B.Cu 1000  136500 -106300  136500 -107600)(net /Outputs/OUT4)(type fix))
     (wire (path F.Cu 600  127950 -114375  128750 -115900)(net GND)(type fix))
     (wire (path F.Cu 800  127000 -110000  127000 -112500)(net /Outputs/OUT3)(type fix))
-    (wire (path B.Cu 1000  127000 -104000  127000 -142000)(net /Outputs/OUT3)(type fix))
+    (wire (path B.Cu 1000  124000 -138400  124000 -139700)(net /Outputs/OUT3)(type fix))
+    (wire (path B.Cu 1000  127000 -136400  124000 -138400)(net /Outputs/OUT3)(type fix))
+    (wire (path B.Cu 1000  127000 -109600  127000 -136400)(net /Outputs/OUT3)(type fix))
+    (wire (path B.Cu 1000  124000 -107600  127000 -109600)(net /Outputs/OUT3)(type fix))
+    (wire (path B.Cu 1000  124000 -106300  124000 -107600)(net /Outputs/OUT3)(type fix))
     (wire (path F.Cu 600  124450 -114375  125250 -115900)(net GND)(type fix))
     (wire (path F.Cu 800  123500 -110000  123500 -112500)(net /Outputs/OUT2)(type fix))
-    (wire (path B.Cu 1000  123500 -104000  123500 -142000)(net /Outputs/OUT2)(type fix))
+    (wire (path B.Cu 1000  122000 -138400  122000 -139700)(net /Outputs/OUT2)(type fix))
+    (wire (path B.Cu 1000  123500 -136400  122000 -138400)(net /Outputs/OUT2)(type fix))
+    (wire (path B.Cu 1000  123500 -109600  123500 -136400)(net /Outputs/OUT2)(type fix))
+    (wire (path B.Cu 1000  122000 -107600  123500 -109600)(net /Outputs/OUT2)(type fix))
+    (wire (path B.Cu 1000  122000 -106300  122000 -107600)(net /Outputs/OUT2)(type fix))
     (wire (path F.Cu 600  120950 -114375  121750 -115900)(net GND)(type fix))
     (wire (path F.Cu 800  120000 -110000  120000 -112500)(net /Outputs/OUT1)(type fix))
-    (wire (path B.Cu 1000  120000 -104000  120000 -142000)(net /Outputs/OUT1)(type fix))
+    (wire (path B.Cu 1000  120000 -138400  120000 -139700)(net /Outputs/OUT1)(type fix))
+    (wire (path B.Cu 1000  120000 -136400  120000 -138400)(net /Outputs/OUT1)(type fix))
+    (wire (path B.Cu 1000  120000 -109600  120000 -136400)(net /Outputs/OUT1)(type fix))
+    (wire (path B.Cu 1000  120000 -107600  120000 -109600)(net /Outputs/OUT1)(type fix))
+    (wire (path B.Cu 1000  120000 -106300  120000 -107600)(net /Outputs/OUT1)(type fix))
     (wire (path F.Cu 600  117450 -114375  118250 -115900)(net GND)(type fix))
     (wire (path F.Cu 800  116500 -110000  116500 -112500)(net /Outputs/OUT0)(type fix))
-    (wire (path B.Cu 1000  116500 -104000  116500 -142000)(net /Outputs/OUT0)(type fix))
+    (wire (path B.Cu 1000  118000 -138400  118000 -139700)(net /Outputs/OUT0)(type fix))
+    (wire (path B.Cu 1000  116500 -136400  118000 -138400)(net /Outputs/OUT0)(type fix))
+    (wire (path B.Cu 1000  116500 -109600  116500 -136400)(net /Outputs/OUT0)(type fix))
+    (wire (path B.Cu 1000  118000 -107600  116500 -109600)(net /Outputs/OUT0)(type fix))
+    (wire (path B.Cu 1000  118000 -106300  118000 -107600)(net /Outputs/OUT0)(type fix))
     (wire (path F.Cu 250  181550 -120400  181550 -118425)(net PWM15)(type fix))
     (wire (path F.Cu 250  184250 -120400  181550 -120400)(net PWM15)(type fix))
     (wire (path F.Cu 250  184250 -121050  184250 -120400)(net PWM15)(type fix))
@@ -1362,6 +1448,7 @@
     (via "Via[0-1]_1000:500_um"  184000 -136200 (net GND)(type fix))
     (via "Via[0-1]_1000:500_um"  184000 -135200 (net GND)(type fix))
     (via "Via[0-1]_1000:500_um"  184000 -134200 (net GND)(type fix))
+    (via "Via[0-1]_600:300_um"  149725 -109400 (net GND)(type fix))
     (via "Via[0-1]_800:400_um"  184250 -115900 (net GND)(type fix))
     (via "Via[0-1]_800:400_um"  182500 -110900 (net /Outputs/OUT15)(type fix))
     (via "Via[0-1]_800:400_um"  182500 -110000 (net /Outputs/OUT15)(type fix))

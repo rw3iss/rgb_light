@@ -18,6 +18,7 @@ XH = "Connector_JST:JST_XH_B{n}B-XH-A_1x{n:02d}_P2.50mm_Vertical"
 XH_RA = "Connector_JST:JST_XH_S{n}B-XH-A_1x{n:02d}_P2.50mm_Horizontal"   # side entry, 6.1 mm tall
 WIRE20_5 = "AquaLight:WirePads_1x05_P3.5mm_D1.2mm"    # 5 x 20 AWG solder holes (tools/footprints.py)
 WIRE16_2 = "AquaLight:WirePads_1x02_P6.0mm_D1.9mm"    # 2 x 16 AWG solder holes
+PH_RA5 = "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal"   # JST PH 5-pin side entry, 4.8 mm tall
 FUSE2410 = "Fuse:Fuse_Littelfuse-NANO2-451_453"      # 2410 (6.1 x 2.6 mm) SMD fuse
 CP63 = "Capacitor_SMD:CP_Elec_6.3x5.4"
 TB35 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-{n}-3.5-H_1x{n:02d}_P3.50mm_Horizontal"

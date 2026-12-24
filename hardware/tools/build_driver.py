@@ -1,5 +1,5 @@
 """
-Driver module PCB rev C (108 x 46 mm, 2 layers, flat): placement, power copper, hand-routed channel
+Driver module PCB rev D (108 x 46 mm, 2 layers, flat): placement, power copper, hand-routed channel
 columns, autoroute the logic, finish, DRC, fab outputs.
 
 Run with KiCad's Python:  /usr/bin/python3 build_driver.py [--no-route] [--fab]
@@ -57,6 +57,17 @@ def pin_x(k, i):
 def col_x(n):
     k, c = divmod(n, 4)
     return pin_x(k, c + 1)
+
+
+# rev D: strip connectors = JST PH 2.0 mm 5-pin side entry (S5B-PH-K-S), opening flush with each long edge.
+# Physical order on both edges (low x -> high x): +12V, R, G, B, W, centered on the old 3.5 mm hole group.
+PH_P = 2.0
+PH_EDGE = 6.3                 # pin row from the edge (mating face 0.05 mm inside the edge)
+
+
+def ph_x(k, i):
+    """x of PH pin position i (0 = +12V, 1..4 = R G B W) of strip group k."""
+    return pin_x(k, 2) + PH_P * (i - 2)
 
 
 def gnd_vias(ref, num, n=2):
@@ -152,8 +163,8 @@ def build():
 
     # ---- edges: strip holes (pin 1 = +12V toward the front), bus connectors, 12 V input
     for k in range(4):
-        place_pad(fps[f"J{8 + k}"], "1", pin_x(k, 0), ROW_R, 0)
-        place_pad(fps[f"J{4 + k}"], "1", pin_x(k, 0), ROW_L, 0)
+        place_pad(fps[f"J{8 + k}"], "1", ph_x(k, 4), PH_EDGE, 180)          # right edge: turned 180 deg, pin 1 = W
+        place_pad(fps[f"J{4 + k}"], "1", ph_x(k, 0), H - PH_EDGE, 0)        # left edge: pin 1 = +12V
         placed |= {f"J{8 + k}", f"J{4 + k}"}
     place_pad(fps["J2"], "6", BUS_PIN_X, 10.5, 90)     # opening -> back edge, pin 1 at the bottom
     place_pad(fps["J3"], "1", W - BUS_PIN_X, 15.75, 270)  # opening -> front edge, pin 1 at the top
@@ -207,13 +218,18 @@ def build():
     for n in range(16):
         k, c = divmod(n, 4)
         x = col_x(n)
-        b.track(f"OUT{n}", [(x, ROW_R), (x, ROW_L)], 1.0, layer=pcbnew.B_Cu)      # column
+        px = ph_x(k, c + 1)                                                          # column + jogs to the PH pins
+        b.track(f"OUT{n}", [(px, PH_EDGE), (px, 7.6), (x, 9.6), (x, H - 9.6), (px, H - 7.6), (px, H - PH_EDGE)],
+                1.0, layer=pcbnew.B_Cu)
         for vy in (10.0, 10.9):
             b.via(f"OUT{n}", x, vy, d=0.8, drill=0.4)
         b.track(f"OUT{n}", [(x, 10.0), (x, Q_DRAIN_Y)], 0.8)                       # drain drop
         sx, sy = b.pad_xy(f"Q{n + 1}", "2")                                         # source -> B.Cu GND
         b.track("GND", [(sx, sy), (x + 1.75, 15.9)], 0.6)
         b.via("GND", x + 1.75, 15.9, d=0.8, drill=0.4)
+    # rev D: the F.Cu GND island at U3 (LM75B) between the band and the drain drops: one via down to the B.Cu GND pour
+    ux, uy = b.pad_xy("U3", "5")
+    b.via("GND", ux - 0.75, BAND_IN + 0.8, d=0.6, drill=0.3)
     # GND spine + vias to the back B.Cu pour
     b.track("GND", [(SPINE_X[0], SPINE_Y), (SPINE_X[1], SPINE_Y)], SPINE_W)
     for x, y in SPINE_VIAS:
@@ -228,7 +244,7 @@ def build():
     b.track("+12V_BUS", [(kx, ky), (kx, py), (px, py)], 0.6)
     # +12V fences: locked +12V copper inside the bands and the strip. The pour merges with them; for the
     # autorouter they are obstacles, so no signal track can cut the 12 V current path.
-    for y, w, x0 in ((1.6, 2.1, 11.5), (6.875, 3.05, 2.0), (H - 1.6, 2.1, 11.5), (H - 6.875, 3.05, 12.6)):
+    for y, w, x0 in ((1.6, 2.1, 11.5), (3.9, 2.0, 10.5), (H - 1.6, 2.1, 11.5), (H - 3.9, 2.0, 12.6)):   # rev D: outside the PH pin rows
         b.track("+12V", [(x0, y), (86.0, y)], w)
     b.track("+12V", [(87.8, BAND_IN - 0.6), (87.8, H - BAND_IN + 0.6)], 0.8)
     ax, ay = b.pad_xy("D2", "2")
@@ -272,17 +288,17 @@ def drop_router_out_tracks(board):
 
 def finish():
     F = pcbnew.F_SilkS
-    silk = [("AQUALIGHT DRIVER  rev C  -  12 V, 4 x RGBW", W / 2, 22.0, 1.0, pcbnew.B_SilkS),
+    silk = [("AQUALIGHT DRIVER  rev D  -  12 V, 4 x RGBW", W / 2, 22.0, 1.0, pcbnew.B_SilkS),
             ("JLCJLCJLCJLC", W / 2, 24.5, 0.8, pcbnew.B_SilkS),
             ("COMPONENT SIDE DOWN: THIS SIDE ON THE THERMAL PAD", W / 2, 27.0, 0.8, pcbnew.B_SilkS),
-            ("AQUALIGHT DRIVER rev C", 50.0, SPINE_Y, 0.9, F),
+            ("AQUALIGHT DRIVER rev D", 50.0, SPINE_Y, 0.9, F),
             ("< FRONT", 22.0, SPINE_Y, 0.8, F), ("BACK >", 100.0, 1.4, 0.8, F),
             ("BUS IN", 101.0, 6.8, 0.8, F), ("+12V", 106.2, J1_XY[1], 0.8, F), ("GND", 106.2, J1_XY[1] + 6.0, 0.8, F)]
     for k in range(4):
         cx = pin_x(k, 2)
-        silk += [(f"STRIP {'ABCD'[k]}  RIGHT", cx, 1.4, 0.8, F), (f"STRIP {'ABCD'[k]}  LEFT", cx, H - 1.4, 0.8, F)]
+        silk += [(f"STRIP {'ABCD'[k]}  RIGHT", cx, 1.4, 0.8, pcbnew.B_SilkS), (f"STRIP {'ABCD'[k]}  LEFT", cx, H - 1.4, 0.8, pcbnew.B_SilkS)]
         for i, ch in enumerate("+RGBW"):
-            silk += [(ch, pin_x(k, i), ROW_R + 2.35, 0.9, F), (ch, pin_x(k, i), ROW_L - 2.35, 0.9, F)]
+            silk += [(ch, ph_x(k, i), 8.45, 0.8, F), (ch, ph_x(k, i), H - 8.45, 0.8, F)]
     L.finish(b, b.ses, silk, extra=drop_router_out_tracks)
     L.drc(b)
 

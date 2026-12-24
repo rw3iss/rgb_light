@@ -49,8 +49,10 @@ The control board has no panel cable: SW3–SW6 and D7 / D8 are on the board.
 
 ## Driver module strip connectors
 
-4 strip groups (A–D) of 5 solder holes (20 AWG), on both long edges of the driver: J4–J7 (left hood half) and
-J8–J11 (right hood half), the two sets in parallel. Pin 1 = +12 V (common anode), pins 2–5 = R, G, B, W
-(low-side MOSFET outputs = PCA9685 outputs 4k+0 … 4k+3). Rev A had 4 × 5-pin 3.5 mm screw terminals J4–J7,
+4 strip groups (A–D), one JST PH 5-pin side-entry socket (S5B-PH-K-S) per group on both long edges of the driver
+(rev D): J4–J7 (left hood half) and J8–J11 (right hood half), the two sets in parallel. Left sockets: pin 1 = +12 V
+(common anode), pins 2–5 = R, G, B, W. Right sockets are turned 180° on the board: pin 1 = W, 2 = B, 3 = G, 4 = R,
+5 = +12 V (same physical order on both edges). R, G, B, W = low-side MOSFET outputs = PCA9685 outputs 4k+0 … 4k+3.
+Rev B/C had 20 AWG solder holes at 3.5 mm pitch. Rev A had 4 × 5-pin 3.5 mm screw terminals J4–J7,
 same pinout. PCA9685 setup: MODE1 = AI | SLEEP off,
 ALLCALL off; MODE2 = OUTDRV (totem pole), OUTNE = 00 (outputs low when /OE high); prescale for `pwmHz`.

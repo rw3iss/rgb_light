@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/home/rw3iss/Projects/RGB_Lighting/hardware/driver/aqualight-driver.kicad_sch")
-		(date "2026-12-23T13:43:03")
+		(date "2026-12-23T19:13:24")
 		(tool "Eeschema 10.0.8-1.fc44")
 		(sheet
 			(number "1")
@@ -11,7 +11,7 @@
 			(title_block
 				(title "AquaLight Driver Module")
 				(company "AquaLight aquarium lighting")
-				(rev "C")
+				(rev "D")
 				(date "2026-12-20")
 				(source "aqualight-driver.kicad_sch")
 				(comment
@@ -59,7 +59,7 @@
 			(title_block
 				(title "AquaLight Driver Module")
 				(company "AquaLight aquarium lighting")
-				(rev "C")
+				(rev "D")
 				(date "2026-12-20")
 				(source "power.kicad_sch")
 				(comment
@@ -107,7 +107,7 @@
 			(title_block
 				(title "AquaLight Driver Module")
 				(company "AquaLight aquarium lighting")
-				(rev "C")
+				(rev "D")
 				(date "2026-12-20")
 				(source "logic.kicad_sch")
 				(comment
@@ -155,7 +155,7 @@
 			(title_block
 				(title "AquaLight Driver Module")
 				(company "AquaLight aquarium lighting")
-				(rev "C")
+				(rev "D")
 				(date "2026-12-20")
 				(source "outputs.kicad_sch")
 				(comment
@@ -2729,18 +2729,22 @@
 		(comp
 			(ref "J4")
 			(value "STRIP A L")
-			(footprint "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
-			(description "Strip A, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+			(footprint "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal")
+			(description "Strip A, left hood half: JST PH 5-pin side entry. 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Parallel to the other edge. Hand-solder.")
 			(fields
 				(field
-					(name "Buy") "20 AWG wire")
+					(name "Buy") "LCSC C157923")
 				(field
-					(name "Footprint") "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+					(name "MPN") "S5B-PH-K-S(LF)(SN)")
+				(field
+					(name "Manufacturer") "JST")
+				(field
+					(name "Footprint") "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Strip A, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+					(name "Description") "Strip A, left hood half: JST PH 5-pin side entry. 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Parallel to the other edge. Hand-solder.")
 			)
 			(libsource
 				(lib "Connector_Generic")
@@ -2749,7 +2753,15 @@
 			)
 			(property
 				(name "Buy")
-				(value "20 AWG wire")
+				(value "LCSC C157923")
+			)
+			(property
+				(name "MPN")
+				(value "S5B-PH-K-S(LF)(SN)")
+			)
+			(property
+				(name "Manufacturer")
+				(value "JST")
 			)
 			(property
 				(name "Sheetname")
@@ -2798,18 +2810,22 @@
 		(comp
 			(ref "J5")
 			(value "STRIP B L")
-			(footprint "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
-			(description "Strip B, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+			(footprint "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal")
+			(description "Strip B, left hood half: JST PH 5-pin side entry. 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Parallel to the other edge. Hand-solder.")
 			(fields
 				(field
-					(name "Buy") "20 AWG wire")
+					(name "Buy") "LCSC C157923")
 				(field
-					(name "Footprint") "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+					(name "MPN") "S5B-PH-K-S(LF)(SN)")
+				(field
+					(name "Manufacturer") "JST")
+				(field
+					(name "Footprint") "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Strip B, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+					(name "Description") "Strip B, left hood half: JST PH 5-pin side entry. 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Parallel to the other edge. Hand-solder.")
 			)
 			(libsource
 				(lib "Connector_Generic")
@@ -2818,7 +2834,15 @@
 			)
 			(property
 				(name "Buy")
-				(value "20 AWG wire")
+				(value "LCSC C157923")
+			)
+			(property
+				(name "MPN")
+				(value "S5B-PH-K-S(LF)(SN)")
+			)
+			(property
+				(name "Manufacturer")
+				(value "JST")
 			)
 			(property
 				(name "Sheetname")
@@ -2867,18 +2891,22 @@
 		(comp
 			(ref "J6")
 			(value "STRIP C L")
-			(footprint "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
-			(description "Strip C, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+			(footprint "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal")
+			(description "Strip C, left hood half: JST PH 5-pin side entry. 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Parallel to the other edge. Hand-solder.")
 			(fields
 				(field
-					(name "Buy") "20 AWG wire")
+					(name "Buy") "LCSC C157923")
 				(field
-					(name "Footprint") "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+					(name "MPN") "S5B-PH-K-S(LF)(SN)")
+				(field
+					(name "Manufacturer") "JST")
+				(field
+					(name "Footprint") "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Strip C, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+					(name "Description") "Strip C, left hood half: JST PH 5-pin side entry. 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Parallel to the other edge. Hand-solder.")
 			)
 			(libsource
 				(lib "Connector_Generic")
@@ -2887,7 +2915,15 @@
 			)
 			(property
 				(name "Buy")
-				(value "20 AWG wire")
+				(value "LCSC C157923")
+			)
+			(property
+				(name "MPN")
+				(value "S5B-PH-K-S(LF)(SN)")
+			)
+			(property
+				(name "Manufacturer")
+				(value "JST")
 			)
 			(property
 				(name "Sheetname")
@@ -2936,18 +2972,22 @@
 		(comp
 			(ref "J7")
 			(value "STRIP D L")
-			(footprint "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
-			(description "Strip D, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+			(footprint "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal")
+			(description "Strip D, left hood half: JST PH 5-pin side entry. 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Parallel to the other edge. Hand-solder.")
 			(fields
 				(field
-					(name "Buy") "20 AWG wire")
+					(name "Buy") "LCSC C157923")
 				(field
-					(name "Footprint") "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+					(name "MPN") "S5B-PH-K-S(LF)(SN)")
+				(field
+					(name "Manufacturer") "JST")
+				(field
+					(name "Footprint") "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Strip D, left hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+					(name "Description") "Strip D, left hood half: JST PH 5-pin side entry. 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Parallel to the other edge. Hand-solder.")
 			)
 			(libsource
 				(lib "Connector_Generic")
@@ -2956,7 +2996,15 @@
 			)
 			(property
 				(name "Buy")
-				(value "20 AWG wire")
+				(value "LCSC C157923")
+			)
+			(property
+				(name "MPN")
+				(value "S5B-PH-K-S(LF)(SN)")
+			)
+			(property
+				(name "Manufacturer")
+				(value "JST")
 			)
 			(property
 				(name "Sheetname")
@@ -3005,18 +3053,22 @@
 		(comp
 			(ref "J8")
 			(value "STRIP A R")
-			(footprint "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
-			(description "Strip A, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+			(footprint "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal")
+			(description "Strip A, right hood half: JST PH 5-pin side entry. 1 = W, 2 = B, 3 = G, 4 = R, 5 = +12 V. Parallel to the other edge. Hand-solder.")
 			(fields
 				(field
-					(name "Buy") "20 AWG wire")
+					(name "Buy") "LCSC C157923")
 				(field
-					(name "Footprint") "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+					(name "MPN") "S5B-PH-K-S(LF)(SN)")
+				(field
+					(name "Manufacturer") "JST")
+				(field
+					(name "Footprint") "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Strip A, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+					(name "Description") "Strip A, right hood half: JST PH 5-pin side entry. 1 = W, 2 = B, 3 = G, 4 = R, 5 = +12 V. Parallel to the other edge. Hand-solder.")
 			)
 			(libsource
 				(lib "Connector_Generic")
@@ -3025,7 +3077,15 @@
 			)
 			(property
 				(name "Buy")
-				(value "20 AWG wire")
+				(value "LCSC C157923")
+			)
+			(property
+				(name "MPN")
+				(value "S5B-PH-K-S(LF)(SN)")
+			)
+			(property
+				(name "Manufacturer")
+				(value "JST")
 			)
 			(property
 				(name "Sheetname")
@@ -3047,7 +3107,7 @@
 				(names "/Outputs/")
 				(tstamps "/07472e1a-2d05-538a-9442-1c0cba43bc4d/")
 			)
-			(tstamps "dd435e6d-1935-596e-bdf4-52f695866aa4")
+			(tstamps "0041e47c-c76a-5535-b283-2efed3bcfd54")
 			(units
 				(unit
 					(name "A")
@@ -3074,18 +3134,22 @@
 		(comp
 			(ref "J9")
 			(value "STRIP B R")
-			(footprint "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
-			(description "Strip B, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+			(footprint "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal")
+			(description "Strip B, right hood half: JST PH 5-pin side entry. 1 = W, 2 = B, 3 = G, 4 = R, 5 = +12 V. Parallel to the other edge. Hand-solder.")
 			(fields
 				(field
-					(name "Buy") "20 AWG wire")
+					(name "Buy") "LCSC C157923")
 				(field
-					(name "Footprint") "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+					(name "MPN") "S5B-PH-K-S(LF)(SN)")
+				(field
+					(name "Manufacturer") "JST")
+				(field
+					(name "Footprint") "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Strip B, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+					(name "Description") "Strip B, right hood half: JST PH 5-pin side entry. 1 = W, 2 = B, 3 = G, 4 = R, 5 = +12 V. Parallel to the other edge. Hand-solder.")
 			)
 			(libsource
 				(lib "Connector_Generic")
@@ -3094,7 +3158,15 @@
 			)
 			(property
 				(name "Buy")
-				(value "20 AWG wire")
+				(value "LCSC C157923")
+			)
+			(property
+				(name "MPN")
+				(value "S5B-PH-K-S(LF)(SN)")
+			)
+			(property
+				(name "Manufacturer")
+				(value "JST")
 			)
 			(property
 				(name "Sheetname")
@@ -3116,7 +3188,7 @@
 				(names "/Outputs/")
 				(tstamps "/07472e1a-2d05-538a-9442-1c0cba43bc4d/")
 			)
-			(tstamps "30aaa3e7-7633-5481-a439-5dbfa649df03")
+			(tstamps "a32c845c-283d-51d3-be0f-6b5dde79201c")
 			(units
 				(unit
 					(name "A")
@@ -3143,18 +3215,22 @@
 		(comp
 			(ref "J10")
 			(value "STRIP C R")
-			(footprint "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
-			(description "Strip C, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+			(footprint "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal")
+			(description "Strip C, right hood half: JST PH 5-pin side entry. 1 = W, 2 = B, 3 = G, 4 = R, 5 = +12 V. Parallel to the other edge. Hand-solder.")
 			(fields
 				(field
-					(name "Buy") "20 AWG wire")
+					(name "Buy") "LCSC C157923")
 				(field
-					(name "Footprint") "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+					(name "MPN") "S5B-PH-K-S(LF)(SN)")
+				(field
+					(name "Manufacturer") "JST")
+				(field
+					(name "Footprint") "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Strip C, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+					(name "Description") "Strip C, right hood half: JST PH 5-pin side entry. 1 = W, 2 = B, 3 = G, 4 = R, 5 = +12 V. Parallel to the other edge. Hand-solder.")
 			)
 			(libsource
 				(lib "Connector_Generic")
@@ -3163,7 +3239,15 @@
 			)
 			(property
 				(name "Buy")
-				(value "20 AWG wire")
+				(value "LCSC C157923")
+			)
+			(property
+				(name "MPN")
+				(value "S5B-PH-K-S(LF)(SN)")
+			)
+			(property
+				(name "Manufacturer")
+				(value "JST")
 			)
 			(property
 				(name "Sheetname")
@@ -3185,7 +3269,7 @@
 				(names "/Outputs/")
 				(tstamps "/07472e1a-2d05-538a-9442-1c0cba43bc4d/")
 			)
-			(tstamps "b0bb77b8-3a3e-5f49-b8fd-550f17445c27")
+			(tstamps "9138046c-3093-5cbc-a20f-d3668e33b479")
 			(units
 				(unit
 					(name "A")
@@ -3212,18 +3296,22 @@
 		(comp
 			(ref "J11")
 			(value "STRIP D R")
-			(footprint "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
-			(description "Strip D, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+			(footprint "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal")
+			(description "Strip D, right hood half: JST PH 5-pin side entry. 1 = W, 2 = B, 3 = G, 4 = R, 5 = +12 V. Parallel to the other edge. Hand-solder.")
 			(fields
 				(field
-					(name "Buy") "20 AWG wire")
+					(name "Buy") "LCSC C157923")
 				(field
-					(name "Footprint") "AquaLight:WirePads_1x05_P3.5mm_D1.2mm")
+					(name "MPN") "S5B-PH-K-S(LF)(SN)")
+				(field
+					(name "Manufacturer") "JST")
+				(field
+					(name "Footprint") "Connector_JST:JST_PH_S5B-PH-K_1x05_P2.00mm_Horizontal")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Strip D, right hood half: 1 = +12 V, 2 = R, 3 = G, 4 = B, 5 = W. Solder holes for 20 AWG. Parallel to the other edge.")
+					(name "Description") "Strip D, right hood half: JST PH 5-pin side entry. 1 = W, 2 = B, 3 = G, 4 = R, 5 = +12 V. Parallel to the other edge. Hand-solder.")
 			)
 			(libsource
 				(lib "Connector_Generic")
@@ -3232,7 +3320,15 @@
 			)
 			(property
 				(name "Buy")
-				(value "20 AWG wire")
+				(value "LCSC C157923")
+			)
+			(property
+				(name "MPN")
+				(value "S5B-PH-K-S(LF)(SN)")
+			)
+			(property
+				(name "Manufacturer")
+				(value "JST")
 			)
 			(property
 				(name "Sheetname")
@@ -3254,7 +3350,7 @@
 				(names "/Outputs/")
 				(tstamps "/07472e1a-2d05-538a-9442-1c0cba43bc4d/")
 			)
-			(tstamps "a359fe9e-5a5d-585b-8ffc-c6067d5ad839")
+			(tstamps "e70fc67b-4c58-5b21-a8b4-e1b7e690204b")
 			(units
 				(unit
 					(name "A")
@@ -7357,14 +7453,14 @@
 			)
 			(node
 				(ref "J10")
-				(pin "1")
-				(pinfunction "Pin_1_1")
+				(pin "5")
+				(pinfunction "Pin_5_5")
 				(pintype "passive")
 			)
 			(node
 				(ref "J11")
-				(pin "1")
-				(pinfunction "Pin_1_1")
+				(pin "5")
+				(pinfunction "Pin_5_5")
 				(pintype "passive")
 			)
 			(node
@@ -7393,14 +7489,14 @@
 			)
 			(node
 				(ref "J8")
-				(pin "1")
-				(pinfunction "Pin_1_1")
+				(pin "5")
+				(pinfunction "Pin_5_5")
 				(pintype "passive")
 			)
 			(node
 				(ref "J9")
-				(pin "1")
-				(pinfunction "Pin_1_1")
+				(pin "5")
+				(pinfunction "Pin_5_5")
 				(pintype "passive")
 			)
 			(node
@@ -7865,8 +7961,8 @@
 			)
 			(node
 				(ref "J8")
-				(pin "2")
-				(pinfunction "Pin_2_2")
+				(pin "4")
+				(pinfunction "Pin_4_4")
 				(pintype "passive")
 			)
 			(node
@@ -7911,8 +8007,8 @@
 			)
 			(node
 				(ref "J8")
-				(pin "4")
-				(pinfunction "Pin_4_4")
+				(pin "2")
+				(pinfunction "Pin_2_2")
 				(pintype "passive")
 			)
 			(node
@@ -7934,8 +8030,8 @@
 			)
 			(node
 				(ref "J8")
-				(pin "5")
-				(pinfunction "Pin_5_5")
+				(pin "1")
+				(pinfunction "Pin_1_1")
 				(pintype "passive")
 			)
 			(node
@@ -7957,8 +8053,8 @@
 			)
 			(node
 				(ref "J9")
-				(pin "2")
-				(pinfunction "Pin_2_2")
+				(pin "4")
+				(pinfunction "Pin_4_4")
 				(pintype "passive")
 			)
 			(node
@@ -8003,8 +8099,8 @@
 			)
 			(node
 				(ref "J9")
-				(pin "4")
-				(pinfunction "Pin_4_4")
+				(pin "2")
+				(pinfunction "Pin_2_2")
 				(pintype "passive")
 			)
 			(node
@@ -8026,8 +8122,8 @@
 			)
 			(node
 				(ref "J9")
-				(pin "5")
-				(pinfunction "Pin_5_5")
+				(pin "1")
+				(pinfunction "Pin_1_1")
 				(pintype "passive")
 			)
 			(node
@@ -8043,8 +8139,8 @@
 			(class "HighCurrent")
 			(node
 				(ref "J10")
-				(pin "2")
-				(pinfunction "Pin_2_2")
+				(pin "4")
+				(pinfunction "Pin_4_4")
 				(pintype "passive")
 			)
 			(node
@@ -8089,8 +8185,8 @@
 			(class "HighCurrent")
 			(node
 				(ref "J10")
-				(pin "4")
-				(pinfunction "Pin_4_4")
+				(pin "2")
+				(pinfunction "Pin_2_2")
 				(pintype "passive")
 			)
 			(node
@@ -8112,8 +8208,8 @@
 			(class "HighCurrent")
 			(node
 				(ref "J10")
-				(pin "5")
-				(pinfunction "Pin_5_5")
+				(pin "1")
+				(pinfunction "Pin_1_1")
 				(pintype "passive")
 			)
 			(node
@@ -8135,8 +8231,8 @@
 			(class "HighCurrent")
 			(node
 				(ref "J11")
-				(pin "2")
-				(pinfunction "Pin_2_2")
+				(pin "4")
+				(pinfunction "Pin_4_4")
 				(pintype "passive")
 			)
 			(node
@@ -8181,8 +8277,8 @@
 			(class "HighCurrent")
 			(node
 				(ref "J11")
-				(pin "4")
-				(pinfunction "Pin_4_4")
+				(pin "2")
+				(pinfunction "Pin_2_2")
 				(pintype "passive")
 			)
 			(node
@@ -8204,8 +8300,8 @@
 			(class "HighCurrent")
 			(node
 				(ref "J11")
-				(pin "5")
-				(pinfunction "Pin_5_5")
+				(pin "1")
+				(pinfunction "Pin_1_1")
 				(pintype "passive")
 			)
 			(node

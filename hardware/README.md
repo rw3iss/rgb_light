@@ -4,7 +4,7 @@ Four boards, all KiCad 10, generated from Python scripts in [`tools/`](tools/).
 
 | Board | Folder | Size | What | Build |
 |---|---|---|---|---|
-| **Driver module** | [`driver/`](driver/README.md) | 108 × 46 mm (rev C, flat: 6.1 mm max) | 16 PWM channels = 4 strips × R, G, B, W. PCA9685 + 16 × AO3400A + LM75B. Mounts component side down under the LED plate; strip solder holes on both long edges (left / right hood half, in parallel); 12 V in on 16 AWG holes, 15 A SMD backup fuse (10 A ATM fuse inline in the top box) | JLCPCB SMT + hand-solder fuse, caps, XH, wires |
+| **Driver module** | [`driver/`](driver/README.md) | 108 × 46 mm (rev D, flat: 6.1 mm max; JST PH strip sockets) | 16 PWM channels = 4 strips × R, G, B, W. PCA9685 + 16 × AO3400A + LM75B. Mounts component side down under the LED plate; strip solder holes on both long edges (left / right hood half, in parallel); 12 V in on 16 AWG holes, 15 A SMD backup fuse (10 A ATM fuse inline in the top box) | JLCPCB SMT + hand-solder fuse, caps, XH, wires |
 | **Brain** | [`brain/`](brain/README.md) | 64 × 58 mm | ESP32-C3 (Wi-Fi + BLE), RTC with coin cell, bus master for up to 4 driver modules, panel connector | JLCPCB SMT + hand-solder connectors |
 | **Control** (rev A, flat hood) | [`control/`](control/README.md) | 56 × 76 mm | Brain + front panel on one board for the "flat" hood: ESP32-C3-WROOM-02U (U.FL, external antenna), RTC, one side-entry bus port (J4), 4 SMD buttons + STATUS / NET LEDs at the front edge under light pipes. All parts on top, mounted F side up. **Not ordered** (needs the owner's approval) | JLCPCB SMT + hand-solder buck, inductor, polyfuse, LEDs, J4 |
 | **Front panel** | [`panel/`](panel/README.md) | 50 × 22 mm (rev H) | 4 buttons in two spread staggered pairs (POWER + MODE, DOWN + UP), STATUS / NET LED between the buttons of each pair; J1 on the back above the buttons; behind the rib-hood control module face. Rev D (106 × 14 mm, git `29228b5`) fits the older wood / minimal hoods | Bare PCB, all hand-soldered |
@@ -63,7 +63,7 @@ Reports: `*/erc-report.txt`, `*/drc-report.txt`. Rules: JLCPCB 2-layer standard 
 
 | Item | Approx. |
 |---|---|
-| Driver rev C: 5 PCBs + economic SMT for 2 (2 fee parts: PCA9685, LM75B); 5 assembled ≈ $47 | $30–40 |
+| Driver rev D: 5 PCBs + economic SMT for 2 (2 fee parts: PCA9685, LM75B); 5 assembled ≈ $47 | $30–40 |
 | Brain: 5 PCBs + economic SMT for 2 (2 fee parts: ESP32-C3 module, USB-C; buck, inductor, polyfuse, CR1220 holder hand-soldered) | $30–40 |
 | Panel: 5 bare PCBs | $5–8 |
 | Control (flat hood, replaces brain + panel): 5 PCBs + economic SMT for 2 (2 fee parts: ESP32-C3-WROOM-02U, USB-C); 5 assembled ≈ $45. Not ordered | $30–40 |
@@ -75,7 +75,7 @@ quantity 2. Ordering more boards spreads those fees.
 
 ## Ordering (JLCPCB) — summary
 
-Flat hood order (driver rev C + CONTROL rev A, 5 assembled each), settings, preview checks, costs and the LCSC hand-solder cart: [ORDER.md](ORDER.md), [lcsc-cart-5sets.csv](lcsc-cart-5sets.csv).
+Flat hood order (driver rev D + CONTROL rev A, 5 assembled each), settings, preview checks, costs and the LCSC hand-solder cart: [ORDER.md](ORDER.md), [lcsc-cart-5sets.csv](lcsc-cart-5sets.csv).
 
 Per board folder (`driver/`, `brain/`, `control/`): upload `fab/<board>-gerbers.zip` (2 layers, 1.6 mm, 1 oz,
 HASL lead-free, any color) → enable **PCB Assembly**, Economic, **top side** → upload
