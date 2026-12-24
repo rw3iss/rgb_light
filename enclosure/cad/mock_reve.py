@@ -112,59 +112,77 @@ def draw_d(g):
     g["t"](0, 72, "16 MOSFETs (1 row)", 9, "#cfc"); g["t"](0, 46, "driver rev D", 12, "#fff", wt="bold"); g["t"](0, 41, "108 x 46 mm", 10, "#dfd")
 
 # ---------------- rev E (proposed) ----------------
-EB = 138.0                                                     # board back edge
-NOTCH = (9.5, 116.5)                                           # half-width, front of the cable notch (open to the back edge)
-HOLES_E = [(20, 39.6), (-20, 39.6), (20, 119.5), (-20, 119.5)]
-CABLE_E = (0, 128.0)
+EF, EB = 12.0, W - 12.0                                        # board front / back edge: 12 mm from both outer faces (symmetric)
+SO_CL = 5.5                                                    # standoff clearance radius (hex corners 4.04): d 11 through board + cover
+CW = 1.2                                                       # cover wall
+BN_R = SO_CL + CW + 0.4                                        # board notch radius around the front standoff (cover wrap + gap)
+NOTCH = (9.5, 116.5)                                           # cable notch: half-width, front (open to the back edge); holds the back standoff
+YH_B = (100.45 + 125.05) / 2                                   # back holes: middle of the C-D socket gap
+HOLES_E = [(20, W - YH_B), (-20, W - YH_B), (20, YH_B), (-20, YH_B)]   # front pair mirrored: same distance from the front face
+CABLE_E = (0, 128.2)
+CY0, CY1 = EF - 0.3 - CW, EB + 0.3 + CW                        # cover outer front / back
+def arc(cx, cy, r, a0, a1, n=24): return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+def cut_arc(cx, cy, r, yline, up):                             # arc of a circle on one side of y = yline, end points on the line
+    t = math.degrees(math.asin(max(-1, min(1, (yline - cy) / r))))
+    return arc(cx, cy, r, 180 - t, t) if up else arc(cx, cy, r, 180 - t, 360 + t)[::-1][::-1]
 def draw_e(g):
-    cover(g, 13.9, 139.3, (SO[1][0], SO[1][1], SO_R + 0.5))
+    (fx, fy), (bx, by) = SO
+    ro = SO_CL + CW
+    cov = [(-DC_XO, CY0)] + cut_arc(fx, fy, ro, CY0, True) + [(DC_XO, CY0), (DC_XO, CY1)]
+    tb = math.degrees(math.asin((CY1 - by) / ro))
+    cov += arc(bx, by, ro, tb, 180 - tb)[::-1][::-1] and [(bx + ro * math.cos(math.radians(a)), by + ro * math.sin(math.radians(a))) for a in [tb - (tb + 180 + tb) * i / 24 for i in range(25)]]
+    cov += [(-DC_XO, CY1)]
+    g["poly"](cov, fill="#18181b", fill_opacity="0.30", stroke="#000", stroke_width=1.6)
     nx, ny = NOTCH
-    g["poly"]([(-23, 15), (23, 15), (23, EB), (nx, EB), (nx, ny), (-nx, ny), (-nx, EB), (-23, EB)], fill="#2e7d32", stroke="#1b5e20", stroke_width=1.2)
-    blk(g, -9.2, 15.0, 9.2, 27.5, "J3 bus out", "#e9e4d0", 9)
-    blk(g, -9.0, 31.5, 9.0, 47.0, "U1 PCA9685|U3 LM75|I2C parts", "#222", 8)
+    brd = [(-23, EF)] + cut_arc(fx, fy, BN_R, EF, True) + [(23, EF), (23, EB), (nx, EB), (nx, ny), (-nx, ny), (-nx, EB), (-23, EB)]
+    g["poly"](brd, fill="#2e7d32", stroke="#1b5e20", stroke_width=1.2)
+    for x, y in SO:                                            # d 11 clearance through the board and the cover
+        g["circ"](x, y, SO_CL, fill="none", stroke="#c9a43a", stroke_width=1.4, stroke_dasharray="3,2")
+    j3 = fy + BN_R + 0.8
+    blk(g, -9.2, j3, 9.2, j3 + 12.5, "J3 bus out", "#e9e4d0", 9)
+    blk(g, -9.0, 33.5, 9.0, 47.5, "U1 PCA9685|U3 LM75|I2C parts", "#222", 8)
     blk(g, -14.2, 51.0, 14.2, 85.0, "16 MOSFETs|+ gate R|(2 x 8)", "#334", 9)
     blk(g, -12.0, 88.0, 4.0, 100.0, "U2 3.3 V|+ caps", "#444", 8)
     for s in (-1, 1):
         for y in (70.0, 80.5):
             g["circ"](s * 19.0, y, 3.15, fill="#333", stroke="#000")
     g["t"](19.0, 63.8, "100 uF", 8, "#fff"); g["t"](-19.0, 63.8, "100 uF", 8, "#fff")
-    blk(g, 15.6, 102.0, 22.6, 114.0, "F1|D1", "#664", 8)
-    blk(g, -19.0, 102.0, -13.0, 113.0, "J1|12 V", "#a83", 8)
+    blk(g, 11.0, 117.2, 22.6, 124.4, "F1  D1", "#664", 8)
+    blk(g, -22.6, 117.2, -11.0, 124.4, "J1 12 V", "#a83", 8)
     blk(g, -9.25, 104.0, 9.25, 116.5, "J2 bus in", "#e9e4d0", 9)
     blk(g, -7.5, 116.5, 7.5, 123.5, "J2 plug", "#bbb", 8)
     sockets(g, SY)
     for x, y in HOLES_E: hole(g, x, y)
     g["circ"](*CABLE_E, 4.76, fill="none", stroke="#4aa3ff", stroke_width=2)
     g["t"](CABLE_E[0], CABLE_E[1] - 0.8, "cable", 8, "#4aa3ff")
-    g["pline"]([(0, 123.5), (0, CABLE_E[1])], "#4aa3ff", 2.5)
-    g["pline"]([(-13.5, 110), (-11, 118), (-2.5, CABLE_E[1] - 1)], "#c0392b", 2.0)      # 12 V pair from the cable hole to J1
+    g["pline"]([(0, 123.5), (0, CABLE_E[1] - 4.5)], "#4aa3ff", 2.5)
+    g["pline"]([(-11.5, 121), (-8.5, 125.5), (-3.5, CABLE_E[1] - 1)], "#c0392b", 2.0)      # 12 V pair from the cable hole to J1
     for s in (-1, 1):                                          # straight cables: plug -> wall slot -> strip pads
         for k in range(4):
             g["pline"]([(s * 27.5, SY[k]), (s * (X1 + 1.9), SY[k])], "#3d7dd8", 2.6)
             g["rect"](s * 33.3, SY[k] - 3.3, s * 34.5, SY[k] + 3.3, fill="#e67e22")
-    g["t"](0, 49, "driver rev E", 12, "#fff", wt="bold"); g["t"](0, 92.3, "", 8)
-    g["t"](0, 104.5 - 6.5, "", 8)
+    g["t"](0, 49, "driver rev E", 12, "#fff", wt="bold")
 
 PW = int(2 * XR * K)
 Y0 = 120
 X0a, X0b = 50, 50 + PW + 330
 panel(X0a, Y0, "Now: driver rev D (108 x 46 mm)", "Sockets packed at 18.5 mm; cables run along the cover wall to the pinch slots.", draw_d)
-P = panel(X0b, Y0, "Proposed: driver rev E (123 x 46 mm, cable notch)", "Each PH socket on its strip lane center: straight 10 mm cable runs, no channel.", draw_e)
+P = panel(X0b, Y0, "Proposed: driver rev E (128.4 x 46 mm, standoff + cable notches)", "Each PH socket on its strip lane center: straight 10 mm cable runs, no channel.", draw_e)
 
 # dimension call-outs on rev E (to the right of the panel)
 def callout(y, s, x_at=XR):
     px, py = P(x_at, y)
     add(f'<line x1="{px:.1f}" y1="{py:.1f}" x2="{px + 14:.1f}" y2="{py:.1f}" stroke="#a00" stroke-width="1"/>')
     text(px + 18, py + 4, s, 12, "#222", "start")
-callout(SY[3], f"D: socket {SY[3] - PH_W / 2:.1f}-{SY[3] + PH_W / 2:.1f}, board edge {EB:.0f}, cover {139.3:.1f}")
-callout(W - 0.40 * IN, "back center standoff: cover wraps it, in the board notch")
-callout(125.0, "cable hole d 9.5 at x 0 (was x -18): bus + 12 V up")
-callout(115.5, "back holes (+-20, 119.5): module back columns (as now)")
+callout(W - 0.40 * IN, "back standoff: d 11 clear through the board (cable notch) and the cover")
+callout(SY[3], f"D: socket {SY[3] - PH_W / 2:.1f}-{SY[3] + PH_W / 2:.1f}; board edge {EB:.1f} ({EB - SY[3] - PH_W / 2:.1f} mm)")
+callout(CABLE_E[1] - 4, "cable hole d 9.5 at x 0 (was x -18): bus + 12 V up")
+callout(YH_B, f"back holes (+-20, {YH_B:.2f}): {W - LEG - YH_B:.1f} mm from the back L leg; module back columns")
 callout(SY[2], "C: on the lane, 0 mm offset")
 callout(SY[1], "B: on the lane, 0 mm offset")
-callout(39.6, "front holes (+-20, 39.6): tapped plate, clear of the L leg")
-callout(SY[0], f"A: socket {SY[0] - PH_W / 2:.2f}-{SY[0] + PH_W / 2:.2f}, board edge 15, cover wall in 15.1")
-callout(10.16, "front center standoff (unchanged)")
+callout(W - YH_B, f"front holes (+-20, {W - YH_B:.2f}): {W - YH_B - LEG:.1f} mm from the front L leg (mirror)")
+callout(SY[0], f"A: socket {SY[0] - PH_W / 2:.2f}-{SY[0] + PH_W / 2:.2f}; board edge {EF:.0f} ({SY[0] - PH_W / 2 - EF:.1f} mm)")
+callout(0.40 * IN, "front standoff: d 11 clear through the board notch and the cover")
 
 # legend + notes
 ly = Y0 + int(W * K) + 40
@@ -176,17 +194,17 @@ for i, (c, s) in enumerate(leg):
     x = X0a + (i % 2) * 380; y = ly + (i // 2) * 24
     add(f'<rect x="{x}" y="{y - 9}" width="18" height="18" fill="{c}" stroke="#333"/>'); text(x + 26, y + 5, s, 12, anc="start")
 notes = [
-    "Rev E: board 15 mm longer (y 15 -> 138); sockets at y 21.4 / 57.9 / 94.5 / 131.0 on both edges = the strip lane centers.",
-    "Spacing: A 0.45 mm from the board front (cover wall 0.35 mm more), D 1.05 mm from the board back. Gaps between sockets 24.6 mm.",
-    "Cable notch 19 x 21.5 mm at the back center: the bus + 12 V wires go up through the plate hole; J2 opens into it; the cover wraps the back standoff there.",
-    "Holes: 4 x M3. Front pair moves to y 39.6 (between A and B); back pair stays on the module columns. Nothing screws into the L legs.",
-    "Parts fit: the middle 28 x 73 mm holds U1/U3, the 16 MOSFETs (2 x 8) and U2; the 4 x 100 uF caps go in the edge gaps between sockets.",
-    "Module change: its plate cable hole moves 18 mm to x 0 (same y). Cover: 2.3 mm longer, no internal cable channel, slots on the lanes.",
-    "Not changed: cover width 69 mm, gap 2.75 in, strips, J3, the 12 V / bus pinout. Positions of the inner parts are a plan (+-3 mm); routing not done.",
+    f"Rev E: board {EF:.0f} -> {EB:.1f} ({EB - EF:.1f} x 46 mm), 12 mm from both outer faces. Sockets on the strip lane centers, {SY[0] - PH_W / 2 - EF:.2f} mm from the front and back edges.",
+    "Standoffs: d 11 clearance (1.5 mm round the hex corners) through the board and the cover, plate to window. Front: notch r 7.1 in the board, J3 moved back 2.5 mm.",
+    "Back: the standoff sits in the cable notch (19 mm wide). The cover wraps each standoff with a 1.2 mm wall, so the cover stays closed.",
+    f"Holes: 4 x M3, symmetric: (+-20, {W - YH_B:.2f}) and (+-20, {YH_B:.2f}) = the middle of the A-B and C-D socket gaps (12.3 mm to each socket), clear of the L legs.",
+    "Back pair: module back columns move 6.75 mm forward (TF_COL); front pair tapped in the plate. F1 / D1 and J1 move behind the back holes, beside the cable notch.",
+    "Module: cable hole to x 0 (same y); back columns to y 112.75 (the FPC antenna area y 100-110 shrinks 1 mm at its corners). Cover: 131.4 mm long, slots on the lanes.",
+    "Not changed: cover width 69 mm, gap 2.75 in, strips, the 12 V / bus pinout. Inner part positions are a plan (+-3 mm); routing not done.",
 ]
 for i, s in enumerate(notes): text(X0a, ly + 140 + i * 21, s, 13, "#222", "start")
 H = ly + 140 + len(notes) * 21 + 30
-Wd = X0b + PW + 470
+Wd = X0b + PW + 590
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{Wd}" height="{H}" viewBox="0 0 {Wd} {H}">'
        '<rect width="100%" height="100%" fill="#f5f5f3"/>' + "".join(out) + "</svg>")
 d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "flat", "images")
