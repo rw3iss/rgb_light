@@ -30,14 +30,14 @@ FRONT_Y = 16.0                                     # low zone (y < 16): <= 2.0 m
 # The board is parts UP with the front edge (y = 0) toward the user: seen from the front, the user's left is HIGH x.
 # So POWER (user's far left) is at x = 46 and DOWN (far right) at x = 10 (hood x = 28 - board x).
 BTN = {"SW3": (46.0, 4.227), "SW4": (37.0, 5.526), "SW5": (19.0, 5.526), "SW6": (10.0, 4.227)}   # POWER MODE UP DOWN (3 mm lower on the face than rev 1)
-LEDS = {"D7": (28.0, 6.392), "D8": (28.0, 3.361)}                                                 # STATUS green, NET blue (NET 0.5 mm lower on the face than rev A: s = 8.5)
+LEDS = {"D7": (28.0, 6.392), "D8": (28.0, 3.794)}                                                 # STATUS green, NET blue (s = 9.0 on the face)
 HOLES = {"H1": (4.0, 24.0), "H2": (52.0, 24.0), "H3": (52.0, 72.0), "H4": (4.0, 72.0)}
 J4_PIN1 = (11.0, 66.8)          # side-entry XH 6, opening on the back edge (body edge at y = 76)
 J2_X = 40.0                     # USB-C on the back edge
 U3_C = (38.0, 59.3)             # module courtyard center, turned 180 deg: U.FL toward the back
 # Small silk labels for the panel (also kept free of parts)
 LABELS = [("POWER", 46.0, 8.40), ("MODE", 37.0, 9.70), ("UP +", 19.0, 9.70), ("DOWN -", 10.0, 8.40),
-          ("STATUS", 28.0, 8.15), ("NET", 31.3, 3.36)]
+          ("STATUS", 28.0, 8.15), ("NET", 28.0, 2.05)]
 
 b = L.Board("aqualight-control", "control", W, H, CLASSES, PATTERNS, RAILS)
 

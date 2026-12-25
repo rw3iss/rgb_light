@@ -422,7 +422,6 @@ module edge_hw(p, cap = false) {   // standoff stack at one window screw
   color(C_NYL) translate([x, y, -1.0]) cylinder(d = 9, h = 1.0, $fn = 24);                           // nylon washer
   color(C_DARK) { translate([x, y, -3.2]) cylinder(d = 7.6, h = 2.2, $fn = 24);                     // M4 x 10 button head, under the window
                  translate([x, y, -1.0]) cylinder(d = 4, h = 10, $fn = 16); }                       // its shank, up through the window into the standoff
-  color([0.12, 0.12, 0.13]) translate([x, y, 0]) window_foot(7.6);                                  // TPU foot over the head + washer (drawn at the head size)
 }
 module rib_hw() {
   for (p = EYE_P) {
@@ -462,6 +461,7 @@ module fasteners_brk() {
     S("washers") color(C_STEEL) translate([x, p[1] + sy, Z_W - 46]) cylinder(d = 9, h = 0.8, $fn = 24);          // shim washer
     S("washers") color(C_NYL) translate([x, p[1], -55 * f - 22]) cylinder(d = 9, h = 1.0, $fn = 24);              // nylon washer, under the window hole
     S("window_screws") color(C_DARK) translate([x, p[1], -55 * f - 42]) rotate([180, 0, 0]) bolt(4, 7.6, 2.2, 10);   // bottom M4 x 10 button head: head down, shank up into the standoff
+    S("window_feet") color([0.12, 0.12, 0.13]) translate([x, p[1], -55 * f - 62]) window_foot();                    // TPU foot, below its screw
   }
   for (p = EYE_P) {
     S("eye_bolts") color(C_STEEL) translate([p[0], p[1], Z_EYE + 115 * f + 45]) {
@@ -597,6 +597,7 @@ module assembly() {
   if (!SEC) S("led_strips") P(undef, [0, 0, 18]) strips();
   else intersection() { strips(); keep(); }
   if (!EXP) S("fasteners") P(undef, sc = [0.6, 0.55, 0.4]) fasteners();
+  if (!EXP) S("window_feet") color([0.12, 0.12, 0.13]) for (p = WIN_P) translate([p[0], p[1], 0]) window_foot(7.6);   // TPU feet (drawn at the head size)
   if (show_elec && !EXP && !ECAP && view != "section") P(undef, sc = [0.1, 0.4, 0.2]) {
     S("driver_pcb") driver(); S("module_base") grommet(); S("wiring") under_wiring(); S("driver_cover") driver_cover(view == "elec" ? 0.22 : 1); }
   if (show_elec && EXP) translate([0, 0, BRK ? -150 : -22]) { S("driver_pcb") driver(); S("module_base") grommet(); }

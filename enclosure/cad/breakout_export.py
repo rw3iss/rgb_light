@@ -45,8 +45,10 @@ PARTS = {
     "washers": ("Fasteners", (0.93, 0.93, 0.88, 1)), "window_screws": ("Fasteners", (0.30, 0.30, 0.32, 1)),
     "eye_bolts": ("Fasteners", (*STEEL, 1)), "end_rib_bolts": ("Fasteners", (*STEEL, 1)),
     "nuts": ("Fasteners", (0.30, 0.30, 0.32, 1)), "roof_screws": ("Fasteners", (*STEEL, 1)),
-    "driver_screws": ("Fasteners", (*STEEL, 1)),
+    "driver_screws": ("Fasteners", (*STEEL, 1)), "window_feet": ("Fasteners", (0.12, 0.12, 0.13, 1)),
 }
+if not FLAT:   # rib module wiring + screws (topbox.scad)
+    PARTS.update({"module_cables": ("Electronics", (0.25, 0.25, 0.28, 1)), "module_screws": ("Fasteners", (*STEEL, 1))})
 if FLAT:   # 4 ribs, no beam; the flat control module (topbox_flat.scad tf_S tags)
     for k in ("beam", "beam_plugs", "brain_pcb", "panel_pcb", "module_pad", "module_front_roof", "module_rear_roof", "roof_screws"):
         PARTS.pop(k)

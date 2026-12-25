@@ -54,6 +54,24 @@ After the BOM / CPL upload:
 Both boards: **≈ $92**, plus shipping and any import tariff (~$15–35, shown at checkout). JLCPCB's prices change; the
 checkout price is the real one.
 
+## Smallest order (1 hood set)
+
+JLCPCB makes at least **5 bare PCBs** of a design, and Economic assembly needs at least **2 assembled**. So the
+smallest order is 5 PCBs + 2 assembled of each board (set PCBA qty **2**). The setup, stencil and extended-part fees
+do not change with the quantity.
+
+| | Driver rev E | CONTROL rev A |
+|---|---|---|
+| 5 PCBs | ~$6 | ~$2 |
+| Setup + stencil | $8 + $1.50 | $8 + $1.50 |
+| Extended-part fees | $6 | $6 |
+| Parts for 2 boards | ~$10 | ~$10 |
+| Solder joints | ~$0.70 | ~$0.80 |
+| **Board total** | **≈ $32** | **≈ $28** |
+
+Both boards: **≈ $61** (2 assembled + 3 bare spares of each). LCSC hand-solder parts for 1–2 sets: ≈ $8–10 (minimum
+quantities). With shipping and tariff (≈ $15–35): **≈ $85–105**. 5 sets cost only ≈ $35–40 more.
+
 ## Hand-solder parts (LCSC, 5 sets), ship with the JLCPCB order
 
 Upload `lcsc-cart-5sets.csv` to the LCSC BOM tool (or add the codes by hand). LCSC minimum quantities can be higher
