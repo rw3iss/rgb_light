@@ -2,7 +2,7 @@ import { EFFECT_NONE, type DriverKind, defaultConfig, defaultSchedule, makeStrip
 
 export interface SimProfile {
 	name: string;
-	/** Driver boards of this tank: 'regulated' = rev F (15 V input, TPS55288 + INA226), 'fixed' = rev E. Default fixed. */
+	/** Driver boards of this tank: 'regulated' = rev F (15 V input, TPS55289 + INA226), 'fixed' = rev E. Default fixed. */
 	driver?: DriverKind;
 	config(tz: string): DeviceConfig;
 	schedule(): Schedule;

@@ -137,11 +137,11 @@ public:
 	void frame(uint64_t nowMs, double dtMs, double tSec);
 	/** Module presence / temperature (from the HAL). */
 	void setModule(int index, bool present, bool hasTemp, float tempC);
-	/** Rev F: TPS55288 found on this module (false = rev E fixed supply). A change resets the drive control. */
+	/** Rev F: TPS55289 found on this module (false = rev E fixed supply). A change resets the drive control. */
 	void setModuleRegulated(int index, bool regulated);
 	/**
 	 * Rev F drive control step for one regulated module (every DRIVE_POLL_MS): updates the telemetry in
-	 * modules[index].power, pushes "drive" events on fault changes, returns what to write to the TPS55288.
+	 * modules[index].power, pushes "drive" events on fault changes, returns what to write to the TPS55289.
 	 */
 	DriveCommand driveUpdate(int index, const DriveReading &r, uint64_t nowMs);
 	/** Hottest present module, NaN if none reports a temperature. */

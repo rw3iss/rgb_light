@@ -5,8 +5,8 @@
 
 namespace aq {
 
-namespace tps55288hal {
-using namespace tps55288;
+namespace tps55289hal {
+using namespace tps55289;
 
 bool probe(uint8_t addr) {
 	if (!addr || !i2c::probe(addr)) return false;
@@ -30,7 +30,7 @@ bool setVoltage(uint8_t addr, double vout) {
 bool setCurrentLimit(uint8_t addr, double amps) { return i2c::writeByte(addr, REG_IOUT_LIMIT, iLimitReg(amps)); }
 
 bool setEnabled(uint8_t addr, bool on) { return i2c::writeByte(addr, REG_MODE, on ? MODE_ON : MODE_OFF); }
-} // namespace tps55288hal
+} // namespace tps55289hal
 
 namespace ina226hal {
 using namespace ina226;

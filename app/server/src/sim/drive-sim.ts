@@ -1,5 +1,5 @@
 /**
- * Simulated driver rev F power stage: TPS55288 buck-boost (strip rail) + INA226 in / out.
+ * Simulated driver rev F power stage: TPS55289 buck-boost (strip rail) + INA226 in / out.
  * Mirrors the firmware drive control (firmware/src/core/drive.cpp): enable at 12.0 V, ramp 0.1 V per
  * 100 ms to the config target, input under-voltage < 9 V (recover >= 9.5 V), outputs off on a fault.
  * The current limit is modeled as a sagging rail (constant-current), not as a fault.

@@ -10,7 +10,7 @@ describe('drive config', () => {
 	it('a missing config.drive means DRIVE_DEFAULTS', () => {
 		expect(driveConfig(null)).toEqual(DRIVE_DEFAULTS);
 		expect(driveConfig(defaultConfig())).toEqual(DRIVE_DEFAULTS);
-		expect(DRIVE_DEFAULTS).toEqual({ mode: 'auto', setV: 12, maxV: 13, colorComp: true, iLimitA: 8 });
+		expect(DRIVE_DEFAULTS).toEqual({ mode: 'auto', setV: 12, maxV: 13, colorComp: true, iLimitA: 6 });
 		expect(driveConfig({ ...defaultConfig(), drive: { ...DRIVE_DEFAULTS, mode: 'manual', setV: 12.5 } }).setV).toBe(12.5);
 	});
 

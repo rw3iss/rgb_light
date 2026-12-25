@@ -1,9 +1,9 @@
-// Driver rev F power parts: I2C address table, TPS55288 + INA226 register maps and the pure
+// Driver rev F power parts: I2C address table, TPS55289 + INA226 register maps and the pure
 // conversion math (REF code, current-limit code, INA226 calibration). The I2C transfers live in
 // hal/power.cpp; everything here is native-testable.
 //
 // !! VERIFY AGAINST THE DATASHEETS BEFORE THE FIRST POWER-UP !!
-//   TPS55288: TI SLVSF01 (register map section 7.6). Written from memory: check every register
+//   TPS55289: TI SLVSGA9A (register map). Checked against the datasheet by the board design (rev F);
 //             address, bit position, the REF DAC step / offset and the INTFB ratios.
 //   INA226:   TI SBOS547 (section 7.6). Checked values are the well-known ones (ID 0x5449,
 //             2.5 uV shunt LSB, 1.25 mV bus LSB, CAL = 0.00512 / (I_LSB * R_shunt)).
@@ -19,19 +19,19 @@ constexpr uint8_t PCA9685_BASE = 0x40; // 0x40 + i  (rev E + F)
 constexpr uint8_t INA_OUT_BASE = 0x44; // 0x44 + i  (rev F) strip rail V / I
 constexpr uint8_t LM75_BASE = 0x48;    // 0x48 + i  (rev E + F) board temperature
 constexpr uint8_t INA_IN_BASE = 0x4C;  // 0x4C + i  (rev F) input V / I
-constexpr uint8_t TPS_BASE = 0x74;     // 0x74 + i  (rev F) buck-boost; index 0..TPS_MAX_INDEX only
-constexpr int TPS_MAX_INDEX = 1;       // the TPS55288 has two addresses (0x74 / 0x75)
+constexpr uint8_t TPS_BASE = 0x75;     // 0x75 - i  (rev F) buck-boost: MODE pin = ADDR0 jumper (open = 0x75); index 0..TPS_MAX_INDEX only
+constexpr int TPS_MAX_INDEX = 1;       // the TPS55289 has two addresses (0x74 / 0x75)
 
 constexpr uint8_t pca9685(int i) { return (uint8_t)(PCA9685_BASE + i); }
 constexpr uint8_t inaOut(int i) { return (uint8_t)(INA_OUT_BASE + i); }
 constexpr uint8_t lm75(int i) { return (uint8_t)(LM75_BASE + i); }
 constexpr uint8_t inaIn(int i) { return (uint8_t)(INA_IN_BASE + i); }
 /** 0 = this module index cannot have a regulator. */
-constexpr uint8_t tps(int i) { return i >= 0 && i <= TPS_MAX_INDEX ? (uint8_t)(TPS_BASE + i) : 0; }
+constexpr uint8_t tps(int i) { return i >= 0 && i <= TPS_MAX_INDEX ? (uint8_t)(TPS_BASE - i) : 0; }
 } // namespace addr
 
-// ---------------------------------------------------------------- TPS55288 (36 V 16 A buck-boost)
-namespace tps55288 {
+// ---------------------------------------------------------------- TPS55289 (36 V 16 A buck-boost)
+namespace tps55289 {
 // registers (8-bit)
 constexpr uint8_t REG_REF_LSB = 0x00;    // REF[7:0]
 constexpr uint8_t REG_REF_MSB = 0x01;    // REF[10:8] in bits 2:0
@@ -75,7 +75,7 @@ uint16_t refCode(double vout, uint8_t intfb = INTFB_CODE);
 double refVolts(uint16_t code, uint8_t intfb = INTFB_CODE);
 /** IOUT_LIMIT register value (enable bit set) for a current limit in amps. */
 uint8_t iLimitReg(double amps, double rsense = RSENSE_OHM);
-} // namespace tps55288
+} // namespace tps55289
 
 // ---------------------------------------------------------------- INA226 (bus V / current / power monitor)
 namespace ina226 {

@@ -1,5 +1,5 @@
 // Driver rev F strip-voltage control (pure C++, native-tested). One DriveControl per regulated module.
-// The HAL reads the TPS55288 STATUS + both INA226s, calls update(), then writes what the returned
+// The HAL reads the TPS55289 STATUS + both INA226s, calls update(), then writes what the returned
 // command asks for (current limit, REF, output enable; in that order).
 #pragma once
 
@@ -13,8 +13,8 @@ namespace aq {
 float driveTarget(const DriveConfig &cfg);
 
 struct DriveReading {
-	bool regOk = false;  // TPS55288 STATUS read ok
-	uint8_t status = 0;  // TPS55288 STATUS register
+	bool regOk = false;  // TPS55289 STATUS read ok
+	uint8_t status = 0;  // TPS55289 STATUS register
 	bool inOk = false;   // INA226 IN
 	float vin = 0, iin = 0, pin = 0;
 	bool outOk = false;  // INA226 OUT

@@ -131,7 +131,7 @@ struct DriveConfig {
 	float setV = 12.0f;      // manual strip voltage, 12.0..maxV
 	float maxV = 13.0f;      // 12.0..13.5 (above 13.0 = expert)
 	bool colorComp = true;   // scale W/G/B to keep the 12 V mix
-	float iLimitA = 8.0f;    // regulator output current limit, 1..8 (INA226 full scale 8.19 A)
+	float iLimitA = 6.0f;    // regulator output current limit, 1..8 (default 6: the TPS55289 inductor limit acts at ~6.5 A out in boost)
 };
 
 struct DeviceConfig {
@@ -283,7 +283,7 @@ struct ModuleInfo {
 	bool present = false;
 	bool hasTemp = false;
 	float tempC = 0;
-	/** Rev F: TPS55288 regulator found (kind 'regulated'); false = rev E ('fixed'). */
+	/** Rev F: TPS55289 regulator found (kind 'regulated'); false = rev E ('fixed'). */
 	bool regulated = false;
 	DrivePowerInfo power;
 	int addr() const { return 0x40 + index; }

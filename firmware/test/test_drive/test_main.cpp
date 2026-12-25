@@ -1,4 +1,4 @@
-// Driver rev F: drive voltage control (ramp, limits, faults) and the TPS55288 / INA226 register math.
+// Driver rev F: drive voltage control (ramp, limits, faults) and the TPS55289 / INA226 register math.
 #include "core/drive.h"
 #include "core/power_regs.h"
 
@@ -118,7 +118,7 @@ static void test_under_voltage() {
 }
 
 static void test_regulator_faults_retry() {
-	const uint8_t bits[] = {tps55288::STATUS_SCP, tps55288::STATUS_OCP, tps55288::STATUS_OVP};
+	const uint8_t bits[] = {tps55289::STATUS_SCP, tps55289::STATUS_OCP, tps55289::STATUS_OVP};
 	const DriveFault faults[] = {DriveFault::Scp, DriveFault::Ocp, DriveFault::Ovp};
 	for (int i = 0; i < 3; i++) {
 		DriveControl d;
@@ -184,7 +184,7 @@ static void test_strip_v_hysteresis() {
 
 // ---------------------------------------------------------------- register math
 static void test_tps_ref_code() {
-	using namespace tps55288;
+	using namespace tps55289;
 	const uint16_t c12 = refCode(12.0);
 	TEST_ASSERT_EQUAL_UINT16(1519, c12); // (12 * 0.0752 - 0.045) / 0.0005645
 	TEST_ASSERT_TRUE(std::fabs(refVolts(c12) - 12.0) < 0.004);
@@ -197,7 +197,7 @@ static void test_tps_ref_code() {
 }
 
 static void test_tps_ilimit() {
-	using namespace tps55288;
+	using namespace tps55289;
 	TEST_ASSERT_EQUAL_HEX8(0x80 | 60, iLimitReg(6.0));  // 6 A x 5 mOhm = 30 mV = 60 x 0.5 mV
 	TEST_ASSERT_EQUAL_HEX8(0x80 | 80, iLimitReg(8.0));
 	TEST_ASSERT_EQUAL_HEX8(0x80 | 127, iLimitReg(100.0));
@@ -220,8 +220,8 @@ static void test_address_table() {
 	TEST_ASSERT_EQUAL_HEX8(0x45, addr::inaOut(1));
 	TEST_ASSERT_EQUAL_HEX8(0x4B, addr::lm75(3));
 	TEST_ASSERT_EQUAL_HEX8(0x4F, addr::inaIn(3));
-	TEST_ASSERT_EQUAL_HEX8(0x74, addr::tps(0));
-	TEST_ASSERT_EQUAL_HEX8(0x75, addr::tps(1));
+	TEST_ASSERT_EQUAL_HEX8(0x75, addr::tps(0));
+	TEST_ASSERT_EQUAL_HEX8(0x74, addr::tps(1));
 	TEST_ASSERT_EQUAL_HEX8(0, addr::tps(2));
 }
 

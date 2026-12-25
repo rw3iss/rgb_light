@@ -890,7 +890,7 @@ static void test_drive_config() {
 	TEST_ASSERT_EQUAL_FLOAT(12.0f, d0["drive"]["setV"].as<float>());
 	TEST_ASSERT_EQUAL_FLOAT(13.0f, d0["drive"]["maxV"].as<float>());
 	TEST_ASSERT_TRUE(d0["drive"]["colorComp"].as<bool>());
-	TEST_ASSERT_EQUAL_FLOAT(8.0f, d0["drive"]["iLimitA"].as<float>());
+	TEST_ASSERT_EQUAL_FLOAT(6.0f, d0["drive"]["iLimitA"].as<float>());
 
 	DeviceConfig src = defaultConfig();
 	src.drive.mode = DriveMode::Manual;

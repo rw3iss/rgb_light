@@ -47,9 +47,9 @@ DriveCommand DriveControl::update(const DriveConfig &cfg, const DriveReading &r,
 	// ---- fault detection (latches; outputs off)
 	DriveFault f = DriveFault::None;
 	if (!r.regOk) f = DriveFault::I2c;
-	else if (r.status & tps55288::STATUS_SCP) f = DriveFault::Scp;
-	else if (r.status & tps55288::STATUS_OCP) f = DriveFault::Ocp;
-	else if (r.status & tps55288::STATUS_OVP) f = DriveFault::Ovp;
+	else if (r.status & tps55289::STATUS_SCP) f = DriveFault::Scp;
+	else if (r.status & tps55289::STATUS_OCP) f = DriveFault::Ocp;
+	else if (r.status & tps55289::STATUS_OVP) f = DriveFault::Ovp;
 	else if (r.inOk && r.vin < DRIVE_MIN_VIN) f = DriveFault::Uv;
 	if (f != DriveFault::None && status_ != DriveStatus::Fault) {
 		fault_ = f;
@@ -112,7 +112,7 @@ DriveCommand DriveControl::update(const DriveConfig &cfg, const DriveReading &r,
 }
 
 // ---------------------------------------------------------------- power_regs.h math
-namespace tps55288 {
+namespace tps55289 {
 uint16_t refCode(double vout, uint8_t intfb) {
 	const double vref = vout * INTFB_RATIO[intfb & VOUT_FS_INTFB_MASK];
 	const double code = std::round((vref - REF_OFFSET_V) / REF_STEP_V);
@@ -125,7 +125,7 @@ uint8_t iLimitReg(double amps, double rsense) {
 	const double code = std::floor(amps * rsense / ILIMIT_STEP_V + 1e-9);
 	return (uint8_t)(IOUT_LIMIT_EN | (uint8_t)std::min(std::max(code, 0.0), (double)ILIMIT_MAX_CODE));
 }
-} // namespace tps55288
+} // namespace tps55289
 
 namespace ina226 {
 uint16_t calibration(double currentLsbA, double rshunt) {

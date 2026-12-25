@@ -16,7 +16,7 @@ up to 4 driver modules (PCA9685 16-channel 12-bit PWM + LM75B temperature sensor
 - **Driver modules**: hot-plug detection every 5 s. A module that lost its setup through a power cycle
   is configured again. The firmware reads the LM75 temperature at 1 Hz. `BUS_OE_N` goes low only after
   the PCA9685s are configured.
-- **Driver rev F** (15 V input, regulated strip rail): found on the bus by its TPS55288 (0x74 / 0x75, module 0..1)
+- **Driver rev F** (15 V input, regulated strip rail): found on the bus by its TPS55289 (0x74 / 0x75, module 0..1)
   and INA226 monitors (OUT 0x44 + i, IN 0x4C + i). Every 100 ms per module: read status + input / output
   V, A, W; enable at 12.0 V, then ramp 0.1 V per step to `drive` (auto 12.0 V, or manual 12.0..13.5 V);
   input under 9 V or a regulator fault = strip rail off + `drive` event (the module's channels stay dark).
@@ -54,12 +54,12 @@ src/
     buttons.*         debounced button state machine (short / long / repeat / combo)
     radio_policy.*    radio policy: Wi-Fi off / station / hotspot, BLE on / off, wake windows
     pca9685_regs.*    register map, prescale math, frame encoding, changed-span detection
-    power_regs.h      rev F: module bus address table, TPS55288 + INA226 registers and math
+    power_regs.h      rev F: module bus address table, TPS55289 + INA226 registers and math
     drive.*           rev F drive control: target, ramp, current limit, faults, engine voltage
     timeutil.*        calendar math for the RTC, time of day, POSIX TZ offsets
     status_led.h      LED patterns
     panel_leds.h      panel LED mode (on / idle / night / off) -> PWM duty multiplier
-  hal/                ESP32 hardware: I2C bus, PCA9685, LM75 + PCF8563, TPS55288 + INA226 (power.*), panel I/O, LittleFS
+  hal/                ESP32 hardware: I2C bus, PCA9685, LM75 + PCF8563, TPS55289 + INA226 (power.*), panel I/O, LittleFS
   net/                Wi-Fi (off / station / shared host / hotspot) + mDNS + UDP discovery, AsyncWebServer REST + /ws,
                       NimBLE GATT + advertising, setup page
   esp_platform.*      clock / RTC / SNTP / TZ / reboot (implements core Platform)
@@ -235,7 +235,7 @@ The `native` env builds only `src/core` and runs these suites:
 | `test_pca9685` | Prescale math and clamping, register encoding (full on / off, phase wrap), changed-span detection |
 | `test_time` | Civil ↔ epoch, weekday, time of day with offsets, POSIX TZ offset parsing, BCD |
 | `test_controller` | HTTP routes and status codes, client messages, chunked uploads, scenes + `sceneIndex` / `lastChange`, panel actions, identify, noon fallback, modules / thermal events, compact state size, persistence, `/api/radio` + `radio` messages, radio activity, subscribe `hz` 0 / `awake`, change counter, compact state without `tod`, rev F regulated module (dark until enabled, 12 V = rev E output, telemetry, under-voltage event), drive config PUT + manual ramp |
-| `test_drive` | Rev F drive control: target clamps, enable at 12 V then 0.1 V ramp, current-limit writes, under-voltage + recovery, SCP / OCP / OVP retry, I2C fault, missing INA226, engine-voltage hysteresis; TPS55288 REF / IOUT_LIMIT codes, INA226 calibration, address table |
+| `test_drive` | Rev F drive control: target clamps, enable at 12 V then 0.1 V ramp, current-limit writes, under-voltage + recovery, SCP / OCP / OVP retry, I2C fault, missing INA226, engine-voltage hysteresis; TPS55289 REF / IOUT_LIMIT codes, INA226 calibration, address table |
 | `test_radio` | Radio policy: boot window (+ clock wait, 30 min cap), wake / extend / sleep, awake-holding clients, hotspot auto vs onDemand, shared network, peers, sync check-in, modes `wifi` / `off` |
 | `test_leds` | Panel LED modes: on / off, idle timeout, night window (wrap, equal hours), gamma dim level, no valid time = full |
 

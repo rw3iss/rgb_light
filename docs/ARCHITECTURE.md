@@ -10,7 +10,7 @@
   │   engine: tick 1 s, frame 50 Hz   │ I2C + OE + 12 V (XH6, daisy chain)   │
   │                                   ▼                                      │
   │  DRIVER 0x40  PCA9685 → 16 MOSFETs → strips A–D (+ up to 3 more modules)  │
-  │   rev F: TPS55288 strip rail 12.0–13.5 V + INA226 in / out (12 / 15 V in) │
+  │   rev F: TPS55289 strip rail 12.0–13.5 V + INA226 in / out (12 / 15 V in) │
   │                                                                          │
   └──────────────────────────────────────────────────────────────────────────┘
           ▲ HTTP / WebSocket / mDNS / UDP                      ▲ BLE (Web Bluetooth)

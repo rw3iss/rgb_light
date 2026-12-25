@@ -134,10 +134,10 @@ export const DRIVE_DEFAULTS: DriveConfig = {
 	setV: 12,
 	maxV: 13,
 	colorComp: true,
-	iLimitA: 8,
+	iLimitA: 6,
 };
 
-/** fixed = rev E (strip rail = supply); regulated = rev F (TPS55288 buck-boost + INA226 in/out). */
+/** fixed = rev E (strip rail = supply); regulated = rev F (TPS55289 buck-boost + INA226 in/out). */
 export type DriverKind = 'fixed' | 'regulated';
 
 /**

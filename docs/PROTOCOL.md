@@ -145,10 +145,10 @@ their ranges (rounded to integers); a bad `mode` or a non-number returns 400 wit
 
 ## Drive voltage (driver rev F)
 
-Rev F driver boards take a 12 V or 15 V adapter and make the strip rail with a TPS55288 buck-boost.
+Rev F driver boards take a 12 V or 15 V adapter and make the strip rail with a TPS55289 buck-boost.
 Two INA226 monitors measure the input and the strip rail. Rev E boards (strip rail = adapter) work as before.
-The firmware finds the board kind on the module bus: a module is `regulated` only when the TPS55288 answers
-(0x74 for module 0, 0x75 for module 1; rev F supports module index 0..1). INA226 OUT = 0x44 + i,
+The firmware finds the board kind on the module bus: a module is `regulated` only when the TPS55289 answers
+(0x75 for module 0, 0x74 for module 1: its MODE pin is the ADDR0 jumper; rev F supports module index 0..1). INA226 OUT = 0x44 + i,
 INA226 IN = 0x4C + i (optional: without them the regulator still works and the readings are null).
 
 `DeviceConfig.drive` (`DriveConfig`, defaults in `DRIVE_DEFAULTS`). Optional on input (absent = keep the stored
@@ -160,7 +160,7 @@ value); the device always returns it. Rev E tanks store it but ignore it.
 | `setV` | 12.0..`maxV` (12.0) | Manual strip voltage, 0.1 V steps (clamped to `maxV`). |
 | `maxV` | 12.0..13.5 (13.0) | Highest manual setpoint. Above 13.0 = expert range (the app shows a warning). Never above 13.5. |
 | `colorComp` | bool (`true`) | Color balance: scale W / G / B duties so the mix stays as at 12 V (see below). |
-| `iLimitA` | 1..8 (8) | Regulator output current limit per driver (A), 0.1 steps. |
+| `iLimitA` | 1..8 (6) | Regulator output current limit per driver (A), 0.1 steps. |
 
 Firmware behavior (`firmware/src/core/drive.cpp`, every 100 ms per regulated module): at detection the output is off
 (`status: "off"`, the module's channels stay dark). The firmware writes the current limit, REF = 12.0 V, then OE = 1,
