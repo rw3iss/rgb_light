@@ -7,7 +7,9 @@ from schgen import Part
 
 R0603 = "Resistor_SMD:R_0603_1608Metric"
 R1206 = "Resistor_SMD:R_1206_3216Metric"
+R0402 = "Resistor_SMD:R_0402_1005Metric"
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
+C0402 = "Capacitor_SMD:C_0402_1005Metric"
 C0805 = "Capacitor_SMD:C_0805_2012Metric"
 C1206 = "Capacitor_SMD:C_1206_3216Metric"
 LED0603 = "LED_SMD:LED_0603_1608Metric"
@@ -27,14 +29,20 @@ HDR = "Connector_PinHeader_2.54mm:PinHeader_1x{n:02d}_P2.54mm_Vertical"
 TS1187 = "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
 
 LCSC_R = {"0R": "C21189", "100R": "C22775", "330R": "C23138", "1k": "C21190", "2.2k": "C4190",
-          "4.7k": "C23162", "5.1k": "C23186", "10k": "C25804", "100k": "C25803"}
+          "4.7k": "C23162", "5.1k": "C23186", "10k": "C25804", "100k": "C25803",
+          "20k": "C4184", "49.9k": "C23184"}
+LCSC_R0402 = {"100k": "C25741", "20k": "C25765"}
 LCSC_C = {("100nF", C0603): "C14663", ("1uF", C0603): "C15849", ("4.7uF", C0603): "C19666",
-          ("10uF", C0805): "C15850", ("22uF", C0805): "C45783", ("10uF 50V", C1206): "C13585", ("22pF", C0603): "C1653"}
+          ("10uF", C0805): "C15850", ("22uF", C0805): "C45783", ("10uF 50V", C1206): "C13585", ("22pF", C0603): "C1653",
+          ("22nF", C0603): "C21122", ("100pF", C0603): "C14858", ("22uF 25V", C1206): "C12891",
+          ("100nF", C0402): "C1525", ("100pF", C0402): "C1546"}
 
 
 def R(ref, val, a, b, fp=R0603, **k):
     if fp == R0603:
         k.setdefault("LCSC", LCSC_R[val])
+    elif fp == R0402 and val in LCSC_R0402:
+        k.setdefault("LCSC", LCSC_R0402[val])
     return Part(ref, "Device:R", val, fp, {"1": a, "2": b}, **k)
 
 

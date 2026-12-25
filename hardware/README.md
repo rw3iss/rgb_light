@@ -5,6 +5,7 @@ Four boards, all KiCad 10, generated from Python scripts in [`tools/`](tools/).
 | Board | Folder | Size | What | Build |
 |---|---|---|---|---|
 | **Driver module** | [`driver/`](driver/README.md) | 128.4 × 46 mm (rev E, flat: 6.1 mm max; JST PH strip sockets on the strip lanes) | 16 PWM channels = 4 strips × R, G, B, W. PCA9685 + 16 × AO3400A + LM75B. Mounts component side down under the LED plate; JST PH strip sockets on both long edges (left / right hood half, in parallel); 12 V in on 16 AWG holes, 15 A SMD backup fuse (10 A ATM fuse inline in the top box) | JLCPCB SMT (all SMD) + hand-solder PH / XH sockets, wires |
+| **Driver module rev F** (15 V) | [`driver15/`](driver15/README.md) | 128.4 × 46 mm, same outline / holes / sockets as rev E | Rev E + 9–20 V input (15 V nominal, 12 V works) and a TPS55289 buck-boost that makes the strip rail 12.0–13.5 V under firmware control; INA226 input and strip monitors; HT7533 3.3 V. Module index 0–1 only. Rev E stays the 12 V design | JLCPCB SMT (all SMD) + hand-solder PH / XH sockets, wires |
 | **Brain** | [`brain/`](brain/README.md) | 64 × 58 mm | ESP32-C3 (Wi-Fi + BLE), RTC with coin cell, bus master for up to 4 driver modules, panel connector | JLCPCB SMT + hand-solder connectors |
 | **Control** (rev A, flat hood) | [`control/`](control/README.md) | 56 × 76 mm | Brain + front panel on one board for the "flat" hood: ESP32-C3-WROOM-02U (U.FL, external antenna), RTC, one side-entry bus port (J4), 4 SMD buttons + STATUS / NET LEDs at the front edge under light pipes. All parts on top, mounted F side up. **Not ordered** (needs the owner's approval) | JLCPCB SMT (all SMD) + hand-solder J4 |
 | **Front panel** | [`panel/`](panel/README.md) | 50 × 22 mm (rev H) | 4 buttons in two spread staggered pairs (POWER + MODE, DOWN + UP), STATUS / NET LED between the buttons of each pair; J1 on the back above the buttons; behind the rib-hood control module face. Rev D (106 × 14 mm, git `29228b5`) fits the older wood / minimal hoods | Bare PCB, all hand-soldered |
@@ -52,6 +53,7 @@ Loads, limits and how to scale up or down: [`../docs/LOADS_AND_SCALING.md`](../d
 | Board | ERC | DRC | Routing |
 |---|---|---|---|
 | Driver | 0 errors, 0 warnings | 0 errors, 0 warnings, 0 unconnected, schematic parity OK | Freerouting 2.6 (logic, bus) + hand-routed channel tracks, +12 V fences + power pours |
+| Driver rev F | 0 / 0 | 0 / 0 / 0 | Same as rev E + hand-placed regulator copper (zones), net-tie Kelvin taps |
 | Brain | 0 / 0 | 0 / 0 / 0 | Freerouting 2.6, GND pours both sides, antenna keep-out |
 | Panel | 0 / 0 | 0 / 0 / 0 | Freerouting 2.6 |
 | Control | 0 / 0 | 0 / 0 / 0 | Freerouting 2.6, GND pours both sides |
@@ -75,7 +77,7 @@ quantity 2. Ordering more boards spreads those fees.
 
 ## Ordering (JLCPCB) — summary
 
-Flat hood order (driver rev E + CONTROL rev A, 5 assembled each), settings, preview checks, costs and the LCSC hand-solder cart: [ORDER.md](ORDER.md), [lcsc-cart-5sets.csv](lcsc-cart-5sets.csv).
+Flat hood order (driver rev E + CONTROL rev A, 5 assembled each), settings, preview checks, costs and the LCSC hand-solder cart: [ORDER.md](ORDER.md), [lcsc-cart-5sets.csv](lcsc-cart-5sets.csv). ORDER.md also has the **driver rev F (15 V) option** (replaces rev E in the cart).
 
 Per board folder (`driver/`, `brain/`, `control/`): upload `fab/<board>-gerbers.zip` (2 layers, 1.6 mm, 1 oz,
 HASL lead-free, any color) → enable **PCB Assembly**, Economic, **top side** → upload
@@ -98,6 +100,8 @@ The bottom silkscreen (top silkscreen on the control board) has `JLCJLCJLCJLC` w
 cd hardware/tools
 python3 driver_design.py && ./export_sch.sh driver aqualight-driver     # schematic, ERC, PDF, netlist, BOM
 /usr/bin/python3 build_driver.py --fab                                    # place, pour, autoroute, finish, DRC, fab, renders
+python3 driver15_design.py && ./export_sch.sh driver15 aqualight-driver15   # driver rev F (15 V)
+/usr/bin/python3 build_driver15.py --fab
 python3 brain_design.py  && ./export_sch.sh brain aqualight-brain
 /usr/bin/python3 build_brain.py --fab
 python3 panel_design.py  && ./export_sch.sh panel aqualight-panel

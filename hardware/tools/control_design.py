@@ -29,7 +29,7 @@ pw = d.sheet("Power", "power.kicad_sch", "12 V in (from the bus), 5 V buck, USB 
 pw.block("12 V input from the bus (reverse-protection diode), polyfuse", [
     SS34("D2", "+12V_BUS", "VIN"),
     Part("F1", "Device:Polyfuse", "1.1A", "Fuse:Fuse_1812_4532Metric", {"1": "VIN", "2": "VIN_F"},
-         mpn="mSMD110-16V (any 1812 PPTC, 1.1 A hold, >= 16 V)", LCSC="C69691",
+         mpn="mSMD110-24V (1812 PPTC, 1.1 A hold, 24 V: driver rev F puts up to 20 V on the bus)", LCSC="C70118",
          desc="JLC (extended part: no basic PPTC)"),
     C("C1", "10uF 50V", "VIN_F", "GND", C1206),
     FLAG("#FLG02", "+12V_BUS"), FLAG("#FLG03", "VIN_F"), FLAG("#FLG04", "GND"),

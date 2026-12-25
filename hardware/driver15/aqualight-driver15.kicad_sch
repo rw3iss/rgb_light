@@ -1,0 +1,238 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e")
+	(paper "A3")
+	(title_block
+		(title "AquaLight Driver Module (15 V)")
+		(date "2026-12-25")
+		(rev "F")
+		(company "AquaLight aquarium lighting")
+		(comment 1 "Top level / overview")
+	)
+	(lib_symbols
+	)
+	(sheet
+		(at 20.32 30.48)
+		(size 119.38 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "1e61d2ce-81b4-5573-9c95-0f51c4a84420")
+		(property "Sheetname" "Power"
+			(at 20.32 29.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 20.32 48.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "aqualight-driver15"
+				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e"
+					(page "2")
+				)
+			)
+		)
+	)
+	(text "9-20 V input, fuse, TVS, input monitor, 3.3 V logic, bus feed"
+		(exclude_from_sim no)
+		(at 21.82 32.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "3cd23623-383b-5146-8b13-f1357ab7b60f")
+	)
+	(sheet
+		(at 149.86 30.48)
+		(size 119.38 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "a65515f6-5dee-531f-bfa9-cc8efecb086f")
+		(property "Sheetname" "Regulator"
+			(at 149.86 29.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "regulator.kicad_sch"
+			(at 149.86 48.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "aqualight-driver15"
+				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e"
+					(page "3")
+				)
+			)
+		)
+	)
+	(text "TPS55289 buck-boost strip rail +VLED 12.0-13.5 V, output monitor"
+		(exclude_from_sim no)
+		(at 151.36 32.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "06e92466-fae1-53af-96f7-095fcb606ec6")
+	)
+	(sheet
+		(at 279.4 30.48)
+		(size 119.38 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "87b2fd61-91fc-5025-b88b-13604ad19b0f")
+		(property "Sheetname" "Logic"
+			(at 279.4 29.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "logic.kicad_sch"
+			(at 279.4 48.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "aqualight-driver15"
+				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e"
+					(page "4")
+				)
+			)
+		)
+	)
+	(text "PCA9685 PWM controller, LM75B temperature, address jumpers, bus"
+		(exclude_from_sim no)
+		(at 280.9 32.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "930cfba4-bea6-53bb-9f52-3a54b31f02a8")
+	)
+	(sheet
+		(at 20.32 60.96)
+		(size 119.38 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "07472e1a-2d05-538a-9442-1c0cba43bc4d")
+		(property "Sheetname" "Outputs"
+			(at 20.32 60.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "outputs.kicad_sch"
+			(at 20.32 79.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "aqualight-driver15"
+				(path "/ca0d44b0-1e5c-5494-ab7a-16f5ca39b81e"
+					(page "5")
+				)
+			)
+		)
+	)
+	(text "16 low-side MOSFET channels, 4 strip connectors"
+		(exclude_from_sim no)
+		(at 21.82 63.46 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "ade40511-79d4-5b70-aae8-2ec81ddd9587")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

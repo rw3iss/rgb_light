@@ -69,7 +69,7 @@ strip, or a fill edge bolt under the module.
 | Driver cover STL | `../cad/out/driver_cover.stl` (same at every length; also in each `build/<L>in/`) |
 | Rib-end cap STL (print 8) | `../cad/out/rib_cap.stl` (same at every length; also in each `build/<L>in/`) |
 
-Board data: driver rev E (`hardware/driver`), panel rev H (`hardware/panel/README.md`). If a
+Board data: driver rev E (`hardware/driver`, 12 V) or rev F (`hardware/driver15`, 15 V buck-boost; same outline, holes and sockets: set `DRV_REV` in `hood_rib.scad`, default "F"), panel rev H (`hardware/panel/README.md`). If a
 board changes, edit `DRV_*` in `hood_rib.scad` or `PN_*` in `topbox.scad` and re-run
 `python3 enclosure/cad/render.py rib`.
 
@@ -553,7 +553,7 @@ Module front toward you (buttons on its face), 12 V lead at the back.
 
 | File | Content |
 |---|---|
-| `../cad/hood_rib.scad` | Hood model: `L_in` (any length >= 12 in, e.g. 46.375), `gap_in` (min center gap), `min_end_in`, `max_end_in`, `plate_black`, `show_elec`, `show_box`, `view`; driver rev B `DRV_LX/LY/H/Y0/HOLES/PLUG`. Includes `topbox.scad` |
+| `../cad/hood_rib.scad` | Hood model: `L_in` (any length >= 12 in, e.g. 46.375), `gap_in` (min center gap), `min_end_in`, `max_end_in`, `plate_black`, `show_elec`, `show_box`, `view`; driver `DRV_REV` ("E" / "F"), `DRV_LX/LY/H/Y0/HOLES/PLUG`. Includes `topbox.scad` |
 | `../cad/topbox.scad` | Control module: `TB_*` (base, roofs, profile: `TB_ZR` back height, `TB_SLOPE` face angle, `TB_TILT` side lean, `TB_RS`/`TB_RV` edge rounds, `TB_SSEAM`/`TB_ZSEAM` roof seams, `TB_PAD` beam pad, `TB_COLS` roof columns, `TB_LEAD` 12 V lead; width and front height follow from the brain and the panel), `PN_*` (panel rev H positions), `TB_XF`/`TB_PK` (plan taper in front of the beam), `TB_CAP_*` (diamond caps), `BR_*` (brain), `tb_view` |
 | `../cad/render.py` | `python3 enclosure/cad/render.py rib` regenerates every image here, the STLs and the cut sheets (`rib-section`, `rib-center`, `rib-box`, `rib-stl`, `rib-cutsheet`, `rib-ribcap`, … for single views). `--length <L>`: the full set for one length in `build/<L>in/` |
 | `../cad/breakout_export.py` | `python3 breakout_export.py [L_in] [OUT_DIR] [--assembled]`: STLs per part + Blender file + GLB, broken out or assembled |

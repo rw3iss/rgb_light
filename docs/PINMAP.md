@@ -29,13 +29,27 @@ same GPIO map; its buttons and LEDs are on the board (no panel cable).
 | 0x51 | PCF8563 RTC | Brain / control board (CR1220 backup cell) |
 | 0x70 | PCA9685 ALL CALL | Not used — firmware disables ALLCALL in MODE1 |
 
+### Driver rev F (15 V input, `hardware/driver15/`)
+
+Rev F supports module index i = 0 (JP1 open) and 1 (JP1 bridged) only; do not bridge JP2.
+
+| Address | Device | Pins |
+|---|---|---|
+| 0x40 + i | PCA9685 | as rev E |
+| 0x44 + i | INA226 INA_OUT (strip current, RS2 5 mΩ; VBUS = +VLED) | A1 = VS, A0 = ADDR0 |
+| 0x48 + i | LM75B | as rev E |
+| 0x4C + i | INA226 INA_IN (regulator input current, RS1 5 mΩ; VBUS = +VIN) | A1 = SCL, A0 = ADDR0 |
+| 0x75 − i | TPS55289 buck-boost (strip rail +VLED 12.0–13.5 V) | MODE = ADDR0: low = 0x75, high = 0x74 |
+
+Register settings: [`hardware/driver15/README.md`](../hardware/driver15/README.md).
+
 ## Bus cable (brain ⇄ driver modules)
 
 JST XH 6-pin, daisy-chained (each driver module has IN and OUT, wired 1:1):
 
 | Pin | Signal |
 |---|---|
-| 1 | +12V_BUS (driver modules feed this through a Schottky diode; the brain may run from it) |
+| 1 | +12V_BUS (driver modules feed this through a Schottky diode; the brain may run from it). Rev F drivers put their input voltage here (up to 20 V); the CONTROL board takes up to 24 V |
 | 2 | GND |
 | 3 | SDA |
 | 4 | SCL |

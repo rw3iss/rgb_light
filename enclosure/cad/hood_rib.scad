@@ -51,7 +51,7 @@ show_box    = true;
 tb_view     = "none";  // keep topbox.scad's own dispatcher quiet
 tf_view     = "none";  // ... and topbox_flat.scad's
 
-/* ---------------- driver rev E (hardware/driver), parts DOWN ----------------
+/* ---------------- driver rev E (hardware/driver) / rev F (hardware/driver15), parts DOWN; same outline ----------------
    Board coords (mm): bx = 0 FRONT short edge -> 128.4 BACK; by = 0 RIGHT-half long edge -> 46 LEFT-half edge
    (seen from the tank front). Hood: x = L/2 + 23 - by, y = DRV_Y0 + bx.
    Rev E: 12 mm from both outer faces; the 8 PH sockets sit on the strip lane centers; a front notch and the back
@@ -67,12 +67,24 @@ DRV_NB  = [13.5, 32.5, 104.5];   // back cable notch: by from, by to, bx from (o
 DRV_J2  = 104.5;       // J2 opening (bx), into the back notch
 DRV_PLUG = 7;          // J2 mated plug beyond its opening
 J3_X0   = 6.3;         // J3 opening (bx), behind the front notch
-DRV_CAPS = [[59, 5.35], [70, 5.35], [59, 40.65], [70, 40.65]];   // 4 x 100 uF in the B-C socket gaps (bx, by)
+DRV_REV = "F";         // "E" = 12 V (hardware/driver), "F" = 15 V buck-boost (hardware/driver15): same outline, holes and sockets
+DRV_CAPS_E = [[59, 5.35], [70, 5.35], [59, 40.65], [70, 40.65]];        // 4 x 100 uF in the B-C socket gaps (bx, by)
+DRV_CAPS_F = [[56.2, 5.35], [70, 5.35], [56.2, 40.65], [63.8, 40.65]];
+DRV_CAPS = DRV_REV == "F" ? DRV_CAPS_F : DRV_CAPS_E;
 DRV_J1  = [[112.6, 35.0], [106.6, 35.0]];             // J1 12 V pads (bx, by): pin 1 +12V_IN, pin 2 GND; beside the back notch
 // rev E part boxes from the KiCad board (bx0, by0, bx1, by1, height below the board)
-DRV_PARTS = [[18.8, 16.8, 32.8, 20.7, 1.2], [40.7, 11.5, 54.7, 15.4, 1.2], [77.3, 11.5, 91.3, 15.4, 1.2], [91.8, 8.9, 108.3, 12.8, 1.2],   // 16 MOSFETs (4 groups)
+DRV_PARTS_E = [[18.8, 16.8, 32.8, 20.7, 1.2], [40.7, 11.5, 54.7, 15.4, 1.2], [77.3, 11.5, 91.3, 15.4, 1.2], [91.8, 8.9, 108.3, 12.8, 1.2],   // 16 MOSFETs (4 groups)
              [55.1, 18.8, 62.8, 29.2, 1.2], [55.6, 10.6, 59.2, 17.1, 1.2], [65.1, 28.4, 74.0, 35.7, 1.8], [66.0, 21.8, 73.1, 25.3, 2.3],  // U1, U3, U2, D2
              [89.5, 0.8, 96.9, 5.3, 2.4], [104.9, 37.2, 112.4, 40.9, 1.6], [6.5, 9.2, 13.6, 12.7, 2.3]];                                // D1 TVS, F1, D4
+// rev F part boxes (courtyards from hardware/driver15): same MOSFETs, U1, U3, F1; adds the TPS55289 regulator, its inductor and the INA226s
+DRV_PARTS_F = [[18.8, 16.8, 32.8, 20.7, 1.2], [40.7, 11.5, 54.7, 15.4, 1.2], [77.3, 11.5, 91.3, 15.4, 1.2], [91.8, 8.9, 108.3, 12.8, 1.2],   // 16 MOSFETs (4 groups)
+               [55.1, 18.9, 62.8, 29.2, 1.2], [55.7, 10.6, 59.2, 17.1, 1.2], [104.9, 37.2, 112.4, 40.9, 1.6],                             // U1, U3, F1
+               [72.6, 28.3, 76.3, 34.0, 1.0], [77.4, 25.2, 88.1, 37.1, 4.0],                                                              // U4 TPS55289, L1 11 x 10
+               [32.3, 21.4, 35.8, 27.7, 1.1], [36.9, 27.1, 40.4, 33.4, 1.1],                                                              // U5 / U6 INA226
+               [88.2, 25.1, 92.1, 32.8, 0.7], [67.5, 34.5, 71.5, 42.2, 0.7],                                                              // RS1 / RS2 5 mOhm shunts
+               [64.9, 24.3, 71.3, 28.9, 1.8], [63.6, 29.6, 70.9, 34.3, 1.8],                                                              // input / output ceramics
+               [89.0, 34.2, 94.1, 39.3, 1.6], [94.5, 34.4, 96.8, 39.1, 1.8], [97.2, 34.2, 104.5, 38.7, 2.4], [89.1, 40.9, 96.2, 44.4, 2.4]]; // U2 HT7533, C4, D1 SMBJ24A, D4
+DRV_PARTS = DRV_REV == "F" ? DRV_PARTS_F : DRV_PARTS_E;
 
 /* ---------------- stock / design constants ---------------- */
 IN      = 25.4;
@@ -700,7 +712,7 @@ module center_labels_flat() {
         [[DRV_Y0 + DRV_LY, DRV_Z0 - 4], 10, str("driver face -> window ", f1(DRV_Z0 - Z_W), " mm (parts <= ", DRV_H, " mm)")]];
   for (c = cr) { ln([X, c[0][0], c[0][1]], [X, R0, c[1]], 0.4); ltx([X, R0 + 2, c[1]], s, c[2], "left"); }
   ltx([X, W / 2, -10], 3.0, str("module ", 2 * TF_MX, " x ", f1(W), " mm at the foot (", f2(2 * TF_MX / IN), " x 6.0 in), ", f3(TF_ZF / IN), " in lips / ", f3(TF_ZT / IN),
-      " in top; held by 4 x M3 from under the plate (the back 2 = the back driver screws); PETG / ASA; driver rev E ", DRV_LY, " x ", DRV_LX, " mm"), "center");
+      " in top; held by 4 x M3 from under the plate (the back 2 = the back driver screws); PETG / ASA; driver rev ", DRV_REV, " ", DRV_LY, " x ", DRV_LX, " mm"), "center");
 }
 module center_labels() {
   X = SEC_X + 3;  s = 2.5;
@@ -725,7 +737,7 @@ module center_labels() {
         [[DRV_Y0 + DRV_LY, DRV_Z0 - 4], 10, str("driver face -> window ", f1(DRV_Z0 - Z_W), " mm (parts <= ", DRV_H, " mm)")]];
   for (c = cr) { ln([X, c[0][0], c[0][1]], [X, R0, c[1]], 0.4); ltx([X, R0 + 2, c[1]], s, c[2], "left"); }
   ltx([X, W / 2, -10], 3.0, str("module ", TB_L, " x ", f1(TB_W - TB_YF), " mm (", f2(TB_L / IN), " x ", f2((TB_W - TB_YF) / IN), " in), ", f3(TB_ZF / IN), " in front / ", f3(TB_ZT / IN),
-      " in ridge / ", f3(TB_ZR / IN), " in back, PETG / ASA; driver rev E ", DRV_LY, " x ", DRV_LX, " mm"), "center");
+      " in ridge / ", f3(TB_ZR / IN), " in back, PETG / ASA; driver rev ", DRV_REV, " ", DRV_LY, " x ", DRV_LX, " mm"), "center");
 }
 
 module top_labels() {
@@ -749,7 +761,7 @@ module elec_labels() {
   z = -8;
   ltb([L / 2, W + 26, z], 4.4, str("CENTER GAP ", f3(G / IN), " in - from below, window removed"));
   ltb([L / 2, W + 18, z], 3.0, "driver PCB back on a 0.5 mm pad against the plate; parts down; printed cover drawn see-through, strip leads out of its side slots");
-  ltb([L / 2 + DRV_LX / 2 + 4, DRV_Y0 + DRV_LY / 2, z], 3.4, str("DRIVER rev E ", DRV_LY, " x ", DRV_LX), "left");
+  ltb([L / 2 + DRV_LX / 2 + 4, DRV_Y0 + DRV_LY / 2, z], 3.4, str("DRIVER rev ", DRV_REV, " ", DRV_LY, " x ", DRV_LX), "left");
   ltb([GROM[0] - 7, GROM[1] + 2, z], 3.0, "cable hole (plate, in the driver back notch): 8 wires up", "right");
   ltb([dp([DRV_J2 + DRV_PLUG, 23])[0] + 12, dp([DRV_J2 + DRV_PLUG, 23])[1] - 4, z], 2.6, "J2 bus plug", "left");
   ltb([dp([102, 32.5])[0] - 4, dp([102, 32.5])[1] - 9, z], 2.6, "J1 12 V", "center");

@@ -51,6 +51,7 @@ broken out and assembled, and a `README.md` with every cut length and hole posit
 | Item | Rule |
 |---|---|
 | Side L, plate, window, strips, driver | Same as the rib-frame hood |
+| Driver revision | Rev F (`hardware/driver15`, 15 V in, buck-boost; drawn by default) or rev E (`hardware/driver`, 12 V): same outline, holes, sockets and cover. `DRV_REV` in `hood_rib.scad`. Comparison: [images/driver_revE_vs_revF.png](images/driver_revE_vs_revF.png), `../../hardware/images/driver_revE_vs_revF.png` |
 | Ribs | 4, equal pitch: end ribs centered 3/8 in from each end face, 2 more at (L − 3/4 in) / 3 steps |
 | Edge bolts | At the 4 rib ends + the middle of each rib bay: 7 per side (half the rib pitch: 7.875 in at 48 in) |
 | Module screws | Front: 2 × M3 through the plate only, at x = L/2 ± 34 mm, y = 40 mm. Back: the 2 back driver screws (x = L/2 ± 20 mm, y = 112.75 mm) |
@@ -96,7 +97,7 @@ Heat: the module covers 94 × 152 mm of the plate (the rib-frame module covered 
 | E Rib | **4 pcs**, same 6.0 in with 45° miters. Ribs 2 and 3: 5.3 mm through both walls at y = 3.0 in (eye bolt). End ribs: as before |
 | F Beam | **None** (no beam, no beam plugs) |
 | C Side L | Edge holes at the ribs + mid-bay, 7 per leg (§1, cut sheet). Countersink the 3 mid-bay holes for M4 flat heads |
-| A Plate | Edge holes at the ribs + mid-bay; eye-bolt holes 5.3 mm at ribs 2 and 3; cable hole 3/8 in at x = L/2, y = 128 mm; driver: the 2 front holes tapped M3 (x = L/2 ± 20 mm, y = 39.65 mm, driver rev E), the **2 back holes 3.4 mm** (y = 112.75 mm, shared with the module); **2 × 3.4 mm, countersunk from below** (90°, 6.3 mm) for the front module screws at x = L/2 ± 34 mm, y = 40 mm (between the strip lanes) |
+| A Plate | Edge holes at the ribs + mid-bay; eye-bolt holes 5.3 mm at ribs 2 and 3; cable hole 3/8 in at x = L/2, y = 128 mm; driver: the 2 front holes tapped M3 (x = L/2 ± 20 mm, y = 39.65 mm, driver rev E / F), the **2 back holes 3.4 mm** (y = 112.75 mm, shared with the module); **2 × 3.4 mm, countersunk from below** (90°, 6.3 mm) for the front module screws at x = L/2 ± 34 mm, y = 40 mm (between the strip lanes) |
 | B Window | 14 holes (7 per side) |
 
 1/2 in tube: 4 × 6.0 in = 24 in (one 4 ft piece).
@@ -117,7 +118,7 @@ Heat: the module covers 94 × 152 mm of the plate (the rib-frame module covered 
 | Caps, pipes | Caps: vertical hexagon prisms, guided by the lid holes (**0.12 mm clearance per side**: tight, no wobble, for resin; for FDM set `TF_CAP_CL` to 0.15–0.2), 2 side tabs under the lid (no tab up or down the slope, so the caps can sit low; 0.8–1.5 mm play), on the switch plungers. Pipes: clear, from the LED to flush with the face, flange under the lid |
 | Board | **CONTROL rev A, 56 × 76 mm, parts up**, on the 4 posts (M3 × 6 pan heads), 0.8 mm over the front L leg. Front corners cut to follow the nose. 4 TS-1187A switches and 2 LEDs under the face; WROOM-02U with U.FL; J4 bus (side-entry XH 6) and USB-C on the back edge. See `hardware/control/README.md` |
 | 12 V input | 2-core 16 AWG lead (~6 mm OD) **centered**, **straight back, level**, center 26.6 mm high (0.2 mm over the back floor; the top of the lead is 5.3 mm under the module top). A smooth **cowl** blends from the rear slope to a rounded ring 1.2 mm behind the back face. The flat seam splits it: the base has the low part, the lid the rest (with most of the 6 mm hole); the lid clamps the lead onto the base floor (strain relief). Inside: the jacket ends 20 mm in, past the cowl, the 2 cores go down the bushing to the driver J1. Outside: inline ATM fuse holder + XT60, as the rib-frame hood |
-| Cables | 12 V cores + bus cable (J4 → driver J2) down the bushing in the 3/8 in plate hole (x = 0, y = 128 mm, over the driver rev E back notch). U.FL cable from the module to the FPC antenna on the lid underside (x ±20, y 97–107 mm) |
+| Cables | 12 V cores + bus cable (J4 → driver J2) down the bushing in the 3/8 in plate hole (x = 0, y = 128 mm, over the driver back notch: rev E and F are the same). U.FL cable from the module to the FPC antenna on the lid underside (x ±20, y 97–107 mm) |
 | Material | PETG or ASA (not PLA), about 60 g. 0.2 mm layers, 4 walls, 30 % infill |
 
 Why these heights: the front and back slopes start on the 1/8 in skirt (1.0 in) and rise at 30° to

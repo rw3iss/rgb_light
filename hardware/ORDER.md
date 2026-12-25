@@ -84,3 +84,23 @@ crimps for the bus cable; JST PH 5-pin cables, 24 AWG, ~150 mm, one end plug (8 
 | LCSC through-hole sockets | ≈ $2–3 | ≈ $5 |
 | Shipping (combined) + tariff | ≈ $15–35 | ≈ $15–35 |
 | **Total** | **≈ $105–125** | **≈ $145–165** (≈ $29–33 per set) |
+
+## Option: driver rev F (9–20 V input, firmware-set strip voltage)
+
+Rev E stays the default (12 V supply). Rev F (`driver15/`) adds a TPS55289 buck-boost (strip rail 12.0–13.5 V, set by
+the firmware), two INA226 monitors and a 9–20 V input (15 V nominal; a 12 V adapter also works). Same outline, holes,
+sockets and enclosure. To order rev F, upload these instead of the rev E driver files (CONTROL is the same):
+
+| Board | Gerbers | BOM | CPL |
+|---|---|---|---|
+| Driver rev F | `driver15/fab/aqualight-driver15-gerbers.zip` | `driver15/fab/aqualight-driver15-bom-jlcpcb.csv` | `driver15/fab/aqualight-driver15-cpl-jlcpcb.csv` |
+
+- BOM: 30 lines, 93 SMD parts. Checks: ERC 0, DRC 0 / 0 unconnected; largest CPL pad error 0.34 mm (U1).
+- Placement preview: also check U4 TPS55289 (pin 1 dot), U5 / U6 INA226, L1, D1 SMBJ24A (band = cathode toward
+  +VIN_F), and **U2 HT7533**: its rotation is from the fallback table (tab east, pin 1 north-west).
+- Fee parts: 9 (≈ $27): the rev E four + TPS55289RYQR, INA226, TMPC1004H 4.7 µH, 5 mΩ 2512 shunt, SMBJ24A.
+- Estimate: driver rev F **≈ $110 for 5 sets, ≈ $70 for 1 set** (rev E ≈ $57 / ≈ $40). Both boards with rev F:
+  ≈ $178 (5 sets), ≈ $119 (1 set).
+- Hand-solder list and LCSC cart: same as rev E (no new through-hole parts).
+- Supply: 15 V, ≥ 5 A (75 W) per driver module for a 48 in hood at 13 V; a 12 V / 5 A+ adapter also works.
+- CONTROL F1 is now a 24 V PPTC (mSMD110-24V, C70118): rev F puts the input voltage (up to 20 V) on the bus.

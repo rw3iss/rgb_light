@@ -60,7 +60,7 @@ the enclosure.
 
 | Block | Parts | Position (x, y) |
 |---|---|---|
-| 12 V input | D2 SS34 (reverse protection), F1 1.1 A polyfuse | (16.0, 45.2), (14.1, 25.7) |
+| 12 V input (up to 20 V from a rev F driver) | D2 SS34 (reverse protection), F1 1.1 A 24 V polyfuse | (16.0, 45.2), (14.1, 25.7) |
 | 5 V buck | U1 AP63205WU, L1 4.7 µH, C1 / C2 10 µF 50 V, C3 BST, C4 / C5 22 µF | U1 (14.1, 31.8), L1 (18.3, 32.0). The brain's proven loop, moved to the left side, ≥ 20 mm from the module |
 | 5 V OR + 3.3 V | D3 (buck), D4 (USB) SS34, U2 AMS1117-3.3, C6–C8 | U2 (27.0, 46.5) |
 | Power LED | D5 red + R1 1 k | (25.0, 37.5) |
@@ -91,13 +91,13 @@ and `JLCJLCJLCJLC` (JLCPCB may print its order number there).
    `fab/aqualight-control-cpl-jlcpcb.csv`.
 3. 32 BOM lines, 55 SMD parts (the 6 TS-1187A switches are on 6 lines with the same LCSC code). Fee-bearing extended
    parts (≈ $3 each per order): ESP32-C3-WROOM-02U-N4 (C2926676), USB-C (C165948), AP63205 U1 (C2071056), L1 (C57269),
-   F1 (C69691), D7 (C12624), D8 (C2288), BT1 (C238097; check its rotation in the preview: no EasyEDA footprint). PCF8563T (C7440) and BAT54C
+   F1 (C70118, 24 V), D7 (C12624), D8 (C2288), BT1 (C238097; check its rotation in the preview: no EasyEDA footprint). PCF8563T (C7440) and BAT54C
    (C37704) are "preferred" parts (no fee). All other parts are basic.
 4. CPL rotation and position come from JLC's own footprint per LCSC part (`tools/jlc_fit.py`; result per part in
    `cpl-check.txt`, every part fitted). Still look at the placement preview before you pay.
    `fab/aqualight-control-assembly-top.pdf` shows every reference (some are hidden on the silkscreen).
 5. Hand-solder (`fab/aqualight-control-hand-solder.csv`): only J4. JLC fits U1 AP63205 (C2071056), L1 SWPA4030
-   (C57269), F1 PPTC (C69691), D7 / D8 LEDs (C12624 / C2288) and BT1 Keystone 3000 (C238097) as extended parts.
+   (C57269), F1 PPTC (C70118, mSMD110-24V), D7 / D8 LEDs (C12624 / C2288) and BT1 Keystone 3000 (C238097) as extended parts.
 
 | Ref | Part | Note |
 |---|---|---|

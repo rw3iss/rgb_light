@@ -1,0 +1,10 @@
+(version 1)
+(rule "neckdown"
+  (condition "A.Type == 'Track'")
+  (constraint track_width (min 0.15mm)))
+(rule "fine_pitch_ics"
+  (condition "A.Type == 'Pad' && (A.memberOfFootprint('U4') || A.memberOfFootprint('U5') || A.memberOfFootprint('U6'))")
+  (constraint clearance (min 0.14mm)))
+(rule "neckdown_fine"
+  (condition "A.Type == 'Track'")
+  (constraint track_width (min 0.12mm)))

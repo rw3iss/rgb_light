@@ -75,6 +75,30 @@ $20–30 per unit in parts + assembly at small quantity, no UL listing, and main
 | Brain supply | 1.1 A polyfuse on its 12 V input (it draws ~0.1 A) | |
 | Render rate | 50 Hz with 1–2 modules at 400 kHz; ~25 Hz with 4 modules at 100 kHz | 64 data bytes per module frame |
 
+### Rev F drive voltage (firmware behavior)
+
+On rev F drivers the firmware sets the strip rail (`config.drive`, PROTOCOL.md "Drive voltage"): 12.0 V in auto,
+12.0–13.0 V manual (13.5 V expert). Strip current rises with the rail: a 3-LED group draws
+`20 mA × (V − Vf) / (12 − Vf)` (Vf 9.0 V for W / G / B, 6.0 V for red): at 13.0 V W / G / B draw +33 %, red +17 %.
+The load estimates (engine watts, power budget, the app's load table) use the measured rail voltage, so size the
+fuse and supply for the highest setpoint you use. Color balance (default on) trims W / G / B back to the 12 V mix,
+which also takes most of the extra current away. The regulator limits the strip current to `iLimitA` (default 6 A, maximum 8 A);
+input under 9 V switches the strip rail off.
+
+### Rev F input limits (driver15)
+
+| Item | Limit | Set by |
+|---|---|---|
+| Supply voltage | **9–20 V** (15 V nominal; a 12 V adapter works). TVS conducts above ~26.7 V | SMBJ24A D1, TPS55289 30 V max, HT7533-1 30 V max |
+| Strip rail (+VLED) | 12.0–13.5 V, set over I2C; off at power-up until the firmware sets it | TPS55289 U4 (0x75 − i) |
+| Strip current | `iLimitA`, default 6 A, max 8 A (5 mΩ sense, 0.1 A/step) | TPS55289 IOUT_LIMIT, 8 A average inductor limit |
+| Boost case (12 V in → 13.5 V out) | ≈ 6.5 A out usable; up to ≈ 9.5 A input at 8 A limit | inductor current limit |
+| Input current | ≤ 9.5 A design value (F1 15 A, 5 mΩ 2 W input shunt, 4.7 µH L1 Isat 17 A) | F1, RS1, L1 |
+| Regulator heat | ≈ 1.3 W (15 → 13 V, 4.3 A); ≈ 1.7 W (12 → 13 V, 4.3 A); ≈ 3.2 W (12 → 13.5 V, 6 A) | thermal vias under U4 |
+| Bus pin 1 (to CONTROL) | = input voltage minus one diode (up to ~20 V) | D4; CONTROL F1 is a 24 V PPTC |
+| Modules per brain | **2** (index 0–1; regulator address has only 2 values) | MODE pin on ADDR0 |
+| Input monitor | INA_IN (0x4C + i) on the regulator input; INA_OUT (0x44 + i) on the strip rail | 2 × INA226, 5 mΩ shunts |
+
 ## Scaling: what to change
 
 ### Longer or denser strips (more current)
