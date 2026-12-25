@@ -95,20 +95,19 @@ Wires (16 AWG, ≈ 3 mm OD) lie flat on the component side.
 
 1. `fab/aqualight-driver-gerbers.zip`: 2 layers, 1.6 mm, **1 oz** (2 oz optional for > 8 A total), HASL lead-free.
 2. PCB Assembly: Economic, top side, qty 2. BOM `fab/aqualight-driver-bom-jlcpcb.csv`, CPL `fab/aqualight-driver-cpl-jlcpcb.csv`.
-3. 15 BOM lines, 66 SMD parts. Fee-bearing extended parts (≈ $3 each per order): PCA9685PW (C2678753) and LM75BDP
-   (C2837470); both are 0.65 mm pitch, so JLC places them. The SMBJ15A TVS (C19077569) is a JLC "preferred" part (no fee).
+3. 17 BOM lines, 71 SMD parts. Fee-bearing extended parts (≈ $3 each per order): PCA9685PW (C2678753), LM75BDP
+   (C2837470), the 100 µF bulk caps (C2887272) and the 15 A fuse F1 (C44480). The SMBJ15A TVS (C19077569) is a JLC "preferred" part (no fee).
    All other JLC-placed parts are basic.
 4. The CPL rotation and position of every part come from JLC's own footprint for that LCSC part (`tools/jlc_fit.py`;
    per-part result in `cpl-check.txt`, all 66 fitted). Still look at the placement preview before you pay.
    `fab/aqualight-driver-assembly-top.pdf` shows every reference.
-5. Hand-solder (`fab/aqualight-driver-hand-solder.csv`). F1 and the bulk caps are JLC extended parts, so they are
-   cheaper to solder by hand than to pay the fee; both are large and easy:
+5. Hand-solder (`fab/aqualight-driver-hand-solder.csv`): only the through-hole parts (they would need Standard
+   assembly). JLC fits F1 (C44480) and the 4 bulk caps (C2887272) as extended SMD parts.
 
 | Ref | Part | LCSC |
 |---|---|---|
-| F1 | Littelfuse 0451015.MRL, 15 A fast, 2410 SMD (extended) | C44480 |
-| C1, C9, C10, C11 | 100 µF 35 V SMD electrolytic 6.3 × 5.4 mm, VT100UF35V34RV0158 (extended) | C2887272 |
-| J2, J3 | JST S6B-XH-A(LF)(SN), XH 6-pin side entry (extended) | C157919 |
+| J4–J11 | JST S5B-PH-K-S, PH 5-pin side entry (strip sockets) | C157923 |
+| J2 (J3 only to chain a 2nd driver) | JST S6B-XH-A(LF)(SN), XH 6-pin side entry | C157919 |
 | J1 | 16 AWG red/black pair from the control module (inline ATM fuse holder there: 5 A fuse for the default hood) | – |
 | J4–J11 | JST S5B-PH-K-S(LF)(SN), PH 5-pin side entry (8 per board; strips plug in with PH 5-pin cables) | C157923 |
 

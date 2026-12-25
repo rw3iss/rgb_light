@@ -82,30 +82,26 @@ and `JLCJLCJLCJLC` (JLCPCB may print its order number there).
   that keeps the courtyard clear of H4.
 - **J6:** the right-angle header footprint is used and the part is marked DNP (not in the JLC or hand-solder list).
   If you fit it, the pins point to the left edge and the plug is outside the board.
-- **LEDs D7 / D8:** JLC has no basic green or blue 0603 LED, so both are hand-soldered (project part policy).
+- **LEDs D7 / D8, U1, L1, F1, BT1:** no basic part at JLC; JLC fits them as extended parts (≈ $3 each per order).
 
 ## Order at JLCPCB (do not order without approval)
 
 1. `fab/aqualight-control-gerbers.zip`: 2 layers, 1.6 mm, 1 oz, HASL lead-free.
 2. PCB Assembly: Economic, **top side**, qty 2. BOM `fab/aqualight-control-bom-jlcpcb.csv`, CPL
    `fab/aqualight-control-cpl-jlcpcb.csv`.
-3. 26 BOM lines, 49 SMD parts (the 6 TS-1187A switches are on 6 lines with the same LCSC code). Fee-bearing extended
-   parts (≈ $3 each per order): ESP32-C3-WROOM-02U-N4 (C2926676) and USB-C (C165948). PCF8563T (C7440) and BAT54C
+3. 32 BOM lines, 55 SMD parts (the 6 TS-1187A switches are on 6 lines with the same LCSC code). Fee-bearing extended
+   parts (≈ $3 each per order): ESP32-C3-WROOM-02U-N4 (C2926676), USB-C (C165948), AP63205 U1 (C2071056), L1 (C57269),
+   F1 (C69691), D7 (C12624), D8 (C2288), BT1 (C238097; check its rotation in the preview: no EasyEDA footprint). PCF8563T (C7440) and BAT54C
    (C37704) are "preferred" parts (no fee). All other parts are basic.
 4. CPL rotation and position come from JLC's own footprint per LCSC part (`tools/jlc_fit.py`; result per part in
    `cpl-check.txt`, every part fitted). Still look at the placement preview before you pay.
    `fab/aqualight-control-assembly-top.pdf` shows every reference (some are hidden on the silkscreen).
-5. Hand-solder (`fab/aqualight-control-hand-solder.csv`, the `Buy` column gives the LCSC code):
+5. Hand-solder (`fab/aqualight-control-hand-solder.csv`): only J4. JLC fits U1 AP63205 (C2071056), L1 SWPA4030
+   (C57269), F1 PPTC (C69691), D7 / D8 LEDs (C12624 / C2288) and BT1 Keystone 3000 (C238097) as extended parts.
 
 | Ref | Part | Note |
 |---|---|---|
-| U1 | AP63205WU-7 buck, TSOT-23-6 (LCSC C2071056) | 0.95 mm pitch. Solder it first, with flux. |
-| L1 | 4.7 µH 4×4 mm power inductor, ≥ 2 A (SWPA4030S4R7MT, LCSC C57269) | 2 large pads |
-| F1 | 1812 PPTC, 1.1 A hold, ≥ 16 V (mSMD110-16V, LCSC C69691) | 2 large pads |
-| D7 | Green 0603 LED (KT-0603G, LCSC C12624) | STATUS. Cathode to GND. Keep it centered on the pads (light pipe) |
-| D8 | Blue 0603 LED (KT-0603B, LCSC C2288) | NET. Cathode to GND. Keep it centered on the pads (light pipe) |
-| BT1 | Keystone 3000 CR1220 holder (LCSC C238097) | SMD tabs |
-| J4 | JST S6B-XH-A (XH 6-pin side entry) | THT. Front face on the back edge |
+| J4 | JST S6B-XH-A (XH 6-pin side entry, LCSC C157919) | THT. Front face on the back edge |
 | J6 | 1×4 right-angle pin header, 2.54 mm | Optional, not fitted |
 
    Without U1 / L1 / F1 the board runs from USB only (through D4), which is enough to flash and test it.

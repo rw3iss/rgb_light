@@ -29,20 +29,20 @@ pw = d.sheet("Power", "power.kicad_sch", "12 V in (from the bus), 5 V buck, USB 
 pw.block("12 V input from the bus (reverse-protection diode), polyfuse", [
     SS34("D2", "+12V_BUS", "VIN"),
     Part("F1", "Device:Polyfuse", "1.1A", "Fuse:Fuse_1812_4532Metric", {"1": "VIN", "2": "VIN_F"},
-         mpn="mSMD110-16V (any 1812 PPTC, 1.1 A hold, >= 16 V)", Buy="LCSC C69691",
-         desc="Hand-solder (no basic PPTC at JLC)"),
+         mpn="mSMD110-16V (any 1812 PPTC, 1.1 A hold, >= 16 V)", LCSC="C69691",
+         desc="JLC (extended part: no basic PPTC)"),
     C("C1", "10uF 50V", "VIN_F", "GND", C1206),
     FLAG("#FLG02", "+12V_BUS"), FLAG("#FLG03", "VIN_F"), FLAG("#FLG04", "GND"),
 ])
 pw.block("5 V buck (2 A)", [
     Part("U1", "Regulator_Switching:AP63205WU", "AP63205WU", "",
          {"IN": "VIN_F", "EN": "VIN_F", "GND": "GND", "SW": "BUCK_SW", "BST": "BUCK_BST", "FB": "+5V_BUCK"},
-         mpn="AP63205WU-7", mfr="Diodes Inc", Buy="LCSC C2071056",
-         desc="Hand-solder (TSOT-23-6, 0.95 mm pitch; no basic buck at JLC)"),
+         mpn="AP63205WU-7", mfr="Diodes Inc", LCSC="C2071056",
+         desc="JLC (extended part: no basic buck)"),
     C("C2", "10uF 50V", "VIN_F", "GND", C1206), C("C3", "100nF", "BUCK_BST", "BUCK_SW"),
     Part("L1", "Device:L", "4.7uH", "Inductor_SMD:L_Sunlord_SWPA4030S", {"1": "BUCK_SW", "2": "+5V_BUCK"},
-         mpn="SWPA4030S4R7MT (4x4 mm, 4.7 uH, >= 2 A)", mfr="Sunlord", Buy="LCSC C57269",
-         desc="Hand-solder (no basic power inductor at JLC)"),
+         mpn="SWPA4030S4R7MT (4x4 mm, 4.7 uH, >= 2 A)", mfr="Sunlord", LCSC="C57269",
+         desc="JLC (extended part: no basic power inductor)"),
     C("C4", "22uF", "+5V_BUCK", "GND", C0805), C("C5", "22uF", "+5V_BUCK", "GND", C0805),
 ])
 pw.block("5 V OR (buck or USB) + 3.3 V LDO", [
@@ -107,7 +107,7 @@ io.block("RTC PCF8563 (0x51) + CR1220 backup", [
          mpn="BAT54C,215", LCSC="C37704"),
     C("C13", "100nF", "RTC_VDD", "GND"), FLAG("#FLG07", "RTC_VDD"), R("R9", "10k", "+3V3", "RTC_INT_N"),
     Part("BT1", "Device:Battery_Cell", "CR1220", "Battery:BatteryHolder_Keystone_3000_1x12mm", {"+": "VBAT", "-": "GND"},
-         mpn="Keystone 3000", Buy="LCSC C238097", desc="CR1220 holder (fit a CR1220 cell). Hand-solder."),
+         mpn="Keystone 3000", LCSC="C238097", desc="CR1220 holder, SMD (fit a CR1220 cell). JLC (extended part)."),
 ])
 io.block("Front panel on the board: 4 buttons to GND, 2 LEDs (light pipes above them)", [
     *[Part(f"SW{3 + i}", "Switch:SW_Push", name, TS1187, {"1": f"BTN{i + 1}", "2": "GND"},
@@ -116,11 +116,11 @@ io.block("Front panel on the board: 4 buttons to GND, 2 LEDs (light pipes above 
     *[R(f"R{10 + i}", "10k", "+3V3", f"BTN{i + 1}") for i in range(4)],
     *[C(f"C{14 + i}", "100nF", f"BTN{i + 1}", "GND") for i in range(4)],
     R("R14", "100R", "LED_STATUS", "LED_ST_A"),
-    LED("D7", "LED_ST_A", "GND", color="GREEN", LCSC="", mpn="KT-0603G (0603 green)", Buy="LCSC C12624",
-        desc="STATUS LED. Hand-solder (no basic green 0603 LED at JLC)."),
+    LED("D7", "LED_ST_A", "GND", color="GREEN", LCSC="C12624", mpn="KT-0603G (0603 green)",
+        desc="STATUS LED. JLC (extended part)."),
     R("R15", "100R", "LED_NET", "LED_NET_A"),
-    LED("D8", "LED_NET_A", "GND", color="BLUE", LCSC="", mpn="KT-0603B (0603 blue)", Buy="LCSC C2288",
-        desc="NET LED. Hand-solder (no basic blue 0603 LED at JLC)."),
+    LED("D8", "LED_NET_A", "GND", color="BLUE", LCSC="C2288", mpn="KT-0603B (0603 blue)",
+        desc="NET LED. JLC (extended part)."),
 ], note="Button pull-ups + 100 nF debounce as on the brain. 100 R LED resistors: green / blue LEDs (Vf about 2.8 V)\nget about 4 mA from a 3.3 V GPIO.")
 
 d.write(OUT)

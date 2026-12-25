@@ -32,74 +32,55 @@ JLCPCB's EasyEDA footprint (`*/cpl-check.txt`, largest pad error 0.40 mm); every
 
 After the BOM / CPL upload:
 
-1. Every BOM line must show a matched part (driver 15 lines, CONTROL 26 lines). The hand-solder parts are not in the
-   BOM: JLCPCB lists them as "not placed", which is correct.
+1. Every BOM line must show a matched part (driver 17 lines, CONTROL 32 lines). The through-hole hand-solder parts are
+   not in the BOM: JLCPCB lists them as "not placed", which is correct.
 2. **Placement preview: check the rotation of every IC and polarized part**: driver U1 PCA9685 (pin 1 dot), U2
    AMS1117, U3 LM75B, Q1–Q16, D1–D4; CONTROL U2 AMS1117, U3 ESP32-C3 module (antenna U.FL toward the back edge),
    U4 PCF8563, D2–D6, J2 USB-C (opening at the board edge). Watch most: driver U1, CONTROL D6 (BAT54C) and U4: their
    pad fit is 0.23–0.40 mm (pad length differences, not rotation), so only confirm they sit centered on the pads.
-3. Fee parts (extended, $3 each per order): driver U1 PCA9685PW + U3 LM75BDP; CONTROL U3 ESP32-C3-WROOM-02U + J2 USB-C.
+3. Fee parts (extended, ≈ $3 per unique part per board design, any quantity):
+   - Driver (4, ≈ $12): PCA9685PW, LM75BDP, 100 µF electrolytic (C1/C9/C10/C11), 15 A NANO2 fuse F1.
+   - CONTROL (8, ≈ $24): ESP32-C3-WROOM-02U, USB-C, AP63205 buck U1, 4.7 µH L1, PPTC F1, green D7, blue D8, CR1220
+     holder BT1.
+   JLC fits every SMD part; only the through-hole sockets are hand-soldered (they would need Standard assembly).
+4. **BT1 (Keystone 3000)**: JLC has no EasyEDA footprint for it, so its CPL rotation is from the fallback table. Check
+   in the preview that the holder's open side faces the board center (as on the silkscreen).
 
-## Estimated cost (5 PCBs, 5 assembled, each board)
+## Estimated cost (each board: 5 PCBs; 5 sets = 5 assembled, 1 set = 2 assembled, the minimum)
 
-| | Driver rev E | CONTROL rev A |
-|---|---|---|
-| 5 PCBs (driver 128.4 × 46 mm) | ~$6 | ~$2 |
-| Setup + stencil | $8 + $1.50 | $8 + $1.50 |
-| Extended-part fees | $6 | $6 |
-| Parts for 5 boards | $25.05 | $25.17 |
-| Solder joints | ~$1.75 | ~$2 |
-| **Board total** | **≈ $47** | **≈ $45** |
+| | Driver rev E, 5 sets | CONTROL rev A, 5 sets | Driver rev E, 1 set | CONTROL rev A, 1 set |
+|---|---|---|---|---|
+| 5 PCBs | ~$6 | ~$2 | ~$6 | ~$2 |
+| Setup + stencil | $9.50 | $9.50 | $9.50 | $9.50 |
+| Extended-part fees | $12 | $24 | $12 | $24 |
+| Parts | ~$27 | ~$30 | ~$11 | ~$12 |
+| Solder joints | ~$2 | ~$2 | ~$1 | ~$1 |
+| **Board total** | **≈ $57** | **≈ $68** | **≈ $40** | **≈ $49** |
 
-Both boards: **≈ $92**, plus shipping and any import tariff (~$15–35, shown at checkout). JLCPCB's prices change; the
-checkout price is the real one.
+Both boards: **≈ $125** for 5 sets, **≈ $89** for 1 set (2 assembled + 3 bare spares of each). The fees do not change
+with the quantity. JLCPCB's prices change; the checkout price is the real one.
 
-## Smallest order (1 hood set)
+## Hand-solder parts (through-hole only), LCSC
 
-JLCPCB makes at least **5 bare PCBs** of a design, and Economic assembly needs at least **2 assembled**. So the
-smallest order is 5 PCBs + 2 assembled of each board (set PCBA qty **2**). The setup, stencil and extended-part fees
-do not change with the quantity.
+Upload `lcsc-cart-5sets.csv` to the LCSC BOM tool (or add the codes by hand), or add them to the JLCPCB order as
+"parts only" so they ship together.
 
-| | Driver rev E | CONTROL rev A |
-|---|---|---|
-| 5 PCBs | ~$6 | ~$2 |
-| Setup + stencil | $8 + $1.50 | $8 + $1.50 |
-| Extended-part fees | $6 | $6 |
-| Parts for 2 boards | ~$10 | ~$10 |
-| Solder joints | ~$0.70 | ~$0.80 |
-| **Board total** | **≈ $32** | **≈ $28** |
-
-Both boards: **≈ $61** (2 assembled + 3 bare spares of each). LCSC hand-solder parts for 1–2 sets: ≈ $8–10 (minimum
-quantities). With shipping and tariff (≈ $15–35): **≈ $85–105**. 5 sets cost only ≈ $35–40 more.
-
-## Hand-solder parts (LCSC, 5 sets), ship with the JLCPCB order
-
-Upload `lcsc-cart-5sets.csv` to the LCSC BOM tool (or add the codes by hand). LCSC minimum quantities can be higher
-than 5 for small parts (LEDs, caps): take the minimum.
-
-| LCSC | Part | For | Qty |
+| LCSC | Part | For | Qty (5 sets) |
 |---|---|---|---|
-| C2887272 | 100 µF 35 V electrolytic, 6.3 × 5.4 mm | driver C1, C9, C10, C11 | 20 |
-| C44480 | Littelfuse 0451015.MRL, 15 A NANO2 fuse | driver F1 | 5 |
-| C157919 | JST S6B-XH-A (XH 6, side entry) | driver J2, CONTROL J4 | 10 |
 | C157923 | JST S5B-PH-K-S (PH 5, side entry) | driver J4–J11 (strip sockets) | 40 |
-| C238097 | Keystone 3000 CR1220 holder | CONTROL BT1 | 5 |
-| C12624 | 0603 green LED | CONTROL D7 (STATUS) | 5 |
-| C2288 | 0603 blue LED | CONTROL D8 (NET) | 5 |
-| C69691 | 1812 PPTC 1.1 A | CONTROL F1 | 5 |
-| C57269 | SWPA4030S4R7MT 4.7 µH | CONTROL L1 | 5 |
-| C2071056 | AP63205WU-7 buck | CONTROL U1 | 5 |
+| C157919 | JST S6B-XH-A (XH 6, side entry) | driver J2, CONTROL J4 | 10 |
 
-About **$12–15** with minimum quantities. Driver J3 (BUS OUT) is not needed with one driver.
+About **$5** for 5 sets (≈ $2–3 for 1 set). Driver J3 (BUS OUT) is only needed to chain a second driver. Driver J1:
+2 × 16 AWG wires.
 
 Not from LCSC: 2.4 GHz FPC antenna with U.FL (IPEX) plug, ~100 mm cable (~$3 each); CR1220 cells; XH 6 housings +
 crimps for the bus cable; JST PH 5-pin cables, 24 AWG, ~150 mm, one end plug (8 per hood: 4 strips × 2 halves); 16 AWG wire.
 
-## Totals (5 sets)
+## Totals
 
-| Item | Estimate |
-|---|---|
-| JLCPCB: driver + CONTROL, 5 assembled each | ≈ $92 |
-| LCSC hand-solder parts, 5 sets | ≈ $12–15 |
-| Shipping (combined) + tariff | ≈ $15–35 |
-| **Total** | **≈ $120–145** (≈ $24–29 per hood set) |
+| Item | 1 set | 5 sets |
+|---|---|---|
+| JLCPCB: driver + CONTROL | ≈ $89 | ≈ $125 |
+| LCSC through-hole sockets | ≈ $2–3 | ≈ $5 |
+| Shipping (combined) + tariff | ≈ $15–35 | ≈ $15–35 |
+| **Total** | **≈ $105–125** | **≈ $145–165** (≈ $29–33 per set) |

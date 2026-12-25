@@ -29,13 +29,13 @@ pw.block("12 V input (external 12 V supply, up to 10 A)", [
          desc="12 V supply: 1 = +12 V, 2 = GND. Solder holes for 16 AWG, no connector (flat). "
               "The user-replaceable ATM fuse (1.25 x load, 5 A default hood) is inline, in the top box."),
     Part("F1", "Device:Fuse", "15A", FUSE2410, {"1": "+12V_IN", "2": "+12V"},
-         mpn="0451015.MRL (Littelfuse NANO2 451, 15 A fast, 2410)", mfr="Littelfuse", Buy="LCSC C44480",
-         desc="Backup fuse, soldered. Sized for the 10 A board limit; the inline ATM fuse in the top box is the one that blows. Hand-solder."),
+         mpn="0451015.MRL (Littelfuse NANO2 451, 15 A fast, 2410)", mfr="Littelfuse", LCSC="C44480",
+         desc="Backup fuse, soldered. Sized for the 10 A board limit; the inline ATM fuse in the top box is the one that blows. JLC (extended part)."),
     Part("D1", "Device:D_TVS", "SMBJ15A", SMB, {"1": "+12V", "2": "GND"}, mpn="SMBJ15A", LCSC="C19077569",
          desc="Clamps spikes; on reverse polarity it conducts and blows the fuse."),
     *[Part(ref, "Device:C_Polarized", "100uF 35V", CP63, {"1": "+12V", "2": "GND"},
-           mpn="VT100UF35V34RV0158 (6.3 x 5.4 mm)", Buy="LCSC C2887272",
-           desc="Bulk, 4 x 100 uF = 400 uF, 5.4 mm tall. Hand-solder (JLC extended part).")
+           mpn="VT100UF35V34RV0158 (6.3 x 5.4 mm)", LCSC="C2887272",
+           desc="Bulk, 4 x 100 uF = 400 uF, 5.4 mm tall. JLC (extended part).")
       for ref in ("C1", "C9", "C10", "C11")],
     C("C2", "10uF 50V", "+12V", "GND", C1206), C("C3", "10uF 50V", "+12V", "GND", C1206),
     FLAG("#FLG01", "+12V"), FLAG("#FLG02", "GND"), FLAG("#FLG03", "+12V_IN"),

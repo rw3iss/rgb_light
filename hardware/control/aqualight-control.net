@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/home/rw3iss/Projects/RGB_Lighting/hardware/control/aqualight-control.kicad_sch")
-		(date "2026-12-23T03:54:17")
+		(date "2026-12-25T04:18:07")
 		(tool "Eeschema 10.0.8-1.fc44")
 		(sheet
 			(number "1")
@@ -946,10 +946,10 @@
 			(ref "F1")
 			(value "1.1A")
 			(footprint "Fuse:Fuse_1812_4532Metric")
-			(description "Hand-solder (no basic PPTC at JLC)")
+			(description "JLC (extended part: no basic PPTC)")
 			(fields
 				(field
-					(name "Buy") "LCSC C69691")
+					(name "LCSC") "C69691")
 				(field
 					(name "MPN") "mSMD110-16V (any 1812 PPTC, 1.1 A hold, >= 16 V)")
 				(field
@@ -958,7 +958,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Hand-solder (no basic PPTC at JLC)")
+					(name "Description") "JLC (extended part: no basic PPTC)")
 			)
 			(libsource
 				(lib "Device")
@@ -966,8 +966,8 @@
 				(description "Resettable fuse, polymeric positive temperature coefficient")
 			)
 			(property
-				(name "Buy")
-				(value "LCSC C69691")
+				(name "LCSC")
+				(value "C69691")
 			)
 			(property
 				(name "MPN")
@@ -1224,10 +1224,10 @@
 			(ref "L1")
 			(value "4.7uH")
 			(footprint "Inductor_SMD:L_Sunlord_SWPA4030S")
-			(description "Hand-solder (no basic power inductor at JLC)")
+			(description "JLC (extended part: no basic power inductor)")
 			(fields
 				(field
-					(name "Buy") "LCSC C57269")
+					(name "LCSC") "C57269")
 				(field
 					(name "MPN") "SWPA4030S4R7MT (4x4 mm, 4.7 uH, >= 2 A)")
 				(field
@@ -1238,7 +1238,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Hand-solder (no basic power inductor at JLC)")
+					(name "Description") "JLC (extended part: no basic power inductor)")
 			)
 			(libsource
 				(lib "Device")
@@ -1246,8 +1246,8 @@
 				(description "Inductor")
 			)
 			(property
-				(name "Buy")
-				(value "LCSC C57269")
+				(name "LCSC")
+				(value "C57269")
 			)
 			(property
 				(name "MPN")
@@ -1584,10 +1584,10 @@
 			(ref "U1")
 			(value "AP63205WU")
 			(footprint "Package_TO_SOT_SMD:TSOT-23-6")
-			(description "Hand-solder (TSOT-23-6, 0.95 mm pitch; no basic buck at JLC)")
+			(description "JLC (extended part: no basic buck)")
 			(fields
 				(field
-					(name "Buy") "LCSC C2071056")
+					(name "LCSC") "C2071056")
 				(field
 					(name "MPN") "AP63205WU-7")
 				(field
@@ -1598,7 +1598,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Hand-solder (TSOT-23-6, 0.95 mm pitch; no basic buck at JLC)")
+					(name "Description") "JLC (extended part: no basic buck)")
 			)
 			(libsource
 				(lib "Regulator_Switching")
@@ -1606,8 +1606,8 @@
 				(description "2A, 1.1MHz Buck DC/DC Converter, fixed 5.0V output voltage, TSOT-23-6")
 			)
 			(property
-				(name "Buy")
-				(value "LCSC C2071056")
+				(name "LCSC")
+				(value "C2071056")
 			)
 			(property
 				(name "MPN")
@@ -2644,10 +2644,10 @@
 			(ref "BT1")
 			(value "CR1220")
 			(footprint "Battery:BatteryHolder_Keystone_3000_1x12mm")
-			(description "CR1220 holder (fit a CR1220 cell). Hand-solder.")
+			(description "CR1220 holder, SMD (fit a CR1220 cell). JLC (extended part).")
 			(fields
 				(field
-					(name "Buy") "LCSC C238097")
+					(name "LCSC") "C238097")
 				(field
 					(name "MPN") "Keystone 3000")
 				(field
@@ -2656,7 +2656,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "CR1220 holder (fit a CR1220 cell). Hand-solder.")
+					(name "Description") "CR1220 holder, SMD (fit a CR1220 cell). JLC (extended part).")
 			)
 			(libsource
 				(lib "Device")
@@ -2664,8 +2664,8 @@
 				(description "Single-cell battery")
 			)
 			(property
-				(name "Buy")
-				(value "LCSC C238097")
+				(name "LCSC")
+				(value "C238097")
 			)
 			(property
 				(name "MPN")
@@ -3135,13 +3135,10 @@
 			(ref "D7")
 			(value "GREEN")
 			(footprint "LED_SMD:LED_0603_1608Metric")
-			(description "STATUS LED. Hand-solder (no basic green 0603 LED at JLC).")
+			(description "STATUS LED. JLC (extended part).")
 			(fields
 				(field
-					(name "LCSC")
-				)
-				(field
-					(name "Buy") "LCSC C12624")
+					(name "LCSC") "C12624")
 				(field
 					(name "MPN") "KT-0603G (0603 green)")
 				(field
@@ -3150,7 +3147,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "STATUS LED. Hand-solder (no basic green 0603 LED at JLC).")
+					(name "Description") "STATUS LED. JLC (extended part).")
 			)
 			(libsource
 				(lib "Device")
@@ -3159,11 +3156,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
-			)
-			(property
-				(name "Buy")
-				(value "LCSC C12624")
+				(value "C12624")
 			)
 			(property
 				(name "MPN")
@@ -3208,13 +3201,10 @@
 			(ref "D8")
 			(value "BLUE")
 			(footprint "LED_SMD:LED_0603_1608Metric")
-			(description "NET LED. Hand-solder (no basic blue 0603 LED at JLC).")
+			(description "NET LED. JLC (extended part).")
 			(fields
 				(field
-					(name "LCSC")
-				)
-				(field
-					(name "Buy") "LCSC C2288")
+					(name "LCSC") "C2288")
 				(field
 					(name "MPN") "KT-0603B (0603 blue)")
 				(field
@@ -3223,7 +3213,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "NET LED. Hand-solder (no basic blue 0603 LED at JLC).")
+					(name "Description") "NET LED. JLC (extended part).")
 			)
 			(libsource
 				(lib "Device")
@@ -3232,11 +3222,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "")
-			)
-			(property
-				(name "Buy")
-				(value "LCSC C2288")
+				(value "C2288")
 			)
 			(property
 				(name "MPN")

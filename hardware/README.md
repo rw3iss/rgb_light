@@ -4,9 +4,9 @@ Four boards, all KiCad 10, generated from Python scripts in [`tools/`](tools/).
 
 | Board | Folder | Size | What | Build |
 |---|---|---|---|---|
-| **Driver module** | [`driver/`](driver/README.md) | 128.4 × 46 mm (rev E, flat: 6.1 mm max; JST PH strip sockets on the strip lanes) | 16 PWM channels = 4 strips × R, G, B, W. PCA9685 + 16 × AO3400A + LM75B. Mounts component side down under the LED plate; JST PH strip sockets on both long edges (left / right hood half, in parallel); 12 V in on 16 AWG holes, 15 A SMD backup fuse (10 A ATM fuse inline in the top box) | JLCPCB SMT + hand-solder fuse, caps, XH, wires |
+| **Driver module** | [`driver/`](driver/README.md) | 128.4 × 46 mm (rev E, flat: 6.1 mm max; JST PH strip sockets on the strip lanes) | 16 PWM channels = 4 strips × R, G, B, W. PCA9685 + 16 × AO3400A + LM75B. Mounts component side down under the LED plate; JST PH strip sockets on both long edges (left / right hood half, in parallel); 12 V in on 16 AWG holes, 15 A SMD backup fuse (10 A ATM fuse inline in the top box) | JLCPCB SMT (all SMD) + hand-solder PH / XH sockets, wires |
 | **Brain** | [`brain/`](brain/README.md) | 64 × 58 mm | ESP32-C3 (Wi-Fi + BLE), RTC with coin cell, bus master for up to 4 driver modules, panel connector | JLCPCB SMT + hand-solder connectors |
-| **Control** (rev A, flat hood) | [`control/`](control/README.md) | 56 × 76 mm | Brain + front panel on one board for the "flat" hood: ESP32-C3-WROOM-02U (U.FL, external antenna), RTC, one side-entry bus port (J4), 4 SMD buttons + STATUS / NET LEDs at the front edge under light pipes. All parts on top, mounted F side up. **Not ordered** (needs the owner's approval) | JLCPCB SMT + hand-solder buck, inductor, polyfuse, LEDs, J4 |
+| **Control** (rev A, flat hood) | [`control/`](control/README.md) | 56 × 76 mm | Brain + front panel on one board for the "flat" hood: ESP32-C3-WROOM-02U (U.FL, external antenna), RTC, one side-entry bus port (J4), 4 SMD buttons + STATUS / NET LEDs at the front edge under light pipes. All parts on top, mounted F side up. **Not ordered** (needs the owner's approval) | JLCPCB SMT (all SMD) + hand-solder J4 |
 | **Front panel** | [`panel/`](panel/README.md) | 50 × 22 mm (rev H) | 4 buttons in two spread staggered pairs (POWER + MODE, DOWN + UP), STATUS / NET LED between the buttons of each pair; J1 on the back above the buttons; behind the rib-hood control module face. Rev D (106 × 14 mm, git `29228b5`) fits the older wood / minimal hoods | Bare PCB, all hand-soldered |
 
 ![driver](images/driver-3d-iso.png)
@@ -113,8 +113,9 @@ python3 control_design.py && ./export_sch.sh control aqualight-control
 - **The KiCad files are the source of truth after generation.** Re-running the scripts overwrites manual edits.
 - Part lookups: `python3 tools/jlc.py "keyword"` queries the JLCPCB parts library (LCSC code, basic/extended/preferred, stock).
 - Part policy: basic or JLC "preferred" parts first (no loading fee). Fee parts only when no basic part is suitable and
-  the pitch is too fine to hand-solder (≤ 0.65 mm, modules, USB-C). Other fee parts go in the hand-solder list:
-  leave the `LCSC` field empty and set `Buy` (e.g. `Buy="LCSC C57269"`).
+  the pitch is too fine to hand-solder (≤ 0.65 mm, modules, USB-C). Flat-hood boards (driver rev E, CONTROL): JLC also
+  fits the SMD fee parts (≈ $3 each per board design per order); only through-hole parts (they would need Standard
+  assembly) go in the hand-solder list: leave the `LCSC` field empty and set `Buy` (e.g. `Buy="LCSC C157923"`).
 
 ### Script notes (KiCad 10 pcbnew API)
 
