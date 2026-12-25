@@ -12,13 +12,13 @@ LEG = 0.75 * IN
 RIBX = [TA + TUBE / 2 + i * (L - 2 * TA - TUBE) / 3 for i in range(4)]
 EDGE = sorted(RIBX + [(a + b) / 2 for a, b in zip(RIBX, RIBX[1:])])   # ribs + the middle of each rib bay
 MX = 47                         # module half-length at the foot
-LID_S = [(-34, 40), (34, 40), (-20, 119.5), (20, 119.5)]   # module columns: lid screw on top (all 4); the back ones sit on the back driver holes
+LID_S = [(-34, 40), (34, 40), (-20, 112.75), (20, 112.75)]   # module columns: lid screw on top (all 4); the back ones sit on the back driver holes
 BASE_S = [(-34, 40), (34, 40)]                          # front columns: base screw from under the plate
 POSTS = [(-24, 28), (24, 28), (-24, 76), (24, 76)]     # control board posts
-DRV = (-23, 15, 23, 123)                               # driver board (x0, y0, x1, y1)
-DRV_H = [(-20, 21.7), (20, 21.7)]                      # front driver holes (rev C), tapped plate
-COVER = (-34.5, 13.9, 34.5, 137)
-HOLE = (-18, 128.2)
+DRV = (-23, 12, 23, 140.4)                             # driver rev E board (x0, y0, x1, y1), notches not drawn
+DRV_H = [(-20, 39.65), (20, 39.65)]                    # front driver holes (rev E), tapped plate
+COVER = (-33.7, 10.5, 33.7, 141.9)
+HOLE = (0, 128.2)
 MBOLT_F = [(0, EB)]          # front center edge bolt: plain flush flat head (under the board)
 MBOLT_R = [(0, W - EB)]      # back center edge bolt: plain flush flat head (under the back floor)
 
@@ -87,7 +87,7 @@ leg = [("#8e44ad", "front column (2): M3 x 6 flat head in the lid top + M3 x 6 f
        ("#1f6fd1", "center edge bolts: plain flush M4 flat heads (the module floors sit on them)"),
        ("#f2e6a0", "LED strip lanes under the plate (the column screws are between them)"),
        ("#e2b33c", "board post (4): M3 x 6 into heat-set inserts in the base"),
-       ("#ffffff", "front driver hole (2, rev C): M3 x 10 from below through the cover post + driver into the tapped plate"),
+       ("#ffffff", "front driver hole (2, rev E): M3 x 10 from below through the cover post + driver into the tapped plate"),
        ("#9aa0a6", "rib (the next ribs are 15.75 in from the center at 48 in, off this view)")]
 for i, (c, t) in enumerate(leg):
     circ(lx, Y2 + 40 + i * 30, 8, fill=c, stroke="#333"); text(lx + 16, Y2 + 44 + i * 30, t, 12, anc="start")
@@ -126,7 +126,7 @@ notes = ["4 ribs; L-ducts and window: 7 holes per side (14),",
          "screws (M3 x 14) up into the back columns.",
          "Lid: 4 x M3 x 6 flat heads, flush in the flat top.",
          "Board: 4 x M3 x 6 into the base posts.",
-         "Driver rev C + cover: 2 x M3 x 10 into the tapped plate (front).",
+         "Driver rev E + cover: 2 x M3 x 10 into the tapped plate (front).",
          "No bolts at the module lips; no plugs."]
 for i, t in enumerate(notes): text(1760, Y3 - 205 + i * 18, t, 11, anc="start")
 

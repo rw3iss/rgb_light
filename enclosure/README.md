@@ -481,7 +481,7 @@ openscad -o out/cutsheet_18.svg -D 'L_in=18' -D 'view="cutsheet"' hood.scad
 openscad -o out/cutsheet_18.dxf -D 'L_in=18' -D 'view="cutdxf"' hood.scad
 ```
 
-Needs OpenSCAD 2021.01+, ImageMagick (`magick`) and `rsvg-convert`. Board outlines: driver
-rev D 108 × 46 mm (M3 at 6.7 / 3 mm in at the front end, 3.5 / 3 mm at the J1/J2 end; along the hood, J1/J2 end toward the power bay, J2's plug 13 mm past it),
+Needs OpenSCAD 2021.01+, ImageMagick (`magick`) and `rsvg-convert`. Board outlines (this legacy hood): driver
+rev B/C 108 × 46 mm (M3 at 6.7 / 3 mm in at the front end, 3.5 / 3 mm at the J1/J2 end; along the hood, J1/J2 end toward the power bay, J2's plug 13 mm past it; the flat and rib hoods use driver rev E),
 brain 64 × 58 mm (M3 3.6 mm in, antenna on a 64 mm edge), panel 106 × 14 mm, rev D
 (`hardware/panel/README.md`).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""2D section from the front, through a strip lane at the hood center (driver rev D, 69 mm cover, gap 2.75 in), to scale.
+"""2D section from the front, through a strip lane at the hood center (driver rev E, 67.4 mm cover, gap 2.75 in), to scale.
 Shows the first LEDs on each side, their 120 deg beams, and the rays that the driver cover blocks.
 Writes enclosure/flat/images/revd_front_light.png."""
 import math, os, subprocess
@@ -9,7 +9,7 @@ IN = 25.4
 Z_W, Z_P0, Z_P1 = IN / 8, 15.95, 17.95
 LED_Z = Z_P0 - 2.0                      # LED face
 DRV_Z1 = Z_P0 - 0.5; DRV_Z0 = DRV_Z1 - 1.6
-DC_T, DC_XO, DC_CH = 1.2, 34.5, 2.6
+DC_T, DC_XO, DC_CH = 1.2, 33.7, 2.6
 DC_ZB = DRV_Z0 - 6.1 - 0.5 - DC_T; DC_ZE = DC_ZB + DC_CH
 PH_D, PH_OUT, PH_H = 7.6, 4.5, 4.8
 X1 = 2.75 * IN / 2                      # strip start (gap 2.75 in)
@@ -88,11 +88,11 @@ gap_led = 2 * LEDS[0] / IN
 zc = LED_Z - LEDS[0] / math.tan(math.radians(HALF))
 
 # labels
-text(70, 46, "FRONT VIEW SECTION  hood center through a strip lane, driver rev D (69 mm cover), center gap 2.75 in, to scale", 21, anc="start", wt="bold")
+text(70, 46, "FRONT VIEW SECTION  hood center through a strip lane, driver rev E (67.4 mm cover), center gap 2.75 in, to scale", 21, anc="start", wt="bold")
 text(70, 74, "Seen from the front of the tank. Window, plate, strips and cover are cut; the PH plugs, socket and cap behind the cut are dashed. Control module above the plate not drawn.", 14, "#444", "start")
 ttext(0, Z_P1 + 1.2, "plate 2 mm (black top)", sz=13, c="#222")
-ttext(0, 11.0, "driver rev D", sz=13, c="#1b5e20", wt="bold")
-ttext(0, 7.6, "cover 69 mm", sz=13, c="#000", wt="bold")
+ttext(0, 11.0, "driver rev E", sz=13, c="#1b5e20", wt="bold")
+ttext(0, 7.6, "cover 67.4 mm", sz=13, c="#000", wt="bold")
 ttext(-XR + 1, 1.0, "window 1/8 in acrylic", sz=12, anc="start", c="#123")
 note((LEDS[0], LED_Z - 0.2), 52, 30, f"LED 1: {LEDS[0] / IN:.2f} in from the center ({LEDS[0]:.1f} mm), face {LED_Z - Z_W:.1f} mm over the window")
 note((X1 + 3 * IN, Z_P0 + 0.4), 112, 24, "3 in cut line", anc="end")

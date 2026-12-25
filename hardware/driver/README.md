@@ -1,7 +1,7 @@
-# Driver module (rev D, flat)
+# Driver module (rev E, flat)
 
 16 low-side PWM channels for four 12 V LED strips (R, G, B, W each). One brain drives up to 4 modules.
-Rev B/C/D are **flat** (tallest part 6.1 mm). Rev C = rev B with the 2 front M3 holes 3.2 mm further in (clear of the hood's front L leg) and C2, C3, TP1 moved. **Rev D** = rev C with the 8 strip solder-hole groups replaced by **JST PH 5-pin side-entry sockets** (S5B-PH-K-S), so the strips unplug. Same circuit. It mounts **component side down** under the 2 mm aluminum LED plate of
+Rev B/C/D are **flat** (tallest part 6.1 mm). Rev C = rev B with the 2 front M3 holes 3.2 mm further in (clear of the hood's front L leg) and C2, C3, TP1 moved. **Rev D** = rev C with the 8 strip solder-hole groups replaced by **JST PH 5-pin side-entry sockets** (S5B-PH-K-S), so the strips unplug. **Rev E** = rev D on a 128.4 × 46 mm board with each PH socket pair **on its strip lane** (straight 10 mm cables to the strips), notches for the two center edge-bolt standoffs and a back cable notch, and symmetric M3 holes. Same circuit. It mounts **component side down** under the 2 mm aluminum LED plate of
 the rib-frame hood, in the LED-free center gap, with the long side across the hood (front to back).
 
 ![top](../images/driver-3d-top.png)
@@ -24,32 +24,37 @@ C1 (+ C9–C11).
 
 ## Outline and mounting
 
-Board 108 × 46 mm, 1.6 mm, corner radius 2 mm. Coordinates below: x from the **front** short edge (x = 0) to the
-**back** short edge (x = 108), y from the **right-half** long edge (y = 0) to the **left-half** long edge (y = 46),
+Board 128.4 × 46 mm, 1.6 mm, corner radius 2 mm. Coordinates below: x from the **front** short edge (x = 0) to the
+**back** short edge (x = 128.4), y from the **right-half** long edge (y = 0) to the **left-half** long edge (y = 46),
 "left/right" as seen standing in front of the tank, board component side down. (In KiCad, x = 0 / y = 0 is the
-top-left corner of the top view; the fab origin is the bottom-left corner.)
+top-left corner of the top view; the fab origin is the bottom-left corner.) In the hood, board x = hood y − 12 (the board
+front edge is 12 mm from the hood front face, the back edge 12 mm from the back face) and board y = 23 − hood x.
 
-| Item | Position (mm) | Edge |
+| Item | Position (mm) | Note |
 |---|---|---|
-| M3 holes (3.2 mm, non-plated) | (6.7, 3.0), (6.7, 43.0), (104.5, 3.0), (104.5, 43.0) | rev C; rev B had the front pair at x = 3.5 |
-| J8–J11 PH sockets, right half | pin row y = 6.3, opening at the y = 0 edge; strip k (A–D = 0–3), position i (0 = +12 V … 4 = W): x = 20.0 + 18.5 k + 2.0 (i − 2) | y = 0 edge |
-| J4–J7 PH sockets, left half | pin row y = 39.7, opening at the y = 46 edge, same x | y = 46 edge |
-| Strip group centers (pin 3, G) | x = 20.0, 38.5, 57.0, 75.5 | both long edges |
-| J1 12 V in | pin 1 +12 V (102.0, 29.5), pin 2 GND (102.0, 35.5) | back |
-| J2 BUS IN (S6B-XH-A) | pins x = 98.5, y = 23.0 (pin 1) … 10.5 (pin 6); opening faces the back edge, body face 0.25 mm inside it | back |
-| J3 BUS OUT (S6B-XH-A) | pins x = 9.5, y = 15.75 (pin 1) … 28.25 (pin 6); opening faces the front edge | front |
+| Front notch | arc r 7.1 around (−1.84, 23): cuts the front edge between y = 16.14 and 29.86, 5.26 mm deep | the front center standoff (d 11 clearance, plate to window) and the cover wrap pass through it |
+| Back cable notch | y = 13.5 … 32.5, from x = 104.5 to the back edge (inner corners r 0.5) | the back center standoff, the plate cable hole (x 116.2) and the J2 plug sit in it |
+| M3 holes (3.2 mm, non-plated) | (27.65, 3.0), (27.65, 43.0), (100.75, 3.0), (100.75, 43.0) | rev E: 20.6 mm from the L legs at both ends; middle of the A–B and C–D socket gaps |
+| J8–J11 PH sockets, right half | pin row y = 6.3, opening at the y = 0 edge; strip k (A–D = 0–3), position i (0 = +12 V … 4 = W): x = 9.4 + 36.5 k + 2.0 (i − 2) | socket centers = strip lane centers |
+| J4–J7 PH sockets, left half | pin row y = 39.7, opening at the y = 46 edge, same x | |
+| Strip group centers (pin 3, G) | x = 9.4, 45.9, 82.5, 119.0 (hood y 21.4, 57.9, 94.5, 131.0) | both long edges |
+| J1 12 V in | pin 1 +12 V (112.6, 35.0), pin 2 GND (106.6, 35.0) | beside the back notch: the 16 AWG pair goes straight into the notch and up the plate hole |
+| F1 | (108.6, 39.0), pad 1 toward J1 pin 1 | output into the left +12 V band |
+| D1 TVS, bulk caps | D1 (93.2, 3.0); C1 (59.0, 5.35), C9 (70.0, 5.35), C10 (59.0, 40.65), C11 (70.0, 40.65) | in the +12 V bands, B–C socket gap |
+| U1 PCA9685, U3 LM75B, U2 AMS1117 | (58.9, 24.0), (57.4, 13.8), (69.5, 32.0) | |
+| J2 BUS IN (S6B-XH-A) | pins x = 95.0, y = 29.25 (pin 1) … 16.75 (pin 6); opening flush with the back notch (x = 104.5) | |
+| J3 BUS OUT (S6B-XH-A) | pins x = 15.8, y = 16.75 (pin 1) … 29.25 (pin 6); opening faces the front notch (x = 6.3) | not needed with one driver |
 
-In the rib-frame hood board x = 0 is 15 mm from the hood front face (between the two center edge-bolt
-standoffs), so the strip groups sit 35, 53.5, 72 and 90.5 mm from the front face. The 4 M3 holes take
-M3 × 10 pan heads from below through the printed driver cover posts into tapped holes in the plate (0.5 mm nylon washer between board and plate). In the flat hood the 2 back holes are shared with the control module: M3 × 14 through 3.4 mm plate holes into the module's back column inserts; the cover hides the board (`enclosure/rib/README.md` §8.3).
+The 4 M3 holes take M3 × 10 pan heads from below through the printed driver cover posts: the front pair into tapped
+holes in the plate (0.5 mm nylon washer between board and plate). In the flat hood the 2 back holes are shared with the
+control module: M3 × 14 through 3.4 mm plate holes into the module's back column inserts; the cover hides the board
+(`enclosure/rib/README.md` §8.3).
 
-- **Thermal pad:** 0.5 mm, on the center area x ≈ 14–86, y ≈ 8–38 (MOSFETs, logic, GND spine). Keep it off
-  the PH and XH socket pins and J1.
+- **Thermal pad:** 0.5 mm, on the center area (MOSFETs, logic). Keep it off the PH and XH socket pins and J1.
 - **Trim every through-hole lead and wire flush (≤ 0.5 mm) on the back** before mounting: the back sits on the
   pad against the aluminum plate. The XH pins come out about 1.9 mm long: cut them.
-- Wires go in from the component side. There are no strain-relief holes: a wire loop through the board would
-  cross the back. Fix each 5-wire bundle near the board (cable clip on the plate or a dab of neutral-cure
-  silicone on the component side).
+- The PH strip cables leave each socket straight to the cover wall slot on the same lane; the slot clamps them
+  lightly against the plate (strain relief).
 
 ### Height (component side, above the PCB)
 
@@ -64,25 +69,26 @@ Wires (16 AWG, ≈ 3 mm OD) lie flat on the component side.
 
 ## Layout and current
 
-- **Both long edges** carry 4 PH strip sockets (20 pins). **F.Cu:** a +12 V band along each long edge (feeds every pin 1),
-  joined at the back by a +12 V strip that holds the bulk caps, the TVS and the fuse output. Locked +12 V copper
-  in the bands keeps every signal track out of the 12 V path.
-- **B.Cu:** one 1.0 mm column per channel from the right-half socket pin to the left-half socket pin (OUTn; it jogs from the 3.5 mm column pitch to the 2.0 mm pin pitch next to each socket); each MOSFET
-  drain drops onto its column with two vias. The GND pour fills between the columns (under the thermal pad)
-  and the whole back of the board.
-- **GND return:** a 3 mm F.Cu GND spine above the left-half band runs to the back, 9 vias to the B.Cu GND pour,
-  then to J1 pin 2 (solid connection).
-- 41 GND stitching vias plus a via from each MOSFET source tie the pours together and carry heat to the plate.
-- The PCA9685 → gate lines are hand-routed (each hops on B.Cu once); the rest is Freerouting.
+- **Both long edges** carry 4 PH strip sockets (20 pins) on the strip lanes. **F.Cu:** a +12 V band along each long
+  edge (feeds every pin 1), joined by a 2 mm +12 V crossing on B.Cu at x = 76 (3 vias at each band). Locked +12 V fences (outside the M3 holes,
+  with a stub to every +12 V pad) keep every signal track out of the 12 V path. 12 V in: J1 → F1 → left band.
+- **B.Cu:** one channel track per OUTn from the right-half socket pin to the left-half socket pin, no crossings:
+  groups B and C: 1.0 mm straight columns (3.5 mm pitch, jog to the 2.0 mm pins); group A: 0.8 mm legs from the pins
+  to columns behind J3; group D: 0.6 mm legs (two above, two below the socket pins) to columns in front of the back
+  notch. Each MOSFET drain drops onto its track with vias. The GND pour fills the rest.
+- **GND return:** J1 pin 2 → 2 mm F.Cu GND channel to the center pour, 6 vias to the B.Cu pour; stitching vias plus
+  the MOSFET source vias tie the pours together and carry heat to the plate.
+- The PCA9685 → gate-resistor lines are hand-routed (B.Cu hops where they must cross); Freerouting routes the rest
+  (gates, I2C, bus, 3.3 V). The power copper above is hand-placed and locked.
 - Default strips are 1 LED/in (RGBW = RGB chip + W chip side by side, 1/in each): 0.32 A per channel for a
   48 in strip, 0.28 A for the 2 × 21 in lit runs. Each MOSFET then dissipates ~5 mW. Whole hood worst case:
   3.84 A / 46 W (4 × 48 in) or 3.36 A / 40 W (2 × 21 in). The plate under the thermal pad is the heat sink.
 
 | Current | Limit |
 |---|---|
-| Per channel | 2 A continuous (column 1.0 mm + 2 vias) |
+| Per channel | 2 A continuous (group D legs 0.6 mm: 1.5 A) |
 | Per strip-half +12 V pin | 2 A (JST PH contact, 24 AWG); default strips ≤ 1.28 A per strip (4 × 0.32 A), split over the two halves |
-| Per long-edge band | 6 A |
+| Per long-edge band | 6 A (narrows to ~3.5 mm beside the M3 holes) |
 | Module total | 10 A board limit; inline ATM fuse = 1.25 × load (5 A default hood); F1 15 A backup |
 
 ## Order at JLCPCB

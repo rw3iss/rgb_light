@@ -150,7 +150,7 @@ TB_OUT_TALL = concat(TB_TOPLINE, [[TB_W, TB_ZP - 20], [TB_YF, TB_ZP - 20]]);
 // cable hole: through the PLATE only (driver 12 V + bus), just in front of the back L top leg, behind the driver,
 // in the LED-free center gap; hood_rib.scad drills it here
 TB_HOLE_D = 0.375 * TB_IN;
-TB_HOLE = [-18, TB_YLB - TB_HOLE_D / 2 - 0.4];
+TB_HOLE = [0, TB_YLB - TB_HOLE_D / 2 - 0.4];     // centered: over the driver rev E back notch
 TB_BB   = [];                         // no bolts through the beam (the beam clamps the base)
 TB_MB   = [0, TB_W - TB_EB_U];        // module bolt = the hood's back center edge bolt, through the rear floor
 
@@ -509,7 +509,7 @@ module tb_assembled(ex = 0, roof_alpha = 1, parts = true) {
     S("panel_pcb") translate([0, -0.4 * ex, 2.4 * ex]) tb_panel();
     S("brain_pcb") translate([0, 0, 1.2 * ex]) tb_brain();
     S("lead_12v") tb_lead();
-    if (ex == 0) { tb_wiring(); tb_screws(); }
+    if (ex == 0) { S("module_cables") tb_wiring(); S("module_screws") tb_screws(); }
   }
   // roofs last: a see-through roof must not hide what is drawn after it
   if (roof_alpha > 0) {

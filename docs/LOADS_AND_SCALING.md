@@ -60,7 +60,7 @@ At ≤ 4 A a standard 5.5 mm barrel jack is fine; for more, use a panel jack rat
 and fit the hood's locking connector). Building our own 120 V → 12 V supply is not worth it: about
 $20–30 per unit in parts + assembly at small quantity, no UL listing, and mains-voltage safety risk.
 
-## Operating limits (driver module rev D; rev A values in brackets where different)
+## Operating limits (driver module rev D/E; rev A values in brackets where different)
 
 | Item | Limit | Set by |
 |---|---|---|

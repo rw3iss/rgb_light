@@ -1,12 +1,12 @@
 """
-AquaLight DRIVER module (rev D, flat): 16 low-side PWM channels for 4 LED strips (R, G, B, W each).
+AquaLight DRIVER module (rev E, flat): 16 low-side PWM channels for 4 LED strips (R, G, B, W each).
 
 PCA9685 (I2C 0x40-0x43, 12-bit, ~1.5 kHz) drives 16 AO3400A MOSFETs. LM75B (0x48-0x4B) watches
 the MOSFET area for thermal derating. 12 V in on 16 AWG solder holes through a 15 A SMD backup fuse
 (the user-replaceable ATM fuse, 1.25 x load, is inline in the top box); TVS crowbar. Side-entry JST XH bus
 connectors (IN/OUT, daisy chain) carry I2C, /OE and a diode-fed +12V_BUS for the brain.
 Rev B is flat (tallest part 6.1 mm): it mounts component side down under the LED plate of the rib-frame hood.
-Each strip has two parallel JST PH 5-pin side-entry sockets (rev D), one on each long edge (left / right hood half).
+Each strip has two parallel JST PH 5-pin side-entry sockets, one on each long edge (left / right hood half); rev E puts them on the strip lane centers.
 
 Run:  python3 driver_design.py   (writes ../driver/*.kicad_sch)
 """
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "driver")
 
 build_footprints()
-d = Design("AquaLight Driver Module", "D", "2026-12-20", "AquaLight aquarium lighting", project="aqualight-driver")
+d = Design("AquaLight Driver Module", "E", "2026-12-24", "AquaLight aquarium lighting", project="aqualight-driver")
 
 # =====================================================================================
 pw = d.sheet("Power", "power.kicad_sch", "12 V input, fuse, TVS, 3.3 V logic supply, bus 12 V feed", paper="A4")

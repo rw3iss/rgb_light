@@ -2,14 +2,14 @@
 
 Status: **prepared, not ordered** (needs the owner's approval). Prices: JLCPCB parts library, 2026-12-23.
 
-Two boards: **driver rev D** (`driver/`) and **CONTROL rev A** (`control/`). The brain and panel boards are not needed
+Two boards: **driver rev E** (`driver/`) and **CONTROL rev A** (`control/`). The brain and panel boards are not needed
 for the flat hood.
 
 ## Files to upload
 
 | Board | Gerbers | BOM | CPL |
 |---|---|---|---|
-| Driver rev D | `driver/fab/aqualight-driver-gerbers.zip` | `driver/fab/aqualight-driver-bom-jlcpcb.csv` | `driver/fab/aqualight-driver-cpl-jlcpcb.csv` |
+| Driver rev E | `driver/fab/aqualight-driver-gerbers.zip` | `driver/fab/aqualight-driver-bom-jlcpcb.csv` | `driver/fab/aqualight-driver-cpl-jlcpcb.csv` |
 | CONTROL rev A | `control/fab/aqualight-control-gerbers.zip` | `control/fab/aqualight-control-bom-jlcpcb.csv` | `control/fab/aqualight-control-cpl-jlcpcb.csv` |
 
 Checks before upload (done): ERC 0, DRC 0, 0 unconnected, 0 footprint errors on both boards; every CPL part fitted to
@@ -19,7 +19,7 @@ JLCPCB's EasyEDA footprint (`*/cpl-check.txt`, largest pad error 0.40 mm); every
 
 | Setting | Value |
 |---|---|
-| Base material / layers | FR-4, 2 layers (dimensions are read from the gerbers: driver 108 × 46 mm, CONTROL 56 × 76 mm) |
+| Base material / layers | FR-4, 2 layers (dimensions are read from the gerbers: driver 128.4 × 46 mm, CONTROL 56 × 76 mm) |
 | PCB qty | **5** |
 | Thickness / copper | 1.6 mm, 1 oz outer |
 | Color | Green (cheapest, fastest; any color works) |
@@ -42,9 +42,9 @@ After the BOM / CPL upload:
 
 ## Estimated cost (5 PCBs, 5 assembled, each board)
 
-| | Driver rev D | CONTROL rev A |
+| | Driver rev E | CONTROL rev A |
 |---|---|---|
-| 5 PCBs | ~$5 | ~$2 |
+| 5 PCBs (driver 128.4 × 46 mm) | ~$6 | ~$2 |
 | Setup + stencil | $8 + $1.50 | $8 + $1.50 |
 | Extended-part fees | $6 | $6 |
 | Parts for 5 boards | $25.05 | $25.17 |
