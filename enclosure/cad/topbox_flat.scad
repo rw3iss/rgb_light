@@ -105,7 +105,7 @@ TF_P    = 9.0;                                    // equal pitch: PWR, MODE, LED
 TF_BSIDE = 3.0;                                   // caps: regular hexagons, point up / down
 TF_BTN  = [[-2 * TF_P, 9.5], [-TF_P, 11.0], [TF_P, 11.0], [2 * TF_P, 9.5]];     // POWER, MODE, UP (+), DOWN (-): 3 mm lower than rev 1 (PWR / - switch gap 0.3 mm: the lowest)
 TF_BTN_NAME = ["PWR", "MODE", "+", "\u2212"];
-TF_LED  = [[0, 12.0], [0, 7.1]];                   // STATUS (top), NET (below): NET 1.9 mm lower, its label baseline on the PWR / - label baseline
+TF_LED  = [[0, 12.0], [0, 8.5]];                   // STATUS (top), NET (below): NET 0.5 mm lower than rev A, its legend 0.2 mm under the MODE / + legends
 TF_LED_NAME = ["STATUS", "NET"];
 TF_LW = 3.6;  TF_LH = 1.3;  TF_LP = 0.75;         // LED windows (flat, pointed left / right)
 TF_RND = 0.8;                                     // corner round on caps and windows
@@ -316,7 +316,7 @@ module tf_caps_pipes() {
 TF_BPARTS = [   // hardware/control rev A (courtyards from the KiCad board)
   [43.45, 1.677, 48.55, 6.777, TF_SW_H, [0.85, 0.85, 0.85]], [34.45, 2.976, 39.55, 8.076, TF_SW_H, [0.85, 0.85, 0.85]],  // SW3 POWER, SW4 MODE
   [16.45, 2.976, 21.55, 8.076, TF_SW_H, [0.85, 0.85, 0.85]], [7.45, 1.677, 12.55, 6.777, TF_SW_H, [0.85, 0.85, 0.85]],   // SW5 UP, SW6 DOWN
-  [27.2, 5.992, 28.8, 6.792, 0.7, [0.4, 1, 0.5]], [27.2, 1.749, 28.8, 2.549, 0.7, [0.4, 0.6, 1]],                         // D7 STATUS, D8 NET (1.9 mm lower on the face)
+  [27.2, 5.992, 28.8, 6.792, 0.7, [0.4, 1, 0.5]], [27.2, 2.961, 28.8, 3.761, 0.7, [0.4, 0.6, 1]],                         // D7 STATUS, D8 NET (s = 8.5)
   [28.5, 52.1, 47.6, 66.6, 3.2, [0.75, 0.75, 0.78]],                                                                    // U3 ESP32-C3-WROOM-02U (U.FL)
   [8.55, 70.5, 25.95, 76.3, 6.1, [0.95, 0.95, 0.90]],                                                                   // J4 bus, side entry (opens back)
   [35.0, 68.9, 45.0, 76.6, 3.3, [0.70, 0.70, 0.72]],                                                                    // J2 USB-C

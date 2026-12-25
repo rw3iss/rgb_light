@@ -47,7 +47,7 @@ UP + (19), DOWN − (10).
 | SW5 | UP + (BTN3, GPIO3) | (19.0, 5.526) | |
 | SW6 | DOWN − (BTN4, GPIO4) | (10.0, 4.227) | Pads 0.5 mm from the x = 6 edge |
 | D7 | STATUS LED, green 0603 | (28.0, 6.392) | Light pipe above it |
-| D8 | NET LED, blue 0603 | (28.0, 2.149) | Light pipe above it (1.9 mm lower on the face than D7 + 2.6 mm: NET label on the PWR / − label baseline) |
+| D8 | NET LED, blue 0603 | (28.0, 3.361) | Light pipe above it (s = 8.5 on the face, 3.5 mm under STATUS) |
 | H1–H4 | M3 holes, Ø3.2 mm | (4, 24), (52, 24), (52, 72), (4, 72) | |
 | J4 | BUS, JST XH 6 side entry | pin 1 at (11.0, 66.8), body x 8.55–25.95, front face on the back edge | See "Deviations" |
 | J2 | USB-C (HRO TYPE-C-31-M-12) | x = 40, opening on the back edge | Used with the lid open |
