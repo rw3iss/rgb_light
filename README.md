@@ -82,6 +82,10 @@ applied to any tank from Live controls or the library.
   hotspot automatic or on request (POWER + DOWN 3 s). iPhone Safari has no Web Bluetooth: use Wi-Fi or the hotspot.
 - **Panel LEDs**: the STATUS / NET lights on the hood can be always on (default), on only after a button press,
   dimmed at night, or off (tank page → Hardware → Panel LEDs).
+- **Strip power** (driver rev F, 12 V or 15 V adapter): the tank measures input and output volts, amps, watts,
+  efficiency and board temperature, and sets the strip voltage: automatic 12.0 V, or manual 12.0–13.0 V
+  (expert 13.5 V) with optional color balance (tank page → Hardware → Strip power). Rev E drivers keep working;
+  the section is greyed for them.
 
 ## Status
 

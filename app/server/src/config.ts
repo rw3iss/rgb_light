@@ -24,6 +24,10 @@ export interface ServerConfig {
 	simRadio?: RadioMode;
 	/** Simulator awake window in ms (overrides radio.awakeMin; 0 / omitted = awakeMin minutes). */
 	simAwakeMs?: number;
+	/** Rev F simulator adapter voltage (V), default 15; 12 shows a 12 V adapter. Env SIM_VIN. */
+	simVin?: number;
+	/** Public demo (env DEMO=1): blocks adding / removing devices and scans. */
+	demo?: boolean;
 	/** Registry timing overrides (tests). */
 	registry?: import('./devices/registry').RegistryOptions;
 }
@@ -50,5 +54,7 @@ export function loadConfig(): ServerConfig {
 		ble: process.env.AQUALIGHT_BLE === '0' ? 'off' : process.env.AQUALIGHT_BLE === 'sim' ? 'sim' : 'on',
 		simRadio: (['ble', 'wifi', 'off'] as const).find((m) => m === process.env.SIM_RADIO),
 		simAwakeMs: Math.max(0, intEnv('SIM_AWAKE_S', 0)) * 1000,
+		demo: process.env.DEMO === '1',
+		simVin: process.env.SIM_VIN && Number.isFinite(Number(process.env.SIM_VIN)) ? Number(process.env.SIM_VIN) : undefined,
 	};
 }

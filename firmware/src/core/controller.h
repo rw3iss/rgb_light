@@ -5,6 +5,7 @@
 #pragma once
 
 #include "buttons.h"
+#include "drive.h"
 #include "engine.h"
 #include "json_codec.h"
 #include "radio_policy.h"
@@ -64,7 +65,7 @@ struct ApiResponse {
 };
 
 struct DeviceEvent {
-	std::string event; // button | schedule | config | thermal | module | radio
+	std::string event; // button | schedule | config | thermal | module | radio | drive
 	std::string detail;
 };
 
@@ -136,6 +137,13 @@ public:
 	void frame(uint64_t nowMs, double dtMs, double tSec);
 	/** Module presence / temperature (from the HAL). */
 	void setModule(int index, bool present, bool hasTemp, float tempC);
+	/** Rev F: TPS55288 found on this module (false = rev E fixed supply). A change resets the drive control. */
+	void setModuleRegulated(int index, bool regulated);
+	/**
+	 * Rev F drive control step for one regulated module (every DRIVE_POLL_MS): updates the telemetry in
+	 * modules[index].power, pushes "drive" events on fault changes, returns what to write to the TPS55288.
+	 */
+	DriveCommand driveUpdate(int index, const DriveReading &r, uint64_t nowMs);
 	/** Hottest present module, NaN if none reports a temperature. */
 	double maxTempC() const;
 	bool anyModule() const;
@@ -170,6 +178,7 @@ public:
 	int sceneIndex = -1; // stored scene shown in static mode, -1 = custom static colors
 	ChangeSource lastChange = ChangeSource::Boot;
 	std::array<ModuleInfo, MAX_MODULES> modules{};
+	std::array<DriveControl, MAX_MODULES> drives{};
 	NetStatus net;
 	uint32_t uptimeS = 0;
 	RadioPolicy radio; // main.cpp feeds the inputs and applies the output

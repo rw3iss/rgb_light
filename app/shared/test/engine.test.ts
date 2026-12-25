@@ -7,8 +7,10 @@ import {
 	MOD_IDENTITY,
 	applyMod,
 	color,
+	colorCompFactor,
 	combineMods,
 	computeOutputs,
+	driveGain,
 	defaultConfig,
 	defaultEngineState,
 	effectMod,
@@ -945,5 +947,76 @@ describe('defaultConfig', () => {
 	it('channels never collide', () => {
 		const all = defaultConfig().strips.flatMap((s) => s.channels);
 		expect(new Set(all).size).toBe(all.length);
+	});
+});
+
+// ------------------------------------------------------------------ drive voltage model (rev F)
+describe('drive voltage model', () => {
+	it('driveGain is 1 at 12 V, linear above vf, 0 at or below vf', () => {
+		expect(driveGain(12, 9)).toBe(1);
+		expect(driveGain(12, 6)).toBe(1);
+		expect(driveGain(13, 9)).toBeCloseTo(4 / 3, 12);
+		expect(driveGain(13, 6)).toBeCloseTo(7 / 6, 12);
+		expect(driveGain(9, 9)).toBe(0);
+		expect(driveGain(5, 6)).toBe(0);
+	});
+
+	it('colorCompFactor = gain_R / gain_c, capped at 1', () => {
+		expect(colorCompFactor(12, 12)).toBe(1);
+		expect(colorCompFactor(13, 13)).toBeCloseTo((7 / 6) / (4 / 3), 12);
+		expect(colorCompFactor(11.5, 11.5)).toBe(1);
+		expect(colorCompFactor(13, 8)).toBe(1);
+	});
+
+	it('no moduleV = rev E behavior (supplyV watts, no balance)', () => {
+		const cfg = rgbCfg({ supplyV: 12 });
+		const a = computeOutputs(cfg, [WHITE_RGB], 1, null, 16);
+		const b = computeOutputs(cfg, [WHITE_RGB], 1, null, 16, [null]);
+		expect(b).toEqual(a);
+		expect(a.powerW).toBeCloseTo(36, 9);
+	});
+
+	it('at 12 V measured the result equals the 12 V supply result', () => {
+		const cfg = rgbCfg({ supplyV: 12 });
+		const a = computeOutputs(cfg, [WHITE_RGB], 1, null, 16);
+		const b = computeOutputs(cfg, [WHITE_RGB], 1, null, 16, [12]);
+		expect(b.pwm).toEqual(a.pwm);
+		expect(b.powerW).toBeCloseTo(a.powerW, 9);
+	});
+
+	it('balances G/B against red at 13 V and uses the gained current for watts', () => {
+		const cfg = rgbCfg();
+		const out = computeOutputs(cfg, [WHITE_RGB], 1, null, 16, [13]);
+		const f = (7 / 6) / (4 / 3);
+		expect(out.duties[0][0]).toBe(1);
+		expect(out.duties[0][1]).toBeCloseTo(f, 12);
+		expect(out.duties[0][2]).toBeCloseTo(f, 12);
+		// red: 1 A x 7/6 x 13 V; G, B: f x 1 A x 4/3 x 13 V (= red each)
+		expect(out.powerW).toBeCloseTo(3 * (7 / 6) * 13, 9);
+	});
+
+	it('colorComp false keeps the duties and reports the higher current', () => {
+		const cfg = rgbCfg({ drive: { mode: 'manual', setV: 13, maxV: 13, colorComp: false, iLimitA: 6 } });
+		const out = computeOutputs(cfg, [WHITE_RGB], 1, null, 16, [13]);
+		expect(out.duties[0]).toEqual([1, 1, 1]);
+		expect(out.powerW).toBeCloseTo(((7 / 6) + 2 * (4 / 3)) * 13, 9);
+	});
+
+	it('white strips have no red reference: no balance', () => {
+		const s = makeStrip(0, 'w', 'white', 0);
+		s.fullCurrentA = [1];
+		const cfg = { ...defaultConfig(), strips: [s], gamma: 1 };
+		const out = computeOutputs(cfg, [color(0, 0, 0, 1)], 1, null, 16, [13]);
+		expect(out.duties[0]).toEqual([1]);
+		expect(out.powerW).toBeCloseTo((4 / 3) * 13, 9);
+	});
+
+	it('maps channels to modules by floor(ch / 16)', () => {
+		const cfg = rgbCfg();
+		cfg.strips[0].channels = [16, 17, 18];
+		const out = computeOutputs(cfg, [WHITE_RGB], 1, null, 32, [null, 13]);
+		expect(out.duties[0][1]).toBeLessThan(1);
+		const fixed = computeOutputs(cfg, [WHITE_RGB], 1, null, 32, [13, null]);
+		expect(fixed.duties[0]).toEqual([1, 1, 1]);
 	});
 });

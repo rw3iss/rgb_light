@@ -16,9 +16,11 @@ export interface AppDeps {
 	webDist: string;
 	/** Run an mDNS + UDP scan now (no-op when discovery is disabled). */
 	discover(): void;
+	/** Public demo: no adding / removing devices, no scans (the server never connects to a visitor-given URL). */
+	demo?: boolean;
 }
 
-export function createApp({ registry, store, webDist, discover }: AppDeps): Express {
+export function createApp({ registry, store, webDist, discover, demo = false }: AppDeps): Express {
 	const app = express();
 	app.disable('x-powered-by');
 	app.set('etag', 'weak');
@@ -29,6 +31,14 @@ export function createApp({ registry, store, webDist, discover }: AppDeps): Expr
 	});
 
 	// ---- devices
+	if (demo) {
+		const blocked: express.RequestHandler = (_req, res) => {
+			res.status(403).json({ error: 'disabled in the public demo' });
+		};
+		app.post('/api/devices', blocked);
+		app.delete('/api/devices/:id', blocked);
+		app.post('/api/discover', blocked);
+	}
 	app.get('/api/devices', (_req, res) => {
 		res.json(registry.list());
 	});
@@ -53,15 +63,19 @@ export function createApp({ registry, store, webDist, discover }: AppDeps): Expr
 		void registry.checkAll();
 		res.status(202).json({ ok: true });
 	});
-	// simulated front panel (sim devices only): forwards to the sim's POST /api/sim/button
-	app.post('/api/devices/:id/sim/button', express.json({ limit: '4kb' }), async (req, res) => {
+	// sim-only endpoints: front panel (POST /api/sim/button), rev F adapter voltage (POST /api/sim/vin)
+	app.post('/api/devices/:id/sim/:op', express.json({ limit: '4kb' }), async (req, res) => {
 		const dev = registry.get(req.params.id);
+		if (req.params.op !== 'button' && req.params.op !== 'vin') {
+			res.status(404).json({ error: 'not found' });
+			return;
+		}
 		if (!dev || dev.source !== 'sim') {
 			res.status(404).json({ error: 'unknown simulated device' });
 			return;
 		}
 		try {
-			const r = await fetch(`${dev.url}/api/sim/button`, {
+			const r = await fetch(`${dev.url}/api/sim/${req.params.op}`, {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
 				body: JSON.stringify(req.body ?? {}),

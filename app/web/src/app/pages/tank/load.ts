@@ -1,4 +1,4 @@
-import type { DeviceConfig, StripConfig } from '../../core/shared';
+import { channelVf, driveGain, type DeviceConfig, type StripConfig } from '../../core/shared';
 
 export const CHANNEL_LIMIT_A = 2;
 export const BOARD_FUSE_A = 10;
@@ -22,16 +22,30 @@ export interface LoadReport {
 	conflicts: number[];
 }
 
-/** Worst-case load (every channel at maxDuty) per strip and for the board. */
-export function loadReport(cfg: DeviceConfig): LoadReport {
+/**
+ * Worst-case load (every channel at maxDuty) per strip and for the board.
+ * `moduleV` (rev F drivers): measured strip-rail voltage per module; the channel current then follows the
+ * LED model (driveGain) and the watts use that voltage. Null / missing = fixed supply (cfg.supplyV).
+ */
+export function loadReport(cfg: DeviceConfig, moduleV: (number | null)[] = []): LoadReport {
+	let totalW = 0;
 	const strips: StripLoad[] = cfg.strips.map((s: StripConfig) => {
-		const channelA = s.enabled ? s.fullCurrentA.map((a) => a * s.maxDuty) : s.fullCurrentA.map(() => 0);
+		let watts = 0;
+		const channelA = s.fullCurrentA.map((a, k) => {
+			if (!s.enabled) return 0;
+			const ch = s.channels[k];
+			const v = ch !== undefined && ch >= 0 ? (moduleV[Math.floor(ch / 16)] ?? null) : null;
+			const amps = a * s.maxDuty * (v === null ? 1 : driveGain(v, channelVf(s.type, k)));
+			watts += amps * (v ?? cfg.supplyV);
+			return amps;
+		});
 		const totalA = channelA.reduce((x, y) => x + y, 0);
+		totalW += watts;
 		return {
 			id: s.id,
 			channelA,
 			totalA,
-			watts: totalA * cfg.supplyV,
+			watts,
 			overChannels: channelA.map((a, k) => (a > CHANNEL_LIMIT_A ? s.channels[k] : -1)).filter((c) => c >= 0),
 		};
 	});
@@ -41,9 +55,9 @@ export function loadReport(cfg: DeviceConfig): LoadReport {
 	return {
 		strips,
 		totalA,
-		totalW: totalA * cfg.supplyV,
+		totalW,
 		overFuse: totalA > BOARD_FUSE_A,
-		overBudget: cfg.powerBudgetW > 0 && totalA * cfg.supplyV > cfg.powerBudgetW,
+		overBudget: cfg.powerBudgetW > 0 && totalW > cfg.powerBudgetW,
 		conflicts: [...seen].filter(([, n]) => n > 1).map(([c]) => c),
 	};
 }

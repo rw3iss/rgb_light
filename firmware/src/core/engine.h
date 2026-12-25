@@ -52,9 +52,20 @@ struct OutputResult {
 	double limitScale = 1;
 };
 
-/** maxTempC: hottest driver board, NaN = unknown. */
+// drive voltage model (driver rev F); see engine.ts
+constexpr double NOMINAL_STRIP_V = 12;
+constexpr double VF_RED = 6;
+constexpr double VF_WGB = 9;
+double channelVf(StripType type, int k);
+double driveGain(double v, double vf);
+double colorCompFactor(double vRed, double vChan);
+
+/**
+ * maxTempC: hottest driver board, NaN = unknown.
+ * moduleV: measured strip voltage per module (moduleVCount entries), NaN / nullptr = fixed supply (rev E).
+ */
 void computeOutputs(const DeviceConfig &cfg, const Color *rendered, int renderedCount, double master, double maxTempC,
-                    int channelCount, OutputResult &out);
+                    int channelCount, OutputResult &out, const double *moduleV = nullptr, int moduleVCount = 0);
 
 // ---------------------------------------------------------------- engine
 struct EngineState {
@@ -88,7 +99,8 @@ public:
 	double activeTod(double tod) const;
 	void tick(double tod, double nowMs);
 	void frame(double dtMs, double tSec);
-	void outputs(double maxTempC, int channelCount, OutputResult &out) const;
+	void outputs(double maxTempC, int channelCount, OutputResult &out, const double *moduleV = nullptr,
+	             int moduleVCount = 0) const;
 
 private:
 	struct Slew {

@@ -155,9 +155,11 @@ static void test_outputs() {
 		std::vector<Color> rendered;
 		for (JsonVariantConst c : v["rendered"].as<JsonArrayConst>()) rendered.push_back(colorOf(c));
 		const double temp = v["temp"].isNull() ? NAN : jsonNumber(v["temp"]);
+		std::vector<double> mv;
+		for (JsonVariantConst x : v["moduleV"].as<JsonArrayConst>()) mv.push_back(x.isNull() ? NAN : jsonNumber(x));
 		OutputResult o;
 		computeOutputs(cfg, rendered.data(), (int)rendered.size(), jsonNumber(v["master"]), temp,
-		               v["channelCount"].as<int>(), o);
+		               v["channelCount"].as<int>(), o, mv.empty() ? nullptr : mv.data(), (int)mv.size());
 		JsonArrayConst pwm = v["out"]["pwm"].as<JsonArrayConst>();
 		TEST_ASSERT_EQUAL((int)pwm.size(), (int)o.pwm.size());
 		for (size_t k = 0; k < pwm.size(); k++) {

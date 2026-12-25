@@ -12,6 +12,10 @@ import {
 	STRIP_CHANNELS,
 	RADIO_DEFAULTS,
 	PANEL_LED_DEFAULTS,
+	DRIVE_ABS_MAX_V,
+	DRIVE_DEFAULTS,
+	DRIVE_NOMINAL_V,
+	type DriveConfig,
 	type PanelLedConfig,
 	type Color,
 	type DeviceConfig,
@@ -138,9 +142,9 @@ export function validateSchedule(v: unknown): Schedule {
 
 /**
  * `radio` absent = keep `prevRadio` (or leave unset); given = merged over `prevRadio` / defaults, then validated.
- * `panelLeds` works the same way with `prevPanelLeds`.
+ * `panelLeds` works the same way with `prevPanelLeds`, `drive` with `prevDrive`.
  */
-export function validateConfig(v: unknown, prevRadio?: RadioConfig, prevPanelLeds?: PanelLedConfig): DeviceConfig {
+export function validateConfig(v: unknown, prevRadio?: RadioConfig, prevPanelLeds?: PanelLedConfig, prevDrive?: DriveConfig): DeviceConfig {
 	const o = obj(v, 'config');
 	const ids = new Set<number>();
 	const strips = arr(o.strips, 'strips', MAX_STRIPS).map((s, i) => {
@@ -185,6 +189,7 @@ export function validateConfig(v: unknown, prevRadio?: RadioConfig, prevPanelLed
 		ntpServer: str(o.ntpServer, 'ntpServer', 64),
 		...(o.radio !== undefined ? { radio: validateRadio(o.radio, prevRadio) } : prevRadio ? { radio: prevRadio } : {}),
 		...(o.panelLeds !== undefined ? { panelLeds: validatePanelLeds(o.panelLeds, prevPanelLeds) } : prevPanelLeds ? { panelLeds: prevPanelLeds } : {}),
+		...(o.drive !== undefined ? { drive: validateDrive(o.drive, prevDrive) } : prevDrive ? { drive: prevDrive } : {}),
 	};
 }
 
@@ -225,6 +230,23 @@ export function validatePanelLeds(v: unknown, base: PanelLedConfig = PANEL_LED_D
 		nightPct: clampInt(o.nightPct, 'panelLeds.nightPct', 1, 100),
 		nightFrom: clampInt(o.nightFrom, 'panelLeds.nightFrom', 0, 23),
 		nightTo: clampInt(o.nightTo, 'panelLeds.nightTo', 0, 23),
+	};
+}
+
+/** Numbers that clamp to 0.1 steps (firmware rule). */
+const clampTenth = (v: unknown, path: string, min: number, max: number): number => Math.min(max, Math.max(min, Math.round(num(v, path) * 10) / 10));
+
+/** DriveConfig (PROTOCOL.md "Drive voltage"). Missing fields from `base`; maxV 12..13.5, setV 12..maxV, iLimitA 1..8 (0.1 steps). */
+export function validateDrive(v: unknown, base: DriveConfig = DRIVE_DEFAULTS): DriveConfig {
+	const o = { ...base, ...obj(v, 'drive') };
+	if (typeof o.colorComp !== 'boolean') fail('drive.colorComp: expected a boolean');
+	const maxV = clampTenth(o.maxV, 'drive.maxV', DRIVE_NOMINAL_V, DRIVE_ABS_MAX_V);
+	return {
+		mode: oneOf(o.mode, 'drive.mode', ['auto', 'manual'] as const),
+		setV: Math.min(maxV, clampTenth(o.setV, 'drive.setV', DRIVE_NOMINAL_V, DRIVE_ABS_MAX_V)),
+		maxV,
+		colorComp: o.colorComp,
+		iLimitA: clampTenth(o.iLimitA, 'drive.iLimitA', 1, 8),
 	};
 }
 

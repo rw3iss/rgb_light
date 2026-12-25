@@ -34,7 +34,7 @@ export async function startServer(cfg: ServerConfig): Promise<AquaServer> {
 	const store = new JsonStore(join(cfg.home, 'store'));
 	const discovery = cfg.discovery ? new Discovery(registry) : null;
 
-	const app = createApp({ registry, store, webDist: cfg.webDist, discover: () => discovery?.scan() });
+	const app = createApp({ registry, store, webDist: cfg.webDist, discover: () => discovery?.scan(), demo: cfg.demo });
 	const http = createServer(app);
 	const ui = new UiSocket(http, registry);
 
@@ -45,7 +45,7 @@ export async function startServer(cfg: ServerConfig): Promise<AquaServer> {
 	const port = (http.address() as AddressInfo).port;
 	log.info(`listening on http://${cfg.host}:${port} (data: ${cfg.home})`);
 
-	const sims = await startSims(cfg.simDevices, cfg.simBasePort, cfg.home, { mode: cfg.simRadio, awakeMs: cfg.simAwakeMs });
+	const sims = await startSims(cfg.simDevices, cfg.simBasePort, cfg.home, { mode: cfg.simRadio, awakeMs: cfg.simAwakeMs, vin: cfg.simVin });
 	for (const sim of sims) await registry.add(sim.url, 'sim', sim.info());
 
 	const ble = cfg.ble === 'on' || cfg.ble === 'sim' ? new MultiBridge([...(sims.length ? [new SimBleBridge(sims)] : []), ...(cfg.ble === 'on' ? [new BluezBridge()] : [])]) : null;

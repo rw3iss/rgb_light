@@ -5,7 +5,7 @@ import { PersistenceService } from '../../core/persistence.service';
 import { ClockService } from '../../core/clock.service';
 import { SettingsService } from '../../core/settings.service';
 import type { DeviceView, ScheduleDraft, UserProgram } from '../../core/models';
-import { DAY, type Color, type DeviceConfig, type PanelLedConfig, type RadioConfig, type Schedule, clamp01, previewAt, scaleColor } from '../../core/shared';
+import { DAY, type Color, type DeviceConfig, type DriveConfig, type PanelLedConfig, type RadioConfig, type Schedule, clamp01, previewAt, scaleColor } from '../../core/shared';
 import { MODE_LABEL, deviceTodNow, fmtTod, seedOf, tankStrips } from '../../core/view-utils';
 import { TankView, type TankStrip } from '../../scene';
 import { TimelineEditor } from '../../editor/timeline-editor';
@@ -19,6 +19,7 @@ import { HardwareConfig } from './hardware-config';
 import { PanelTab } from './panel-tab';
 import { RadioSettings } from './radio-settings';
 import { PanelLedSettings } from './panel-led-settings';
+import { PowerSettings } from './power-settings';
 import { RadioStatusBar } from '../../ui/radio-status';
 import { diffSchedules } from './diff';
 import { applyOrder, byPosition } from '../../core/strip-order';
@@ -32,7 +33,7 @@ const SPEEDS = [1, 60, 600, 3600];
  */
 @Component({
 	selector: 'al-tank-page',
-	imports: [TankView, TimelineEditor, LiveControls, ClockPanel, HardwareConfig, PanelTab, RadioSettings, PanelLedSettings, RadioStatusBar, RouterLink],
+	imports: [TankView, TimelineEditor, LiveControls, ClockPanel, HardwareConfig, PanelTab, RadioSettings, PanelLedSettings, PowerSettings, RadioStatusBar, RouterLink],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	templateUrl: './tank-page.html',
 	styleUrl: './tank-page.scss',
@@ -111,6 +112,8 @@ export class TankPage {
 	private readonly radioSettings = viewChild(RadioSettings);
 	protected readonly savingPanelLeds = signal(false);
 	private readonly panelLedSettings = viewChild(PanelLedSettings);
+	protected readonly savingDrive = signal(false);
+	private readonly powerSettings = viewChild(PowerSettings);
 
 	/** A live control changed the tank: leave the local preview so the 3D view shows the real result. */
 	onLiveChange(): void {
@@ -398,6 +401,24 @@ export class TankPage {
 			/* toast */
 		} finally {
 			this.savingPanelLeds.set(false);
+		}
+	}
+
+	/** Save the strip power (drive) setting on its own: the saved config + new drive (a pending hardware edit keeps it too). */
+	async saveDrive(drive: DriveConfig): Promise<void> {
+		const id = this.id();
+		const cfg = this.config();
+		if (!id || !cfg) return;
+		this.savingDrive.set(true);
+		try {
+			await this.store.putConfig(id, { ...cfg, drive });
+			const d = this.configDraft();
+			if (d) this.configDraft.set({ ...d, drive });
+			this.powerSettings()?.savedOk();
+		} catch {
+			/* toast */
+		} finally {
+			this.savingDrive.set(false);
 		}
 	}
 

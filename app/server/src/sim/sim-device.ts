@@ -5,6 +5,8 @@
  * - tick every cfg.tickMs, frames at clamp(cfg.frameHz, 20, 50) Hz
  * - clock = this PC's clock (+ offset set via POST /api/time); tod from the config's POSIX TZ
  * - fake LM75 driver-board temperatures that follow output power
+ * - profile driver 'regulated': rev F power stage per module (drive-sim.ts): input voltage (opts.vin,
+ *   POST /api/sim/vin), strip-rail ramp / limits / under-voltage, INA226-like telemetry in modules[].power
  * - config / schedule / runtime state persist to <dataDir>/<id>.json
  * - radio policy (PROTOCOL.md "Radio"): in modes 'ble' / 'off' "Wi-Fi" sleeps after the awake window:
  *   the HTTP server then drops every new connection, like an unreachable tank. BLE is emulated in-process
@@ -16,7 +18,12 @@ import { join } from 'node:path';
 import { WebSocketServer, WebSocket } from 'ws';
 import {
 	CHANNELS_PER_MODULE,
+	DRIVE_DEFAULTS,
 	Engine,
+	channelVf,
+	driveGain,
+	type DriveConfig,
+	type DrivePower,
 	MAX_MODULES,
 	PANEL_LED_DEFAULTS,
 	PROTOCOL_VERSION,
@@ -45,6 +52,7 @@ import {
 import { BLE_NAME_PREFIX, type CompactState } from '../ble/gatt';
 import { logger } from '../log';
 import { readJson, writeJsonAtomic } from '../util/fs';
+import { SIM_VIN_DEFAULT, SimDrive } from './drive-sim';
 import { defaultScenes, type SimProfile } from './profiles';
 import { localPosixTz, localTod } from './tz';
 import {
@@ -93,6 +101,8 @@ export interface SimDeviceOptions {
 	radioMode?: RadioMode;
 	/** Awake window length in ms, overriding radio.awakeMin minutes (tests, demos). */
 	awakeMs?: number;
+	/** Rev F tanks: simulated adapter voltage (default 15 V; 12 = a 12 V adapter). */
+	vin?: number;
 }
 
 /** Radio config for sims without one saved: like RADIO_DEFAULTS but Wi-Fi always on. */
@@ -127,6 +137,9 @@ export class SimDevice {
 	private rebootingUntil = 0;
 	private identifyStart = -Infinity;
 	private temps: number[] = [];
+	private drives: SimDrive[] = Array.from({ length: MAX_MODULES }, () => new SimDrive());
+	private power: (DrivePower | null)[] = new Array(MAX_MODULES).fill(null);
+	private vin = SIM_VIN_DEFAULT;
 	private out: OutputResult = { duties: [], pwm: [], powerW: 0, limitScale: 1 };
 	private thermalLimited = false;
 	private lastFrame = performance.now();
@@ -151,6 +164,23 @@ export class SimDevice {
 		this.id = `al-${this.mac.replaceAll(':', '')}`;
 		this.host = `aqualight-${tail}`;
 		this.log = logger(`sim ${this.id}`);
+		this.vin = opts.vin ?? SIM_VIN_DEFAULT;
+	}
+
+	/** Driver rev F (regulated strip rail) on every module of this tank. */
+	get regulated(): boolean {
+		return this.opts.profile.driver === 'regulated';
+	}
+
+	/** Simulated adapter voltage (rev F tanks). */
+	get inputVolts(): number {
+		return this.vin;
+	}
+
+	/** Change the simulated adapter voltage (0..36 V): 12 = 12 V adapter, < 9 = under-voltage fault. */
+	setInputVolts(v: number): void {
+		this.vin = Math.max(0, Math.min(36, v));
+		this.changed();
 	}
 
 	/** BLE name: AquaLight- + the last 3 MAC bytes. */
@@ -242,12 +272,12 @@ export class SimDevice {
 		let scenes: Scene[];
 		try {
 			config = saved ? validateConfig(saved.config) : this.opts.profile.config(localPosixTz());
-			config = { ...config, radio: { ...(config.radio ?? SIM_RADIO_DEFAULTS), ...(this.opts.radioMode ? { mode: this.opts.radioMode } : {}) }, panelLeds: config.panelLeds ?? PANEL_LED_DEFAULTS };
+			config = { ...config, radio: { ...(config.radio ?? SIM_RADIO_DEFAULTS), ...(this.opts.radioMode ? { mode: this.opts.radioMode } : {}) }, panelLeds: config.panelLeds ?? PANEL_LED_DEFAULTS, drive: config.drive ?? { ...DRIVE_DEFAULTS } };
 			schedule = saved ? validateSchedule(saved.schedule) : this.opts.profile.schedule();
 			scenes = saved?.scenes ? validateScenes(saved.scenes) : defaultScenes(config);
 		} catch (err) {
 			this.log.warn(`saved state invalid (${(err as Error).message}); using defaults`);
-			config = { ...this.opts.profile.config(localPosixTz()), radio: { ...SIM_RADIO_DEFAULTS, ...(this.opts.radioMode ? { mode: this.opts.radioMode } : {}) }, panelLeds: PANEL_LED_DEFAULTS };
+			config = { ...this.opts.profile.config(localPosixTz()), radio: { ...SIM_RADIO_DEFAULTS, ...(this.opts.radioMode ? { mode: this.opts.radioMode } : {}) }, panelLeds: PANEL_LED_DEFAULTS, drive: { ...DRIVE_DEFAULTS } };
 			schedule = this.opts.profile.schedule();
 			scenes = defaultScenes(config);
 			saved = undefined;
@@ -332,9 +362,48 @@ export class SimDevice {
 		}
 		const present = this.presentModules();
 		const maxTemp = Math.max(...this.temps.slice(0, present));
-		const out = eng.outputs(maxTemp, present * CHANNELS_PER_MODULE);
+		const cfg = eng.cfg;
+		const reg = this.regulated;
+		const dcfg = this.driveCfg;
+		let moduleV: (number | null)[] | undefined;
+		if (reg) {
+			for (let m = 0; m < present; m++) {
+				const f = this.drives[m].step(dcfg, this.vin, dtMs);
+				if (f === 'none') this.event('drive', `module ${m}: strip power on`);
+				else if (f) this.event('drive', `module ${m}: ${f} fault, strip power off (vin ${this.vin.toFixed(1)} V)`);
+			}
+			// the engine gets the measured rail voltage (0.05 V resolution, as the firmware's hysteresis)
+			moduleV = Array.from({ length: MAX_MODULES }, (_, m) => (m < present ? Math.round(this.drives[m].vout * 20) / 20 : null));
+		}
+		const out = eng.outputs(maxTemp, present * CHANNELS_PER_MODULE, moduleV);
+		// per-module load; rev F: a module with its rail off keeps its channels dark
+		const watts = new Array<number>(MAX_MODULES).fill(0);
+		const amps = new Array<number>(MAX_MODULES).fill(0);
+		cfg.strips.forEach((s, i) => {
+			out.duties[i] = (out.duties[i] ?? []).map((d, k) => {
+				const ch = s.channels[k] ?? 0;
+				const m = Math.floor(ch / CHANNELS_PER_MODULE);
+				if (m >= MAX_MODULES) return d;
+				if (reg && !this.drives[m].enabled) {
+					if (ch < out.pwm.length) out.pwm[ch] = 0;
+					return 0;
+				}
+				const a = s.fullCurrentA[k] ?? 0;
+				if (reg) {
+					const v = moduleV![m] ?? cfg.supplyV;
+					const cur = d * a * driveGain(v, channelVf(s.type, k));
+					amps[m] += cur;
+					watts[m] += cur * v;
+				} else watts[m] += d * a * cfg.supplyV;
+				return d;
+			});
+		});
+		if (reg) {
+			for (let m = 0; m < MAX_MODULES; m++) this.power[m] = m < present ? this.drives[m].telemetry(dcfg, this.vin, amps[m]) : null;
+			out.powerW = watts.reduce((a, b) => a + b, 0);
+		}
 		this.out = out;
-		this.updateTemps(out, present, dtMs / 1000);
+		this.updateTemps(watts, present, dtMs / 1000);
 		const limited = maxTemp > eng.cfg.thermalDerateC;
 		if (limited !== this.thermalLimited) {
 			this.thermalLimited = limited;
@@ -342,18 +411,14 @@ export class SimDevice {
 		}
 	}
 
-	/** First-order thermal model: each board approaches ambient + load watts x C_PER_W. */
-	private updateTemps(out: OutputResult, present: number, dtS: number): void {
-		const cfg = this.engine.cfg;
-		const watts = new Array(MAX_MODULES).fill(0);
-		cfg.strips.forEach((s, i) => {
-			(out.duties[i] ?? []).forEach((d, k) => {
-				const m = Math.floor((s.channels[k] ?? 0) / CHANNELS_PER_MODULE);
-				if (m < MAX_MODULES) watts[m] += d * (s.fullCurrentA[k] ?? 0) * cfg.supplyV;
-			});
-		});
+	/** First-order thermal model: each board approaches ambient + (load watts + regulator losses) x C_PER_W. */
+	private updateTemps(watts: number[], present: number, dtS: number): void {
 		const a = 1 - Math.exp(-dtS / THERMAL_TAU_S);
-		for (let m = 0; m < present; m++) this.temps[m] += (AMBIENT_C + watts[m] * C_PER_W - this.temps[m]) * a;
+		for (let m = 0; m < present; m++) {
+			const p = this.power[m];
+			const loss = p && p.pin !== null && p.pout !== null ? p.pin - p.pout : 0;
+			this.temps[m] += (AMBIENT_C + (watts[m] + 4 * loss) * C_PER_W - this.temps[m]) * a;
+		}
 	}
 
 	private presentModules(): number {
@@ -369,6 +434,8 @@ export class SimDevice {
 			addr: 0x40 + index,
 			present: index < present,
 			tempC: index < present ? Math.round(this.temps[index] * 10) / 10 : null,
+			...(index < present ? { kind: this.regulated ? ('regulated' as const) : ('fixed' as const) } : {}),
+			...(index < present && this.regulated ? { power: this.power[index] ?? this.drives[index].power(this.driveCfg, this.vin) } : {}),
 		}));
 	}
 
@@ -509,7 +576,7 @@ export class SimDevice {
 	setConfig(c: DeviceConfig): void {
 		const hzChanged = c.frameHz !== this.engine.cfg.frameHz;
 		const prevMode = this.radioCfg.mode;
-		this.engine.setConfig({ ...c, radio: c.radio ?? this.radioCfg, panelLeds: c.panelLeds ?? this.panelLedsCfg });
+		this.engine.setConfig({ ...c, radio: c.radio ?? this.radioCfg, panelLeds: c.panelLeds ?? this.panelLedsCfg, drive: c.drive ?? this.driveCfg });
 		if (hzChanged) this.startFrames();
 		this.engine.tick(this.todNow(), performance.now());
 		this.scheduleSave();
@@ -543,6 +610,11 @@ export class SimDevice {
 	// ------------------------------------------------------------ radio
 	get radioCfg(): RadioConfig {
 		return this.engine.cfg.radio ?? SIM_RADIO_DEFAULTS;
+	}
+
+	/** Drive voltage config (rev F; stored and returned on every tank, like the firmware). */
+	get driveCfg(): DriveConfig {
+		return this.engine.cfg.drive ?? DRIVE_DEFAULTS;
 	}
 
 	/** Panel LED config (the sim has no LEDs; stored and returned like the firmware). */
@@ -783,7 +855,7 @@ export class SimDevice {
 				case 'GET /api/config':
 					return json(200, this.engine.cfg);
 				case 'PUT /api/config':
-					this.setConfig(validateConfig(await readBody(req), this.radioCfg, this.panelLedsCfg));
+					this.setConfig(validateConfig(await readBody(req), this.radioCfg, this.panelLedsCfg, this.driveCfg));
 					return json(200, this.engine.cfg);
 				case 'GET /api/schedule':
 					return json(200, this.engine.schedule);
@@ -801,6 +873,12 @@ export class SimDevice {
 					const b = (await readBody(req)) as { button?: unknown; long?: unknown } | null;
 					if (!b || !['power', 'mode', 'up', 'down'].includes(b.button as string)) throw new ValidationError('button: must be power, mode, up or down');
 					return json(200, this.pressButton(b.button as Button, b.long === true));
+				}
+				case 'POST /api/sim/vin': {
+					const b = (await readBody(req)) as { vin?: unknown } | null;
+					if (!b || typeof b.vin !== 'number' || !Number.isFinite(b.vin)) throw new ValidationError('vin: expected a number (volts)');
+					this.setInputVolts(b.vin);
+					return json(200, { ok: true, vin: this.vin });
 				}
 				case 'GET /api/time':
 					return json(200, this.timeInfo());
@@ -820,7 +898,7 @@ export class SimDevice {
 					this.reboot();
 					return json(200, { ok: true });
 			}
-			const known = ['/', '/api/info', '/api/state', '/api/config', '/api/schedule', '/api/scenes', '/api/sim/button', '/api/time', '/api/wifi', '/api/radio', '/api/identify', '/api/reboot'];
+			const known = ['/', '/api/info', '/api/state', '/api/config', '/api/schedule', '/api/scenes', '/api/sim/button', '/api/sim/vin', '/api/time', '/api/wifi', '/api/radio', '/api/identify', '/api/reboot'];
 			throw new HttpError(known.includes(path) ? 405 : 404, known.includes(path) ? 'method not allowed' : 'not found');
 		} catch (err) {
 			if (err instanceof HttpError) json(err.status, { error: err.message });

@@ -700,7 +700,14 @@ bool Controller::identifyActive(uint64_t nowMs) const {
 void Controller::frame(uint64_t nowMs, double dtMs, double tSec) {
 	engine.frame(dtMs, tSec);
 	const double tMax = maxTempC();
-	engine.outputs(tMax, MAX_CHANNELS, out_);
+	double moduleV[MAX_MODULES];
+	bool anyRegulated = false;
+	for (int i = 0; i < MAX_MODULES; i++) {
+		const bool reg = modules[i].present && modules[i].regulated;
+		moduleV[i] = reg ? drives[i].stripV() : NAN;
+		anyRegulated = anyRegulated || reg;
+	}
+	engine.outputs(tMax, MAX_CHANNELS, out_, anyRegulated ? moduleV : nullptr, anyRegulated ? MAX_MODULES : 0);
 
 	const bool thermal = !std::isnan(tMax) && tMax > cfg.thermalDerateC;
 	if (thermal != thermalLimited_) {
@@ -723,6 +730,42 @@ void Controller::frame(uint64_t nowMs, double dtMs, double tSec) {
 			}
 		}
 	}
+
+	// rev F: a regulated module with its strip rail off (boot, fault) keeps all channels off
+	for (int i = 0; i < MAX_MODULES; i++) {
+		if (!modules[i].present || !modules[i].regulated || drives[i].enabled()) continue;
+		for (int ch = i * 16; ch < (i + 1) * 16 && ch < (int)out_.pwm.size(); ch++) out_.pwm[ch] = 0;
+	}
+}
+
+void Controller::setModuleRegulated(int index, bool regulated) {
+	if (index < 0 || index >= MAX_MODULES) return;
+	ModuleInfo &m = modules[index];
+	if (m.regulated == regulated) return;
+	m.regulated = regulated;
+	drives[index].reset();
+	m.power = DrivePowerInfo();
+	if (regulated) {
+		char buf[64];
+		std::snprintf(buf, sizeof buf, "module %d: regulated driver (rev F)", index);
+		pushEvent("module", buf);
+	}
+}
+
+DriveCommand Controller::driveUpdate(int index, const DriveReading &r, uint64_t nowMs) {
+	if (index < 0 || index >= MAX_MODULES || !modules[index].regulated) return DriveCommand();
+	ModuleInfo &m = modules[index];
+	const DriveFault before = m.power.fault;
+	DriveCommand cmd = drives[index].update(cfg.drive, r, nowMs, m.power);
+	if (m.power.fault != before) {
+		char buf[80];
+		if (m.power.fault != DriveFault::None)
+			std::snprintf(buf, sizeof buf, "module %d: %s fault, strip power off (vin %.1f V)", index,
+			              toString(m.power.fault), m.power.hasIn ? m.power.vin : 0.0f);
+		else std::snprintf(buf, sizeof buf, "module %d: strip power on", index);
+		pushEvent("drive", buf);
+	}
+	return cmd;
 }
 
 void Controller::setModule(int index, bool present, bool hasTemp, float tempC) {
@@ -734,6 +777,7 @@ void Controller::setModule(int index, bool present, bool hasTemp, float tempC) {
 		pushEvent("module", buf);
 	}
 	m.present = present;
+	if (!present) setModuleRegulated(index, false);
 	m.hasTemp = present && hasTemp;
 	m.tempC = tempC;
 }

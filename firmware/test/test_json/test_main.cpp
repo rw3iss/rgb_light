@@ -881,6 +881,119 @@ static void test_panel_led_config() {
 	}
 }
 
+// ---------------------------------------------------------------- drive config + module telemetry (rev F)
+static void test_drive_config() {
+	DeviceConfig def = defaultConfig();
+	JsonDocument d0;
+	writeConfig(d0.to<JsonObject>(), def);
+	TEST_ASSERT_EQUAL_STRING("auto", d0["drive"]["mode"].as<const char *>());
+	TEST_ASSERT_EQUAL_FLOAT(12.0f, d0["drive"]["setV"].as<float>());
+	TEST_ASSERT_EQUAL_FLOAT(13.0f, d0["drive"]["maxV"].as<float>());
+	TEST_ASSERT_TRUE(d0["drive"]["colorComp"].as<bool>());
+	TEST_ASSERT_EQUAL_FLOAT(8.0f, d0["drive"]["iLimitA"].as<float>());
+
+	DeviceConfig src = defaultConfig();
+	src.drive.mode = DriveMode::Manual;
+	src.drive.setV = 12.7f;
+	src.drive.maxV = 13.5f;
+	src.drive.colorComp = false;
+	src.drive.iLimitA = 4.5f;
+	JsonDocument doc;
+	writeConfig(doc.to<JsonObject>(), src);
+	DeviceConfig dst = defaultConfig();
+	std::string err;
+	TEST_ASSERT_TRUE_MESSAGE(cfgRead(ser(doc), dst, err), err.c_str());
+	TEST_ASSERT_TRUE(dst.drive.mode == DriveMode::Manual);
+	TEST_ASSERT_EQUAL_FLOAT(12.7f, dst.drive.setV);
+	TEST_ASSERT_EQUAL_FLOAT(13.5f, dst.drive.maxV);
+	TEST_ASSERT_FALSE(dst.drive.colorComp);
+	TEST_ASSERT_EQUAL_FLOAT(4.5f, dst.drive.iLimitA);
+
+	// absent keeps; partial keeps the other fields
+	DeviceConfig keep = dst;
+	TEST_ASSERT_TRUE(cfgRead("{\"name\":\"x\"}", keep, err));
+	TEST_ASSERT_EQUAL_FLOAT(12.7f, keep.drive.setV);
+	TEST_ASSERT_TRUE(cfgRead("{\"drive\":{\"mode\":\"auto\"}}", keep, err));
+	TEST_ASSERT_TRUE(keep.drive.mode == DriveMode::Auto);
+	TEST_ASSERT_EQUAL_FLOAT(12.7f, keep.drive.setV);
+
+	// clamping: maxV 12..13.5, setV 12..maxV, 0.1 V steps, iLimitA 1..8
+	DeviceConfig c = defaultConfig();
+	TEST_ASSERT_TRUE(cfgRead("{\"drive\":{\"maxV\":20,\"setV\":99,\"iLimitA\":0}}", c, err));
+	TEST_ASSERT_EQUAL_FLOAT(13.5f, c.drive.maxV);
+	TEST_ASSERT_EQUAL_FLOAT(13.5f, c.drive.setV);
+	TEST_ASSERT_EQUAL_FLOAT(1.0f, c.drive.iLimitA);
+	TEST_ASSERT_TRUE(cfgRead("{\"drive\":{\"maxV\":12.84,\"setV\":13.2}}", c, err));
+	TEST_ASSERT_EQUAL_FLOAT(12.8f, c.drive.maxV);
+	TEST_ASSERT_EQUAL_FLOAT(12.8f, c.drive.setV);
+	TEST_ASSERT_TRUE(cfgRead("{\"drive\":{\"setV\":3}}", c, err));
+	TEST_ASSERT_EQUAL_FLOAT(12.0f, c.drive.setV);
+
+	// errors
+	TEST_ASSERT_FALSE(cfgRead("{\"drive\":{\"mode\":\"turbo\"}}", c, err));
+	TEST_ASSERT_TRUE(err.find("drive.mode") != std::string::npos);
+	TEST_ASSERT_FALSE(cfgRead("{\"drive\":{\"colorComp\":1}}", c, err));
+	TEST_ASSERT_FALSE(cfgRead("{\"drive\":5}", c, err));
+}
+
+static void test_module_kind_and_power() {
+	ModuleInfo m;
+	m.index = 1;
+	{
+		JsonDocument d;
+		writeModule(d.to<JsonObject>(), m); // absent: no kind
+		TEST_ASSERT_TRUE(d["kind"].isNull());
+	}
+	m.present = true;
+	{
+		JsonDocument d;
+		writeModule(d.to<JsonObject>(), m);
+		TEST_ASSERT_EQUAL_STRING("fixed", d["kind"].as<const char *>());
+		TEST_ASSERT_TRUE(d["power"].isNull());
+	}
+	m.regulated = true;
+	{
+		JsonDocument d;
+		writeModule(d.to<JsonObject>(), m); // no readings yet
+		TEST_ASSERT_EQUAL_STRING("regulated", d["kind"].as<const char *>());
+		TEST_ASSERT_TRUE(d["power"]["vin"].isNull());
+		TEST_ASSERT_TRUE(d["power"]["eff"].isNull());
+		TEST_ASSERT_EQUAL_STRING("off", d["power"]["status"].as<const char *>());
+		TEST_ASSERT_TRUE(d["power"]["fault"].isNull());
+	}
+	m.power.hasIn = m.power.hasOut = true;
+	m.power.vin = 15.04f;
+	m.power.iin = 2.1234f;
+	m.power.pin = 31.9f;
+	m.power.vout = 12.61f;
+	m.power.iout = 2.4f;
+	m.power.pout = 30.3f;
+	m.power.setV = 12.6f;
+	m.power.actV = 12.6f;
+	m.power.status = DriveStatus::Ok;
+	{
+		JsonDocument d;
+		writeModule(d.to<JsonObject>(), m);
+		JsonObjectConst p = d["power"];
+		TEST_ASSERT_EQUAL_FLOAT(15.04f, p["vin"].as<float>());
+		TEST_ASSERT_EQUAL_FLOAT(2.123f, p["iin"].as<float>());
+		TEST_ASSERT_EQUAL_FLOAT(12.61f, p["vout"].as<float>());
+		TEST_ASSERT_EQUAL_FLOAT(0.95f, p["eff"].as<float>());
+		TEST_ASSERT_EQUAL_FLOAT(12.6f, p["setV"].as<float>());
+		TEST_ASSERT_EQUAL_STRING("ok", p["status"].as<const char *>());
+	}
+	m.power.status = DriveStatus::Fault;
+	m.power.fault = DriveFault::Uv;
+	{
+		JsonDocument d;
+		writeModule(d.to<JsonObject>(), m);
+		TEST_ASSERT_EQUAL_STRING("fault", d["power"]["status"].as<const char *>());
+		TEST_ASSERT_EQUAL_STRING("uv", d["power"]["fault"].as<const char *>());
+	}
+	for (DriveFault f : {DriveFault::Scp, DriveFault::Ocp, DriveFault::Ovp, DriveFault::I2c}) TEST_ASSERT_NOT_NULL(toString(f));
+	TEST_ASSERT_EQUAL_STRING("ramp", toString(DriveStatus::Ramp));
+}
+
 int main(int, char **) {
 	UNITY_BEGIN();
 	RUN_TEST(test_strip_positions);
@@ -907,6 +1020,8 @@ int main(int, char **) {
 	RUN_TEST(test_enum_strings);
 	RUN_TEST(test_radio_config);
 	RUN_TEST(test_panel_led_config);
+	RUN_TEST(test_drive_config);
+	RUN_TEST(test_module_kind_and_power);
 	RUN_TEST(test_radio_request_and_status);
 	return UNITY_END();
 }

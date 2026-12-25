@@ -1,7 +1,9 @@
-import { EFFECT_NONE, defaultConfig, defaultSchedule, makeStrip, type Color, type DeviceConfig, type Scene, type Schedule } from '@aqualight/shared';
+import { EFFECT_NONE, type DriverKind, defaultConfig, defaultSchedule, makeStrip, type Color, type DeviceConfig, type Scene, type Schedule } from '@aqualight/shared';
 
 export interface SimProfile {
 	name: string;
+	/** Driver boards of this tank: 'regulated' = rev F (15 V input, TPS55288 + INA226), 'fixed' = rev E. Default fixed. */
+	driver?: DriverKind;
 	config(tz: string): DeviceConfig;
 	schedule(): Schedule;
 }
@@ -36,6 +38,7 @@ export const PROFILES: SimProfile[] = [
 	{
 		// 48" panel: white + RGB + 2x RGBW on module 0, RGBWW accent on module 1
 		name: 'Living room reef 48in',
+		driver: 'regulated',
 		config: (tz) =>
 			base('Living room reef 48in', tz, [
 				makeStrip(0, 'White', 'white', 0, 48, 1),
@@ -109,5 +112,5 @@ export function profileFor(index: number): SimProfile {
 	const lap = Math.floor(index / PROFILES.length);
 	if (lap === 0) return p;
 	const name = `${p.name} #${lap + 1}`;
-	return { name, config: (tz) => ({ ...p.config(tz), name }), schedule: p.schedule };
+	return { name, driver: p.driver, config: (tz) => ({ ...p.config(tz), name }), schedule: p.schedule };
 }

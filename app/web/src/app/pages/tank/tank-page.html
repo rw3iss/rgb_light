@@ -191,6 +191,7 @@
 		@if (cfg) {
 			<al-hardware-config [config]="cfg" [(draft)]="configDraft" [device]="v ?? null" [busy]="savingConfig()" (save)="saveConfig($event)" />
 			@if (!isProgram() && v) {
+				<al-power-settings class="power-settings" [device]="v" [config]="cfg" [busy]="savingDrive()" (save)="saveDrive($event)" />
 				<al-radio-settings class="radio-settings" [device]="v" [config]="cfg" [busy]="savingRadio()" (save)="saveRadio($event)" (woke)="onWoke()" />
 				<al-panel-led-settings class="panel-led-settings" [config]="cfg" [busy]="savingPanelLeds()" (save)="savePanelLeds($event)" />
 			}

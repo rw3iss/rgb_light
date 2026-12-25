@@ -23,6 +23,9 @@ const char *toString(HotspotMode m);
 const char *toString(WifiState s);
 const char *toString(WakeReason r);
 const char *toString(PanelLedMode m);
+const char *toString(DriveMode m);
+const char *toString(DriveStatus s);
+const char *toString(DriveFault f);
 bool parseMode(const char *s, Mode &out);
 bool parseStripType(const char *s, StripType &out);
 bool parseEase(const char *s, Ease &out);
@@ -45,6 +48,7 @@ void writeConfig(JsonObject o, const DeviceConfig &cfg);
 void writeRadioConfig(JsonObject o, const RadioConfig &r);
 void writeRadioStatus(JsonObject o, const RadioStatus &s);
 void writePanelLedConfig(JsonObject o, const PanelLedConfig &p);
+void writeDriveConfig(JsonObject o, const DriveConfig &d);
 void writeSchedule(JsonObject o, const Schedule &s);
 void writeTimeInfo(JsonObject o, const TimeInfo &t);
 void writeModule(JsonObject o, const ModuleInfo &m);
@@ -73,6 +77,8 @@ bool readTimeSet(JsonVariantConst v, int64_t &epoch, bool &hasTz, std::string &t
 bool readRadioConfig(JsonVariantConst v, RadioConfig &out, ParseError &err, const char *path = "radio");
 /** PanelLedConfig object (partial: missing fields keep `out`). path = "panelLeds". */
 bool readPanelLedConfig(JsonVariantConst v, PanelLedConfig &out, ParseError &err, const char *path = "panelLeds");
+/** DriveConfig object (partial: missing fields keep `out`; maxV 12..13.5, setV 12..maxV, 0.1 V steps). */
+bool readDriveConfig(JsonVariantConst v, DriveConfig &out, ParseError &err, const char *path = "drive");
 /** RadioRequest {op, min?}; min clamped to 1..120, 0 when absent. */
 bool readRadioRequest(JsonVariantConst v, RadioRequest &out, ParseError &err);
 bool readWifiSet(JsonVariantConst v, std::string &ssid, std::string &pass, ParseError &err);

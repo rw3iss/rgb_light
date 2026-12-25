@@ -900,9 +900,98 @@ static void test_compact_state_without_tod() {
 	TEST_ASSERT_NOT_NULL(std::strstr(c.compactStateJson().c_str(), "\"tod\""));
 }
 
+// ---------------------------------------------------------------- driver rev F
+static DriveReading driveReading(float vin) {
+	DriveReading r;
+	r.regOk = r.inOk = r.outOk = true;
+	r.vin = vin;
+	r.iin = 2;
+	r.pin = vin * 2;
+	r.vout = 12;
+	r.iout = 2.4f;
+	r.pout = 28.8f;
+	return r;
+}
+
+static void test_regulated_module() {
+	FakePlatform p;
+	Controller c(p);
+	c.engine.state.effectsEnabled = false;
+	c.setModule(0, true, true, 30);
+	settle(c, 200, 0);
+	const std::vector<uint16_t> fixed = c.pwm();
+	TEST_ASSERT_TRUE(fixed[3] > 0);
+
+	// detected as rev F: rail off until the first drive update -> module 0 channels stay dark
+	c.setModuleRegulated(0, true);
+	c.frame(5000, 20, 5);
+	for (int ch = 0; ch < 16; ch++) TEST_ASSERT_EQUAL_UINT16(0, c.pwm()[ch]);
+	{
+		Json st(c.stateJson());
+		TEST_ASSERT_EQUAL_STRING("regulated", st["modules"][0]["kind"].as<const char *>());
+		TEST_ASSERT_EQUAL_STRING("off", st["modules"][0]["power"]["status"].as<const char *>());
+	}
+
+	// first update: enable at 12 V -> the same PWM as the fixed 12 V supply
+	DriveCommand cmd = c.driveUpdate(0, driveReading(15), 5000);
+	TEST_ASSERT_TRUE(cmd.setEnable && cmd.enable);
+	c.driveUpdate(0, driveReading(15), 5100);
+	c.frame(5120, 20, 5.1);
+	for (size_t i = 0; i < fixed.size(); i++) TEST_ASSERT_UINT16_WITHIN(1, fixed[i], c.pwm()[i]);
+	{
+		Json st(c.stateJson());
+		JsonVariantConst pw = st["modules"][0]["power"];
+		expectNear(15, pw["vin"].as<double>(), 1e-6, "vin");
+		expectNear(0.96, pw["eff"].as<double>(), 1e-3, "eff");
+		TEST_ASSERT_EQUAL_STRING("ok", pw["status"].as<const char *>());
+		Json info(c.infoJson());
+		TEST_ASSERT_EQUAL_STRING("regulated", info["modules"][0]["kind"].as<const char *>());
+	}
+
+	// under-voltage: fault event, outputs off
+	c.events.clear();
+	c.driveUpdate(0, driveReading(8), 6000);
+	c.frame(6020, 20, 6);
+	for (int ch = 0; ch < 16; ch++) TEST_ASSERT_EQUAL_UINT16(0, c.pwm()[ch]);
+	TEST_ASSERT_FALSE(c.events.empty());
+	TEST_ASSERT_EQUAL_STRING("drive", c.events.back().event.c_str());
+	TEST_ASSERT_TRUE(c.events.back().detail.find("uv") != std::string::npos);
+	TEST_ASSERT_EQUAL_STRING("uv", Json(c.stateJson())["modules"][0]["power"]["fault"].as<const char *>());
+
+	// removed: back to a plain module slot
+	c.setModule(0, false, false, 0);
+	TEST_ASSERT_FALSE(c.modules[0].regulated);
+}
+
+static void test_drive_config_put_and_manual_voltage() {
+	FakePlatform p;
+	Controller c(p);
+	c.engine.state.effectsEnabled = false;
+	c.setModule(0, true, true, 30);
+	c.setModuleRegulated(0, true);
+	const ApiResponse r = call(c, "PUT", "/api/config", "{\"drive\":{\"mode\":\"manual\",\"setV\":13.0}}");
+	TEST_ASSERT_EQUAL_INT(200, r.status);
+	TEST_ASSERT_TRUE(c.cfg.drive.mode == DriveMode::Manual);
+	DriveReading rd = driveReading(15);
+	float last = 0;
+	for (int i = 0; i < 15; i++) {
+		DriveCommand cmd = c.driveUpdate(0, rd, 1000 + i * 100);
+		if (cmd.setRef) last = cmd.refV;
+	}
+	TEST_ASSERT_EQUAL_FLOAT(13.0f, last);
+	TEST_ASSERT_EQUAL_FLOAT(13.0f, c.modules[0].power.actV);
+	// non-regulated index: no command
+	DriveCommand none = c.driveUpdate(1, rd, 5000);
+	TEST_ASSERT_FALSE(none.setEnable || none.setRef || none.setLimit);
+	Json cfg(c.configJson());
+	TEST_ASSERT_EQUAL_STRING("manual", cfg["drive"]["mode"].as<const char *>());
+}
+
 int main(int, char **) {
 	UNITY_BEGIN();
 	RUN_TEST(test_get_info);
+	RUN_TEST(test_regulated_module);
+	RUN_TEST(test_drive_config_put_and_manual_voltage);
 	RUN_TEST(test_get_state_shape);
 	RUN_TEST(test_404_405);
 	RUN_TEST(test_state_invalid_json);

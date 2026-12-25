@@ -246,10 +246,30 @@ int toChannels(StripType type, const Color &c, double out[5]) {
 	return 0;
 }
 
+double channelVf(StripType type, int k) { return type != StripType::White && k == 0 ? VF_RED : VF_WGB; }
+
+double driveGain(double v, double vf) {
+	const double g = (v - vf) / (NOMINAL_STRIP_V - vf);
+	return g > 0 ? g : 0;
+}
+
+double colorCompFactor(double vRed, double vChan) {
+	const double gc = driveGain(vChan, VF_WGB);
+	if (gc <= 0) return 1;
+	const double f = driveGain(vRed, VF_RED) / gc;
+	return f < 1 ? f : 1;
+}
+
 void computeOutputs(const DeviceConfig &cfg, const Color *rendered, int renderedCount, double master, double maxTempC,
-                    int channelCount, OutputResult &out) {
+                    int channelCount, OutputResult &out, const double *moduleV, int moduleVCount) {
 	out.duties.resize(cfg.strips.size());
 	double watts = 0;
+	const bool comp = cfg.drive.colorComp;
+	auto chanV = [&](const StripConfig &s, int k) -> double {
+		if (!moduleV || k >= (int)s.channels.size() || s.channels[k] < 0) return NAN;
+		const int m = s.channels[k] / 16;
+		return m < moduleVCount ? moduleV[m] : NAN;
+	};
 	for (size_t i = 0; i < cfg.strips.size(); i++) {
 		const StripConfig &s = cfg.strips[i];
 		std::vector<double> &d = out.duties[i];
@@ -258,11 +278,18 @@ void computeOutputs(const DeviceConfig &cfg, const Color *rendered, int rendered
 		const Color c = (s.id >= 0 && s.id < renderedCount) ? rendered[s.id] : Color{};
 		double chs[5];
 		const int n = toChannels(s.type, scaleColor(c, clamp01(master)), chs);
+		const double vRed = s.type != StripType::White ? chanV(s, 0) : NAN;
 		for (int k = 0; k < n; k++) {
-			const double v = std::pow(chs[k], (double)cfg.gamma) * clamp01(s.maxDuty);
-			d.push_back(v);
+			double v = std::pow(chs[k], (double)cfg.gamma) * clamp01(s.maxDuty);
 			const double amps = k < (int)s.fullCurrentA.size() ? s.fullCurrentA[k] : 0.0;
-			watts += v * amps * cfg.supplyV;
+			const double vk = chanV(s, k);
+			if (std::isnan(vk)) {
+				watts += v * amps * cfg.supplyV;
+			} else {
+				if (comp && k > 0 && !std::isnan(vRed)) v *= colorCompFactor(vRed, vk);
+				watts += v * amps * driveGain(vk, channelVf(s.type, k)) * vk;
+			}
+			d.push_back(v);
 		}
 	}
 	double scale = cfg.powerBudgetW > 0 && watts > cfg.powerBudgetW ? cfg.powerBudgetW / watts : 1;
@@ -406,8 +433,9 @@ void Engine::frame(double dtMs, double tSec) {
 	}
 }
 
-void Engine::outputs(double maxTempC, int channelCount, OutputResult &out) const {
-	computeOutputs(*cfg_, rendered.data(), MAX_STRIPS, state.master, maxTempC, channelCount, out);
+void Engine::outputs(double maxTempC, int channelCount, OutputResult &out, const double *moduleV,
+                     int moduleVCount) const {
+	computeOutputs(*cfg_, rendered.data(), MAX_STRIPS, state.master, maxTempC, channelCount, out, moduleV, moduleVCount);
 }
 
 // ---------------------------------------------------------------- previews / defaults

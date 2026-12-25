@@ -16,6 +16,9 @@ import {
 	BLACK,
 	type Color,
 	type DeviceConfig,
+	type DriveConfig,
+	DRIVE_ABS_MAX_V,
+	DRIVE_NOMINAL_V,
 	type EffectParams,
 	type EffectWindow,
 	type Keyframe,
@@ -292,9 +295,54 @@ export interface OutputResult {
 	limitScale: number;
 }
 
+// ---------------------------------------------------------------- drive voltage model (driver rev F)
+/** Strip voltage the rated currents (fullCurrentA) refer to. */
+export const NOMINAL_STRIP_V = 12;
+/** Forward drop of one LED group (3 LEDs + resistor knee): red groups ~6 V, W / G / B groups ~9 V. */
+export const VF_RED = 6;
+export const VF_WGB = 9;
+
+/** Forward-drop model voltage of channel k of a strip type (red = k 0 of the color types). */
+export function channelVf(type: StripType, k: number): number {
+	return type !== 'white' && k === 0 ? VF_RED : VF_WGB;
+}
+
+/**
+ * Group current gain at strip voltage v relative to 12 V: (v - vf) / (12 - vf), >= 0.
+ * The current of a resistor-limited LED group rises linearly with the voltage above its forward drop.
+ */
+export function driveGain(v: number, vf: number): number {
+	const g = (v - vf) / (NOMINAL_STRIP_V - vf);
+	return g > 0 ? g : 0;
+}
+
+/**
+ * Color balance factor for a non-red channel: gain_R / gain_c, capped at 1 (only scales down).
+ * Keeps the W/G/B output in the 12 V ratio to red when the strip voltage rises.
+ */
+export function colorCompFactor(vRed: number, vChan: number): number {
+	const gc = driveGain(vChan, VF_WGB);
+	if (gc <= 0) return 1;
+	const f = driveGain(vRed, VF_RED) / gc;
+	return f < 1 ? f : 1;
+}
+
+/** Strip voltage a drive config asks for: auto = 12.0 V; manual = setV clamped to 12.0..min(maxV, 13.5). */
+export function driveTarget(cfg: DriveConfig): number {
+	if (cfg.mode === 'auto') return DRIVE_NOMINAL_V;
+	const hi = Math.min(Math.max(cfg.maxV, DRIVE_NOMINAL_V), DRIVE_ABS_MAX_V);
+	return Math.min(Math.max(cfg.setV, DRIVE_NOMINAL_V), hi);
+}
+
 /**
  * Rendered colors -> PWM duties with gamma, per-strip duty cap, global power budget and
  * thermal derating. `maxTempC` = hottest driver board (null = unknown / no sensor).
+ *
+ * `moduleV` (driver rev F): measured strip-rail voltage per module (index = floor(channel / 16)).
+ * Absent / null entry = fixed supply (rev E): watts = duty x fullCurrentA x supplyV, as before.
+ * Known: channel current = fullCurrentA x driveGain(v, vf); watts use v; and with
+ * cfg.drive.colorComp (default on) the W/G/B channels of strips with a red channel scale by
+ * colorCompFactor(v_red, v_chan) so the mix stays as at 12 V.
  */
 export function computeOutputs(
 	cfg: DeviceConfig,
@@ -302,14 +350,31 @@ export function computeOutputs(
 	master: number,
 	maxTempC: number | null,
 	channelCount: number,
+	moduleV?: (number | null)[],
 ): OutputResult {
 	const duties: number[][] = [];
 	let watts = 0;
+	const comp = cfg.drive?.colorComp !== false;
+	const chanV = (ch: number | undefined): number | null => {
+		if (!moduleV || ch === undefined || ch < 0) return null;
+		const v = moduleV[Math.floor(ch / 16)];
+		return v === undefined || v === null ? null : v;
+	};
 	for (const s of cfg.strips) {
 		const c = rendered[s.id] ?? BLACK;
 		const chs = s.enabled ? toChannels(s.type, scaleColor(c, clamp01(master))) : [];
 		const d = chs.map((v) => Math.pow(v, cfg.gamma) * clamp01(s.maxDuty));
-		d.forEach((v, k) => (watts += v * (s.fullCurrentA[k] ?? 0) * cfg.supplyV));
+		const vRed = s.type !== 'white' ? chanV(s.channels[0]) : null;
+		d.forEach((v, k) => {
+			const vk = chanV(s.channels[k]);
+			const amps = s.fullCurrentA[k] ?? 0;
+			if (vk === null) {
+				watts += v * amps * cfg.supplyV;
+				return;
+			}
+			if (comp && k > 0 && vRed !== null) d[k] = v = v * colorCompFactor(vRed, vk);
+			watts += v * amps * driveGain(vk, channelVf(s.type, k)) * vk;
+		});
 		duties.push(d);
 	}
 	let scale = cfg.powerBudgetW > 0 && watts > cfg.powerBudgetW ? cfg.powerBudgetW / watts : 1;
@@ -496,8 +561,8 @@ export class Engine {
 		return this.rendered;
 	}
 
-	outputs(maxTempC: number | null, channelCount: number): OutputResult {
-		return computeOutputs(this.cfg, this.rendered, this.state.master, maxTempC, channelCount);
+	outputs(maxTempC: number | null, channelCount: number, moduleV?: (number | null)[]): OutputResult {
+		return computeOutputs(this.cfg, this.rendered, this.state.master, maxTempC, channelCount, moduleV);
 	}
 }
 

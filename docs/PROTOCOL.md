@@ -51,8 +51,9 @@ Server → client: `{"type":"info",...}` once, then `{"type":"state","data":Devi
 device sends one `state` after each change (app, panel, schedule publish) and the events only.
 `awake: true` holds Wi-Fi awake while this socket stays open (see Radio). Client → server: `ClientMsg`
 (`state`, `time`, `identify`, `radio`). Each command gets `{"type":"ack","op":...,"ok":...}`.
-Events: `{"type":"event","event":"button"|"schedule"|"config"|"thermal"|"module"|"radio","detail":"..."}`
-(`radio` detail: `wake:app`, `sleep`, `hotspot`, `host`, `station`).
+Events: `{"type":"event","event":"button"|"schedule"|"config"|"thermal"|"module"|"radio"|"drive","detail":"..."}`
+(`radio` detail: `wake:app`, `sleep`, `hotspot`, `host`, `station`; `drive` detail: `module 0: uv fault, strip power off (vin 8.4 V)`,
+`module 0: strip power on`).
 
 ## BLE (GATT)
 
@@ -142,6 +143,49 @@ LED output = pattern level (on / blink) × the mode level, as LEDC PWM (5 kHz, 1
 `identify` command) always blinks LED_STATUS at full brightness, whatever the mode. Numbers are clamped to
 their ranges (rounded to integers); a bad `mode` or a non-number returns 400 with the field path (`panelLeds.mode`).
 
+## Drive voltage (driver rev F)
+
+Rev F driver boards take a 12 V or 15 V adapter and make the strip rail with a TPS55288 buck-boost.
+Two INA226 monitors measure the input and the strip rail. Rev E boards (strip rail = adapter) work as before.
+The firmware finds the board kind on the module bus: a module is `regulated` only when the TPS55288 answers
+(0x74 for module 0, 0x75 for module 1; rev F supports module index 0..1). INA226 OUT = 0x44 + i,
+INA226 IN = 0x4C + i (optional: without them the regulator still works and the readings are null).
+
+`DeviceConfig.drive` (`DriveConfig`, defaults in `DRIVE_DEFAULTS`). Optional on input (absent = keep the stored
+value); the device always returns it. Rev E tanks store it but ignore it.
+
+| Field | Values (default) | Meaning |
+|---|---|---|
+| `mode` | `auto` \| `manual` (`auto`) | `auto`: strip rail 12.0 V whatever the input. `manual`: `setV`. |
+| `setV` | 12.0..`maxV` (12.0) | Manual strip voltage, 0.1 V steps (clamped to `maxV`). |
+| `maxV` | 12.0..13.5 (13.0) | Highest manual setpoint. Above 13.0 = expert range (the app shows a warning). Never above 13.5. |
+| `colorComp` | bool (`true`) | Color balance: scale W / G / B duties so the mix stays as at 12 V (see below). |
+| `iLimitA` | 1..8 (8) | Regulator output current limit per driver (A), 0.1 steps. |
+
+Firmware behavior (`firmware/src/core/drive.cpp`, every 100 ms per regulated module): at detection the output is off
+(`status: "off"`, the module's channels stay dark). The firmware writes the current limit, REF = 12.0 V, then OE = 1,
+then moves REF to the target in 0.1 V steps (1 V/s). Faults switch the output off and latch: input under 9 V (`uv`,
+back on at ≥ 9.5 V), regulator SCP / OCP / OVP status bits (retry after 5 s), regulator not answering (`i2c`).
+After a fault the output starts again at 12.0 V. Thermal derating (LM75) works as on rev E.
+
+**Module telemetry** (`ModuleInfo`, in `DeviceState.modules` and `DeviceInfo.modules`):
+`kind: "fixed" | "regulated"` (present modules; absent on older firmware = fixed) and, for regulated modules,
+`power: DrivePower`:
+
+| Field | Meaning |
+|---|---|
+| `vin`, `iin`, `pin` | Input voltage (V), current (A), power (W), INA226 IN; null until read. |
+| `vout`, `iout`, `pout` | Strip rail voltage, current, power, INA226 OUT; null until read. |
+| `eff` | `pout / pin` (null below 1 W input). |
+| `setV` | Target voltage from the config. `actV`: voltage commanded now (ramps to `setV`). |
+| `status` | `off` \| `ramp` \| `ok` \| `fault`. `fault`: `uv` \| `scp` \| `ocp` \| `ovp` \| `i2c` \| null. |
+
+**Engine model** (`computeOutputs(..., moduleV)`, engine.ts + C++ port + vectors): `moduleV[m]` = strip voltage of
+module m (firmware: measured `vout` with 0.1 V hysteresis, else `actV`; null = rev E). A channel's current =
+`fullCurrentA × (V − Vf) / (12 − Vf)`, Vf = 6.0 V for red, 9.0 V for W / G / B / WW; watts use V. With `colorComp`,
+the non-red channels of strips that have a red channel scale by `min(1, gain_R / gain_c)` (at 13 V: × 0.875).
+The power budget then uses these watts. Rev E (no `moduleV`): `duty × fullCurrentA × supplyV`, as before.
+
 ## Engine semantics (summary — see engine.ts)
 
 - **tick** every `tickMs` (1 s): target per strip = black (power off / mode off), static color × i
@@ -155,7 +199,8 @@ their ranges (rounded to integers); a bad `mode` or a non-number returns 400 wit
   `seed`; level = `effect.level × window weight × effectsLevel`. Types: shimmer, caustics, clouds,
   storm, breathe, hueDrift, twinkle.
 - **outputs**: color × master → strip channels (`toChannels`) → `duty^gamma × maxDuty` → global
-  power budget and thermal derating scale → 12-bit PCA9685 value.
+  power budget and thermal derating scale → 12-bit PCA9685 value. Rev F: color balance and the
+  voltage-dependent watts (see Drive voltage).
 
 ## Front panel vs. app (who wins)
 

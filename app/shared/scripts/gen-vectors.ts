@@ -61,6 +61,25 @@ for (const [budget, temp, master] of [[0, null, 1], [40, null, 1], [0, 75, 0.8],
 	out.outputs.push({ cfg: c2, rendered, master, temp, channelCount: 16, out: { pwm: o.pwm, powerW: r4(o.powerW), limitScale: r4(o.limitScale) } });
 }
 
+// driver rev F: measured strip voltage per module (strips 2, 3 moved to module 1), color balance on / off
+{
+	const strips = cfg.strips.map((s, i) => (i >= 2 ? { ...s, channels: s.channels.map((c) => c + 16) } : s));
+	const cases: [(number | null)[], boolean, number, number | null][] = [
+		[[12, 12], true, 0, null],
+		[[12.6, null], true, 0, null],
+		[[13.4, 12.8], true, 0, null],
+		[[13.4, 12.8], false, 0, null],
+		[[11.6, 13.0], true, 50, null],
+		[[null, 13.5], true, 0, 78],
+		[[8.5, 9.5], true, 0, null],
+	];
+	for (const [moduleV, colorComp, budget, temp] of cases) {
+		const c2 = { ...cfg, strips, powerBudgetW: budget, drive: { mode: 'manual' as const, setV: 13, maxV: 13.5, colorComp, iLimitA: 6 } };
+		const o = computeOutputs(c2, rendered, 1, temp, 32, moduleV);
+		out.outputs.push({ cfg: c2, rendered, master: 1, temp, channelCount: 32, moduleV, out: { pwm: o.pwm, powerW: r4(o.powerW), limitScale: r4(o.limitScale) } });
+	}
+}
+
 // engine runs: schedule mode at 07:30 for 3 s with effects, static mode, power off fade, preview
 function run(patch: object | null, startTod: number, frames: number) {
 	const eng = new Engine(cfg, sched);

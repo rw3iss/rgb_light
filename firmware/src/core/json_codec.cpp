@@ -24,6 +24,9 @@ const char *const WIFI_STATE_NAMES[] = {"off", "connecting", "station", "hotspot
 const char *const WAKE_REASON_NAMES[] = {"none", "always", "boot", "app", "panel", "sync", "peers"};
 const char *const RADIO_OP_NAMES[] = {"wake", "hotspot", "sleep"};
 const char *const PANEL_LED_MODE_NAMES[] = {"on", "idle", "night", "off"};
+const char *const DRIVE_MODE_NAMES[] = {"auto", "manual"};
+const char *const DRIVE_STATUS_NAMES[] = {"off", "ramp", "ok", "fault"};
+const char *const DRIVE_FAULT_NAMES[] = {"none", "uv", "scp", "ocp", "ovp", "i2c"};
 
 template <typename E, size_t N> bool parseEnum(const char *s, const char *const (&names)[N], E &out) {
 	if (!s) return false;
@@ -50,6 +53,9 @@ const char *toString(HotspotMode m) { return HOTSPOT_MODE_NAMES[(int)m]; }
 const char *toString(WifiState s) { return WIFI_STATE_NAMES[(int)s]; }
 const char *toString(WakeReason r) { return WAKE_REASON_NAMES[(int)r]; }
 const char *toString(PanelLedMode m) { return PANEL_LED_MODE_NAMES[(int)m]; }
+const char *toString(DriveMode m) { return DRIVE_MODE_NAMES[(int)m]; }
+const char *toString(DriveStatus s) { return DRIVE_STATUS_NAMES[(int)s]; }
+const char *toString(DriveFault f) { return DRIVE_FAULT_NAMES[(int)f]; }
 bool parseMode(const char *s, Mode &out) { return parseEnum(s, MODE_NAMES, out); }
 bool parseStripType(const char *s, StripType &out) { return parseEnum(s, STRIP_TYPE_NAMES, out); }
 bool parseEase(const char *s, Ease &out) { return parseEnum(s, EASE_NAMES, out); }
@@ -125,6 +131,15 @@ void writeConfig(JsonObject o, const DeviceConfig &cfg) {
 	o["ntpServer"] = cfg.ntpServer;
 	writeRadioConfig(o["radio"].to<JsonObject>(), cfg.radio);
 	writePanelLedConfig(o["panelLeds"].to<JsonObject>(), cfg.panelLeds);
+	writeDriveConfig(o["drive"].to<JsonObject>(), cfg.drive);
+}
+
+void writeDriveConfig(JsonObject o, const DriveConfig &d) {
+	o["mode"] = toString(d.mode);
+	o["setV"] = std::round(d.setV * 10) / 10;
+	o["maxV"] = std::round(d.maxV * 10) / 10;
+	o["colorComp"] = d.colorComp;
+	o["iLimitA"] = std::round(d.iLimitA * 10) / 10;
 }
 
 void writePanelLedConfig(JsonObject o, const PanelLedConfig &p) {
@@ -201,6 +216,28 @@ void writeModule(JsonObject o, const ModuleInfo &m) {
 	o["present"] = m.present;
 	if (m.present && m.hasTemp) o["tempC"] = std::round(m.tempC * 10) / 10;
 	else o["tempC"] = nullptr;
+	if (!m.present) return;
+	o["kind"] = m.regulated ? "regulated" : "fixed";
+	if (!m.regulated) return;
+	const DrivePowerInfo &p = m.power;
+	JsonObject po = o["power"].to<JsonObject>();
+	auto put = [&](const char *key, bool has, double v, double scale) {
+		if (has) po[key] = std::round(v * scale) / scale;
+		else po[key] = nullptr;
+	};
+	put("vin", p.hasIn, p.vin, 100);
+	put("iin", p.hasIn, p.iin, 1000);
+	put("vout", p.hasOut, p.vout, 100);
+	put("iout", p.hasOut, p.iout, 1000);
+	put("pin", p.hasIn, p.pin, 100);
+	put("pout", p.hasOut, p.pout, 100);
+	const bool hasEff = p.hasIn && p.hasOut && p.pin >= 1;
+	put("eff", hasEff, hasEff ? std::min(1.0, (double)p.pout / p.pin) : 0, 1000);
+	po["setV"] = std::round(p.setV * 100) / 100;
+	po["actV"] = std::round(p.actV * 100) / 100;
+	po["status"] = toString(p.status);
+	if (p.fault != DriveFault::None) po["fault"] = toString(p.fault);
+	else po["fault"] = nullptr;
 }
 
 namespace {
@@ -468,6 +505,7 @@ bool readConfig(JsonVariantConst v, DeviceConfig &out, ParseError &err) {
 	normalizePositions(c.strips);
 	if (!o["radio"].isNull() && !readRadioConfig(o["radio"], c.radio, err, "radio")) return false;
 	if (!o["panelLeds"].isNull() && !readPanelLedConfig(o["panelLeds"], c.panelLeds, err, "panelLeds")) return false;
+	if (!o["drive"].isNull() && !readDriveConfig(o["drive"], c.drive, err, "drive")) return false;
 	out = c;
 	return true;
 }
@@ -529,6 +567,25 @@ bool readPanelLedConfig(JsonVariantConst v, PanelLedConfig &out, ParseError &err
 	    !r.integer(o, "nightPct", path, 1, 100, c.nightPct) || !r.integer(o, "nightFrom", path, 0, 23, c.nightFrom) ||
 	    !r.integer(o, "nightTo", path, 0, 23, c.nightTo))
 		return false;
+	out = c;
+	return true;
+}
+
+bool readDriveConfig(JsonVariantConst v, DriveConfig &out, ParseError &err, const char *path) {
+	Reader r(err);
+	if (!r.object(v, path)) return false;
+	JsonObjectConst o = v.as<JsonObjectConst>();
+	DriveConfig c = out;
+	JsonVariantConst mode = o["mode"];
+	if (!mode.isNull() && (!mode.is<const char *>() || !parseEnum(mode.as<const char *>(), DRIVE_MODE_NAMES, c.mode)))
+		return r.fail(Reader::join(path, "mode"), "expected auto | manual");
+	if (!r.numAs(o, "maxV", path, DRIVE_NOMINAL_V, DRIVE_ABS_MAX_V, c.maxV) ||
+	    !r.numAs(o, "setV", path, DRIVE_NOMINAL_V, DRIVE_ABS_MAX_V, c.setV) ||
+	    !r.boolean(o, "colorComp", path, c.colorComp) || !r.numAs(o, "iLimitA", path, 1, 8, c.iLimitA))
+		return false;
+	c.maxV = std::round(c.maxV * 10) / 10;
+	c.setV = std::min(std::round(c.setV * 10) / 10, c.maxV);
+	c.iLimitA = std::round(c.iLimitA * 10) / 10;
 	out = c;
 	return true;
 }

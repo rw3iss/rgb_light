@@ -50,6 +50,8 @@ Only the server: `npm run start --workspace server` (or `npm run dev --workspace
 | `AQUALIGHT_BLE` | `1` | BLE bridge: `1` = BlueZ (Linux) + simulators, `sim` = simulators only, `0` = off |
 | `SIM_RADIO` | — | Start the simulators in this radio mode (`ble`, `wifi`, `off`). Unset = saved sim config, else `wifi` |
 | `SIM_AWAKE_S` | `0` | Simulator Wi-Fi awake window in seconds (`0` = the config's `radio.awakeMin` minutes) |
+| `SIM_VIN` | `15` | Adapter voltage of the simulated rev F tanks (V); `12` shows a 12 V adapter |
+| `DEMO` | `0` | `1` = public demo: `POST /api/devices`, `DELETE /api/devices/:id` and `POST /api/discover` answer 403 (the server never connects to a visitor-given URL) |
 | `LOG_QUIET` | — | `1` silences logs (tests) |
 
 ## HTTP API
@@ -62,6 +64,7 @@ Only the server: `npm run start --workspace server` (or `npm run dev --workspace
 | `POST /api/discover` | Run an mDNS query + UDP probe + health check now → `202 {ok:true}` |
 | `POST /api/devices/:id/wake` `{op?, min?}` | `op` `wake` (default) \| `hotspot` \| `sleep`, `min` minutes (a number, clamped to 1..120). Online tank: forwarded to its `POST /api/radio` → `{ok:true, via:"wifi", radio}`. Asleep tank: BLE bridge `cmd` write `{"type":"radio",op,min}`; for `wake` it then waits (up to 20 s) until `GET /api/info` answers → `{ok:true, via:"ble", radio}`. `400` bad body, `404` unknown, `502` offline (no radio policy), `503 {"error":"asleep","detail"}` no bridge / not seen / wake failed |
 | `POST /api/devices/:id/sim/button` | Simulated devices only: `{button, long?}` front-panel press → `DeviceState` (`404` for real devices) |
+| `POST /api/devices/:id/sim/vin` | Simulated rev F tanks: `{vin}` adapter voltage (V, 0..36) → `{ok:true, vin}`. `12` = 12 V adapter, below 9 = under-voltage fault |
 | `ANY /api/devices/:id/api/*` | Proxy to the device. An asleep tank is woken first (as `POST …/wake`, up to 20 s), then the request is forwarded; if the tank went to sleep just before, the server notices, wakes it and retries once. `404 {error}` unknown device, `502 {error}` offline / unreachable / timeout, `503 {"error":"asleep","detail":"…"}` asleep and cannot be woken (the detail says why and how: hold POWER + MODE for 3 s on the hood, or connect over Bluetooth). Device errors (e.g. `400`) pass through |
 | `GET /api/store/:collection` | `[{key, value, updated}]` sorted by key (`updated` = epoch ms); `[]` if the collection is empty |
 | `GET /api/store/:collection/:key` | The stored JSON value, `404` if missing |
@@ -165,7 +168,7 @@ Each sim implements every device endpoint in `docs/PROTOCOL.md` (`info`, `state`
 `schedule`, `scenes`, `time`, `wifi` (no-op), `identify` (3 blinks), `reboot` (≈1.5 s of `503`),
 `GET /` status page) with the firmware's validation limits and 32 KB body cap, plus WS `/ws`
 (`info`, state push at 5 Hz, `subscribe` 0–20 Hz with `awake`, `ack` per command, `event`s for schedule /
-config / thermal / button / radio), plus `GET/POST /api/radio`.
+config / thermal / button / radio / drive), plus `GET/POST /api/radio`.
 
 - **Engine** — the shared `Engine`: `tick()` every `cfg.tickMs`, `frame()` at `frameHz` clamped to 20–50 Hz.
 - **Clock** — this PC's clock (plus the offset from `POST /api/time`). Time of day comes from the
@@ -178,6 +181,12 @@ config / thermal / button / radio), plus `GET/POST /api/radio`.
   `POST /api/devices/:id/sim/button` on the local server (or `POST /api/sim/button` on the sim itself)
   with `{button: "power"|"mode"|"up"|"down", long?: boolean}` applies the panel map from PROTOCOL.md
   and sets `lastChange: "panel"`.
+- **Driver rev F** — sim 0 ("Living room reef 48in") has rev F drivers (`kind: "regulated"`), the others rev E
+  (`kind: "fixed"`). Per module: `config.drive` target (auto 12.0 V / manual `setV`), ramp 0.1 V per 100 ms,
+  under-voltage below 9 V (outputs off, back on at ≥ 9.5 V), current limit = the rail sags; telemetry `power`
+  with input `SIM_VIN` (default 15 V, change it live with `POST /api/sim/vin`), ~95 % efficiency + 0.35 W losses,
+  currents from the duties and the LED voltage model. The engine gets the rail voltage (color balance, watts).
+  Model: `src/sim/drive-sim.ts`.
 - **Strip position** — every sim strip has `position` (0 = front), White → RGB → RGBW front → RGBW back
   on the 48" tank. `PUT /api/config` keeps given positions (must be unique, 0..n-1, else `400`) and gives
   strips without one the free positions in id order.

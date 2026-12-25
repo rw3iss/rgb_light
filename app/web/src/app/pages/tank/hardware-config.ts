@@ -3,6 +3,7 @@ import { type DeviceConfig, MAX_STRIPS, type StripConfig, type StripType, estima
 import type { DeviceView } from '../../core/models';
 import { applyOrder, byPosition, connectorLabel, moveInOrder } from '../../core/strip-order';
 import { BOARD_FUSE_A, CHANNEL_LIMIT_A, channelLabel, loadReport } from './load';
+import { measuredModuleV } from '../../core/drive';
 
 const TYPES: StripType[] = ['white', 'rgb', 'rgbw', 'rgbww'];
 const LENGTHS = [18, 24, 30, 36, 48];
@@ -34,7 +35,7 @@ export class HardwareConfig {
 	protected readonly dropId = signal<number | null>(null);
 	protected readonly cfg = computed(() => this.draft() ?? this.config());
 	protected readonly dirty = computed(() => this.draft() !== null && JSON.stringify(this.draft()) !== JSON.stringify(this.config()));
-	protected readonly load = computed(() => loadReport(this.cfg()));
+	protected readonly load = computed(() => loadReport(this.cfg(), measuredModuleV(this.device()?.state)));
 	/** Rows front → back; `i` = index in cfg.strips (edit target), `load` = that strip's load. */
 	protected readonly rows = computed(() => {
 		const c = this.cfg();

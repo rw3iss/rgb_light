@@ -2,7 +2,13 @@ import { Injectable } from '@angular/core';
 import type { DeviceTransport, PanelButton, RadioResult } from './transport/device-transport';
 import {
 	DAY,
+	DRIVE_DEFAULTS,
 	type DeviceConfig,
+	type DrivePower,
+	type ModuleInfo,
+	channelVf,
+	driveGain,
+	driveTarget,
 	type DeviceInfo,
 	type DeviceState,
 	Engine,
@@ -41,7 +47,12 @@ interface SimTank {
 	lastChange: 'app' | 'panel' | 'boot';
 	startedMs: number;
 	radio: SimRadio;
+	/** Driver rev F (regulated strip rail, power readings) instead of rev E. */
+	regulated: boolean;
 }
+
+/** Demo rev F tank: 15 V adapter, ~95 % regulator efficiency. */
+const DEMO_VIN = 15;
 
 /** Simulated radio window: what Wi-Fi does now and until when (0 = no sleep pending). */
 interface SimRadio {
@@ -153,11 +164,12 @@ export class DemoSimulator implements DeviceTransport {
 	private createTanks(): void {
 		const saved = this.loadSaved();
 		const { posix } = browserTz();
-		const mk = (id: string, mac: string, cfg: DeviceConfig, sched: Schedule, offset: number) => {
+		const mk = (id: string, mac: string, cfg: DeviceConfig, sched: Schedule, offset: number, regulated = false) => {
 			const s = saved[id];
 			const config = s?.config ?? cfg;
 			config.radio = { ...DEMO_RADIO, ...(config.radio ?? {}) };
 			config.panelLeds = { ...PANEL_LED_DEFAULTS, ...(config.panelLeds ?? {}) };
+			config.drive = { ...DRIVE_DEFAULTS, ...(config.drive ?? {}) };
 			const engine = new Engine(config, s?.schedule ?? sched, { mode: 'schedule' });
 			this.tanks.set(id, {
 				info: {
@@ -171,7 +183,7 @@ export class DemoSimulator implements DeviceTransport {
 					ip: '127.0.0.1',
 					host: 'aqualight-' + mac.replace(/:/g, '').slice(-6).toLowerCase(),
 					channels: 16,
-					modules: [{ index: 0, addr: 0x40, present: true, tempC: 34 }],
+					modules: [{ index: 0, addr: 0x40, present: true, tempC: 34, kind: regulated ? 'regulated' : 'fixed' }],
 					ble: false,
 					uptimeS: 0,
 				},
@@ -184,9 +196,10 @@ export class DemoSimulator implements DeviceTransport {
 				lastChange: 'boot',
 				startedMs: Date.now(),
 				radio: idleRadio(config.radio.mode),
+				regulated,
 			});
 		};
-		mk('demo-reef', 'DE:AD:00:00:00:01', defaultConfig('Living Room Reef 48"'), defaultSchedule(), 0);
+		mk('demo-reef', 'DE:AD:00:00:00:01', defaultConfig('Living Room Reef 48"'), defaultSchedule(), 0, true);
 		mk('demo-planted', 'DE:AD:00:00:00:02', plantedConfig(), plantedSchedule(), 197);
 	}
 
@@ -212,13 +225,25 @@ export class DemoSimulator implements DeviceTransport {
 		for (const [id, t] of this.tanks) this.listener(id, this.snapshot(t));
 	}
 
+	/** Rev F readings for module 0 at strip voltage v (no ramp in the demo). */
+	private power(t: SimTank, duties: number[][], v: number): DrivePower {
+		let iout = 0;
+		t.engine.cfg.strips.forEach((s, i) => (duties[i] ?? []).forEach((d, k) => (iout += d * (s.fullCurrentA[k] ?? 0) * driveGain(v, channelVf(s.type, k)))));
+		const pout = iout * v;
+		const pin = pout / 0.955 + 0.35;
+		const r = (x: number, n: number) => Math.round(x * 10 ** n) / 10 ** n;
+		return { vin: r(DEMO_VIN - (pin / DEMO_VIN) * 0.02, 2), iin: r(pin / DEMO_VIN, 3), vout: r(v, 2), iout: r(iout, 3), pin: r(pin, 2), pout: r(pout, 2), eff: pin >= 1 ? r(pout / pin, 3) : null, setV: v, actV: v, status: 'ok', fault: null };
+	}
+
 	private timeInfo(t: SimTank): TimeInfo {
 		return { epoch: Math.floor(Date.now() / 1000 + t.clockOffsetS), tz: t.tz, tod: Math.floor(this.tod(t)), valid: t.timeValid, source: 'api' };
 	}
 
 	private snapshot(t: SimTank): DeviceState {
 		const e = t.engine;
-		const out = e.outputs(t.info.modules[0].tempC, 16);
+		const v = t.regulated ? driveTarget(e.cfg.drive ?? DRIVE_DEFAULTS) : null;
+		const out = e.outputs(t.info.modules[0].tempC, 16, v === null ? undefined : [v]);
+		const modules: ModuleInfo[] = v === null ? t.info.modules : t.info.modules.map((m) => (m.index === 0 ? { ...m, power: this.power(t, out.duties, v) } : m));
 		const st = e.state;
 		return {
 			power: st.power,
@@ -231,7 +256,7 @@ export class DemoSimulator implements DeviceTransport {
 			preview: st.preview ? { tod: st.preview.tod, speed: st.preview.speed, timeoutS: st.preview.timeoutS, simTod: st.preview.simTod } : null,
 			time: this.timeInfo(t),
 			strips: e.cfg.strips.map((s, i) => ({ id: s.id, current: { ...e.rendered[s.id] }, target: { ...e.targets[s.id] }, duty: out.duties[i] ?? [] })),
-			modules: t.info.modules,
+			modules,
 			powerW: Math.round(out.powerW * 10) / 10,
 			limitScale: out.limitScale,
 			scheduleName: e.schedule.name,
@@ -311,11 +336,12 @@ export class DemoSimulator implements DeviceTransport {
 	async putConfig(id: string, cfg: DeviceConfig): Promise<DeviceConfig> {
 		const t = this.tank(id);
 		const prevMode = t.engine.cfg.radio?.mode;
-		// radio / panelLeds are optional on input: absent = keep the stored values
+		// radio / panelLeds / drive are optional on input: absent = keep the stored values
 		cfg = {
 			...structuredClone(cfg),
 			radio: { ...DEMO_RADIO, ...(t.engine.cfg.radio ?? {}), ...(cfg.radio ?? {}) },
 			panelLeds: { ...PANEL_LED_DEFAULTS, ...(t.engine.cfg.panelLeds ?? {}), ...(cfg.panelLeds ?? {}) },
+			drive: { ...DRIVE_DEFAULTS, ...(t.engine.cfg.drive ?? {}), ...(cfg.drive ?? {}) },
 		};
 		t.engine.setConfig(cfg);
 		if (cfg.radio!.mode !== prevMode && !t.radio.until) t.radio = idleRadio(cfg.radio!.mode);

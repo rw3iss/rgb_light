@@ -1,0 +1,117 @@
+@let c = d();
+@let e = errors();
+<section class="panel" [class.fixed]="!regulated()">
+	<div class="panel-title">
+		Strip power
+		<span class="spacer"></span>
+		@if (dirty()) {
+			<span class="chip warn">Unsaved</span>
+			<button class="btn small ghost" type="button" (click)="revert()">Revert</button>
+		}
+		<button class="btn small primary" type="button" [disabled]="!regulated() || !dirty() || !valid() || busy()" (click)="submit()">{{ busy() ? 'Saving…' : 'Save strip power' }}</button>
+	</div>
+
+	@if (regulated()) {
+		<p class="faint tiny intro">Driver rev F boards make the strip voltage from the adapter (12 V or 15 V) and measure the input and the output.</p>
+	} @else {
+		<p class="faint tiny intro">These drivers (rev E) supply the strips directly from the 12 V adapter. Voltage control and power readings need driver rev F.</p>
+	}
+
+	<div class="drivers">
+		@for (m of drivers(); track m.index) {
+			<div class="driver" [class.fault]="m.power?.status === 'fault'">
+				<div class="driver-head">
+					<strong>Driver {{ m.index + 1 }}</strong>
+					<span class="chip">{{ m.kind === 'regulated' ? 'rev F · regulated' : 'rev E · fixed 12 V' }}</span>
+				</div>
+				@if (m.kind === 'regulated' && m.power; as p) {
+					<table class="readings mono">
+						<tr>
+							<td>Input</td>
+							<td>{{ fmt(p.vin, 2, 'V') }}</td>
+							<td>{{ fmt(p.iin, 2, 'A') }}</td>
+							<td class="faint">{{ adapterText(p.vin) }}</td>
+						</tr>
+						<tr>
+							<td>Output</td>
+							<td>{{ fmt(p.vout, 2, 'V') }}</td>
+							<td>{{ fmt(p.iout, 2, 'A') }}</td>
+							<td class="faint">set {{ p.setV.toFixed(1) }} V</td>
+						</tr>
+						<tr>
+							<td>Power</td>
+							<td>{{ fmt(p.pin, 1, 'W') }} in</td>
+							<td>{{ fmt(p.pout, 1, 'W') }} out</td>
+							<td class="faint">eff. {{ fmtPct(p.eff) }}</td>
+						</tr>
+						<tr>
+							<td>Board</td>
+							<td>{{ fmt(m.tempC, 1, '°C') }}</td>
+							<td colspan="2"></td>
+						</tr>
+					</table>
+					<div class="status tiny" [class.danger-text]="p.status === 'fault'" [class.warn-text]="p.status === 'ramp'">{{ statusText(p) }}</div>
+				} @else {
+					<table class="readings mono">
+						<tr>
+							<td>Board</td>
+							<td>{{ fmt(m.tempC, 1, '°C') }}</td>
+						</tr>
+					</table>
+					<div class="status tiny faint">{{ m.kind === 'regulated' ? 'Waiting for readings' : 'No power readings on this driver' }}</div>
+				}
+			</div>
+		} @empty {
+			<p class="faint tiny">No driver modules connected.</p>
+		}
+	</div>
+
+	<fieldset class="groups" [disabled]="!regulated()">
+		<fieldset>
+			<legend>Strip voltage</legend>
+			@for (o of modes; track o.id) {
+				<label class="opt" [class.on]="c.mode === o.id">
+					<input type="radio" [name]="'drive-' + uid" [checked]="c.mode === o.id" (change)="set('mode', o.id)" />
+					<span><strong>{{ o.label }}</strong><span class="faint tiny">{{ o.help }}</span></span>
+				</label>
+			}
+			@if (c.mode === 'manual') {
+				<div class="manual">
+					<al-slider-field label="Strip voltage" unit="V" [decimals]="1" [min]="NOMINAL" [max]="c.maxV" [step]="0.1" [value]="c.setV" (valueChange)="setVolts($event)" [disabled]="!regulated()" />
+					@if (e.setV) {
+						<span class="danger-text tiny">{{ e.setV }}</span>
+					}
+					<div class="opt toggle">
+						<label class="switch"><input type="checkbox" [checked]="expert()" (change)="setExpert($any($event.target).checked)" aria-label="Expert voltage range" /><span></span></label>
+						<span><strong>Expert range (to {{ ABS_MAX.toFixed(1) }} V)</strong><span class="faint tiny">Normal range is {{ NOMINAL.toFixed(1) }} to {{ SAFE_MAX.toFixed(1) }} V.</span></span>
+					</div>
+					@if (expert()) {
+						<p class="warn-text tiny warning">Above {{ SAFE_MAX.toFixed(1) }} V the LEDs and their resistors run hotter and age faster. Check the strip temperature by hand after 30 minutes at full brightness.</p>
+					}
+					@if (highV()) {
+						<span class="chip warn">{{ c.setV.toFixed(1) }} V: expert setting</span>
+					}
+				</div>
+			}
+		</fieldset>
+
+		<fieldset>
+			<legend>Color and limits</legend>
+			<div class="opt toggle">
+				<label class="switch"><input type="checkbox" [checked]="c.colorComp" (change)="set('colorComp', $any($event.target).checked)" aria-label="Automatic color balance" /><span></span></label>
+				<span
+					><strong>Automatic color balance</strong
+					><span class="faint tiny">Above 12 V white, green and blue get brighter faster than red. This keeps the colors as at 12 V (W, G and B are dimmed a little).</span></span
+				>
+			</div>
+			<label class="field"
+				>Current limit per driver (A)
+				<input type="number" min="1" max="8" step="0.5" [value]="c.iLimitA" (change)="set('iLimitA', num($event))" [class.bad]="!!e.iLimitA" />
+				<span class="faint tiny">The regulator limits the strip current to this value (1 to 8 A).</span>
+				@if (e.iLimitA) {
+					<span class="danger-text tiny">{{ e.iLimitA }}</span>
+				}
+			</label>
+		</fieldset>
+	</fieldset>
+</section>

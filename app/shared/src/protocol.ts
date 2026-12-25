@@ -85,7 +85,7 @@ export interface DeviceConfig {
 	pwmHz: number;
 	/** I2C bus clock (Hz). 100000 for long bus cables, 400000 for short. */
 	i2cHz: number;
-	/** Supply voltage, used for the watts estimate. */
+	/** Supply voltage, used for the watts estimate (fixed-supply drivers, rev E; rev F uses the measured strip voltage). */
 	supplyV: number;
 	/** Global power budget (W). Outputs scale down together above this. 0 = no limit. */
 	powerBudgetW: number;
@@ -98,6 +98,77 @@ export interface DeviceConfig {
 	radio?: RadioConfig;
 	/** Front-panel indicator LEDs (docs/PROTOCOL.md "Panel LEDs"). Optional on input (absent = keep / defaults); the device always returns it. */
 	panelLeds?: PanelLedConfig;
+	/** Strip drive voltage on regulated drivers (rev F; docs/PROTOCOL.md "Drive voltage"). Optional on input; the device always returns it. */
+	drive?: DriveConfig;
+}
+
+// ---------------------------------------------------------------- drive voltage (driver rev F)
+/**
+ * auto   = 12.0 V strip rail whatever the input voltage (12 V or 15 V adapter).
+ * manual = setV (12.0..maxV); the regulator ramps to it in 0.1 V steps.
+ */
+export type DriveMode = 'auto' | 'manual';
+
+export interface DriveConfig {
+	mode: DriveMode;
+	/** Manual strip voltage (V), 12.0..maxV, 0.1 V resolution. */
+	setV: number;
+	/** Highest allowed manual setpoint (V), 12.0..13.5. Default 13.0; above 13.0 = expert. */
+	maxV: number;
+	/** Scale W/G/B duties so the color mix stays as at 12 V when the strip voltage rises. Default true. */
+	colorComp: boolean;
+	/** Regulator output current limit per driver (A), 1..8 (the INA226 range ends at 8.19 A). Default 8. */
+	iLimitA: number;
+}
+
+export const DRIVE_NOMINAL_V = 12;
+/** Normal top of the manual slider. */
+export const DRIVE_SAFE_MAX_V = 13;
+/** Absolute (expert) limit of maxV. */
+export const DRIVE_ABS_MAX_V = 13.5;
+/** Input under-voltage: below this the driver outputs go off (fault 'uv'). */
+export const DRIVE_MIN_VIN = 9;
+
+export const DRIVE_DEFAULTS: DriveConfig = {
+	mode: 'auto',
+	setV: 12,
+	maxV: 13,
+	colorComp: true,
+	iLimitA: 8,
+};
+
+/** fixed = rev E (strip rail = supply); regulated = rev F (TPS55288 buck-boost + INA226 in/out). */
+export type DriverKind = 'fixed' | 'regulated';
+
+/**
+ * Regulator state of a rev F driver.
+ * off = output disabled (boot, all strips dark is NOT off); ramp = moving to the target; ok = at target;
+ * fault = outputs off (see `fault`).
+ */
+export type DriveStatus = 'off' | 'ramp' | 'ok' | 'fault';
+
+/** uv = input under-voltage; scp / ocp / ovp = regulator status bits; i2c = regulator not answering. */
+export type DriveFault = 'uv' | 'scp' | 'ocp' | 'ovp' | 'i2c';
+
+/** Power telemetry of a regulated driver. Measurements are null until the first good read. */
+export interface DrivePower {
+	/** Input (adapter) voltage (V) and current (A), INA226 IN. */
+	vin: number | null;
+	iin: number | null;
+	/** Strip rail voltage (V) and current (A), INA226 OUT. */
+	vout: number | null;
+	iout: number | null;
+	/** Input / output power (W). */
+	pin: number | null;
+	pout: number | null;
+	/** pout / pin 0..1 (null below 1 W input). */
+	eff: number | null;
+	/** Target strip voltage (V) from the drive config. */
+	setV: number;
+	/** Voltage the regulator is commanded to now (V; ramps to setV). */
+	actV: number;
+	status: DriveStatus;
+	fault: DriveFault | null;
 }
 
 // ---------------------------------------------------------------- panel LEDs
@@ -315,6 +386,10 @@ export interface ModuleInfo {
 	addr: number; // PCA9685 I2C address, 0x40 + index
 	present: boolean;
 	tempC: number | null; // LM75 on the driver board
+	/** Driver kind (absent on older firmware = 'fixed'). */
+	kind?: DriverKind;
+	/** Regulated drivers only (kind 'regulated'). */
+	power?: DrivePower;
 }
 
 export interface DeviceState {
@@ -403,7 +478,7 @@ export type ServerMsg =
 	| { type: 'info'; data: DeviceInfo }
 	| { type: 'state'; data: DeviceState }
 	| { type: 'ack'; op: string; ok: boolean; error?: string }
-	| { type: 'event'; event: 'button' | 'schedule' | 'config' | 'thermal' | 'module' | 'radio'; detail: string };
+	| { type: 'event'; event: 'button' | 'schedule' | 'config' | 'thermal' | 'module' | 'radio' | 'drive'; detail: string };
 
 // ---------------------------------------------------------------- local server (app/server) API
 export interface KnownDevice {

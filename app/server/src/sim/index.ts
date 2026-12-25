@@ -11,13 +11,14 @@ const log = logger('sim');
 
 /**
  * Start `count` simulated brains on 127.0.0.1:(basePort + n). basePort 0 = random free ports.
- * State files live in <home>/sim/<id>.json. `radio.mode` forces the radio mode, `radio.awakeMs` shortens the awake window.
+ * State files live in <home>/sim/<id>.json. `radio.mode` forces the radio mode, `radio.awakeMs` shortens the awake window,
+ * `radio.vin` sets the rev F adapter voltage.
  */
 export async function startSims(
 	count: number,
 	basePort: number,
 	home: string,
-	radio: { mode?: RadioMode; awakeMs?: number } = {},
+	radio: { mode?: RadioMode; awakeMs?: number; vin?: number } = {},
 ): Promise<SimDevice[]> {
 	const sims: SimDevice[] = [];
 	for (let n = 0; n < count; n++) {
@@ -28,6 +29,7 @@ export async function startSims(
 			dataDir: join(home, 'sim'),
 			radioMode: radio.mode,
 			awakeMs: radio.awakeMs || undefined,
+			vin: radio.vin,
 		});
 		try {
 			await sim.start();

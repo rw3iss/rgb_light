@@ -11,6 +11,7 @@
 #include "hal/panel.h"
 #include "hal/pca9685.h"
 #include "hal/pins.h"
+#include "hal/power.h"
 #include "hal/sensors.h"
 #include "hal/storage.h"
 #include "net/ble_service.h"
@@ -35,6 +36,7 @@ constexpr const char *SCENES_PATH = "/scenes.json";
 constexpr uint32_t BUTTON_POLL_MS = 5;
 constexpr uint32_t SENSOR_POLL_MS = 1000;
 constexpr uint32_t HOTPLUG_SCAN_MS = 5000;
+constexpr uint32_t DRIVE_POLL_MS = 100; // rev F: telemetry + one ramp step (0.1 V)
 constexpr uint32_t LED_UPDATE_MS = 20;
 constexpr uint32_t RADIO_POLL_MS = 100;
 constexpr double MAX_FRAME_DT_MS = 250;
@@ -52,6 +54,9 @@ uint64_t g_nextTickMs = 0;
 uint64_t g_nextButtonMs = 0;
 uint64_t g_nextSensorMs = 0;
 uint64_t g_nextScanMs = 0;
+uint64_t g_nextDriveMs = 0;
+bool g_inaIn[MAX_MODULES] = {};  // rev F INA226 IN answered at init
+bool g_inaOut[MAX_MODULES] = {}; // rev F INA226 OUT answered at init
 uint64_t g_nextLedMs = 0;
 uint64_t g_nextRadioMs = 0;
 uint64_t g_lastActivityMs = 0; // last panel button press (0 = boot): panel LED mode idle
@@ -64,11 +69,39 @@ uint64_t nowMs() { return nowUs() / 1000; }
 
 // ---------------------------------------------------------------- driver modules
 void initModule(int m) {
-	const bool ok = g_pca[m].begin((uint8_t)(pca9685::BASE_ADDR + m), g_ctl->cfg.pwmHz);
+	const bool ok = g_pca[m].begin(addr::pca9685(m), g_ctl->cfg.pwmHz);
 	float t = 0;
-	const bool hasTemp = ok && lm75::read((uint8_t)(LM75_BASE_ADDR + m), t);
+	const bool hasTemp = ok && lm75::read(addr::lm75(m), t);
 	g_ctl->setModule(m, ok, hasTemp, t);
-	if (ok) Serial.printf("[bus] module %d at 0x%02X%s\n", m, pca9685::BASE_ADDR + m, hasTemp ? " + LM75" : "");
+	// rev F: regulated only when the TPS55288 answers (rev E has nothing at 0x74 / 0x75)
+	const uint8_t tps = addr::tps(m);
+	const bool regulated = ok && tps && tps55288hal::probe(tps) && tps55288hal::begin(tps);
+	g_inaIn[m] = regulated && ina226hal::begin(addr::inaIn(m));
+	g_inaOut[m] = regulated && ina226hal::begin(addr::inaOut(m));
+	g_ctl->setModuleRegulated(m, regulated);
+	if (ok)
+		Serial.printf("[bus] module %d at 0x%02X%s%s%s%s\n", m, addr::pca9685(m), hasTemp ? " + LM75" : "",
+		              regulated ? " + TPS55288 (rev F)" : "", g_inaIn[m] ? " + INA IN" : "", g_inaOut[m] ? " + INA OUT" : "");
+}
+
+/** Rev F: read the regulator status + both INA226s, run one drive control step, write the command. */
+void pollDrives(uint64_t now) {
+	for (int m = 0; m < MAX_MODULES; m++) {
+		const ModuleInfo &info = g_ctl->modules[m];
+		if (!info.present || !info.regulated) continue;
+		const uint8_t tps = addr::tps(m);
+		DriveReading r;
+		r.regOk = tps55288hal::readStatus(tps, r.status);
+		r.inOk = g_inaIn[m] && ina226hal::read(addr::inaIn(m), r.vin, r.iin, r.pin);
+		r.outOk = g_inaOut[m] && ina226hal::read(addr::inaOut(m), r.vout, r.iout, r.pout);
+		const DriveCommand c = g_ctl->driveUpdate(m, r, now);
+		bool w = true;
+		if (c.setEnable && !c.enable) w = tps55288hal::setEnabled(tps, false) && w; // off first
+		if (c.setLimit) w = tps55288hal::setCurrentLimit(tps, c.iLimitA) && w;
+		if (c.setRef) w = tps55288hal::setVoltage(tps, c.refV) && w;
+		if (c.setEnable && c.enable) w = tps55288hal::setEnabled(tps, true) && w; // REF first, then OE
+		if (!w) Serial.printf("[drive] module %d: regulator write failed\n", m);
+	}
 }
 
 /**
@@ -77,7 +110,7 @@ void initModule(int m) {
  */
 void scanModules() {
 	for (int m = 0; m < MAX_MODULES; m++) {
-		const bool present = i2c::probe((uint8_t)(pca9685::BASE_ADDR + m));
+		const bool present = i2c::probe(addr::pca9685(m));
 		const ModuleInfo &info = g_ctl->modules[m];
 		if (present && (!info.present || !g_pca[m].configured())) initModule(m);
 		else if (!present && info.present) {
@@ -92,7 +125,7 @@ void pollTemperatures() {
 		const ModuleInfo &info = g_ctl->modules[m];
 		if (!info.present) continue;
 		float t = 0;
-		const bool ok = lm75::read((uint8_t)(LM75_BASE_ADDR + m), t);
+		const bool ok = lm75::read(addr::lm75(m), t);
 		g_ctl->setModule(m, true, ok, ok ? t : info.tempC);
 	}
 }
@@ -365,6 +398,10 @@ void loop() {
 			g_nextSensorMs = now + SENSOR_POLL_MS;
 			pollTemperatures();
 			g_ctl->uptimeS = (uint32_t)(now / 1000);
+		}
+		if (now >= g_nextDriveMs) {
+			g_nextDriveMs = now + DRIVE_POLL_MS;
+			pollDrives(now);
 		}
 		if (g_writeFailed || now >= g_nextScanMs) {
 			g_writeFailed = false;

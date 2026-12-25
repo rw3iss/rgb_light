@@ -1,0 +1,126 @@
+section {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+.intro {
+	margin: 0;
+}
+.drivers {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 12px;
+}
+.driver {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px 12px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	min-width: 0;
+	&.fault {
+		border-color: var(--danger);
+	}
+}
+.driver-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	strong {
+		font-weight: 500;
+		font-size: 13px;
+	}
+}
+.readings {
+	border-collapse: collapse;
+	font-size: 12px;
+	td {
+		padding: 1px 10px 1px 0;
+		white-space: nowrap;
+	}
+	td:first-child {
+		color: var(--text-dim);
+		font-family: inherit;
+	}
+}
+.status {
+	min-height: 1em;
+}
+fieldset.groups {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+	&:disabled {
+		opacity: 0.45;
+	}
+}
+fieldset fieldset {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 10px 12px 12px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	min-width: 0;
+}
+legend {
+	padding: 0 4px;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--text-faint);
+}
+.opt {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 6px 8px;
+	border: 1px solid transparent;
+	border-radius: var(--radius-sm);
+	cursor: pointer;
+	> span {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+	strong {
+		font-weight: 500;
+		font-size: 13px;
+	}
+	input[type='radio'] {
+		margin-top: 3px;
+		accent-color: var(--accent);
+	}
+	&.on {
+		border-color: var(--border-strong);
+		background: rgba(255, 255, 255, 0.03);
+	}
+	&.toggle {
+		cursor: default;
+	}
+}
+.manual {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding-left: 8px;
+}
+.warning {
+	margin: 0;
+}
+.bad {
+	border-color: var(--danger) !important;
+}
+.tiny {
+	font-size: 11px;
+}
+p.tiny {
+	margin: 0;
+}

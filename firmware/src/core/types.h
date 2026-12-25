@@ -118,6 +118,22 @@ struct PanelLedConfig {
 	int nightTo = 6;    // local hour 0..23, dim until (exclusive); wraps midnight; from == to = all day
 };
 
+// ---------------------------------------------------------------- drive voltage (driver rev F)
+enum class DriveMode : uint8_t { Auto, Manual };
+
+constexpr float DRIVE_NOMINAL_V = 12.0f;
+constexpr float DRIVE_SAFE_MAX_V = 13.0f;
+constexpr float DRIVE_ABS_MAX_V = 13.5f;
+constexpr float DRIVE_MIN_VIN = 9.0f;
+
+struct DriveConfig {
+	DriveMode mode = DriveMode::Auto;
+	float setV = 12.0f;      // manual strip voltage, 12.0..maxV
+	float maxV = 13.0f;      // 12.0..13.5 (above 13.0 = expert)
+	bool colorComp = true;   // scale W/G/B to keep the 12 V mix
+	float iLimitA = 8.0f;    // regulator output current limit, 1..8 (INA226 full scale 8.19 A)
+};
+
 struct DeviceConfig {
 	std::string name = "AquaLight";
 	std::vector<StripConfig> strips;
@@ -133,6 +149,7 @@ struct DeviceConfig {
 	std::string ntpServer = "pool.ntp.org";
 	RadioConfig radio;
 	PanelLedConfig panelLeds;
+	DriveConfig drive;
 };
 
 // ---------------------------------------------------------------- schedule
@@ -246,11 +263,29 @@ struct TimeInfo {
 	TimeSource source = TimeSource::None;
 };
 
+// ---------------------------------------------------------------- driver rev F power telemetry
+enum class DriveStatus : uint8_t { Off, Ramp, Ok, Fault };
+enum class DriveFault : uint8_t { None, Uv, Scp, Ocp, Ovp, I2c };
+
+struct DrivePowerInfo {
+	bool hasIn = false;  // INA226 IN read ok
+	bool hasOut = false; // INA226 OUT read ok
+	float vin = 0, iin = 0, pin = 0;
+	float vout = 0, iout = 0, pout = 0;
+	float setV = DRIVE_NOMINAL_V; // target from the config
+	float actV = DRIVE_NOMINAL_V; // commanded now (ramps to setV)
+	DriveStatus status = DriveStatus::Off;
+	DriveFault fault = DriveFault::None;
+};
+
 struct ModuleInfo {
 	int index = 0;
 	bool present = false;
 	bool hasTemp = false;
 	float tempC = 0;
+	/** Rev F: TPS55288 regulator found (kind 'regulated'); false = rev E ('fixed'). */
+	bool regulated = false;
+	DrivePowerInfo power;
 	int addr() const { return 0x40 + index; }
 };
 

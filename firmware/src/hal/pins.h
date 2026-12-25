@@ -1,6 +1,8 @@
 // Brain rev A pin map — see docs/PINMAP.md.
 #pragma once
 
+#include "core/power_regs.h"
+
 #include <cstdint>
 
 namespace aq {
@@ -20,7 +22,7 @@ constexpr int RTC_INT_N = 10;
 
 } // namespace pins
 
-constexpr uint8_t LM75_BASE_ADDR = 0x48;
+constexpr uint8_t LM75_BASE_ADDR = addr::LM75_BASE; // module bus address table: core/power_regs.h
 constexpr uint8_t PCF8563_ADDR = 0x51;
 
 } // namespace aq

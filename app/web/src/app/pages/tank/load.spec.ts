@@ -32,4 +32,18 @@ describe('loadReport', () => {
 		expect(channelLabel(7)).toBe('M1·BW');
 		expect(channelLabel(19)).toBe('M2·AW');
 	});
+
+	it('rev F: measured module voltage scales current (LED model) and watts', () => {
+		const cfg = defaultConfig();
+		const base = loadReport(cfg);
+		const same = loadReport(cfg, [12]);
+		expect(same.totalA).toBeCloseTo(base.totalA, 9);
+		expect(same.totalW).toBeCloseTo(base.totalW, 9);
+		const hi = loadReport(cfg, [13]);
+		const rgb = hi.strips[1];
+		expect(rgb.channelA[0]).toBeCloseTo(base.strips[1].channelA[0] * (7 / 6), 9); // red
+		expect(rgb.channelA[1]).toBeCloseTo(base.strips[1].channelA[1] * (4 / 3), 9); // green
+		expect(hi.totalW).toBeCloseTo(hi.totalA * 13, 9);
+		expect(loadReport(cfg, [null]).totalW).toBeCloseTo(base.totalW, 9);
+	});
 });
